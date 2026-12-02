@@ -1,1 +1,15 @@
-{"status":"prepared-for-main-verification","baseCommit":"045cdb3779ef30a91e39d1b9cf6ff5bb34d47fe0","branch":"main","force":false}
+{
+  "baseCommit": "045cdb3779ef30a91e39d1b9cf6ff5bb34d47fe0",
+  "verifiedCommit": "cf041370dee21f19fc1ed406df2a5d94f374f806",
+  "tree": "eb1659826f5fbe9afa9124f7a9ab78bac4ec4a91",
+  "branch": "main",
+  "force": false,
+  "files": 60,
+  "matchedBlobs": 60,
+  "differences": 0,
+  "scope": "Initial design review commit; subsequent commit adds this evidence record",
+  "contractCases": 104,
+  "contractAssertions": 190,
+  "documentLocalLinks": 163,
+  "acceptedADRs": 8
+}

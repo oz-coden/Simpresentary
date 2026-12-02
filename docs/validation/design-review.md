@@ -31,4 +31,4 @@ ADR-001〜008はAccepted。Session一律位相復元をscope別policyへ、Add/M
 
 ## 引継ぎと反映
 
-Phase 1設計blockerなし。[引継ぎとA01〜A11](phase-1-handoff.md)を次の実装依頼の受け入れとする。最新HEADを再確認してmainに直接・forceなしで反映し、反映後のtree/blob一致を [反映記録](review-publication.json)へ記録する。
+Phase 1設計blockerなし。[引継ぎとA01〜A11](phase-1-handoff.md)を次の実装依頼の受け入れとする。最新HEADを再確認してmainに直接・forceなしで反映し、初回反映commitの60ファイルのtree/blob一致を確認した。[反映記録](review-publication.json)にその証拠を記載する。証拠追加コミットは自己参照を避けて別にし、最終HEADも反映後に照合する。
