@@ -1,6 +1,8 @@
 # 仮想カメラと座標
 
-## 表現（推奨）
+Status: Accepted — 2026-12-03レビュー。
+
+## 表現（確定）
 
 cameraは安定IDを持つ特別な描画targetで、centerX/centerY/zoom/rotationDegを通常animation機構で評価する。初期center=(logicalWidth/2,logicalHeight/2)、zoom=1、rotation=0。Scenistryの中心規約を採り、Simpludifyの公称左上を混在させない。
 

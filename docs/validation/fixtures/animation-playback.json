@@ -1,0 +1,785 @@
+{
+  "fixtureVersion": 1,
+  "status": "normative-design-examples-not-runtime-tests",
+  "cases": [
+    {
+      "id": "P01-origin",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 0,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P02-quarter",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 250,
+      "expected": {
+        "value": 25
+      }
+    },
+    {
+      "id": "P03-loop-boundary",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1000,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P04-negative-phase",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": -250,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 0,
+      "expected": {
+        "value": 75
+      }
+    },
+    {
+      "id": "P05-phase",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 250,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 0,
+      "expected": {
+        "value": 25
+      }
+    },
+    {
+      "id": "P06-reverse",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "reverse",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 250,
+      "expected": {
+        "value": 75
+      }
+    },
+    {
+      "id": "P07-negative-rate",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          -1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 250,
+      "expected": {
+        "value": 75
+      }
+    },
+    {
+      "id": "P08-double-reverse",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          -1,
+          1
+        ],
+        "direction": "reverse",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 250,
+      "expected": {
+        "value": 25
+      }
+    },
+    {
+      "id": "P09-alternate-boundary",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": true,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1000,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P10-alternate-return",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": true,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1250,
+      "expected": {
+        "value": 75
+      }
+    },
+    {
+      "id": "P11-alternate-wrap",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": true,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 2000,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P12-alternate-negative-phase",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": -250,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": true,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 0,
+      "expected": {
+        "value": 25
+      }
+    },
+    {
+      "id": "P13-gap",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 500,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1250,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P14-gap-wrap",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 500,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1500,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P15-reverse-gap",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 500,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "reverse",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1250,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P16-once-terminal",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 1,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1000,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P17-once-held",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 1,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 5000,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P18-finite-repeat-terminal",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 2,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 2000,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P19-finite-alternate-terminal",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 2,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": true,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 2000,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P20-finite-gap-terminal",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 500,
+        "count": 2,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 2500,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P21-finite-phase-terminal",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 1,
+        "phaseUs": 250,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1000,
+      "expected": {
+        "value": 25
+      }
+    },
+    {
+      "id": "P22-fill-restore",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 1,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "restore",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1000,
+      "expected": {
+        "value": 7
+      }
+    },
+    {
+      "id": "P23-speed",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          2,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 250,
+      "expected": {
+        "value": 50
+      }
+    },
+    {
+      "id": "P24-speed-finish",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": 1,
+        "phaseUs": 0,
+        "rate": [
+          2,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 500,
+      "expected": {
+        "value": 100
+      }
+    },
+    {
+      "id": "P25-rate-zero",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          0,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 5000,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P26-delay-before",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 200
+      },
+      "atUs": 100,
+      "expected": {
+        "value": 7
+      }
+    },
+    {
+      "id": "P27-delay-edge",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": false,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 200
+      },
+      "atUs": 200,
+      "expected": {
+        "value": 0
+      }
+    },
+    {
+      "id": "P28-negative-alternate",
+      "kind": "sample",
+      "definition": {
+        "durationUs": 1000,
+        "gapUs": 0,
+        "count": null,
+        "phaseUs": 0,
+        "rate": [
+          -1,
+          1
+        ],
+        "direction": "normal",
+        "alternate": true,
+        "fill": "hold",
+        "base": 7,
+        "delayUs": 0
+      },
+      "atUs": 1250,
+      "expected": {
+        "value": 25
+      }
+    },
+    {
+      "id": "P29-pause-resume",
+      "kind": "travel",
+      "activeIntervalsUs": [
+        250,
+        100
+      ],
+      "pausedIntervalsUs": [
+        1000
+      ],
+      "rate": [
+        1,
+        1
+      ],
+      "expected": {
+        "lifeTravelUs": 350,
+        "value": 35
+      }
+    },
+    {
+      "id": "P30-paused-no-complete",
+      "kind": "travel",
+      "activeIntervalsUs": [
+        250
+      ],
+      "pausedIntervalsUs": [
+        5000
+      ],
+      "rate": [
+        1,
+        1
+      ],
+      "expected": {
+        "lifeTravelUs": 250,
+        "value": 25
+      }
+    },
+    {
+      "id": "P31-sign-retarget-continuity",
+      "kind": "signChange",
+      "oldSampleUs": 250,
+      "oldLifeUs": 250,
+      "durationUs": 1000,
+      "newNegative": true,
+      "advanceUs": 0,
+      "expected": {
+        "sampleAnchorUs": 750,
+        "lifeTravelUs": 250,
+        "value": 25
+      }
+    },
+    {
+      "id": "P32-sign-retarget-next",
+      "kind": "signChange",
+      "oldSampleUs": 250,
+      "oldLifeUs": 250,
+      "durationUs": 1000,
+      "newNegative": true,
+      "advanceUs": 100,
+      "expected": {
+        "sampleAnchorUs": 750,
+        "lifeTravelUs": 350,
+        "value": 15
+      }
+    },
+    {
+      "id": "P33-rational-deadline",
+      "kind": "deadline",
+      "remainingTravelUs": 1000,
+      "rate": [
+        3,
+        1
+      ],
+      "paused": false,
+      "expected": {
+        "dueInUs": 334
+      }
+    },
+    {
+      "id": "P34-zero-deadline",
+      "kind": "deadline",
+      "remainingTravelUs": 1000,
+      "rate": [
+        0,
+        1
+      ],
+      "paused": false,
+      "expected": {
+        "dueInUs": null
+      }
+    },
+    {
+      "id": "P35-paused-deadline",
+      "kind": "deadline",
+      "remainingTravelUs": 500,
+      "rate": [
+        1,
+        1
+      ],
+      "paused": true,
+      "expected": {
+        "dueInUs": null
+      }
+    },
+    {
+      "id": "P36-direction-change-continuity",
+      "kind": "signChange",
+      "oldSampleUs": 250,
+      "oldLifeUs": 250,
+      "durationUs": 1000,
+      "newNegative": true,
+      "advanceUs": 0,
+      "expected": {
+        "sampleAnchorUs": 750,
+        "lifeTravelUs": 250,
+        "value": 25
+      }
+    },
+    {
+      "id": "P37-speed-change-anchor",
+      "kind": "speedChange",
+      "sampleAnchorUs": 250,
+      "lifeAnchorUs": 250,
+      "newRate": [
+        2,
+        1
+      ],
+      "advanceUs": 100,
+      "expected": {
+        "sampleUs": 450,
+        "lifeTravelUs": 450,
+        "value": 45,
+        "dueInUs": 275
+      }
+    }
+  ]
+}

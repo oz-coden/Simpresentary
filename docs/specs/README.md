@@ -1,6 +1,6 @@
 # 基本仕様の索引
 
-全仕様は Phase 0 の**推奨案**であり、製品の実装済み API ではない。重大な選択は [ADR](../decisions/README.md) のレビュー対象。文書間で重複した説明より、各領域の正本を優先する。
+設計レビュー反映後のAccepted契約を掲載する。製品実装済みという意味ではない。内部API/CLI名・実測予算は実装で具体化する。[ADR](../decisions/README.md)のAcceptedとDeferredを区別する。文書間で重複した説明より、各領域の正本を優先する。
 
 |領域|正本|主な契約|
 |---|---|---|
@@ -10,6 +10,7 @@
 |進行|[state-machine](state-machine.md)|遷移、履歴、経路、割込|
 |イベント|[events](events.md)|順序、macrostep、timer、上限|
 |表示構造|[scene-graph](scene-graph.md)|ID、所有、親子、描画順|
+|履歴復元|[history-restoration](history-restoration.md)|論理/時間/視覚の分離、policyと所有権|
 |アニメーション|[animation](animation.md)|直接評価、反復、競合、lifetime|
 |カメラ|[camera](camera.md)|中心座標、変換、viewport|
 |描画|[renderer](renderer.md)|比較選定、文字、アクセシビリティ|
@@ -19,7 +20,7 @@
 |GUI|[editor](editor.md)|共通command、履歴、preview|
 |制作|[authoring](authoring.md)|CLI、AI、経路・時刻指定|
 |安全性|[security](security.md)|信頼区分、IO、予算、原稿除外|
-|配布|[export](export.md)|HTML、PDF、capture plan|
+|将来の配布|[export](export.md)|Deferred、現在の要求外|
 
 ## 用語
 
@@ -36,3 +37,5 @@
 - Capture: project + 初期値 + 経路/log + 訪問位置 + 時刻を固定した評価対象。
 - Session Clock: セッションの単調な論理時刻。Content Clock: 一時停止・履歴復元できる表示内容の時刻。
 - Audience projection: 原稿・秘密を除いた表示用project/状態/差分。表示modeと権限は別。
+
+`public`はAudienceに送信可能な範囲を意味し、インターネット公開・OSS・配布を意味しない。instanceUidは生成同一性、definitionIdは定義同一性、deliveryGenerationは完了通知失効用。Snapshot exact restoreとBackによる選択復元を区別する。

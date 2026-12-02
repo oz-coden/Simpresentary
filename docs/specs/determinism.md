@@ -1,6 +1,8 @@
 # 決定性・記録・再現
 
-## 保証する範囲（推奨）
+Status: Accepted — 外部向け互換保証ではなく同じ内部契約版での再現規約。
+
+## 保証する範囲
 
 同一のruntime契約版、正規化project/hash、初期状態/seed、受理済み外部イベント列と各時刻、明示的なadvance終点から、同じ**論理状態**を再現する。浮動小数点の描画中間値とpixelは別保証である。
 
@@ -35,3 +37,7 @@ stateIdだけでは表示は一意でない。複数経路・同状態再訪・l
 ## 受け入れ条件
 
 同一入力を30/60/144Hzで描いても論理hash一致。乱数消費のないevaluateを何回挟んでも同じ結果。checkpoint再開/最初からreplayが一致。逆順の任意sample評価で値一致。異runtime/projectを拒否。丸め境界、-0、巨大時刻、重複JSON key、不正Unicodeを検査する。実端末のpixel一致はこの合格条件に含めない。
+
+## 合成・Backの再現入力
+
+Add/Multiplyのleft fold順、Replaceのpriority/startOrdinal、instanceUid/所有者を保存する。Backを再生するにはSだけでなく直前Kが同じであることが必要。session logからKを再構築してからpolicy選択する。continue/restore/restartの選択結果をsnapshot/commitに含め、reconnectはその結果をexact適用する。視覚modeを変えても論理hash/PRNG/event順は同一。captureにはpathとSession位置を含め、Session continueがあるBack後の絵をstate/Cだけで一意とみなさない。

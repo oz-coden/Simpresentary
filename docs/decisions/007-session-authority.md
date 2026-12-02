@@ -1,19 +1,15 @@
-# ADR-007: 単一権威と公開投影による同期
+# ADR-007: 単一authorityと原稿付きRemote
 
-Status: Proposed / 要レビュー
+Status: Accepted — 2026-12-03設計レビュー。初回Proposedを本決定で置換。
 
-|案|利点|欠点・用途|推奨|
-|---|---|---|---|
-|毎frame画像配信|描画環境差を隠せる|帯域・遅延、client操作/原稿は別|必須にしない|
-|同project+event完全replica|軽量、独立評価|秘密guard/notesを同梱しがち、client drift|公開部分の評価のみ|
-|authority確定delta+各端末直接評価|秘密条件をauthorityへ閉じる、低帯域|role別projection設計が必要|基本案|
-|分散writer/自動leader|server消失に強い候補|合意・二重操作・時計移譲が複雑|初期非採用|
-|WebSocket|local serverとの順序付き通信|Node/server/TLS必要|LAN基本|
-|BC|同PC公開windowが簡単|同origin、秘密のアクセス境界なし|公開限定|
-|WebRTC|P2P候補|signaling/ICE/TURN/NW制限|後続|
+## 決定
 
-論理順序・branchは一致を要求。描画位相はLAN p95 50ms目標の測定仮説とし、pixel/完全同時描画を保証しない。100ms補正閾値や2秒外挿上限は実機検証後に固定する。
+単一writer、WS基本、BCは適切な同PC用途のみ、論理/順序/時計同期、role別データ、reconnectを採用。Audience/Presenter/Remoteが主要画面。
 
-private notes/assetはrole認証、UI modeは権限と独立。QRはreadPublic参加が既定、control/readNotesは明示付与。phone私的原稿のHTTPS/WSSと証明書設定はUX上の重大リスクとしてPhase 3で検証する。BC名を秘密鍵代わりにしない。
+## 根拠・代替案との関係
 
-正本: [session](../specs/session.md)、[speaker notes](../specs/speaker-notes.md)。
+Remoteは原稿と操作の統合端末。PC開始→一つのQR→Remote roleを一括付与し、通常接続で個別権限設定を要求しない。PC PresenterとRemoteは同じ操作group。UI modeは権限でない。毎frame画像不要。TLS/共有NW/phone制約/隔離はPhase 3で運用検証、安全でない暗黙fallbackなし。
+
+## 契約と検証
+
+正本: [session](../specs/session.md)、[notes](../specs/speaker-notes.md)。Phase 1への引継ぎは [受け入れ一覧](../validation/phase-1-handoff.md)。実装済みと解釈しない。

@@ -1,11 +1,15 @@
-# ADR-005: Canvas 2D と意味的 DOM
+# ADR-005: Canvas 2Dと意味的DOM
 
-Status: Proposed / 要レビュー
+Status: Accepted — 2026-12-03設計レビュー。初回Proposedを本決定で置換。
 
-候補はCanvas 2D、DOM/CSS、SVG、PixiJS/WebGL、hybrid。詳細比較は [renderer](../specs/renderer.md)。
+## 決定
 
-CanvasはScenistryの文字layout・SVG/image・group/camera・静止画・review経路を活用できる。DOMは複雑layoutとnative interactionに強いが図の直接時刻評価/画像出力と二重化する。SVGはvectorに強く、大量DOM nodeやfont組版の検証が必要。Pixiは多数spriteに有力だが既存Hostはgame Sceneに結合する。
+Canvas 2D、必要に応じたsemantic DOM、world/screen/camera、論理と描画分離を採用。
 
-推奨はCanvasを基本表示、DOMをUI・公開semantic/keyboard補助に使用。数式/コードは事前compile、表/グラフはprimitiveへ展開する。renderer交換は能力profile/ResolvedFrame契約で行い、unsupportedは診断。交換先で全pixel一致を求めない。
+## 根拠・代替案との関係
 
-日本語font、rich text、禁則、静止画とlive一致、読み上げ、低性能phoneを実装検証する。大量path/objectsで性能不足を測定した場合はPixi/WebGLを再検討する。再利用性だけでCanvas性能を保証しない。
+Canvasは既存文字/layout/画像/静止画経路に適合。DOMはUI・意味表現へ、SVGは安全assetへ。汎用renderer frameworkや外部profile互換のための抽象化を初期要求にしない。固定環境pixelと異端末logical決定性を区別し、性能は実測する。
+
+## 契約と検証
+
+正本: [renderer](../specs/renderer.md)、[camera](../specs/camera.md)。Phase 1への引継ぎは [受け入れ一覧](../validation/phase-1-handoff.md)。実装済みと解釈しない。

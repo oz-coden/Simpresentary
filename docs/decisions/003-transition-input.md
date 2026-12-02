@@ -1,16 +1,15 @@
-# ADR-003: 遷移中の操作と視覚の割込み
+# ADR-003: 遷移中の操作
 
-Status: Proposed / 要レビュー
+Status: Accepted — 2026-12-03設計レビュー。初回Proposedを本決定で置換。
 
-|案|利点|欠点・用途|
-|---|---|---|
-|拒否|連打による誤進行を抑える|短い説明でも待たされる。必須演出やquiz回答待ち|
-|待機queue|全操作を順に消化|遅延後に意図しない連続進行、backの意味が複雑|
-|割込み/retarget|発表者の意図にすぐ追従|完了event取消・現在値captureが必要。通常のnext/camera移動|
-|合成|複数意図を同時反映|propertyごと合成規則、予期しない見た目。高度演出|
+## 決定
 
-推奨は論理transition即commit、視覚animationはretarget。Core macrostepへ次rootを割込ませない。gateを指定した演出のみbusy拒否、有限deadlineを必須にする。back/pause/emergency stopは通す。待機queue・汎用合成は初期非採用。
+論理即commit、視覚Retarget既定、有限Session T期限のGate、Back/pause/緊急停止例外を採用。
 
-stale expectedEpoch/Visitと重複commandはsession層で拒否/冪等応答。単一controller leaseを既定にする。retargetで旧instanceのcompleteが新stateを動かさないことをID/ownerで検証する。
+## 根拠・代替案との関係
 
-正本: [state-machine](../specs/state-machine.md)、[events](../specs/events.md)。
+一律拒否は発表を待たせ、操作待機queueは遅延後に連続進行させる。特定eventだけGateでbusy拒否し、演出待ちqueueは設けない。Core内部の受理root/派生FIFOとは区別。旧state操作・重複commandはepoch/visit/ID、旧completeはinstance UID/generationで失効する。
+
+## 契約と検証
+
+正本: [events](../specs/events.md)、[state](../specs/state-machine.md)。Phase 1への引継ぎは [受け入れ一覧](../validation/phase-1-handoff.md)。実装済みと解釈しない。

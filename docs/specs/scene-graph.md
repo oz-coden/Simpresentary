@@ -1,6 +1,8 @@
 # シーングラフ
 
-## モデル（推奨）
+Status: Accepted — 2026-12-03レビュー。
+
+## モデル（確定）
 
 project全域の `objectId` を主キーとするflat mapと明示順序を正規形にする。objectはkind、parentId?、space（rootのみworld/screen）、transform、opacity、visible、semantic情報、kind別payloadを持つ。IDは編集・遷移を通して維持する。stateは既存objectの属性を変更し、必要なものだけcreate/removeする。
 

@@ -1,28 +1,28 @@
-# 要求と成果物の対応
+# 設計レビュー要求と成果物の対応
 
-|依頼項目|成果物|検証・残る条件|
+現行要求は2026-12-03レビュー結果。初回要求と結果は [初回報告](phase-0-report-initial.md) に保存し、現契約と混同しない。
+
+|今回の要求|反映先|受け入れ・後続条件|
 |---|---|---|
-|1 目的/Phase 0|vision、README、phase-0-report|製品実装は後続、実装開始はレビュー後|
-|2 三repo/固定SHA/不変更|research/source-manifest.json、各research|main metadataと全tree、222テキストblob照合。調査元remote書込なし|
-|3 基本理念/汎用primitive|vision、architecture、scene-graph|slide任意、持続object、clock分離、AI/GUI/ローカル|
-|4 Simpludify/Scenistry実装調査|research/simpludify、scenistry、reuse-strategy|実装/公開API/test/dependency/licenseの対応表。全suiteは未実行|
-|5 責務/決定性|architecture、runtime、determinism|logical vs physical package、pure Core、snapshot/log/seek/pixel限界|
-|6 進行|state-machine、events、ADR-002/003|graph/HSM/parallel/reducer比較、back/branch/reenter/internal event|
-|7 時刻/animation|time-model、animation、ADR-001/004|clock mapping、loop/rate/phase/gap/fill/scope/固定tick|
-|8 graph/camera/描画|scene-graph、camera、renderer、ADR-005|world/screen、中心規約、描画5候補、文字/数式/拡張段階|
-|9 原稿|speaker-notes|状態/event依存、notes-only、次候補、mode分離/秘匿|
-|10 発表/同期|session、security、ADR-007|PC/phone任意mode、BC/WS/WebRTC、QR/TLS/LAN/再接続/権限|
-|11 project|project-format、ADR-006|inline/分割/ZIP、ID/ref、migration、hash/lock、原子保存|
-|12 GUI|editor、roadmap Phase5|canvas/tree/inspector/timeline/graph/notes/history/assets/common Core|
-|13 CLI/AI|authoring、roadmap Phase2/4|構造化diagnostic、ID Patch、経路/訪問/時刻、画像/一括/review/Skill|
-|14 security|security、session、export|任意code境界、SVG/IO/ZIP/予算/無限処理/秘密closure|
-|15 重大15論点|decisions/READMEとADR-001〜008|選択肢・用途・利点/欠点・推奨・要レビューの対応表|
-|16 stack/repo|architecture|6workspace候補を段階導入、Node test/Playwright、依存版後続固定|
-|17 roadmap|roadmap|各phase範囲/依存/成果物/条件/test/risk、最小CLIを前倒し|
-|18 sample検証設計|integration-scenarios|18シナリオ、経路制御の抽象図、phone/loop/camera/log|
-|19 文書整備|README/AGENTS/docs一式|日本語、第三者に独立、local link/required file検査|
-|20 品質/権利|research、ADR、report、check_docs|所有者コード利用許可、第三者条件は対象ごと確認、正式MIT未決|
-|21 GitHub反映|main、publishing.json（初回反映照合記録）|更新された指示によりmain直接反映、lease付き更新。外部deployなし|
-|22 最終報告/実装承認|phase-0-report、最終回答|source findings/risks/tests/limits/次条件/main URL|
+|1 最新main/基準|design-review、review-publication.json|基準045cdb3を取得、最新HEADを照合、forceなし|
+|2 非公開個人利用|README/AGENTS/vision/architecture|外部SDK/公開互換工程を要求しない|
+|3 ADR-001|time/runtime/events/determinism|整数時計、直接/固定tick、T/C、順序|
+|4 ADR-002|state/history-restoration|snapshot Back、三責務分離、Instant/Reverse/Custom、Phase分担|
+|5 ADR-003|state/events/session|即commit/Retarget、有限Gate、例外、操作待機queueなし|
+|6.1 合成|animation、composition fixture|Replace/Add/Multiply、型表、固定fold、Retarget前段capture|
+|6.2 時間復元|history、restoration fixture|scope defaults、同UID/別UID、存続優先、pause/terminal/制御/予約|
+|6.3 時間境界|animation、playback fixture|loop/count/gap/phase/rate/direction/pause/fill/terminal|
+|7 ADR-005|renderer/camera/scene-graph|Canvas/意味DOM、world/screen、logical/pixel、過剰抽象化なし|
+|8 ADR-006|project-format/authoring/security|単一/分割/外部assets、ID/schema/ref/Patch/migration、生成TS可/実行JS不可|
+|9 ADR-007|session/notes/editor/integration I10/I22|原稿付きRemote、一つのQR、capability内部化、sleep/切断/経過/branch|
+|10.1 再利用|research/reuse-strategy/ADR-008|方式自由、合理性と第三者条件|
+|10.2 未決定|export/ADR-008/roadmap|HTML/PDF/ZIP/npm/OSS/自体licenseはDeferred、LICENSEなし|
+|11 roadmap|roadmap/phase-1-handoff|0〜6、CLI/画像検査と公開配布を分離、GUI前に実発表|
+|12 全文書/旧結果|全spec/ADR/報告、初回report保存|全体整合、初回source/probe結果bytes不変|
+|13 検証|check_docs/check_contracts、review結果|fixture、順序/clock/UID、残存、リンク、ADR状態|
+|14 main|review-publication.json|親commit/expected HEAD、force=false、反映後tree照合|
+|15 最終報告|phase-0-report/design-review/最終回答|決定・限界・新問題・Phase1移行可否・commit URL|
 
-文書名の正規リンクは [仕様索引](../specs/README.md)、[ADR索引](../decisions/README.md)、[README](../../README.md) に集約する。上表の短縮名はその索引に対応する。
+## 受け入れの正本
+
+[Phase 1引継ぎ](phase-1-handoff.md)、[統合I01〜I22](integration-scenarios.md)、[仕様索引](../specs/README.md)、[Accepted ADR](../decisions/README.md)。契約fixtureは製品テストへ移し、設計checkerの合格を実装検証の代替にしない。

@@ -1,6 +1,8 @@
 # 発表原稿
 
-## データと選択（推奨）
+Status: Accepted — 原稿付きRemoteが標準ユースケース。
+
+## データと選択
 
 notesは独立entityでid、script、supplement、instructions、language、任意の非公開tagsを持つ。Markdownは安全なsubsetのみ、HTML/外部fetchを許容しない。表示formatや大きさは端末設定であり、原稿本文に埋め込まない。
 
@@ -12,7 +14,7 @@ stateのnotesRefがentry actionより前に適用する既定selectorになる�
 
 ## 表示と権限
 
-Audienceは公開contentのみ。Presenterはcontent+notes+次候補+Session経過時間、Teleprompterはnotes中心、Controllerは操作中心、Monitorはstatus中心。modeはdevice種類に固定せず、phoneのPresenter/Teleprompterにcontroller操作を組み合わせられる。
+Audienceはcontentのみ、PresenterはPCでcontent/notes/進行/操作、Remoteはphone等で原稿+固定操作領域を統合する。文字サイズ/scrollは端末設定、前/次/branch/経過表示と切断復旧を同じ画面に置く。原稿専用/操作専用の調整は任意表示設定であり、主要画面を分割しない。接続フローは [session](session.md)。
 
 modeをPresenterに変えたことを権限昇格とみなさない。readNotes capabilityがなければnotes API/snapshot/log/assetへのアクセスを拒否。Audience向けprojectからnotes本文・ref・private metadataをcompile時に除き、WSにも送らない。詳しくは [session](session.md) と [security](security.md)。
 
@@ -20,4 +22,4 @@ Presenterのmirror/画面共有は人間の運用であり、ブラウザが物�
 
 ## 受け入れ条件
 
-同じstateでeventにより原稿変更、notes-only state、visual-only update、branchの次候補、複数notes端末のrevision同期を検証。Audienceのnetwork/HTML/JS/ZIP/snapshot/cacheに原稿canaryが存在しない。role降格時はprivate購読とcacheを破棄する。DOM表示にはtext/safe Markdownを使用し注入を検査する。
+同じstateでeventにより原稿変更、notes-only state、visual-only update、branchの次候補、複数notes端末のrevision同期を検証。Audienceのnetwork/project/JS/snapshot/cacheに原稿canaryが存在しない。role降格時はprivate購読とcacheを破棄する。DOM表示にはtext/safe Markdownを使用し注入を検査する。

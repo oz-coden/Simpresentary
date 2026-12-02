@@ -1,18 +1,20 @@
 # GUI エディター
 
-## 構成（推奨）
+Status: Accepted — Phase 5で実装。
+
+## 構成
 
 ScenistryのStage/Outline/Inspector/Timeline/MotionPanelの責務を参考にするが、App全体をコピーしない。最初はplayer/notes/control shellを作り、本格編集はCLI制作が成立してから加える。
 
 |領域|役割|
 |---|---|
 |Canvas/ツリー|選択、group/親子、world/screen、visibility、順序|
-|Inspector|base値とactive contributionを区別し、set-base/retargetを明示|
+|Inspector|base値とReplace/Add/Multiply contributionを区別し、set-base/retargetを明示|
 |Timeline|animation instanceと定義、keys/easing/loop/scope。発表全体を一本の絶対timelineに強制しない|
 |Camera|viewport/focus regionとcamera track。playerと同じ変換|
 |進行|単純sequence一覧が既定、必要時にstate graphでbranch/mergeを表示|
 |Notes|state refs、script/supplement/instructions、private preview|
-|Assets|外部file/hash/license/readiness、未使用/公開対象の確認|
+|Assets|外部file/hash/license/readiness、未使用/Audience参照対象の確認|
 |Preview|path/visit/time、capture保存、視覚検査、session起動|
 
 ## 編集データと実行状態
@@ -30,3 +32,5 @@ copy/pasteはsubtreeと参照asset/style/presetをclosureとして複製。新ob
 ## 受け入れ条件
 
 GUI/CLIの同command結果hash一致、group drag/reparent/camera/keys/easing/notesを編集可能、transaction undo/redoでID/ref保持、壊れたasset保存でも旧revision復旧。screen/worldのselection、DPR、keyboardとfocus、日本語入力を実browserで検証。編集previewとcapture PNGが同じCore/renderer経路を使う。
+
+Inspectorはcomposition対応propertyだけにAdd/Multiplyを表示し、historyTimePolicyとscopeを別fieldとして編集する。Back表示modeは論理履歴と分離して選ぶ。共通アプリのPresenter/Remoteとeditor機能は表示責務を分け、Remoteには原稿+操作を標準提示する。

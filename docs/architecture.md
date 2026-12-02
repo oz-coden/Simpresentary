@@ -1,4 +1,6 @@
-# アーキテクチャ（推奨）
+# アーキテクチャ
+
+Status: Accepted — 非公開・開発者自身の利用を対象とする。物理配置/細かなAPI名は内部実装の案であり、外部SDK契約ではない。
 
 ## 実行構成
 
@@ -9,7 +11,7 @@ flowchart TD
   Project["project: schema / loader / patch"] --> Core["core: runtime / state / clocks / graph / animation"]
   Browser["browser: assets / Canvas / input"] --> Core
   Session["session: authority / protocol / projection"] --> Core
-  Tools["tools: CLI / IO / render / export"] --> Project
+  Tools["tools: CLI / IO / render / review"] --> Project
   Tools --> Session
   UI["studio: player / notes / editor"] --> Browser
   UI --> Session
@@ -19,16 +21,16 @@ flowchart TD
 
 ## 論理責務と物理分割
 
-|初期 workspace|含む責務|禁止する依存|主な公開境界（仮）|
+|初期 workspace|含む責務|禁止する依存|主な内部API境界（名称は仮）|
 |---|---|---|---|
 |packages/core|runtime/state/event/clock/graph/animation/camera/notes selector/snapshot/replay|DOM、Node、network、実時計、暗黙乱数、loader|createRuntime/dispatch/advanceTo/evaluate/snapshot/restore|
 |packages/project|TypeBox/Ajv、参照検証、migration、compile、ID Patch|IO、UI|parse/validate/compile/applyPatch/diagnostics|
 |packages/browser|Canvas、assets/fonts、viewport/input、意味的 DOM|Node、authority 内部|prepareAssets/drawResolvedFrame/input adapter|
 |packages/session|protocol 型と検証、authority、再接続、公開/非公開投影、transport port|DOM/Node の直接 API|handleCommand/subscribe/resync/Transport|
-|packages/tools|CLI、Node IO、HTTP/WS server、headless browser、bundle/export|studio 内部|CLI bin、限定した内部 API|
-|apps/studio|player/Presenter/Teleprompter/Controller/Monitor、後続 editor|独自の実行器|アプリ、公開 npm SDK ではない|
+|packages/tools|CLI、Node IO、HTTP/WS server、headless browser、静止画/視覚検査|studio 内部|CLI bin、限定した内部 API|
+|apps/studio|Audience/Presenter/原稿付きRemote、後続 editor|独自の実行器|アプリ、公開 npm SDK ではない|
 
-六単位を開始時から空パッケージにしない。Phase 1 は core/project、Phase 2 で browser/tools、Phase 3 で session、Phase 5 で本格 editor を拡張する。animation/protocol/notes を各々 npm パッケージに分けない。独立利用者と計測結果を根拠に再評価する。
+六単位を開始時から空パッケージにしない。Phase 1 は core/project、Phase 2 で browser/tools、Phase 3 で session、Phase 5 で本格 editor を拡張する。animation/protocol/notes を各々 npm パッケージに分けない。内部の責務/依存が複雑になった場合に再評価する。外部公開用の分割や互換性保証は要求しない。
 
 ## 状態と評価
 
@@ -48,10 +50,16 @@ flowchart TD
 |品質|Biome、tsc、import/ambient 境界検査、schema 再生成差分|既存2件の実践。正規表現検査だけで境界保証しない|
 |基準環境|Node 24 系候補|実験ホスト v24.22.3。Phase 1 で下限・対応 TS 版を固定。製品は tsc build し、Node 直接 TS 実行に依存しない|
 
-依存の最新版を無条件に指定しない。Phase 1 開始時に engines、互換版、lockfile、license を固定し、ブラウザ bundle と CLI 外部 consumer を検証する。Phase 0 では package.json や空実装を作成しない。
+依存の最新版を無条件に指定しない。Phase 1 開始時に enginesと利用する第三者依存の互換版/lockfile/利用条件を確認し、ローカル発表とCLI起動を検証する。Simpresentary自体のライセンス確定は着手条件にしない。Phase 0 では package.json や空実装を作成しない。
 
 ## 拡張・同期
 
 宣言的 component は compile 時に通常の object/action/track へ展開する。任意コード権限は初期 project に入れない。Host effect の結果が分岐に必要なら新たな記録イベントとして返す。
 
 同期は単一 authority/writer。共同編集、leader 自動選出、分散合意は初期対象外。authority 消失時は操作を停止して明示復元する。同期精度、描画性能、携帯対応は [ロードマップ](roadmap.md) の測定で確定する。
+
+## 確定した復元と合成
+
+Backは論理復元、animation時間policy、表示effectを分離する。Session=continue、他scope=restoreが既定で、生存/ownershipを優先。完全checkpoint/reconnectはpolicy再選択なしのexact restore。base→Replace→Add→Multiply→constraintの順、RetargetはReplace段階をcaptureする。正本は [animation](specs/animation.md) と [履歴復元](specs/history-restoration.md)。
+
+一般のrenderer差替えframeworkや拡張ABIを初期実装しない。CanvasとCoreの責務境界を保つことで将来の変更余地を確保する。HTML/PDF/ZIP、npm/OSS公開、自体のlicenseは [現在の要求外](specs/export.md)。

@@ -1,61 +1,58 @@
-# 発表セッションと通信
+# 発表セッションと原稿付きRemote
 
-## 権威・表示・権限（推奨）
+Status: Accepted — ADR-007。TLS/実機運用はPhase 3の検証項目。
 
-単一authorityが進行・event順序・論理時刻を所有する。同一PCの単独発表はplayerのCoreをauthorityとし、LAN同期時はNode local server内の同じCoreをauthorityにする。live authorityの無停止移譲は初期対象外。server停止時はclientが勝手にleaderにならず操作停止、checkpoint/logから明示復旧する。
+## 主要画面
 
-modeとcapabilityを分ける。Audience/Presenter/Teleprompter/Controller/MonitorはUIであり、roleはreadPublic/readNotes/readPrivateAssets/control/admin等。スマートフォンでも任意modeを選べる。controller leaseは一台が既定、adminが移譲。複数control接続を認める場合もauthorityが一列に整列する。
-
-|transport|使用場面|利点|制約・判断|
-|---|---|---|---|
-|BroadcastChannel|同origin/同storage partitionの複数window|server不要・軽い|別端末/別profileには届かず認証境界でもない。公開投影のみ。private原稿は流さない|
-|WebSocket|local serverとPC/phone、必要ならrelay|順序付き双方向、再接続実装が単純|server/認証/TLS/firewallが必要。LANの既定|
-|WebRTC DataChannel|将来のpeer接続|P2P経路候補|signaling/ICE/STUN/TURN、障害解析・企業NW制限が増える。初期非採用|
-
-BroadcastChannelの範囲は [HTML Standard](https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts)、WebRTCのICE/中継条件は [W3C WebRTC](https://www.w3.org/TR/webrtc/) に基づく。BC名の秘密性でnotesを守らない。
-
-## Protocol v1 の概念契約
-
-wireはstrict JSON、未知version/type/fieldは明示拒否。最大message/payload/queueは [security](security.md)。全envelopeにprotocolVersion/sessionId、該当時にepoch/seqを持つ。wireのseqはCommitSeq（内部境界・watermark通知を含む配信順）、入力台帳のrootSeqとは別counter。両counterと接続状態はcontent履歴で巻き戻さない。
-
-|message|方向|主要field・意味|
+|画面|標準利用|必要な内部capability|
 |---|---|---|
-|Hello/Welcome|client→authority/応答|supported protocol/runtime、publicContentHash、lastSeq、requestedMode。認証後にroleとsession metadataを返す|
-|Command/Result|client→authority/応答|commandId、clientId、expectedEpoch、expectedSeq、expectedVisit、typed operation。accepted/rejected/busy/staleと確定seq|
-|Commit|authority→client|seq、sessionTimeUs、epoch、watermark、role用delta、role用stateHash。欠番はresync|
-|Snapshot|authority→client|snapshotVersion/runtime/hash、seq/watermark、公開または認可済private projection|
-|ClockPing/Pong/Anchor|双方向/authority→|4timestamp sample、T/C anchor、paused、uncertainty。state変更ではない|
-|Resync/Ack|client→authority|last applied seq/hash。連続suffixまたはsnapshotを要求|
-|Status/Error|authority→client|readiness、backlog、authority停止、構造化診断。private内容はroleで除外|
+|Audience|projector/外部monitorに発表内容のみ|readPublic|
+|Presenter|PCでcontent、原稿、次候補、進行、経過を見ながら操作|readPublic/readNotes/control|
+|Remote|phone等で原稿を読みながら前後・branch操作|readPublic/readNotes/control|
 
-commandIdは(clientId,id)の冪等key、重複再送は同じResultを返す。dedupはsession中維持し予算上限到達時はclient leaseを更新して旧lease再送を拒否する。ackのないcommandを自動で別IDにして再実行しない。navigationにはexpectedEpoch/Visitを必須にし、同じ表示を見ていた二台のnext二重進行を防ぐ。連続操作はack後の新expected値で送る。
+Presenter/Remoteは同じ発表者Web appをresponsiveにしてよい。device種類でmodeを固定しない。原稿専用/操作専用等の表示調整は任意だが、別の主要製品/別々の接続を必須にしない。
 
-## 同期するデータ
+Remoteは現在notes、文字サイズ、前へ/次へ、必要branch選択、現在進行、Session経過、原稿scrollから独立した固定操作領域、切断状態/再接続を標準装備。content previewは任意。対応環境では明示操作で画面スリープ抑制を要求し、非対応/拒否/visibility復帰を表示・再要求する。成功を仮定せず、この機能の失敗で操作を止めない。font sizeとscrollは端末設定で、notes本文・共有進行とは別。
 
-public project hash、authority state、順序、T/C mapping、instance開始時刻/phase/rate、snapshot、権限を同期。画像を毎frame送らず、各端末は同じpublic projectとinstance状態をローカル評価する。
+## 権威と接続
 
-秘密変数を含むguardをAudienceへ実行させない。authorityのfull Coreだけが遷移を判定し、Audience replicaは**確定済み公開delta/snapshotを適用し同じCoreのevaluateを使うread-only経路**を使用する。public deltaは変更object/base/instance、公開stateラベル、時刻mapping等の完結した投影であり、秘密guardや生のprivate eventを必要としない。private logとpublic traceは別形式。Public hashをfull private stateから計算しない。
+authorityは単一writer。同一PCのみはlocal Core、LAN時はPC Node server内の同Coreをauthorityにする。自動leader昇格や無停止移譲は初期不要。authority停止は操作を止めsnapshot/logから明示復旧する。
 
-## 時計・遅延・再接続
+通常フローはPCで発表開始→「Remote接続」一つのQR→phoneが原稿+操作の一体画面へ接続。QRは短命・一回用の到達可能URL/token（fragment）を持ち、**Remote role**としてreadNotes/controlをまとめて付与する。個別capability選択を利用者へ要求しない。必要ならPC側で一回の端末承認を行い、用途別の多数QRや昇格画面を作らない。AudienceはPC側から開く別projectionでありRemote tokenを渡さない。
 
-authority Hostはmonotonic clockからTを供給。clientはping往路/復路からoffsetとRTTを推定し、直近低RTT sampleを優先。目標LAN位相差50ms以内（p95、RTT<=40ms・foreground、測定仮説）を置く。OS scheduling/非対称遅延下の厳密同時描画は保証しない。
+内部認可はcapability分離を維持、requestedModeだけで昇格しない。Remoteの切断/認可失効は購読・cacheを破棄、再接続時に再認証。PC PresenterとRemoteは同じcontroller lease groupに属しどちらからも通常操作できる。expectedEpoch/VisitとcommandIdで同時next/再送を整理し、deviceごとのlease奪い合いを通常操作にしない。詳細は [events](events.md)。
 
-表示時計は小誤差をslew、100ms超やepoch変更はsnapshot/anchorへ補正（値は後続実測）。論理event順をslewで変更しない。authority受理時刻でcommandを実行し、client時刻へ遡及しない。表示外挿は最大2秒候補、超過したら凍結し同期切れ表示。切断中の進行操作は無効、再接続後に古いクリックをqueue再生しない。
+## Transportと投影
 
-reconnectはauth→hash/version確認→連続log suffix（同epochかつ保持内）またはrole snapshot→その後のcommit。snapshot送信中のcommitをbufferし、snapshot.seqより後だけ順に適用する。gap/不一致は再snapshot。非公開assetはcapability付きendpointだけから取得する。
+WebSocketが端末間の基本。BroadcastChannelは同origin/storage partitionの同PC公開content/状態確認だけに使い、原稿broadcastや認証の代用にしない。WebRTC/外部relay/共同writerは現在必要ない。PC単独もLANも特定クラウドを使わず成立させる。
 
-## 接続とオフライン
+各端末はprojectの公開content hashと確定状態/instance anchorをローカル評価し、毎frame画像を送らない。authorityだけが秘密guardを含む遷移を判断。Audienceは確定public delta/snapshotから共通Coreのevaluateを使うread-only replica。notes/秘密変数/生private logは送らない。Presenter/Remoteへだけ認可済notesを配信する。
 
-単独HTMLはnetworkなしで実行可。同一PCの公開multiwindowは同一originのlocal server/BC、private notes付きmultiwindowはlocal server認証WSまたは専用MessagePortを後続検証し、BC broadcastにnotesを載せない。file URLのorigin挙動に依存しない。
+## 内部protocol
 
-LANは明示 `serve --lan` でbind、defaultは127.0.0.1。同じserverがUI/project/WSを提供し、スマートフォンのlocalhostがPCを指すと誤解させない。QRは到達可能URLと短命・一回用join tokenをfragmentに持ち、readPublicが既定。notes/control昇格はadminが明示承認し、別capabilityを発行する。
+strict JSON、version/field/type/ref/予算を検証。versionは内部形式の識別であり第三者への長期互換保証ではない。入力台帳rootSeqと配信CommitSeq（wire seq）を分け、Backでも戻さない。
 
-秘密を扱うLAN構成は信頼されたHTTPS/WSSを推奨。ローカル証明書の端末信頼設定、IP到達性、firewall、Wi-Fi client isolation、browser local-network permissionはQRで解決しない。HTTP/wsの限定local公開modeは盗聴耐性を持たず、private notes/controlの標準運用にはしない。証明書なしのphone原稿運用のUXはPhase 3の要検証リスク。
+|message|主要field・規則|
+|---|---|
+|Hello/Welcome|session/hash/lastSeq/認証token/希望表示。serverがroleを決定|
+|Command/Result|commandId/clientId/expectedEpoch/Visit、typed operation、accepted/busy/stale/denied。受理rootSeqとcommit seq|
+|Commit/Snapshot|seq/T/C mapping/epoch、role別delta/snapshot/hash。選択済み復元anchorを配布|
+|ClockPing/Pong/Anchor|4timestamp sample、RTT/offset/uncertainty。stateを変えない|
+|Resync/Ack|lastSeq/hash、suffixまたはsnapshot要求|
+|Status/Error|readiness/backlog/disconnected/structured diagnostic、role別秘匿|
 
-browserのlocal network制約は変更されるため、[Chrome公式ガイド](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access) と対象ブラウザで接続組合せを確認する。HTTPSページから任意wsへ必ず接続可能とはしない。
+重複(clientId,commandId)は同Resultを返し、未ack操作を別IDで勝手に再送しない。navigationはexpectedEpoch/Visit一致を要求。animationだけ進んだCommitSeqの違いで毎回nextをstaleにしない。expectedSeqは観測の参考で、順序/世代の正しさを別途検証する。安定境界での履歴と完全snapshotを混同しない。
 
-端末間通信禁止NWでは手動PC操作/単独HTML、許可されたprivate hotspot、有線等へ切替。外部relayは任意の別運用であり自動接続しない。relay利用時はauth/TLS、private payloadの終端/保存範囲を別途決める。初期は自前Node serverを同プロトコルで配置できる設計までとし、外部サービス実装・deployは含めない。
+reconnectはauth→hash/version→suffix（同epoch/保持範囲）またはrole snapshot→以後の連続commit。snapshot転送中のcommitをbufferしsnapshot.seq以後だけ適用、欠番/hash不一致はresnapshot。切断中は操作無効、古いクリックをqueue replayしない。
+
+## 時刻・運用
+
+TはHost単調時計。clientは低RTT sample優先でoffsetを推定。foreground/RTT<=40ms時に位相差p95<=50msは測定目標で完全同時描画の保証ではない。100ms超補正、最大2秒外挿/超過凍結は初期測定値。補正は表示時計だけ、event順を変えない。epoch変更は選択済snapshot/anchorを適用し、clientでBack policyを再選択しない。
+
+server既定bindはloopback、LANは明示起動。同じPC serverからUI/assets/WSを提供する。phoneのlocalhostをPCとみなさない。QRではIP/firewall/Wi-Fi client isolation/証明書/browser許可を解決できない。
+
+安全でないHTTP/wsへ暗黙fallbackしない。Phase 3でHTTPS/WSS、ローカル証明書のphone信頼、共有networkでの認証、browserのlocal-network制約、sleep抑制を実機で検証し実用手順を選ぶ。未構成/不達時は理由とPC単独継続/許可されたlocal networkへの切替を示す。運用方式の未検証はPhase 1のblockerではないが、Phase 3の実用性受け入れを省略する根拠にはしない。
 
 ## 受け入れ条件
 
-PC+phoneでrole/mode切替、notes+control併用、重複/欠番/順序異常、stale command、再接続snapshot race、hash mismatch、clock correction、authority停止を検証。LAN50ms目標と100ms/2秒閾値は実機測定で見直す。BCは同origin公開用途のみ。原稿漏えい・外部relayなしでの単独発表・client isolation fallbackを確認する。
+一つのRemote接続フローで原稿と操作が揃い、個別権限設定なし。文字サイズ/scroll独立ボタン/branch/経過/sleep拒否/切断復旧をPC+phoneで検証。PCとRemote併用の二重操作、重複/古epoch/旧complete、snapshot race、Audience notes漏えい0、TLS不達・LAN隔離・authority停止を検査する。

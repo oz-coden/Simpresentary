@@ -1,0 +1,1376 @@
+{
+  "fixtureVersion": 1,
+  "status": "normative-design-examples-not-runtime-tests",
+  "cases": [
+    {
+      "id": "R01-session-default",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "dueInUs": 100
+      }
+    },
+    {
+      "id": "R02-state-default",
+      "scope": "State",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "positionUs": 400,
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R03-object-default",
+      "scope": "Object",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "positionUs": 400,
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R04-manual-default",
+      "scope": "Manual",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "positionUs": 400,
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R05-explicit-restore",
+      "scope": "Session",
+      "policy": "restore",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "positionUs": 400,
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R06-override-state-continue",
+      "scope": "State",
+      "policy": "continue",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "positionUs": 900,
+        "dueInUs": 100
+      }
+    },
+    {
+      "id": "R07-saved-only-continue",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": null,
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved-fallback",
+        "positionUs": 400,
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R08-different-instance-same-definition",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "other",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved-fallback",
+        "uid": "a",
+        "positionUs": 400
+      }
+    },
+    {
+      "id": "R09-invalid-binding",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "different",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "error": "snapshot.identity"
+      }
+    },
+    {
+      "id": "R10-target-absent",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": false,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "drop"
+      }
+    },
+    {
+      "id": "R11-owner-absent",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": false,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "drop"
+      }
+    },
+    {
+      "id": "R12-paused-continue",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": true,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "paused": true,
+        "positionUs": 900,
+        "dueInUs": null
+      }
+    },
+    {
+      "id": "R13-completed-continue",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 1000,
+        "lifeTravelUs": 1000,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "completed",
+        "completed": true,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "status": "completed",
+        "completed": true,
+        "dueInUs": null,
+        "emitComplete": false
+      }
+    },
+    {
+      "id": "R14-completed-restore",
+      "scope": "Session",
+      "policy": "restore",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 1000,
+        "lifeTravelUs": 1000,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "completed",
+        "completed": true,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "status": "completed",
+        "dueInUs": null,
+        "emitComplete": false
+      }
+    },
+    {
+      "id": "R15-restore-active-from-completed",
+      "scope": "Session",
+      "policy": "restore",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 1000,
+        "lifeTravelUs": 1000,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "completed",
+        "completed": true,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "status": "active",
+        "dueInUs": 600,
+        "emitComplete": false
+      }
+    },
+    {
+      "id": "R16-restart-completed",
+      "scope": "Session",
+      "policy": "restart",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 1000,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "completed",
+        "completed": true,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "restart",
+        "status": "active",
+        "positionUs": 100,
+        "lifeTravelUs": 0,
+        "completed": false,
+        "dueInUs": 1000
+      }
+    },
+    {
+      "id": "R17-restart-preserves-pause",
+      "scope": "Session",
+      "policy": "restart",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": true,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "restart",
+        "positionUs": 100,
+        "paused": true,
+        "dueInUs": null
+      }
+    },
+    {
+      "id": "R18-continue-speed-direction",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 750,
+        "lifeTravelUs": 900,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          -2,
+          1
+        ],
+        "direction": "reverse",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "rate": [
+          -2,
+          1
+        ],
+        "direction": "reverse",
+        "dueInUs": 50
+      }
+    },
+    {
+      "id": "R19-restore-speed-direction",
+      "scope": "Session",
+      "policy": "restore",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          -2,
+          1
+        ],
+        "direction": "reverse",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved",
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R20-restart-definition-controls",
+      "scope": "Session",
+      "policy": "restart",
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          -2,
+          1
+        ],
+        "direction": "reverse",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "restart",
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "dueInUs": 1000
+      }
+    },
+    {
+      "id": "R21-continue-infinite",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 400,
+        "spanUs": null,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "dueInUs": null
+      }
+    },
+    {
+      "id": "R22-stopped-current-fallback",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "stopped",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "saved-fallback",
+        "positionUs": 400,
+        "dueInUs": 600
+      }
+    },
+    {
+      "id": "R23-current-only-drop",
+      "scope": "Session",
+      "policy": null,
+      "saved": false,
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "drop"
+      }
+    },
+    {
+      "id": "R24-logical-ordinal-saved",
+      "scope": "Session",
+      "policy": null,
+      "saved": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 400,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "current": {
+        "uid": "a",
+        "definitionHash": "d",
+        "targetUid": "o",
+        "ownerUid": "session",
+        "positionUs": 900,
+        "lifeTravelUs": 400,
+        "spanUs": 1000,
+        "phaseUs": 0,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal",
+        "paused": false,
+        "status": "active",
+        "completed": false,
+        "startOrdinal": 7
+      },
+      "targetExists": true,
+      "ownerExists": true,
+      "definitionInitial": {
+        "phaseUs": 100,
+        "rate": [
+          1,
+          1
+        ],
+        "direction": "normal"
+      },
+      "expected": {
+        "source": "current",
+        "startOrdinal": 7,
+        "emitComplete": false,
+        "generationChanged": true
+      }
+    }
+  ]
+}

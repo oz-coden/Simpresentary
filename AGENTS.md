@@ -1,31 +1,32 @@
 # Contributor instructions
 
-Simpresentary は状態遷移を中心としたプレゼンテーション基盤です。現在は Phase 0 の設計レビュー段階です。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。現タスクは文書・契約fixtureの整備までであり、Phase 1実装を開始しない。
 
-## 作業の前提
+## 正本と範囲
 
-- README、docs/architecture.md、対象領域の仕様、docs/decisions/README.md を読む。
-- 「基本要件」「推奨仕様」「要レビュー」「後続検証」を区別する。設計文書の存在だけを実装開始の承認と解釈しない。
-- 文書・コメント・変更記録は、このリポジトリだけで理解できる内容にする。原則として日本語、識別子は英語とする。
-- 実装開始、公開ライセンス採用、リリース、デプロイは、それぞれの明示的な承認範囲に従う。
-- 直接 main に反映する場合も、リモート HEAD を確認し、他の変更を上書きしない。
+- README、docs/architecture.md、docs/decisions/README.md、担当仕様、docs/validation/phase-1-handoff.mdを読む。
+- Acceptedの契約、実装裁量、将来の未決事項、実測待ちを区別する。実装済みと誤記しない。
+- 日本語文書・識別子英語を基本に、このrepoだけで理解可能にする。過去の実験結果を現在の仕様に合わせて書き換えない。
+- 公開SDK、外部consumer互換、HTML/PDF/ZIP、npm/OSS公開、プロジェクトライセンスの決定は現在の要求外。実装開始条件にしない。LICENSEは作成しない。
+- main反映は最新HEADを再確認し、forceなし・expected SHA付き。既存変更を失わない。
 
-## 境界
+## 必須境界
 
-- Core は DOM、Node.js API、ネットワーク、実時間取得、暗黙の乱数取得に依存しない。Host 能力は構造的な port とする。
-- 発表進行と時間評価を分ける。状態遷移のたびに全オブジェクトを再生成しない。
-- project の安定 ID、実行中の visitId、animationInstanceId を混同しない。
-- evaluate/draw は観測であり、イベント配信・乱数消費・論理状態変更を行わない。
-- project、snapshot、event log、公開投影は別の契約。原稿の秘匿を UI の非表示だけで実現しない。
-- GUI と CLI は同じ検証器、編集コマンド、Core を使用する。
-- 宣言的データを eval しない。任意 JS と決定的な拡張を同一の信頼区分にしない。
+- CoreはDOM/Node/network/実時計/暗黙乱数に依存しない。進行と時間評価を分け、evaluateは観測のみ。
+- Backは論理状態→animation時間方針→視覚演出の順。アニメーション逆再生で論理状態を戻さない。
+- Sessionはcontinue、State/Object/Manualはrestoreが既定、definitionで上書き可。復元後の生存/ownershipを最優先。同definitionと同instance UIDを混同しない。
+- 合成はbase→Replace→Add→Multiply→constraint、内部fold順固定。RetargetのReplace captureはAdd/Multiply前。
+- 通常scope終了、Back、exact checkpoint/reconnectを区別。復元後はanimation完了予約を選択済時間から再構築し旧epoch/generationを無効化する。
+- 視覚演出はInstant既定、Reverse/Customの契約はPhase 1、実装はPhase 2以降。論理commitを待たせない。
+- Gateは有限T期限、Back/pause/緊急停止は対象外。演出終了まで発表者操作を蓄積する待機queueは設けない。Core内部event queueは必要。
+- 標準UIはAudience/Presenter/Remote。Remoteは原稿+操作を一体化。QRの通常接続でcapabilityの個別設定を要求しない。
+- 原稿をAudienceへ送らない。mode変更だけで昇格しない。安全でない通信へ暗黙fallbackしない。TLS等の運用検証はPhase 3。
+- GUI/CLI/発表は同じproject/検証/command/Coreを使う。任意JSをproject runtimeで実行しない。外部TSで通常JSONを生成する方式は可。
 
-## 再利用と検証
+## 再利用・検証
 
-- 調査済み SHA とソース・テストの根拠を維持する。既存プロジェクトは別途指示がなければ読み取り専用。
-- 再利用を目的にしない。移植時は出典 SHA・パス・変更点・表示条件・対応テストを記録する。
-- 両調査元の所有者作成コードには利用・移植の許可がある。第三者コード、フォント、素材にはそれぞれの条件が適用される。
-- 決定的な振る舞いは境界時刻、同時刻イベント、履歴復元、再接続、描画頻度非依存を検証する。
-- 実施、未実施、失敗、環境制約を分ける。設計実験は製品実装と区別する。
-- 文書検査: `python3 tools/check_docs.py`。
-- ソース実験: `node --experimental-transform-types experiments/phase-0/source-probes.mjs <調査ソースの親ディレクトリ>`。固定 SHA のソースを別途取得する。
+- Simpludify/Scenistry所有者コードは自由に利用・改変・移植・依存・共通化できる。再利用は目的にせず保守性と境界で判断。第三者条件は遵守する。
+- 調査元repoは別指示がなければ読み取り専用。実移植の出典SHA/変更点/対応testを記録する。
+- `python3 tools/check_docs.py` と `python3 experiments/design-review/check_contracts.py` を実行する。後者は設計算術/選択fixtureの検査であり製品runtimeのtestではない。
+- 初回source実験は `node --experimental-transform-types experiments/phase-0/source-probes.mjs <source parent>`。元結果は変更しない。
+- 境界fixture、snapshot、同時刻順、Back、render頻度非依存、秘匿、再接続を検証。実施/未実施/限界を明記する。

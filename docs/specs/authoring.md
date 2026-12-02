@@ -1,8 +1,10 @@
 # CLI と AI 向け制作
 
-## 制作サイクル（推奨）
+Status: Accepted — CLIの具体的名称は内部実装案。
 
-初期化→schema/参照検証→構造inspect→ID Patch dry-run→適用→capture画像→視覚検査→修正→bundle/発表。CLIとGUIは同じproject validator/command/Core/rendererを使う。AI専用の隠れたruntimeやサービス接続を作らない。
+## 制作サイクル
+
+初期化→schema/参照検証→構造inspect→ID Patch dry-run→適用→capture画像→視覚検査→修正→local発表。CLIとGUIは同じproject validator/command/Core/rendererを使う。AI専用の隠れたruntimeやサービス接続を作らない。
 
 以下は**提案CLI**。現時点で実行できない。引数単位は明示し、`--time-ms`等のbare timeは設けず `--offset-ms` を使う。
 
@@ -19,9 +21,6 @@ simpresentary render my-presentation --plan plans/review.json --output review/
 simpresentary review my-presentation --plan plans/review.json --json
 simpresentary serve my-presentation
 simpresentary serve my-presentation --lan --tls-cert cert.pem --tls-key key.pem
-simpresentary bundle my-presentation --profile author --output talk.simpresentary
-simpresentary export my-presentation --format html --profile audience --output talk.html
-simpresentary export my-presentation --format pdf --plan plans/handout.json --output talk.pdf
 ```
 
 `--state routing` のみはentryから一意のpathがある場合のsugar候補。一意性を証明できない場合は `capture.ambiguous` で候補を返し、任意に経路を選ばない。時間0でもentry/PRNG/来歴が異なるためstateだけで初期化しない。
@@ -46,8 +45,10 @@ PatchはbaseContentHashと安定ID、transaction、dry-run、出力先競合拒�
 
 ## ガイド・Skillの後続構成
 
-Phase 4で `docs/authoring/` に最小例、schema参照、ID編集、capture選定、診断修正、公開asset/原稿チェックを整備する。`skills/presentation-authoring/` はCLIを呼ぶ薄い制作手順とし、モデル名/API key/外部AIサービスをruntime依存にしない。Node SDK helperも同じ通常projectへcompileする。
+Phase 4で `docs/authoring/` に最小例、schema参照、ID編集、capture選定、診断修正、Audience秘匿/原稿付きRemoteの確認を整備する。`skills/presentation-authoring/` はCLIを呼ぶ薄い制作手順とし、モデル名/API key/外部AIサービスをruntime依存にしない。外部TypeScript制作helperも同じ通常projectへcompileする。
 
 ## 受け入れ条件
 
-headlessでminimal→validate→patch→render→review→bundle→再読込が完走する。経路曖昧・無限探索・訪問不一致・時間単位違反を拒否し、dry-run/失敗時に入力不変。GUI同操作とcompiled hash一致。AIが構造化diagnosticから修正でき、見えないstateやloopを検査済みと誤報告しない。
+headlessでminimal→validate→patch→render→review→local発表/再読込が完走する。経路曖昧・無限探索・訪問不一致・時間単位違反を拒否し、dry-run/失敗時に入力不変。GUI同操作とcompiled hash一致。AIが構造化diagnosticから修正でき、見えないstateやloopを検査済みと誤報告しない。
+
+静止画・contact sheet・検査JSONは制作/検証の成果物であり、HTML/PDF/ZIP等の公開配布機能とは別。後者は現在の要求外。Back後のcaptureはcurrentを再現するpath/logとSession位置、選択済animation anchorを使う。視覚effect中の確認はviewEffectId/Session offsetを明示、既定PNGは論理復元先のeffectなし表示を検査する。

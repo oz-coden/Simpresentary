@@ -1,6 +1,8 @@
 # イベントと処理順
 
-## 入力と順序（推奨）
+Status: Accepted — ADR-001/003。
+
+## 入力と順序
 
 Hostのキー/クリック/WS要求を `next`, `back`, `jump`, `activate`, `set-variable`, `hold-progression`, `pause-content` 等へ正規化する。任意payloadの評価やDOM eventそのものはCoreへ渡さない。authorityのみが検証後にsessionTimeUsと単調rootSeqを付ける。clientTimeは参考値であり順序の根拠にしない。過去へ遡る受理は行わない。
 
@@ -27,8 +29,12 @@ state遷移はexit actions→state scope cleanup→transition actions→新state
 
 初期予算候補: 1 macrostep内の派生event/actions各10,000、pending timer 10,000、payload 64KiB、root queue 256。超過は `runtime.budget` 診断、最後の正常状態を維持し操作可能な停止へ。値は [security](security.md) の正本に従う。実時間のタイムアウト判定を論理結果に混ぜない。
 
-予約eventにはowner/epoch/visit/instanceを付け、削除・state離脱・instance停止で取消する。content履歴復元時はqueue全体をsnapshotから置換しepochを更新、古いnetwork command/async結果を拒否する。無期限アニメーションの表示ループはeventを毎周必ず発生させず、無限同時刻event連鎖とは区別する。
+予約eventにはowner/epoch/visit/instanceを付け、削除・state離脱・instance停止で取消する。Backはsnapshotの一般予約を所有者検証して戻し、animation完了予約は選択済時間から再構築する。epoch/deliveryGenerationを更新し古いnetwork command/async結果を拒否する。[履歴復元](history-restoration.md)に従う。無期限アニメーションの表示ループはeventを毎周必ず発生させず、無限同時刻event連鎖とは区別する。
 
 ## 受け入れ条件
 
 同時刻timerとnextではtimer側が先。複数nextはseq順。handler中のraise/0-delayはFIFO。削除済ownerへの完了eventは適用しない。再入/async callbackを拒否。循環raiseは予算でtransactionをrollback。大きなadvanceと細分advanceの必須境界処理結果が一致する。
+
+## 演出待ちとの区別
+
+内部FIFOは受理済みrootと派生処理を安定境界まで整列する機構。Gateや視覚effect終了まで利用者操作を保存するqueueは設けない。短い同期macrostepへの配送bufferは演出待ちqueueではない。Backはtまで既存境界を処理した後に選択するので、tと同時刻の旧completeは先に発火し得る。復元macrostep自身はcompleteを新規発行しない。Reverse/Custom完了は論理イベントではない。

@@ -1,38 +1,40 @@
-# 設計判断とレビュー台帳
+# 設計判断台帳
 
-すべてのADRは **Proposed / 要レビュー**。基本理念から必然となる境界と、製品の操作感を選ぶ推奨を分ける。mainへの文書反映は実装開始・ライセンス採用の承認ではない。採否変更時は理由・置換先・影響仕様を記録する。
+2026-12-03レビュー反映後。ADR-001〜008は全て **Accepted**。ADR-008で「採否を決めず現在要求から除外する」ことを採択し、HTML/PDF/ZIP/npm/OSS/自体licenseの個々の採否は **Deferred**。Acceptedは実装済み・実装開始の承認を意味しない。
 
-|ADR|論点|推奨|
+|ADR|確定した判断|
+|---|---|
+|[001](001-runtime-and-clocks.md)|純粋Core、整数μs、Session/Content、直接評価/固定tick、順序|
+|[002](002-navigation-and-history.md)|実履歴snapshot、論理/時間/表示分離、Instant/条件付きReverse/Custom|
+|[003](003-transition-input.md)|即commit、Retarget、有限Gate、操作待機queueなし|
+|[004](004-animation-composition.md)|Replace/Add/Multiply、固定順、scope別continue/restore/restart|
+|[005](005-rendering.md)|Canvas、意味DOM、camera/world/screen、過剰抽象化なし|
+|[006](006-project-and-extensions.md)|単一/分割JSON、ID/Patch、任意runtime JSなし、外部TS制作可|
+|[007](007-session-authority.md)|単一authority/WS、Audience/Presenter/原稿付きRemote、一つのQR|
+|[008](008-export-reuse-license.md)|自由な合理的再利用、公開/配布/自体licenseを現在要求外へ|
+
+## 初回15論点の現状
+
+|論点|ADR|現行契約|
 |---|---|---|
-|[001](001-runtime-and-clocks.md)|Core、決定性、直接評価/固定step|純粋Core、整数μs、Content mapping、必要時だけ固定tick|
-|[002](002-navigation-and-history.md)|状態機械、back、経路依存、簡易制作|flat graph、snapshot back、経路依存許容、sequence sugar|
-|[003](003-transition-input.md)|遷移中の追加操作|論理即commit、視覚retarget、明示gateはbusy拒否|
-|[004](004-animation-composition.md)|競合、基準値、停止、位相|channel優先順位、base/captured値分離、独立pause、位相復元|
-|[005](005-rendering.md)|描画方式と交換可能性|Canvas + 意味DOM、共通profile、pixel保証分離|
-|[006](006-project-and-extensions.md)|形式、programmability、安全性|inline/分割の同意味モデル、ZIP、初期任意codeなし|
-|[007](007-session-authority.md)|authority、同期精度、通信・秘匿|単一writer、WS/BC用途限定、role投影|
-|[008](008-export-reuse-license.md)|静的配布、PDF、再利用、license|独立HTML、capture PDF、小単位移植、MIT推奨|
+|Backの意味|002|離脱直前snapshot、明示逆edgeとは別|
+|経路依存|002|許容、captureにpath/visit/Session位置|
+|遷移中操作|003|即処理・視覚Retarget、Gateは拒否|
+|競合|004|Replace勝者、Add/Multiply昇順left fold|
+|base変更|004|active keys不変、Retargetは合成段階を区別|
+|進行/animation停止|001/004|hold/content pause/instance pause独立|
+|復元phase|002/004|Session continue、他restore、definition上書き|
+|固定stepと直接評価|001|必要箇所のみtick、論理時間破棄なし|
+|任意code|006|runtime不採用、生成用外部TSは可|
+|同期精度|007|logical順序確定、表示精度はPhase 3実測|
+|簡単な制作|002|sequence/page helper、共通Core|
+|静的配布|008|Deferred、現在の条件に含めない|
+|PDF|008|Deferred、形式やpage対応も確定しない|
+|renderer交換|005|内部境界のみ、外部互換framework不要|
+|再利用|008|方式自由、技術合理性と第三者条件|
 
-## 必須15論点の対応
+## 残る事項
 
-|依頼の論点|ADR|レビューで確定する内容|
-|---|---|---|
-|1 backは逆遷移か履歴復元か|002|既定snapshotと保存時点、履歴上限|
-|2 到達経路で視覚差を許すか|002|許容、captureに経路必須|
-|3 遷移中の操作|003|retarget既定、gate拒否、queue非採用|
-|4 複数animation競合|004|priority/startOrdinal、additive後送り|
-|5 animation中のbase変更|004|active値不変、明示retarget|
-|6 進行停止とanimation停止|001/004|holdとcontent pauseとinstance pause|
-|7 復元時の位相|002/004|保存位相を現在Sessionへreanchor|
-|8 固定stepと直接評価|001|確定tick/直接sample、時間破棄なし|
-|9 任意codeの範囲|006|初期禁止、宣言的component中心|
-|10 同期の厳密性|007|論理順一致、描画phaseの目標と非保証|
-|11 簡単な制作|002|sequence/page helper→通常state|
-|12 静的/サーバー境界|008|HTML単独とphone同期を分ける|
-|13 PDFとの対応|008|stateではなくcapture listをpage化|
-|14 品質とrenderer交換|005|基本profile、固定環境golden|
-|15 移植/新規の境界|008|ECS/動画全体依存を避け小単位採用|
+Phase 1を妨げる重大な仕様未決はない。TLS等の運用はPhase 3、性能閾値は実測で調整。実ライブラリ版・内部API/JSON schema詳細はAccepted契約とfixtureに従ってPhase 1で具体化する。公開/配布/licenseはDeferredのまま。変更する場合は根拠・影響仕様・fixtureを一緒に更新する。
 
-## 実装前の重大レビュー事項
-
-back操作の体験、経路依存の許容、有限loop+phase/速度変更/競合の意味、secret branchの静的export、phone private接続のTLS運用、公開licenseを確認する。性能予算・同期閾値・ブラウザ範囲はPhase 1/2/3の実測で更新する。階層/並行state、additive、任意code sandbox、WebRTC、共同編集は初期非採用の再評価項目であり、未実装を隠した要件ではない。
+[レビュー記録](../validation/design-review.md)、[Phase 1引継ぎ](../validation/phase-1-handoff.md)。

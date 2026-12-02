@@ -1,6 +1,8 @@
 # 時間モデル
 
-## 時計の役割（推奨）
+Status: Accepted — ADR-001。
+
+## 時計の役割
 
 すべての論理時刻は整数microseconds（`*Us`）。CLI/UIではmsを使用し正確な小数変換で最大3桁まで受け付ける。JSON内部に単位のないtimeは設けない。safe integer範囲を超える値や計算を拒否する。
 
@@ -21,7 +23,7 @@
 
 `hold-progression` は自動遷移を止めるがCとanimationは進める。manual nextは許容。保留する自動遷移は最初の成立一件をvisitに紐付け、解除時にguardを再評価する。後続の自動遷移を遡って連発しない。content pauseはC依存の全animation/simulation/timerを止め、Session Tと接続処理・発表者の経過時間は進める。animation個別pauseも別に持つ。
 
-履歴backは保存したcontent snapshotのCと全anchor/queueを戻し、現在Tにmappingを張り直す。Session T・seq・権限は戻さない。これは古いsession時刻へadvanceする操作ではない。詳細は [state-machine](state-machine.md)。
+Backは保存C/論理状態を戻して現在Tにmappingを張り直す。animation anchorはpolicy選択後にreanchorし、完了queueも再構築する。Session既定continueはKの位置を保存Cへ結び直すため、C巻戻しによって位相が戻ることはない。Session T・seq・権限は戻さない。これは古いsession時刻へadvanceする操作ではない。詳細は [state-machine](state-machine.md)。
 
 ## 必須境界と描画
 
@@ -35,8 +37,10 @@ simulation hはprojectに整数μsで固定（候補10,000μs）。tick kの境�
 
 端数時刻は確定済tick状態と直接animationを合成して描画。simulation補間は表示専用で論理guardに使わない。同propertyへのsimulationとtrackの二重writerはcompileエラーとする。
 
-live処理の仕事量上限に達しても論理tickを捨てない。backlogを保持し、一旦表示を最後の確定値に止めてcatch-upし、必要ならsessionを明示pauseする。offline replay/exportは全tickを処理する。任意seekはcheckpointから再実行する。SimpludifyのdroppedSeconds方針をここへ適用しない。
+live処理の仕事量上限に達しても論理tickを捨てない。backlogを保持し、一旦表示を最後の確定値に止めてcatch-upし、必要ならsessionを明示pauseする。offline replay/静止画検証は全tickを処理する。任意seekはcheckpointから再実行する。SimpludifyのdroppedSeconds方針をここへ適用しない。
 
 ## 受け入れ条件
 
-説明待ちでC/loopが進みstateが不変。hold中の自動遷移は解除時一件だけ再評価。content pause/resumeで位相連続。back後もT/seq単調、C/位相/乱数/queue復元。大きな時刻jumpで完了eventを一回だけ処理し、低FPSやbacklogでtickを捨てない。
+説明待ちでC/loopが進みstateが不変。hold中の自動遷移は解除時一件だけ再評価。content pause/resumeで位相連続。back後もT/seq単調、C/乱数/一般queueを復元し、位相と完了予約はscope別policyの結果になる。大きな時刻jumpで完了eventを一回だけ処理し、低FPSやbacklogでtickを捨てない。
+
+Visual Reverse/CustomはSession T上の表示overlayで、Content/simulationを逆再生しない。exact snapshot復元とBackの時間選択を混同しない。[復元正本](history-restoration.md)。

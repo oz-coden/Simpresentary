@@ -1,0 +1,209 @@
+{
+  "fixtureVersion": 1,
+  "status": "normative-design-examples-not-runtime-tests",
+  "cases": [
+    {
+      "id": "V01-instant",
+      "input": {
+        "mode": "Instant",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant",
+        "logicalCommit": "immediate",
+        "emitLogicalComplete": false
+      }
+    },
+    {
+      "id": "V02-compatible-reverse",
+      "input": {
+        "mode": "Reverse",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Reverse",
+        "logicalCommit": "immediate"
+      }
+    },
+    {
+      "id": "V03-no-trace",
+      "input": {
+        "mode": "Reverse",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": false,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant",
+        "diagnostic": "restore.visual-fallback"
+      }
+    },
+    {
+      "id": "V04-infinite",
+      "input": {
+        "mode": "Reverse",
+        "finite": false,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant"
+      }
+    },
+    {
+      "id": "V05-side-effects",
+      "input": {
+        "mode": "Reverse",
+        "finite": true,
+        "pure": false,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant"
+      }
+    },
+    {
+      "id": "V06-endpoints-continue-mismatch",
+      "input": {
+        "mode": "Reverse",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": false,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant"
+      }
+    },
+    {
+      "id": "V07-custom",
+      "input": {
+        "mode": "Custom",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Custom",
+        "emitLogicalComplete": false
+      }
+    },
+    {
+      "id": "V08-invalid-custom",
+      "input": {
+        "mode": "Custom",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": false,
+        "interrupted": false
+      },
+      "expected": {
+        "error": "visual.template"
+      }
+    },
+    {
+      "id": "V09-interrupt",
+      "input": {
+        "mode": "Reverse",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": true
+      },
+      "expected": {
+        "oldCancelled": true,
+        "operationQueued": false,
+        "emitLogicalComplete": false
+      }
+    },
+    {
+      "id": "V10-target-mismatch",
+      "input": {
+        "mode": "Reverse",
+        "finite": true,
+        "pure": true,
+        "sameTargets": false,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant"
+      }
+    },
+    {
+      "id": "V11-logical-complete-during-effect",
+      "input": {
+        "mode": "Custom",
+        "finite": true,
+        "pure": true,
+        "sameTargets": true,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "interrupted": false
+      },
+      "expected": {
+        "emitLogicalComplete": false,
+        "logicalAnimationCompletion": "normal-scheduler"
+      }
+    },
+    {
+      "id": "V12-custom-target-unavailable",
+      "input": {
+        "mode": "Custom",
+        "finite": true,
+        "pure": true,
+        "sameTargets": false,
+        "endpointsMatch": true,
+        "tracePresent": true,
+        "templateValid": true,
+        "runtimeReady": false,
+        "interrupted": false
+      },
+      "expected": {
+        "effective": "Instant",
+        "diagnostic": "restore.visual-fallback",
+        "logicalCommit": "immediate"
+      }
+    }
+  ]
+}

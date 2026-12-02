@@ -1,13 +1,14 @@
 # プロジェクト形式
 
-## 選択と正規形（推奨）
+Status: Accepted — ADR-006。単一/分割の共通意味モデル。
+
+## 選択と正規形
 
 |候補|利点|制約|位置付け|
 |---|---|---|---|
 |単一JSON + 外部asset|入門・AI生成・交換が簡単|大規模diff/conflict|正規形式のinline表現として許容|
 |manifest + ID単位分割JSON + assets|Git差分、部分編集、原稿分離|ref/原子保存の検査が必要|制作の推奨形|
-|base64内包JSON|一ファイル配布|巨大diff/重複/メモリ増加|限定import、通常保存では使わない|
-|ZIP bundle|配布・持運び|展開予算/パス/リンク検査|portable配布形式|
+|base64内包JSON|小さな素材の記述|巨大diff/重複/メモリ増加|限定import、通常保存では使わない|
 
 正規の**意味モデルは一つ**。manifestの各collectionはinline配列または明示file ref listのどちらかで、loaderがID-keyed正規形へ解決する。directory scan/globの順序を実行意味に使わない。同じcollectionのinline/ref混在は禁止。ファイルは一entityまたは明示entity list、page単位分割は不要。
 
@@ -25,7 +26,7 @@ presentation/
 
 この配置は推奨であり全directoryを必須にしない。最小projectは一つのproject.jsonと外部assetだけでよい。object/state/animation/notes/component/themeはそれぞれ安定ID。ID文法候補 `[A-Za-z0-9][A-Za-z0-9_-]{0,79}`、project全体で同種ID一意、型の異なるrefは明示fieldで区別する。ファイル移動はIDを変えない。
 
-情報分類は表示visibilityと別の`access: public | presenter`で宣言する。notesは常にpresenter、変数/asset/object/metadataの秘密部分も明示分類する。public objectからpresenter assetへの参照は公開compile時に拒否し、非表示objectだから安全とは扱わない。public制御に秘密guardが必要なら静的公開routeへcompileするかauthority依存を診断する。アクセス分類は通常projectの検証対象であり、実際の認証はsession側が担当する。
+情報分類は表示visibilityと別の`access: public | presenter`で宣言する。notesは常にpresenter、変数/asset/object/metadataの秘密部分も明示分類する。public objectからpresenter assetへの参照はAudience投影時に拒否し、非表示objectだから安全とは扱わない。秘密guardはauthorityだけが判断し、Audienceには確定public差分を渡す。アクセス分類は通常projectの検証対象であり、実際の認証はsession側が担当する。
 
 ## Manifest 契約
 
@@ -37,20 +38,20 @@ refはproject rootからのPOSIX相対pathのみ。file/http/data URL、..、絶
 
 parse予算・duplicate JSON key/Unicode→schema→ID/ref→親子循環/ownership→state/event/animation契約→asset hash/size/MIME/font→compile→診断の順に検証する。TypeBoxを型源、Ajvを構造検証、意味検証は独立。generated JSON SchemaをコミットしCIで再生成差分を確認する。
 
-canonicalizationはdefaults/ref解決後、定義mapはID順、actions/keys/children/transition配列は意味順を保持。[determinism](determinism.md)のJCS/SHA-256規約を使う。directoryとinlineとbundleを往復してcompiled hashが一致する。
+canonicalizationはdefaults/ref解決後、定義mapはID順、actions/keys/children/transition配列は意味順を保持。[determinism](determinism.md)のJCS/SHA-256規約を使う。directoryとinlineを往復してcompiled hashが一致する。
 
-assetは外部bytes、descriptorはid/path/hash/bytes/mime/dimensions/license/provenance。network依存はimport時に明示取得・固定し、実行時に暗黙fetchしない。lockはfont、compiler、preset、依存package/extension buildの解決版とhashを記録する。作者の自由文metadataを公開出力に無条件でコピーしない。
+assetは外部bytes、descriptorはid/path/hash/bytes/mime/dimensions/license/provenance。network依存はimport時に明示取得・固定し、実行時に暗黙fetchしない。lockはfont、compiler、preset、実際に使用する依存packageの解決版とhashを記録する。作者の自由文metadataをAudience投影に無条件でコピーしない。
 
 PatchはpatchVersion/baseContentHash/operationsを持ち、object/state/animation/notes IDでset/add/remove/reorder等を指定する。配列indexの位置依存APIを基本にしない。dry-runは候補全体を検証し、成功時だけtransaction commit。参照切れ削除は明示cascadeまたは拒否。baseHash不一致は競合として拒否する。
 
 directory保存は新revision stagingへ書いて検証後manifest参照を最後に原子置換し、以前のmanifestが参照するbytesを先に消さない。ブラウザの複数file保存にはOS全体の原子性がないためrevision directory + pointer方式と復旧手順を採る。失敗時は旧revisionを保持する。
 
-## 配布とmigration
-
-`.simpresentary` ZIPはbundleVersion=1、root project.jsonとmanifestで列挙したbytes、必要noticeを含む。ZIP timestamps/順序/圧縮設定を固定し再現可能にする。作者bundleはnotesを含み得るため配布対象を明示。Audience用は別projectionで生成する。
+## 明示migration
 
 migrationは明示コマンドで旧→新へ純粋変換、入力backupと変更report、不可逆箇所diagnosticを残す。読込時に無言上書きしない。将来版を推測して読むことはしない。
 
 ## 受け入れ条件
 
-単一/分割/ZIPでhash一致。ID維持、patch部分更新、dry-run/失敗不変、競合拒否、migration fixture、asset変更検知、link/path/ZIP攻撃拒否、保存中断復旧、public出力からnotesと未使用秘密素材が消えることを検証する。
+単一/分割でhash一致。ID維持、patch部分更新、dry-run/失敗不変、競合拒否、migration fixture、asset変更検知、link/path攻撃拒否、保存中断復旧、Audienceへnotesと秘密素材を渡さないことを検証する。
+
+Animation定義にはcomposition/historyTimePolicyを持ち [animation](animation.md)の型対応表・既定値をcompile時検証する。BackのrestoreVisualはInstant既定、Reverse/Customのtemplate参照と有限性を検証する。ZIP/HTML/PDFや拡張ABIは現在の契約に含めない。外部TypeScript等から通常JSONを生成して同じvalidatorを通す制作は許容する。

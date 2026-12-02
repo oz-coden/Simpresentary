@@ -1,50 +1,48 @@
 # セキュリティと拡張境界
 
-## 信頼モデル（推奨）
+Status: Accepted — 個人利用でも入力・権限境界を検証する。将来の公開配布・汎用sandboxの実装は要求しない。
 
-projectは攻撃者が作成できるデータとみなす。初期profileは宣言的JSON/assetのみ、JS/TS/expression string/eval/HTML/script URLを実行しない。guardは小さなtyped AST、componentsは有限の宣言的展開。任意コードを許容しないことと、AIが自由にprojectを生成できることは両立する。
+## 信頼モデル
 
-将来の拡張は①事前compileされた宣言的component、②決定的ABIと明示stateを持つ隔離module、③信頼済Host pluginを区別する。Workerだけではnetwork遮断/決定性の保証にならない。iframeもopaque origin/CSP/capability brokerが必要。Node vmを敵対コードsandboxとみなさない。WASMでもimport/メモリ/fuel/状態保存を定義する必要がある。②③は初期リリース外、具体sandboxと権限の承認なしに有効化しない。
+AI生成や外部素材を含むprojectを無条件に信頼しない。初期runtimeは宣言的JSON/typed guard AST/有限component展開のみ。任意JS/TS/eval/HTML/script URLを実行しない。外部TypeScriptで通常JSONを生成してvalidatorへ渡す制作は可能。
 
-## 境界別対策
+将来拡張は設計上排除しないが、今は拡張ABI、Worker/iframe/WASMの汎用sandbox、権限brokerを実装しない。後から追加する時に決定性/状態保存/隔離/権限を別途設計する。
 
-|脅威|対策|検証|
+|境界|初期対策|受け入れfixture|
 |---|---|---|
-|JSON/refs|bytes/depth/件数、duplicate key拒否、strict schema、型付きref、循環検出|巨大nest/不明field/prototype名/参照cycle|
-|SVG/HTML|静的SVG allowlist parser、DOCTYPE/entity/script/foreignObject/event/external URL拒否。Markdownはsafe subset|active SVG、CSS url/encoding、画像decoder失敗|
-|network|実行assetは事前固定、URL fetch既定無効、CSP connect-srcはsession先のみ|無断外部通信がないこと|
-|local IO|選択root capability、path正規化、realpath/NOFOLLOW、リンク拒否、読込サイズ固定、atomic revision|.. / drive / UNC / symlink / hardlink / folder差替え。OS差を明示|
-|ZIP|stream展開、圧縮/展開総量・ratio・entry数・depth上限、絶対/.. /backslash/重複名/大小文字衝突/リンク/暗号ZIP拒否|zip slip/bomb、manifest外entry、中央/実entry不整合|
-|画像/font|MIME magic、decode寸法/pixel/メモリ予算、hash固定、font配布条件|巨大pixel、偽MIME、不足glyph|
-|無限処理|正の時間loopと0-time event連鎖・component再帰を区別。macrostep予算でrollback|zero delay cycle、recursive component、overflow|
-|session|role capabilities、Origin/Host検査、CSRF対策、TLS、短命join token、rate/queue制限|権限昇格/偽Origin/host header/重複command|
-|原稿/素材漏えい|public allowlist compile、role別snapshot/delta/asset、private cache分離・降格破棄|canaryをHTML/JS/ZIP/log/network/cache全文検索|
+|JSON/ref|bytes/depth/件数、duplicate key、strict schema、型付きref、循環拒否|巨大nest、不明field、prototype名、循環|
+|SVG/Markdown|静的SVG allowlist parser、script/foreignObject/DOCTYPE/処理命令/event/外部URL拒否。Markdown safe subset|注入/encoding/外部参照|
+|network|assetを事前固定、暗黙fetchなし、接続先制限|無断外部通信なし|
+|local IO|選択root capability、path正規化、realpath/NOFOLLOW、link拒否、サイズ固定、atomic revision|../drive/UNC/symlink/hardlink/folder差替え|
+|image/font|MIME/hash、decoded寸法/予算、必要glyph、第三者条件|偽MIME、巨大pixel、欠落glyph|
+|runtime|0-time event連鎖/再帰はbudget。正の時間loopは直接sample|macrostep rollback、component cycle|
+|session|認証Remote role、内部capability、Origin/Host/CSRF、短命token、rate/transport buffer制限|偽Origin、token再利用、stale/duplicate command|
+|notes|Audience投影をallowlist構築、private asset endpoint、role失効cache破棄|Audience project/socket/snapshot/cache/JSに原稿canaryなし|
+|Back/完了|生存/ownership先、UID照合、epoch/generation、予約再構築|別UID混同、削除target、二重complete、旧callback|
 
-パストラバーサルはstringの..検査だけでは不十分。file/directoryのrace対策はプラットフォーム毎に検証する。ZIPは展開後でなくbytes生成中に上限を守り、unlistedファイルをserver static rootへ置かない。
-
-## 初期予算候補（要実測）
+## 予算（初期値、実測調整可）
 
 |対象|上限候補|
 |---|---|
-|project JSON合計/単体|16MiB / 4MiB|
-|JSON depth / graph depth|64 / 32|
-|objects / states / animation definitions|10,000 / 2,000 / 10,000|
-|active+frozen instances / pending timers|10,000 / 10,000|
-|1 macrostep派生event / action|各10,000|
-|control payload / wire message / queued commands|64KiB / 1MiB / 256|
-|bundle圧縮 / 展開合計 / entries / ratio|64MiB / 256MiB / 20,000 / 100:1|
+|JSON合計/単体/depth|16MiB / 4MiB / 64|
+|graph depth / objects / states / animation定義|32 / 10,000 / 2,000 / 10,000|
+|active+frozen instances / pending timer|10,000 / 10,000|
+|macrostep派生event / action|各10,000|
+|command payload / wire / transport受信buffer|64KiB / 1MiB / 256|
 |asset単体 / decoded image|32MiB / 16 megapixels|
 |history frame / 総容量|100 / 64MiB|
-|rate limit|control 20/s/client、join 5/min/source 候補|
+|control / join rate|20/s/client、5/min/source|
 
-これらは達成済性能や絶対安全性の保証ではない。trusted/untrusted profile別の調整は明示option、無制限化を暗黙にしない。overflowは構造化診断と最後の正常commit維持で扱う。見た目の無期限loopはO(1) sampleであり周回数に比例するeventを必須としない。
+transport bufferは通信処理の上限であって演出終了待ちの操作queueではない。overflow/不正は最後の正常commit保持と診断、無制限化しない。loop周回でeventを必ず発火させず、terminal ledgerもhistoryから参照されなくなれば解放する。
 
-## 原稿と公開成果物
+## Remoteの安全な通常接続
 
-公開exportはfull projectからフィールドを消すだけでなく、公開可能な型から再構成する。notes本文/ref、private variables、非公開assets、metadata自由文、source map、秘密log、URL/token、埋込編集履歴を除く。assetは公開objectからの到達closureのみ。原稿を消しても公開図形に手入力された秘密までは自動識別できないため、export manifestと画像レビューを提供する。
+一つのRemote用QRから原稿+操作のroleをまとめて認証する。個別権限選択は不要でも内部検査は省略しない。Audienceへ同tokenを渡さず、mode変更で昇格させない。PCから不明端末を承認でき、token期限・一回使用・失効を管理する。
 
-static HTMLに埋めた秘密をpassword UIだけで守れない。Audience profileは機能的に秘密を必要とせず、分岐が秘密条件に依存する場合は公開経路をcompileするかauthority接続を必要とすることを明示する。
+TLS/共有network/browser LAN制約はPhase 3で実用手順を検証する。安全でない通信へ暗黙fallbackしない。接続失敗でもPC単独発表を継続できる。原稿が非表示だから安全という前提を置かない。
 
-## 受け入れ条件
+## 現在の要求外と受け入れ
 
-上表の敵対fixture、role/URL/socket権限、resource budget、取消race、ZIP/IO raceを検証。原稿canary漏えい0、外部通信0のoffline test、token/log/source map検査を行う。拡張コードは無効な状態で初期基準を満たす。
+ZIP/HTML/PDF/公開SDK/自体licenseは [Deferred](export.md)。その実装・攻撃fixture・公開notice作成を現在のphase条件にしない。既存のpath/asset/通信の安全性は維持する。
+
+上表の敵対入力、予算rollback、role/URL/socket、Back予約・所有権、Audience canary、外部通信なしのlocal運用、保存失敗復旧を検証する。公開配布物の検査とlive Audience秘匿を混同しない。

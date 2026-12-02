@@ -1,19 +1,15 @@
-# ADR-004: アニメーションの競合・基準値・位相
+# ADR-004: 合成と履歴時間policy
 
-Status: Proposed / 要レビュー
+Status: Accepted — 2026-12-03設計レビュー。初回Proposedを本決定で置換。
 
-|論点|選択肢|利点・欠点・用途|推奨|
-|---|---|---|---|
-|競合|拒否 / 最終writer / priority / additive|拒否は単純だがretarget不能。最終writerは宣言順に弱い。priorityは強調overlayに有用。additiveは揺れ+移動に有用だが型別規約増加|priority+startOrdinal、通常同channelはretarget|
-|base変更|追従 / capture不変 / 相対offset再計算|追従は跳びやすい。captureは編集意図が明確。相対はlive layoutに有用だが複雑|active key不変、明示retarget、restoreで最新base|
-|停止|一括 / 個別時計|一括は簡単だが説明待ちloopを止める|progression hold/content pause/instance pauseを別command|
-|復元phase|保存位置 / 実経過分を加算 / reset|経過加算は時計的演出、resetは導入の再演に適する|backは保存位置、通常edgeでreset/継続を指定|
-|loop方式|離散frame / 連続time|既存frame移植は容易だが境界がfpsに依存|連続μs、端点を明示|
+## 決定
 
-## 推奨の影響
+Replace/Add/Multiplyを初期採用、Replace既定、数値propertyの対応表・base→Replace→Add→Multiply→constraintと固定fold順を採用。Session continue、State/Object/Manual restore既定、definition上書き可能。
 
-playback（count/direction/rate/phase/gap）とlifetime（session/state/object/manual）を分ける。fill=holdはfrozen contribution、restoreはcontribution除去。holdをbaseへの暗黙書込にしない。
+## 根拠・代替案との関係
 
-phaseはfinite寿命を縮めずサンプルだけずらす。phase付きfiniteのterminal値、速度符号変更時の位置保持は操作感に関わるため、実装前に表形式の期待値fixtureをレビューする。cameraは通常propertyと同じ規則。
+Add/Multiplyを後送りする初回案を置換する。順序は非結合浮動小数点でも一意、RetargetはReplace段階値（Add/Multiply前）をcaptureし二重適用を防ぐ。baseは暗黙変更しない。BackはSの生存を先に復元し、同UID Kの時間をpolicyで選択。S-onlyはcontinueでもSへfallback、別UIDは照合しない。paused/terminal/rate/方向/予約は仕様表とfixtureを正本にする。
 
-正本: [animation](../specs/animation.md)。未実装の新契約について既存Scenistryテスト通過だけで互換性を主張しない。
+## 契約と検証
+
+正本: [animation](../specs/animation.md)、[history](../specs/history-restoration.md)、[fixtures](../validation/fixtures/animation-playback.json)。Phase 1への引継ぎは [受け入れ一覧](../validation/phase-1-handoff.md)。実装済みと解釈しない。

@@ -4,29 +4,26 @@
 
 **Present beyond slides.**
 
-Simpresentary は、AI と人間が共同で制作できるプレゼンテーション制作・実行基盤です。ページを必須とせず、論理的な状態遷移、同一性を保つオブジェクト、継続するアニメーション、仮想カメラを組み合わせて発表を構成します。従来型のスライド形式も表現対象です。
+Simpresentary は、開発者自身が利用する非公開のプレゼンテーション制作・実行基盤です。ページを必須とせず、状態遷移、同一性を保つオブジェクト、継続アニメーション、仮想カメラを組み合わせて発表を構成します。従来型のページ表現も可能にします。
 
-発表者が説明を続ける間もアニメーションを動かし、状態に対応する原稿をスマートフォンに表示して進行を操作する、といった使い方を目指します。ローカル実行を基本とし、クラウドや特定の AI サービスを必須にしません。
+AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-現在は **Phase 0 の設計レビュー段階**です。実行可能な製品、インストール可能な SDK、完成したエディターはまだありません。文書内の API、CLI、ファイル形式は提案であり、利用可能な機能を示すものではありません。
+現在は **Phase 0の設計仕様確定済み**、製品実装前です。設計上はPhase 1へ引継ぎ可能ですが、この文書更新で実装は開始していません。API・CLIの記載は後続実装の契約/案であり実行可能な機能ではありません。
 
 ## 設計文書
 
-- [理念と対象範囲](docs/vision.md)
-- [アーキテクチャと技術選定](docs/architecture.md)
-- [基本仕様の索引](docs/specs/README.md)
-- [既存資産の調査と再利用方針](docs/research/reuse-strategy.md)
-- [設計判断とレビュー事項](docs/decisions/README.md)
-- [開発ロードマップ](docs/roadmap.md)
-- [統合検証シナリオ](docs/validation/integration-scenarios.md)
-- [Phase 0 の検証結果・限界](docs/validation/phase-0-report.md)
+- [理念](docs/vision.md)・[アーキテクチャ](docs/architecture.md)
+- [仕様索引](docs/specs/README.md)・[確定したADR](docs/decisions/README.md)
+- [合成仕様](docs/specs/animation.md)・[履歴復元の三つの責務](docs/specs/history-restoration.md)
+- [発表環境と原稿付きRemote](docs/specs/session.md)
+- [再利用方針](docs/research/reuse-strategy.md)・[ロードマップ](docs/roadmap.md)
+- [受け入れシナリオ](docs/validation/integration-scenarios.md)
+- [現在のPhase 0報告](docs/validation/phase-0-report.md)・[設計レビュー記録](docs/validation/design-review.md)
 
 ## 開発方針
 
-単一のホスト非依存 Core を発表環境、エディター、CLI、ヘッドレス検証で共有します。論理状態の決定性と描画のピクセル一致は別の保証として扱います。最初に AI/CLI での制作と実際の発表を成立させ、本格的な GUI はその後に整備します。
+ホスト非依存Coreを発表・編集・CLI・ヘッドレス検証で共有します。論理状態の決定性とピクセル一致を分けます。Backは訪問履歴の論理復元、animation時間選択、表示演出を分離し、Session scopeは既定continueです。合成はReplace/Add/Multiplyを扱います。
 
-関連技術の調査対象は [Simpludify](https://github.com/oz-coden/Simpludify) と [Scenistry](https://github.com/oz-coden/Scenistry) です。依存・移植は適合性と保守性に基づいて選択し、共通ライブラリ化を前提としません。
+GUI完成前にAI/CLIで制作し実際の発表に使えることを優先します。公開SDK、外部互換性保証、製品化のための工程は要求しません。HTML/PDF/ZIP、npm/OSS公開、プロジェクト自体のライセンスは未決定・現在の要求外です。
 
-## ライセンス
-
-Simpresentary の公開ライセンスは未決定です。MIT を推奨していますが、正式な採用は設計レビュー事項です。依存物と移植元の権利・表示管理は [再利用方針](docs/research/reuse-strategy.md) を参照してください。
+[Simpludify](https://github.com/oz-coden/Simpludify)・[Scenistry](https://github.com/oz-coden/Scenistry)の開発者所有コードは自由に利用・移植・改変できます。方式は技術的合理性で選び、第三者依存・フォント・素材の利用条件は個別に扱います。

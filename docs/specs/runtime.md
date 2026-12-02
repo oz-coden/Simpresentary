@@ -1,6 +1,8 @@
 # Runtime
 
-## 境界と API（推奨）
+Status: Accepted — 内部APIの名前はPhase 1で具体化する。
+
+## 境界とAPI
 
 Core は同期・ホスト非依存。IO、フォント読み込み、network、実時計、暗黙乱数を行わない。関数・DOM object・Promise を snapshot に含めない。概念 API は次の通り。型の細部は Phase 1 で固定する。
 
@@ -25,12 +27,18 @@ project lifetimeは定義/asset descriptor、runtime lifetimeはobject/animation
 
 ## Snapshot 契約
 
-formatVersion、runtimeVersion、schemaVersion、compiled/public hash、Session/Content clock mapping、epoch、現在state/visit、変数、object existence/base値、animation instance全量（start/pause/rate/phase/fill/owner）、timer queueと挿入ordinal、simulation tick/状態/未処理入力、PRNG algorithm/各stream state/calls、完了処理済み印、内部counterを含める。安定macrostep境界でのみ取得する。
+formatVersion、runtimeVersion、schemaVersion、compiled/public hash、Session/Content clock mapping、epoch、現在state/visit、変数、object existence/base値、animation instance全量（start/pause/rate/phase/fill/owner）、timer queueと挿入ordinal、simulation tick/状態/未処理入力、PRNG algorithm/各stream state/calls、完了処理済み印、内部counter、instanceUid/ownerUid/targetUid、historyTimePolicy、composition、captured keys、startOrdinal、terminal ledger、deliveryGenerationを含める。安定macrostep境界でのみ取得する。
 
-authority seq・権限・接続tokenはsession envelopeに置き、content履歴の巻戻し対象外。forward replay用checkpointとback用history frameは用途を区別する。historyを含めた完全復旧にはhistory frame一覧（非循環・上限あり）も保存する。historyを省いたcheckpointはbackが使えないことを明示する。
+authority seq・UID/startOrdinal採番high-water mark・権限・接続tokenはsession envelopeに置き、content履歴の巻戻し対象外。forward replay用checkpointとback用history frameは用途を区別する。historyを含めた完全復旧にはhistory frame一覧（非循環・上限あり）も保存する。historyを省いたcheckpointはbackが使えないことを明示する。
 
 メモリ上の関数や外部asset bytesは含めずhashで依存する。compile済みprojectと版・hash不一致なら復元拒否。socket/ファイルdescriptorはHostが再作成する。
 
 ## 受け入れ条件
 
 DOM/Node ambientなしで型検査・headless実行が通る。同一eventの再入を拒否し、失敗transactionが入力・object・PRNG・schedulerを変更しない。snapshot→restore→続行と中断なし実行の論理hashが一致する。繰り返しdispose、asset失敗、取消後の完了でも破棄漏れ・不正commitがない。
+
+## Backと完全復元の区別
+
+`restore(snapshot, project)`はcheckpoint/replay/reconnect用のexact restore。Backは別の`restoreHistory(target, current, command)`契約でcurrentと保存内容を比較しpolicy選択する。仕様は [履歴復元](history-restoration.md)。論理復元の完了を視覚演出終了まで待たせず、Phase 1ではInstant/Reverse/Custom enum・参照・取消/fallbackの契約だけを持つ。
+
+Phase 1で同UID/別UID、保存のみ/現在のみ、停止/完了/制御変更、予約再構築、allocator非巻戻しを検証する。exact restore→続行の一致とBackのpolicy選択後一致は別テストとする。

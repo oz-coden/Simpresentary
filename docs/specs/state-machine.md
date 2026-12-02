@@ -1,42 +1,31 @@
 # 発表の進行モデル
 
-## 候補比較
+Status: Accepted — ADR-002/003。
 
-|候補|利点|負担・用途|推奨|
-|---|---|---|---|
-|平坦な状態遷移グラフ|分岐/合流/再訪を理解しやすい|重複entry処理はhelperが必要|初期モデル|
-|階層状態機械|共通entry/exit、サブフロー再利用|親子の優先・history意味が増す|要望が実証された後|
-|並行状態|複数独立説明の進行|組合せ爆発、競合・原稿優先が複雑|初期非採用|
-|自由なReducer callback|柔軟、テスト容易|任意コード・serialization・安全性の問題|内部実装手法。projectには宣言的actions|
+## 状態グラフ
 
-推奨はflat state machine + event queue +宣言的reducer。装飾やloopは独立instanceに置き、並行stateを導入せず同時表現を可能にする。状態はID/label/entry/exit/on/notesRefを持つ。transitionはID/event/guard/priority/target?/actions/reenterを持つ。
+flat state machineと宣言的action/reducerを採用する。branch/merge/再訪、条件・時間・animation完了・interactionイベントを扱う。階層/並行機械は必要が出た後の候補。装飾やloopは独立animationで同時に表し、並行stateを初期必須にしない。
 
-## 遷移・同一性
+stateはID/label/entry/exit/on/notesRef、transitionはID/event/guard/priority/target?/actions/reenter。targetなしはstate維持、同target+reenter=trueは新visit。曖昧な同targetの指定はvalidation error。object create/remove/set、animation start/stop、camera、notesは独立action。遷移のたびに全sceneを破棄しない。
 
-`next` は順序一覧の後続または明示transitionへ。条件分岐、時間、有限animation完了、object interactionはeventで表す。合流は同targetで表現。targetなしはstateを保つaction、同target+reenter=trueは新visitでentryを再実行する。reenter未指定の同targetはcompileエラーとし曖昧にしない。
+通常のState scopeはvisit離脱で終了、Session/Object/Manualは所有者と明示stopに従う。[animation](animation.md)の通常lifetime規約はBackの時間policyとは別。
 
-objectのcreate/remove/set、animation start/stop、camera set/animate、notes selectionを別actionにする。state遷移でscene全体を破棄しない。session/object scopeのanimationは継続し、state scopeだけexit時に取消する。
+## Backと任意移動
 
-## 履歴と任意移動（要レビュー: ADR-002）
+実際に訪問したstateを離脱する直前（tまでadvance済み、exit action前）にsnapshotを保存する。Backは直前frameをpopし論理状態を復元、animation時間選択後に即commit、表示演出を付ける。T/通しseqは戻さずepochを増やす。entry/exit/Host effectを再実行しない。戻った後にforwardすれば新しい履歴枝、futureを破棄する。
 
-既定backは逆transitionでなく**前に離れたvisitのcontent snapshot復元**を推奨。forward遷移のexit処理直前（その時刻までadvance済み）にframeを保存する。backはstackの一つ前をpopし、その時のobject/変数/PRNG/animation位相/queue/Cを復元して現在Tへreanchorする。保存時点の説明場面に戻れる。back自体は新root event、epochを増やす。content snapshot内のvisitIdは保存値、(epoch,visitId)が実行上の識別となる。
+変数/PRNG/object/base/notes/一般予約を復元する一方、animationの時間はSession既定continue、他scope既定restore、definition上書き可。全体を一律に当時の絵へ戻す契約ではない。論理復元・時間方針・Instant/Reverse/Customの条件/取消は [履歴復元の正本](history-restoration.md)。
 
-復元はentry/exit/外部effectを再実行しない。履歴は最大100 frame/総64MiB候補、古いものは明示的に打切り表示する。現在stateでの非遷移eventは新history frameを作らない。戻った後にforwardすれば新枝としfutureを破棄。編集Undoとは別系統。
+明示的な逆方向transitionも定義できるがBackと区別する。任意jumpは明示transition、checkpoint/capture復元、初期値から指定path再生のいずれか。経路依存を許容し、stateIdだけで一意の表示とみなさない。履歴上限100frame/64MiBは実測調整可能な初期予算、打切りをUIに示す。
 
-逆向きの演出は明示 `transitionId` を指定する通常遷移として用意できる。back復元を逆再生と呼ばない。任意jumpは①現在contentから明示transition、②capture/checkpoint復元、③初期値から指定path再生のいずれかを要求する。裸のstateIdだけでentryを実行しない。
+## 追加操作とGate
 
-同じstateへの到達経路による差は許容する。持続図や分岐変数の意義を維持するためである。一意の表示を求めるstateにはauthoring helperが完全なdesired valuesを設定する。検証・PDFは必ずpath/visit/timeで特定する。
+論理transitionは同期macrostepで即時確定。視覚animationは既定Retarget。操作は演出完了まで蓄積しない。受理したrootの内部FIFOと、演出待ちの発表者queueは別概念。前者は決定論的処理に必要、後者は採用しない。
 
-## 遷移中の操作（要レビュー: ADR-003）
+Gateは制作者が指定した特定の進行eventだけをbusy拒否する。有限のSession T解除期限を必須とし、Content pauseでも期限が来る。Back/pause/緊急停止は常にGate対象外。演出割込後のcompleteはinstanceUid/epoch/deliveryGenerationで失効し、旧stateを前提としたcommandはsession層でstale拒否する。
 
-論理transitionはmacrostep内で即時・原子的に確定する。視覚的な移動は独立animationであり「未確定state」を長時間持たない。既定は次のmanual操作を順に受理し、進行中の同property演出を現在の評価値からretargetする。古い完了通知はinstance IDで無効化する。
+## 簡単な制作と受け入れ
 
-制作者が必須説明を指定する場合は有限のinputGateを使う。gate中はnavigationを`busy`で拒否し、最大deadlineをSession Tで必須にする（content pause中も解除可能）。自動queueや汎用animation合成は初期には設けない。back/pause/emergency stopはgateから除外する。複数端末のnavigationはcontroller lease所有者に限定する。
+sequenceはstate一覧からnext edgeを生成し、ページ風helperはvisibility setへcompileする。別runtimeは作らない。単純なprojectは最小state/objectと省略可能な変数/entry/notesから始められる。
 
-## 単純な制作
-
-`sequence` sugarはstate ID一覧からnext edgeを生成する。省略時は変数/entry/notesなし、objectはrootに置ける。ページ型helperはstateごとのvisibility setを生成するが、projectをページ単位に分割しない。コンパイル結果は通常の状態・actionであり、別runtimeを持たない。
-
-## 受け入れ条件
-
-直線/分岐/合流、同state reenter、非遷移event、notesのみ遷移、視覚のみ変更が動く。backでentry副作用を二重実行しない。経路差はcaptureで指定でき、曖昧なjumpを拒否。急速nextの順序、gate拒否・期限解除、backによる古い完了取消を検証する。
+直線/branch/merge/reenter/internal/notes-only/visual-only、snapshot Backと明示逆edge、Session continue、別UID照合不可、scope上書き、演出中追加操作、Gate有限解除、古いcomplete拒否を検証する。[契約fixture](../validation/fixtures/animation-restoration.json)と[統合](../validation/integration-scenarios.md)を実装テストへ移す。

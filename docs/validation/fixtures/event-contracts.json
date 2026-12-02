@@ -1,0 +1,134 @@
+{
+  "fixtureVersion": 1,
+  "status": "normative-design-examples-not-runtime-tests",
+  "cases": [
+    {
+      "id": "E01-boundary-before-back",
+      "kind": "order",
+      "input": [
+        {
+          "timeUs": 1000,
+          "phase": 1,
+          "ordinal": 1,
+          "label": "back"
+        },
+        {
+          "timeUs": 1000,
+          "phase": 0,
+          "ordinal": 8,
+          "label": "finite.complete"
+        }
+      ],
+      "expected": {
+        "labels": [
+          "finite.complete",
+          "back"
+        ]
+      }
+    },
+    {
+      "id": "E02-root-order",
+      "kind": "order",
+      "input": [
+        {
+          "timeUs": 1000,
+          "phase": 1,
+          "ordinal": 3,
+          "label": "next-b"
+        },
+        {
+          "timeUs": 1000,
+          "phase": 1,
+          "ordinal": 2,
+          "label": "next-a"
+        }
+      ],
+      "expected": {
+        "labels": [
+          "next-a",
+          "next-b"
+        ]
+      }
+    },
+    {
+      "id": "E03-session-timer-rebase",
+      "kind": "sessionTimer",
+      "input": {
+        "nowT": 9000,
+        "savedT": 1000,
+        "savedDueT": 1600
+      },
+      "expected": {
+        "dueUs": 9600
+      }
+    },
+    {
+      "id": "E04-content-timer-restore",
+      "kind": "contentTimer",
+      "input": {
+        "savedDueC": 1600,
+        "currentC": 9000
+      },
+      "expected": {
+        "dueUs": 1600
+      }
+    },
+    {
+      "id": "E05-old-epoch",
+      "kind": "delivery",
+      "input": {
+        "epoch": 1,
+        "currentEpoch": 2,
+        "generation": 4,
+        "currentGeneration": 4
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "E06-old-run",
+      "kind": "delivery",
+      "input": {
+        "epoch": 2,
+        "currentEpoch": 2,
+        "generation": 3,
+        "currentGeneration": 4
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "E07-current-run",
+      "kind": "delivery",
+      "input": {
+        "epoch": 2,
+        "currentEpoch": 2,
+        "generation": 4,
+        "currentGeneration": 4
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "E08-exact-not-back",
+      "kind": "exactRestore",
+      "input": {
+        "snapshot": {
+          "positionUs": 400,
+          "paused": true
+        },
+        "current": {
+          "positionUs": 900
+        },
+        "policy": "continue"
+      },
+      "expected": {
+        "positionUs": 400,
+        "paused": true
+      }
+    }
+  ]
+}

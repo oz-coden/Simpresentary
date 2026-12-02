@@ -1,0 +1,644 @@
+{
+  "fixtureVersion": 1,
+  "status": "normative-design-examples-not-runtime-tests",
+  "cases": [
+    {
+      "id": "C01-base",
+      "base": 10,
+      "property": "x",
+      "contributions": [],
+      "expected": {
+        "value": 10
+      }
+    },
+    {
+      "id": "C02-replace",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 20
+      }
+    },
+    {
+      "id": "C03-priority",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 30,
+          "startOrdinal": 1,
+          "priority": 1,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 30
+      }
+    },
+    {
+      "id": "C04-start-order",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 30,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 30
+      }
+    },
+    {
+      "id": "C05-add",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Add",
+          "value": -2,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 13
+      }
+    },
+    {
+      "id": "C06-multiply",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 0.5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 10
+      }
+    },
+    {
+      "id": "C07-full",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 50,
+        "replaceValue": 20
+      }
+    },
+    {
+      "id": "C08-stages",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 30
+      }
+    },
+    {
+      "id": "C09-add-fold-order",
+      "base": 10000,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Add",
+          "value": 1e-13,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": -10000,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 1e-13
+      }
+    },
+    {
+      "id": "C10-mul-fold-order",
+      "base": 1e-100,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 1e-100,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 1e+100,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 1e+100,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "id": "C11-opacity-clamp",
+      "base": 0.2,
+      "property": "opacity",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 0.8,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 0.5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 1
+      }
+    },
+    {
+      "id": "C12-invalid-text",
+      "base": 10,
+      "property": "text",
+      "contributions": [
+        {
+          "mode": "Add",
+          "value": 2,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "error": "composition.unsupported"
+      }
+    },
+    {
+      "id": "C13-invalid-color",
+      "base": 10,
+      "property": "color",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "error": "composition.unsupported"
+      }
+    },
+    {
+      "id": "C14-invalid-zoom",
+      "base": 1,
+      "property": "zoom",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 0,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "error": "property.constraint"
+      }
+    },
+    {
+      "id": "C15-overflow",
+      "base": 1e+308,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Add",
+          "value": 1e+308,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "error": "number.nonfinite"
+      }
+    },
+    {
+      "id": "C16-retarget-replace",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 50,
+        "capture": 20,
+        "afterStart": 50
+      },
+      "retarget": {
+        "mode": "Replace",
+        "uid": "i1"
+      }
+    },
+    {
+      "id": "C17-retarget-add",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 50,
+        "capture": 5,
+        "afterStart": 50
+      },
+      "retarget": {
+        "mode": "Add",
+        "uid": "i2"
+      }
+    },
+    {
+      "id": "C18-retarget-multiply",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 50,
+        "capture": 2,
+        "afterStart": 50
+      },
+      "retarget": {
+        "mode": "Multiply",
+        "uid": "i3"
+      }
+    },
+    {
+      "id": "C19-zero-factor-no-inversion",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 0,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 0,
+        "capture": 20,
+        "afterStart": 0
+      },
+      "retarget": {
+        "mode": "Replace",
+        "uid": "i1"
+      }
+    },
+    {
+      "id": "C20-retarget-no-replace",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 30,
+        "capture": 10,
+        "afterStart": 30
+      },
+      "retarget": {
+        "mode": "Replace",
+        "uid": null
+      }
+    },
+    {
+      "id": "C21-fill-release",
+      "base": 10,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 15
+      },
+      "note": "Replace終了/release後もbase10は変えない"
+    },
+    {
+      "id": "C22-base-update-captured",
+      "base": 30,
+      "property": "x",
+      "contributions": [
+        {
+          "mode": "Multiply",
+          "value": 2,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": 5,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Replace",
+          "value": 20,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 50
+      },
+      "note": "base変更でcaptured Replace20を変更しない"
+    },
+    {
+      "id": "C23-clamp-after-fold",
+      "base": 0,
+      "property": "opacity",
+      "contributions": [
+        {
+          "mode": "Replace",
+          "value": 2,
+          "startOrdinal": 1,
+          "priority": 0,
+          "uid": "i1",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Add",
+          "value": -1,
+          "startOrdinal": 2,
+          "priority": 0,
+          "uid": "i2",
+          "trackIndex": 0
+        },
+        {
+          "mode": "Multiply",
+          "value": 0.5,
+          "startOrdinal": 3,
+          "priority": 0,
+          "uid": "i3",
+          "trackIndex": 0
+        }
+      ],
+      "expected": {
+        "value": 0.5
+      }
+    }
+  ]
+}
