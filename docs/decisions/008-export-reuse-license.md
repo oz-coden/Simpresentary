@@ -10,6 +10,6 @@ Status: Proposed / 要レビュー
 |共通lib|先に抽出 / local移植後判断|先行抽出は3repo調整とAPI固定が重い|必須にせず後で判断|
 |license|MIT / 別license / 当面未確定|MITはSDK配布・再利用に適合、正式な公開条件は権利判断|MIT推奨、正式採用は未確定|
 
-作者の両既存projectの所有者作成コードには利用・移植許可がある。Scenistryのlicense文件不存在を移植のblockerとしない。第三者依存/フォント/素材は個別条件、Simpludify MIT表示・出典管理も保持する。現時点でSimpresentaryへLICENSEを追加して正式採用を代行しない。
+作者の両既存projectの所有者作成コードには利用・移植許可がある。Scenistryのライセンスファイル不存在を移植のblockerとしない。第三者依存/フォント/素材は個別条件、Simpludify MIT表示・出典管理も保持する。現時点でSimpresentaryへLICENSEを追加して正式採用を代行しない。
 
 static成果物からnotes/private dataをallowlist生成で除外し、秘密依存branchは公開routeへのcompileまたはエラー。PDFはrasterから開始し検索性/アクセシビリティ限界を明示する。正本: [export](../specs/export.md)、[再利用](../research/reuse-strategy.md)。

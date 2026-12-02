@@ -32,7 +32,7 @@
 
 ## 権利・出典
 
-両プロジェクトの所有者作成コードはSimpresentary内で利用・移植してよいとの権利者許可がある。Scenistryのlicense文件不存在は移植の阻害要因ではない。Simpresentary自体のMIT採用は別途要レビューとする。
+両プロジェクトの所有者作成コードはSimpresentary内で利用・移植してよいとの権利者許可がある。Scenistryのライセンスファイル不存在は移植の阻害要因ではない。Simpresentary自体のMIT採用は別途要レビューとする。
 
 実際に移植した時点で docs/research/ported-code.md を新設し、元repo/SHA/path/symbol、移植先、変更点、対応test、権利根拠を記録する。SimpludifyのMIT表示は取り込むソースのnoticeに保持する。第三者由来の断片は元条件を引き継ぐ。
 

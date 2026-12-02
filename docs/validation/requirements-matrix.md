@@ -22,7 +22,7 @@
 |18 sample検証設計|integration-scenarios|18シナリオ、経路制御の抽象図、phone/loop/camera/log|
 |19 文書整備|README/AGENTS/docs一式|日本語、第三者に独立、local link/required file検査|
 |20 品質/権利|research、ADR、report、check_docs|所有者コード利用許可、第三者条件は対象ごと確認、正式MIT未決|
-|21 GitHub反映|main、publishing.json（反映後作成）|更新された指示によりmain直接反映、lease付き更新。外部deployなし|
+|21 GitHub反映|main、publishing.json（初回反映照合記録）|更新された指示によりmain直接反映、lease付き更新。外部deployなし|
 |22 最終報告/実装承認|phase-0-report、最終回答|source findings/risks/tests/limits/次条件/main URL|
 
 文書名の正規リンクは [仕様索引](../specs/README.md)、[ADR索引](../decisions/README.md)、[README](../../README.md) に集約する。上表の短縮名はその索引に対応する。

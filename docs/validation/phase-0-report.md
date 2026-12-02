@@ -67,4 +67,4 @@ Phase 1へ進む条件は、重大ADRの採否記録、初期scope/受け入れf
 
 ## GitHub反映
 
-対象: [oz-coden/Simpresentary main](https://github.com/oz-coden/Simpresentary/tree/main)。公開反映の整合結果は反映後に追加するpublishing.jsonへ記録する。mainを強制更新せず、現在HEADを再確認しexpected SHA付きで更新する。
+対象: [oz-coden/Simpresentary main](https://github.com/oz-coden/Simpresentary/tree/main)。初回成果物コミット [1b87fbca997b8d946c51c3b1ee303fdbe24d5c06](https://github.com/oz-coden/Simpresentary/commit/1b87fbca997b8d946c51c3b1ee303fdbe24d5c06) をmainへ反映し、43ファイルのblob SHAとローカルtree SHAの一致を確認した。結果は [publishing.json](publishing.json)。この記録を追加する後続コミットは自己参照を避けて別にし、最終HEADも反映後に照合する。main更新はforce=false、expected SHA付きで行う。
