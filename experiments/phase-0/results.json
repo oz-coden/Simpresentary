@@ -1,0 +1,66 @@
+{
+  "kind": "research-probes-not-product-tests",
+  "node": "v24.22.3",
+  "assertions": 25,
+  "checks": [
+    {
+      "name": "source integrity Simpludify",
+      "files": 136,
+      "result": "pass"
+    },
+    {
+      "name": "source integrity Scenistry",
+      "files": 85,
+      "result": "pass"
+    },
+    {
+      "name": "fixed step across host frame rates",
+      "result": "pass",
+      "results": [
+        {
+          "x": 600,
+          "steps": 600
+        },
+        {
+          "x": 600,
+          "steps": 600
+        },
+        {
+          "x": 600,
+          "steps": 600
+        }
+      ]
+    },
+    {
+      "name": "fixed step drops excess time",
+      "result": "pass",
+      "droppedSeconds": 0.8500000000000001
+    },
+    {
+      "name": "named random stream independence",
+      "result": "pass"
+    },
+    {
+      "name": "replay scene restriction and snapshot boundary",
+      "result": "pass"
+    },
+    {
+      "name": "event registration order",
+      "result": "pass"
+    },
+    {
+      "name": "loop boundaries phase reverse alternate direct sampling Bezier",
+      "result": "pass"
+    },
+    {
+      "name": "camera world screen and matrix inverse",
+      "result": "pass"
+    }
+  ],
+  "limitations": [
+    "Not upstream full test suites",
+    "No dependency installation",
+    "No browser renderer, font or LAN hardware checks",
+    "Simpludify imports adapted in a temporary copy; Node experimental TS transform used"
+  ]
+}

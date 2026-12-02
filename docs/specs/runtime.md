@@ -1,0 +1,36 @@
+# Runtime
+
+## 境界と API（推奨）
+
+Core は同期・ホスト非依存。IO、フォント読み込み、network、実時計、暗黙乱数を行わない。関数・DOM object・Promise を snapshot に含めない。概念 API は次の通り。型の細部は Phase 1 で固定する。
+
+```ts
+createRuntime(compiledProject, { seed, initialVariables }): Runtime
+dispatch(runtime, acceptedEvent): CommitResult
+advanceTo(runtime, sessionTimeUs): CommitResult
+evaluate(runtime, { sessionTimeUs }): ResolvedFrame
+snapshot(runtime): RuntimeSnapshot
+restore(snapshot, compiledProject): Runtime
+```
+
+`advanceTo` は単調増加の Session 時刻を受け、到達時刻までの必須境界を処理する。`evaluate` は現在commit済み区間内の時刻の観測であり、未来のtimerや遷移を実行しない。未来時刻を描くCLIは先にcloneをadvanceする。live replicaは受信済み区間からの表示外挿だけが可能で、未来の分岐を確定しない。
+
+初期化は初期objectを構築し、entry stateの一回のentry macrostepを時刻0で実行する。初期seedは必須。Hostが生成したseedはproject実行メタデータとlog headerに保存する。
+
+## 原子性とリソース
+
+一つのmacrostepをcandidateへ適用し、参照・数値・予算検査後にcommitする。途中失敗は最後の正常状態を保ち、構造化診断を返す。Host effectはcommit後に実行要求として渡す。外部effectをrollbackできると仮定しない。破棄は冪等、取消後の非同期結果は世代とrequestIdで無効化する。
+
+project lifetimeは定義/asset descriptor、runtime lifetimeはobject/animation/scheduler、state lifetimeはvisitに所有される資源、browser lifetimeは画像/フォント/observer、connection lifetimeはtransportを所有する。
+
+## Snapshot 契約
+
+formatVersion、runtimeVersion、schemaVersion、compiled/public hash、Session/Content clock mapping、epoch、現在state/visit、変数、object existence/base値、animation instance全量（start/pause/rate/phase/fill/owner）、timer queueと挿入ordinal、simulation tick/状態/未処理入力、PRNG algorithm/各stream state/calls、完了処理済み印、内部counterを含める。安定macrostep境界でのみ取得する。
+
+authority seq・権限・接続tokenはsession envelopeに置き、content履歴の巻戻し対象外。forward replay用checkpointとback用history frameは用途を区別する。historyを含めた完全復旧にはhistory frame一覧（非循環・上限あり）も保存する。historyを省いたcheckpointはbackが使えないことを明示する。
+
+メモリ上の関数や外部asset bytesは含めずhashで依存する。compile済みprojectと版・hash不一致なら復元拒否。socket/ファイルdescriptorはHostが再作成する。
+
+## 受け入れ条件
+
+DOM/Node ambientなしで型検査・headless実行が通る。同一eventの再入を拒否し、失敗transactionが入力・object・PRNG・schedulerを変更しない。snapshot→restore→続行と中断なし実行の論理hashが一致する。繰り返しdispose、asset失敗、取消後の完了でも破棄漏れ・不正commitがない。

@@ -1,0 +1,42 @@
+# 時間モデル
+
+## 時計の役割（推奨）
+
+すべての論理時刻は整数microseconds（`*Us`）。CLI/UIではmsを使用し正確な小数変換で最大3桁まで受け付ける。JSON内部に単位のないtimeは設けない。safe integer範囲を超える値や計算を拒否する。
+
+|時計|意味|停止/復元|
+|---|---|---|
+|Session T|authorityがHostの単調時計から与えるセッション論理時刻|単調増加。back/原稿操作で巻戻さない|
+|Content C|表示内容の進行時間|Tに対するpiecewise mapping。pauseで固定、履歴復元で保存Cへreanchor|
+|State|現在visitでの `C-C_entry`|reenterで0。history復元では保存値を戻す|
+|Animation|instanceのanchorからの再生位置|instance pause/rate/phaseを明示、Contentから計算|
+|Render|RAF等の描画サンプル時刻|Hostのみ。logical commitを作らない|
+|Simulation|Contentに対応する整数tick index|historyとcheckpointで復元。更新は固定h、直接評価とは別|
+
+追加のContent Clockは「実行内容を戻すがsession経過時間は戻さない」を表すために必要。各時計を独立したOS timerで実装する意味ではない。
+
+## Mapping と pause
+
+通常 `C(T)=C_anchor+(T-T_anchor)`。content pauseでは `C(T)=C_anchor`。再開は同じCを現在Tへreanchorする。初期版のcontent速度は0/1とし、任意の全体速度は後続候補。instance速度は有理数で指定できる。
+
+`hold-progression` は自動遷移を止めるがCとanimationは進める。manual nextは許容。保留する自動遷移は最初の成立一件をvisitに紐付け、解除時にguardを再評価する。後続の自動遷移を遡って連発しない。content pauseはC依存の全animation/simulation/timerを止め、Session Tと接続処理・発表者の経過時間は進める。animation個別pauseも別に持つ。
+
+履歴backは保存したcontent snapshotのCと全anchor/queueを戻し、現在Tにmappingを張り直す。Session T・seq・権限は戻さない。これは古いsession時刻へadvanceする操作ではない。詳細は [state-machine](state-machine.md)。
+
+## 必須境界と描画
+
+`advanceTo(T)`は次のtimer、有限animation完了、simulation tickを整数の予定時刻で処理する。C停止中にCの予定境界は到来しない。期限到来後のnetwork入力を過去へ挿入しない。
+
+animationはCから直接評価し、毎frame積分しない。完了eventはレンダラーが最終frameを描いたかに依存しない。visibility/background throttling後も同じ境界を処理する。
+
+## 固定stepとの統合
+
+simulation hはprojectに整数μsで固定（候補10,000μs）。tick kの境界は`C_origin+k*h`。境界到達時にそこまでの直接評価値を求め、simulationへ固定入力を渡し、tickを実行し、出力eventをmacrostepへ入れる。同時刻の他境界は共通ordinal順。simulation出力を次のanimation起動に使用可能。
+
+端数時刻は確定済tick状態と直接animationを合成して描画。simulation補間は表示専用で論理guardに使わない。同propertyへのsimulationとtrackの二重writerはcompileエラーとする。
+
+live処理の仕事量上限に達しても論理tickを捨てない。backlogを保持し、一旦表示を最後の確定値に止めてcatch-upし、必要ならsessionを明示pauseする。offline replay/exportは全tickを処理する。任意seekはcheckpointから再実行する。SimpludifyのdroppedSeconds方針をここへ適用しない。
+
+## 受け入れ条件
+
+説明待ちでC/loopが進みstateが不変。hold中の自動遷移は解除時一件だけ再評価。content pause/resumeで位相連続。back後もT/seq単調、C/位相/乱数/queue復元。大きな時刻jumpで完了eventを一回だけ処理し、低FPSやbacklogでtickを捨てない。

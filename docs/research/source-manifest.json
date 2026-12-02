@@ -1,0 +1,1143 @@
+{
+  "date": "2026-12-02",
+  "method": "GitHub default branch metadata + recursive tree + commit-pinned UTF-8 contents; Git blob SHA verified",
+  "repositories": [
+    {
+      "repository": "oz-coden/Simpresentary",
+      "defaultBranch": "main",
+      "commit": "aa1364546e4644b55bfa58fc9757adfa6cdcaaf1",
+      "treeTruncated": false,
+      "totalBlobs": 1,
+      "downloaded": [
+        {
+          "path": "README.md",
+          "blobSha": "384b1ba581854f8b2b7f413f27ca01062412455b",
+          "url": "https://github.com/oz-coden/Simpresentary/blob/aa1364546e4644b55bfa58fc9757adfa6cdcaaf1/README.md"
+        }
+      ]
+    },
+    {
+      "repository": "oz-coden/Simpludify",
+      "defaultBranch": "main",
+      "commit": "805bfd1e653d375c257d85421366d36045a77cce",
+      "treeTruncated": false,
+      "totalBlobs": 706,
+      "downloaded": [
+        {
+          "path": "AGENTS.md",
+          "blobSha": "f17ad48fb1235bcd329e5b961430b51fad033df3",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/AGENTS.md"
+        },
+        {
+          "path": "LICENSE",
+          "blobSha": "0fdaacc72fc49df4897b426b60345e6d60c1cf3b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "blobSha": "b52312871080b94874d5131ef71935f5826c6137",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/README.md"
+        },
+        {
+          "path": "biome.json",
+          "blobSha": "01229de42c83c1afab5db9f523d1b8c10f9f658a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/biome.json"
+        },
+        {
+          "path": "package-lock.json",
+          "blobSha": "a2a275ac4e21b3e3a3930ff6ed5947b588fd1a9f",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/package-lock.json"
+        },
+        {
+          "path": "package.json",
+          "blobSha": "23a3e0f727c23fd53c239784b716d84b8d5a43d8",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/package.json"
+        },
+        {
+          "path": "packages/core/LICENSE",
+          "blobSha": "0fdaacc72fc49df4897b426b60345e6d60c1cf3b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/LICENSE"
+        },
+        {
+          "path": "packages/core/README.md",
+          "blobSha": "bd053748aad90099f2440549642dfdd3b09ba1a9",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/README.md"
+        },
+        {
+          "path": "packages/core/package.json",
+          "blobSha": "6e669edf18a3a42b4edd5ea94b13e762af22bc58",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/package.json"
+        },
+        {
+          "path": "packages/core/src/animation/actor-tween.ts",
+          "blobSha": "9732c628b855e49440949c19bdcf46ada7633ccf",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/animation/actor-tween.ts"
+        },
+        {
+          "path": "packages/core/src/animation/sprite-animation.ts",
+          "blobSha": "1cbf2db7defb4c3f9bedc3845636d9b26cfbda2f",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/animation/sprite-animation.ts"
+        },
+        {
+          "path": "packages/core/src/components.ts",
+          "blobSha": "a1c0ff1648e7676389f8eaf952adc7692fb08110",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/components.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/cancellation.ts",
+          "blobSha": "7fd8c5d9c284e89680e2d78ba1b6d610f0b04e63",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/cancellation.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/diagnostics.ts",
+          "blobSha": "724c92e147d94e321164145f4c9b5813ffac8c85",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/diagnostics.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/easing.ts",
+          "blobSha": "58d99c0c2236d391d64e21f5727d5bb08f5f0ced",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/easing.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/events.ts",
+          "blobSha": "fcfeddd1cca7e2ae8aecb3543076cd818e11c213",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/events.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/grid.ts",
+          "blobSha": "cfe80d8db6f1803e073a6e16fda77c9ce3d7c04b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/grid.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/lifetime.ts",
+          "blobSha": "9ad6031e5760aeca97191929afbeabba145f7754",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/lifetime.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/logger.ts",
+          "blobSha": "d6af2b6d4ad5637b1ebf06f6abc286804f0800c0",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/logger.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/random.ts",
+          "blobSha": "d819382ebbc5419f05d1acdb791086f1c26d572e",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/random.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/timers.ts",
+          "blobSha": "9c425ef40485e2f86c570988e54ddf388c088ffa",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/timers.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/tween.ts",
+          "blobSha": "11deb02af033163650abc4800fbb6159f5c077b6",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/tween.ts"
+        },
+        {
+          "path": "packages/core/src/foundation/version.ts",
+          "blobSha": "f1b00a7862691e967dd5b822c2f434d8c9938107",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/foundation/version.ts"
+        },
+        {
+          "path": "packages/core/src/game/character.ts",
+          "blobSha": "58aaa50cba2426111b8dc34801e3080c19aeadb4",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/character.ts"
+        },
+        {
+          "path": "packages/core/src/game/collider.ts",
+          "blobSha": "1828fb3d89de171d982ab8c28bb23ec0c3238c96",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collider.ts"
+        },
+        {
+          "path": "packages/core/src/game/collision-body.ts",
+          "blobSha": "45df7d82a9c45f603b794c2359088ea93c824285",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collision-body.ts"
+        },
+        {
+          "path": "packages/core/src/game/collision-contact.ts",
+          "blobSha": "3dcafd45c995d80139f7e67898e8d7ee255650f2",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collision-contact.ts"
+        },
+        {
+          "path": "packages/core/src/game/collision-geometry.ts",
+          "blobSha": "17043e402093da8ba1f2d7797b6ffa4d4c16a3a1",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collision-geometry.ts"
+        },
+        {
+          "path": "packages/core/src/game/collision-policy.ts",
+          "blobSha": "7dad72f45a4d4f788c829373f8cca30d1576cc20",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collision-policy.ts"
+        },
+        {
+          "path": "packages/core/src/game/collision-response.ts",
+          "blobSha": "f2b88cdb480cfc1a7ccd1e445d59066297fefb6d",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collision-response.ts"
+        },
+        {
+          "path": "packages/core/src/game/collision.ts",
+          "blobSha": "5731155873d22aecb0286c410e0d2b01a7a8d19f",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/collision.ts"
+        },
+        {
+          "path": "packages/core/src/game/geometry-tilemap.ts",
+          "blobSha": "711deee1db17ec49c20140d6f4a22b0a2c7e9cda",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/geometry-tilemap.ts"
+        },
+        {
+          "path": "packages/core/src/game/motion.ts",
+          "blobSha": "8e159a89ea590eb0bcce5eb33b3df8c0c2dd9c82",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/motion.ts"
+        },
+        {
+          "path": "packages/core/src/game/raycast.ts",
+          "blobSha": "b128872664b5ed07db4038fa9bbd083b4b7d34b7",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/raycast.ts"
+        },
+        {
+          "path": "packages/core/src/game/tile-collision-geometry.ts",
+          "blobSha": "9c12356c75f94a7b17bb51a3832854f96e9d71e2",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/tile-collision-geometry.ts"
+        },
+        {
+          "path": "packages/core/src/game/tile-collision-index.ts",
+          "blobSha": "d320a0aaa6a497e197220b0838f0b970fceafe47",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/tile-collision-index.ts"
+        },
+        {
+          "path": "packages/core/src/game/tile-contact.ts",
+          "blobSha": "42944662aa62f355234275050da367e250e5980c",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/tile-contact.ts"
+        },
+        {
+          "path": "packages/core/src/game/tilemap-collision.ts",
+          "blobSha": "12037e3a2341d4147b164378e5a107d0a7a2ec40",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/tilemap-collision.ts"
+        },
+        {
+          "path": "packages/core/src/game/tilemap.ts",
+          "blobSha": "2a1ab75eb78cc28350f424c0c9f652bdd0a5597a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/game/tilemap.ts"
+        },
+        {
+          "path": "packages/core/src/graphics/camera-follow.ts",
+          "blobSha": "9c7fdf5bc147c526b395d2cb047b542de898b12a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/graphics/camera-follow.ts"
+        },
+        {
+          "path": "packages/core/src/graphics/components.ts",
+          "blobSha": "356929a093908d7fe9428f06fcc90b0b437f17e4",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/graphics/components.ts"
+        },
+        {
+          "path": "packages/core/src/graphics/coordinates.ts",
+          "blobSha": "346369c6bfe4a29a7eeabe553cb2188948ef6862",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/graphics/coordinates.ts"
+        },
+        {
+          "path": "packages/core/src/graphics/sprite-sheet.ts",
+          "blobSha": "badf48fe98d67b8a9a2eb191c24af2f2b9023efb",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/graphics/sprite-sheet.ts"
+        },
+        {
+          "path": "packages/core/src/graphics/tile-geometry.ts",
+          "blobSha": "1ef3efb7b6091f9c91ef6302ff1f440b0083d925",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/graphics/tile-geometry.ts"
+        },
+        {
+          "path": "packages/core/src/index.ts",
+          "blobSha": "5375c15c93b9b503c484bdc766f45c2344962103",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/index.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/action-bindings.ts",
+          "blobSha": "c3d9d4d1a6126d18b13a5ce76c6c873f56b3007b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/action-bindings.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/action-frame.ts",
+          "blobSha": "a13c587fb109c147945956486b033aadf8c68c28",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/action-frame.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/action-types.ts",
+          "blobSha": "f8879e812f379ada54cfff7b3178a05ea2a96d94",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/action-types.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/actions.ts",
+          "blobSha": "76f3858e7b0900475fa5c1f07426c0829a46cab4",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/actions.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/gamepad-bindings.ts",
+          "blobSha": "9d25c83b285341169b847549d3e5a352fc246c36",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/gamepad-bindings.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/input-capture.ts",
+          "blobSha": "0657b85ee12ed88317b9eb128680227168ec5e6f",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/input-capture.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/input-source.ts",
+          "blobSha": "b465ed469b34aa400e4f7f0fb5b673527d630040",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/input-source.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/input.ts",
+          "blobSha": "800a4797546c70d892c25d442993bf64afb9aa71",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/input.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/key-code.ts",
+          "blobSha": "3618559380f5c03a681ebfc19fba10a8b9ffb6da",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/key-code.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/physical-input.ts",
+          "blobSha": "8cf28af590f6da7f3857f5d174ddd06b6bf448b1",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/physical-input.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/pointer-routing.ts",
+          "blobSha": "2d30ecfd935ce16163695b1fe28bb410832065cc",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/pointer-routing.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/pointer-target.ts",
+          "blobSha": "35b2aa86495f99400ca9883291cfeac9fab7bedf",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/pointer-target.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/virtual-control.ts",
+          "blobSha": "bbf0147ab8fc89a2e41d5a7c4649a203a56b39d9",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/virtual-control.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/virtual-input.ts",
+          "blobSha": "4bc40383dc538cb7338edf04082de65bd2a6f68c",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/virtual-input.ts"
+        },
+        {
+          "path": "packages/core/src/interaction/virtual-regions.ts",
+          "blobSha": "a7295d963e08885569f15ec02732613c10028ce2",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/interaction/virtual-regions.ts"
+        },
+        {
+          "path": "packages/core/src/runtime/engine.ts",
+          "blobSha": "6aa4c6f51cd88c44c1c2558894f10ac099b3e45f",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/runtime/engine.ts"
+        },
+        {
+          "path": "packages/core/src/runtime/fixed-step.ts",
+          "blobSha": "b7a00b1059d523683a424ee1d262311c38c92afe",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/runtime/fixed-step.ts"
+        },
+        {
+          "path": "packages/core/src/runtime/ports.ts",
+          "blobSha": "30fd7428b46c91e99ae319ab7451f82778cf2f46",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/runtime/ports.ts"
+        },
+        {
+          "path": "packages/core/src/runtime/replay-data.ts",
+          "blobSha": "b36b15a6e17e036e51fcc6a0623e57b4214a46be",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/runtime/replay-data.ts"
+        },
+        {
+          "path": "packages/core/src/runtime/replay.ts",
+          "blobSha": "8a9e200a614d4393252539c9d456b38507614ae0",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/runtime/replay.ts"
+        },
+        {
+          "path": "packages/core/src/scene/actor.ts",
+          "blobSha": "825d5143aacf8fd20516f9bb0c266c30ba0ec1c4",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/scene/actor.ts"
+        },
+        {
+          "path": "packages/core/src/scene/component.ts",
+          "blobSha": "9a3068696628c6b470719dab023714bc8c5778c4",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/scene/component.ts"
+        },
+        {
+          "path": "packages/core/src/scene/execution.ts",
+          "blobSha": "30670160ffe7efff624f272fb318a81d81efb654",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/scene/execution.ts"
+        },
+        {
+          "path": "packages/core/src/scene/scene.ts",
+          "blobSha": "e48e63f646af0c57bbc1538373aa89d7bfb0bb0a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/scene/scene.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-control.ts",
+          "blobSha": "c7a39eb6f69d029cda1f9850dfb3a48c73014c6d",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-control.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-editor.ts",
+          "blobSha": "6924057ceb4c94792dc857861144596d2a1c0099",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-editor.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-input.ts",
+          "blobSha": "6198084270cdb4aad6a5aa723fbe36365f490b75",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-input.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-layout.ts",
+          "blobSha": "4ea14e5df33b31084e6d3e2920112d768ae19209",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-layout.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-node.ts",
+          "blobSha": "682f2786e0840ed77a69d11ab4f91d5f222de4af",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-node.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-number-input.ts",
+          "blobSha": "c17c9bb798afffe7737da876c7f030237fed27b5",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-number-input.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-select.ts",
+          "blobSha": "799c0ce5fd7bc12fe51a9f587fbdca250220eee2",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-select.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-text-input.ts",
+          "blobSha": "ddfa30867d7ffd99f9a2953c6f366be4750026ca",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-text-input.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-text.ts",
+          "blobSha": "8951a371be531824b5fab828faf3ecd32c5019df",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-text.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-tween.ts",
+          "blobSha": "b60931886d63825981410e9fc5e4ae3b251afd75",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-tween.ts"
+        },
+        {
+          "path": "packages/core/src/ui/canvas-ui.ts",
+          "blobSha": "f861e49ec685d9ce1dedb87bd336f7fe1b6718a7",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/canvas-ui.ts"
+        },
+        {
+          "path": "packages/core/src/ui/native-edit.ts",
+          "blobSha": "3e938aaeee9d5fed36079ea2dcee78ef69ea2c49",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/native-edit.ts"
+        },
+        {
+          "path": "packages/core/src/ui/scrollbar.ts",
+          "blobSha": "9af3af8b31a4ec0224d649fe4b9051ed3b2d20c0",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/src/ui/scrollbar.ts"
+        },
+        {
+          "path": "packages/core/tsconfig.build.json",
+          "blobSha": "10ade0b02a9d077503fc221b5ebff6664cdd7707",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/tsconfig.build.json"
+        },
+        {
+          "path": "packages/core/tsconfig.json",
+          "blobSha": "cd5c9afb1b7853883e345c817f99f11e606deb60",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/core/tsconfig.json"
+        },
+        {
+          "path": "packages/web/LICENSE",
+          "blobSha": "0fdaacc72fc49df4897b426b60345e6d60c1cf3b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/LICENSE"
+        },
+        {
+          "path": "packages/web/README.md",
+          "blobSha": "9e970b0831518f284c0fee53425ede21731d2f93",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/README.md"
+        },
+        {
+          "path": "packages/web/package.json",
+          "blobSha": "51b8ecd963135214e32147774e0f8547bcf3d15a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/package.json"
+        },
+        {
+          "path": "packages/web/src/asset-loaders.ts",
+          "blobSha": "c705d29e5c5540a419ed703240f8daa4d31248aa",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/asset-loaders.ts"
+        },
+        {
+          "path": "packages/web/src/assets.ts",
+          "blobSha": "ff7c7befc9d5524aa03c39c5a5b25a3d74c0d9fb",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/assets.ts"
+        },
+        {
+          "path": "packages/web/src/audio.ts",
+          "blobSha": "01316a44fb2aeab43d47ce5469e2555d60ed388b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/audio.ts"
+        },
+        {
+          "path": "packages/web/src/canvas-layout.ts",
+          "blobSha": "f08f5cd533863b64854e1f1dd7294fa79fdc9eec",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/canvas-layout.ts"
+        },
+        {
+          "path": "packages/web/src/canvas-native.ts",
+          "blobSha": "3cbb41647ed26fb58cea464cd4fe68c44f9b75dd",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/canvas-native.ts"
+        },
+        {
+          "path": "packages/web/src/canvas-node.ts",
+          "blobSha": "19f7318e846a40eb9fa51713ed4b156eb3faaf42",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/canvas-node.ts"
+        },
+        {
+          "path": "packages/web/src/canvas-text.ts",
+          "blobSha": "d46c344eed0101f00ad392fd6173909f57adf6cb",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/canvas-text.ts"
+        },
+        {
+          "path": "packages/web/src/canvas-ui.ts",
+          "blobSha": "7d0540eba6642e5fa953bb386d2a66f6150ceaa5",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/canvas-ui.ts"
+        },
+        {
+          "path": "packages/web/src/canvas-visual.ts",
+          "blobSha": "8cdb17c9ee31d49f5951e80765dce39e08f77f08",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/canvas-visual.ts"
+        },
+        {
+          "path": "packages/web/src/game.ts",
+          "blobSha": "36bf7614a63cffecb85e2edb7a15346595e25942",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/game.ts"
+        },
+        {
+          "path": "packages/web/src/gamepad-bindings.ts",
+          "blobSha": "df1f438e6ce1465a8c7c2e37fe6e78fe5e5740b0",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/gamepad-bindings.ts"
+        },
+        {
+          "path": "packages/web/src/gamepad-layout.ts",
+          "blobSha": "d3684c2ecb30b71d6b32c44dae052011e18649a7",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/gamepad-layout.ts"
+        },
+        {
+          "path": "packages/web/src/gamepads.ts",
+          "blobSha": "6160b5e963066d58eef49496205ebbde7ead43f5",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/gamepads.ts"
+        },
+        {
+          "path": "packages/web/src/geometry-tilemap-visual.ts",
+          "blobSha": "f69502b5f3d4d71b41cf3ae2cec4f785db820da8",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/geometry-tilemap-visual.ts"
+        },
+        {
+          "path": "packages/web/src/index.ts",
+          "blobSha": "29d3d1149c78fa14993974f8e7d591267c4cd9fe",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/index.ts"
+        },
+        {
+          "path": "packages/web/src/input-capture.ts",
+          "blobSha": "edc37e8beab9bfe79538d2b10c8b152938df3a3c",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/input-capture.ts"
+        },
+        {
+          "path": "packages/web/src/input.ts",
+          "blobSha": "817f08381044223995b5e736b5214b9cda609651",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/input.ts"
+        },
+        {
+          "path": "packages/web/src/pixi-ui-cleanup.ts",
+          "blobSha": "8473c957a753ebc36eb924642e24f1a2a45ef0b2",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/pixi-ui-cleanup.ts"
+        },
+        {
+          "path": "packages/web/src/pointer-routing.ts",
+          "blobSha": "546839261caf4fb25ea02e3b4c7bfe65fc50f7c9",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/pointer-routing.ts"
+        },
+        {
+          "path": "packages/web/src/pointer.ts",
+          "blobSha": "f40f8a7241d72c8768add9257040d6dfce215596",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/pointer.ts"
+        },
+        {
+          "path": "packages/web/src/renderer.ts",
+          "blobSha": "6cd1fc88120c3745672ae0db3496bcba9a35390c",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/renderer.ts"
+        },
+        {
+          "path": "packages/web/src/shared-images.ts",
+          "blobSha": "d2585e5e043755a985dbf83bb31c6cc1c72775be",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/shared-images.ts"
+        },
+        {
+          "path": "packages/web/src/style.css",
+          "blobSha": "94af4da8293487b8dbe90aac2266038bb84f9a1b",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/style.css"
+        },
+        {
+          "path": "packages/web/src/tilemap-visual.ts",
+          "blobSha": "db4a499d33deb72665a36438d83b1bb17eb83056",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/tilemap-visual.ts"
+        },
+        {
+          "path": "packages/web/src/ui-keyboard.ts",
+          "blobSha": "ffe265384319bd515e7a5ec3f8b221ca74279f2e",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/ui-keyboard.ts"
+        },
+        {
+          "path": "packages/web/src/ui.ts",
+          "blobSha": "92adc16e093692bb032574c4b613e9d24b2a7389",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/ui.ts"
+        },
+        {
+          "path": "packages/web/src/virtual-input-visual.ts",
+          "blobSha": "872042a1cfc306b05c709e0cfd78fd9a70fa6895",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/virtual-input-visual.ts"
+        },
+        {
+          "path": "packages/web/src/world-mask.ts",
+          "blobSha": "e37d74319ac4b2cbc1ae3ac954167d250dfff4f1",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/src/world-mask.ts"
+        },
+        {
+          "path": "packages/web/tsconfig.build.json",
+          "blobSha": "ec717548e8f64aff66cc3d0133806e2ddb186456",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/packages/web/tsconfig.build.json"
+        },
+        {
+          "path": "scripts/build-packages.mjs",
+          "blobSha": "aebff109bf511f6dcf54ac00fabc4cb43943254f",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/scripts/build-packages.mjs"
+        },
+        {
+          "path": "scripts/core-boundary.mjs",
+          "blobSha": "74209ff36db93a956c7070857718a414e863a526",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/scripts/core-boundary.mjs"
+        },
+        {
+          "path": "scripts/test-packages.mjs",
+          "blobSha": "ea61c368dd647b7307329b873ed49709cf75c6a6",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/scripts/test-packages.mjs"
+        },
+        {
+          "path": "tests/unit/architecture.test.ts",
+          "blobSha": "3961a903beb65c9befb404fc1c5830ebd7d85fc7",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/architecture.test.ts"
+        },
+        {
+          "path": "tests/unit/core-boundary.test.ts",
+          "blobSha": "35f85105bbe91aa53157ea844ef1327e0db4ba7a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/core-boundary.test.ts"
+        },
+        {
+          "path": "tests/unit/core.test.ts",
+          "blobSha": "4b66c25df9304da11f07adfb16ed9399c817ff10",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/core.test.ts"
+        },
+        {
+          "path": "tests/unit/fixed-step.test.ts",
+          "blobSha": "14044ed5c49a4cc5459f6d297c9a2f0fa27bdb74",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/fixed-step.test.ts"
+        },
+        {
+          "path": "tests/unit/game-replay.test.ts",
+          "blobSha": "6ac0908d7d389adb663e1bc53814177566f9386a",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/game-replay.test.ts"
+        },
+        {
+          "path": "tests/unit/lifecycle-boundaries.test.ts",
+          "blobSha": "77fdceab9960aca0951334db6edf183c205d2698",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/lifecycle-boundaries.test.ts"
+        },
+        {
+          "path": "tests/unit/random.test.ts",
+          "blobSha": "32c635033906688932d35d5e406dd450632adfa2",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/random.test.ts"
+        },
+        {
+          "path": "tests/unit/replay.test.ts",
+          "blobSha": "6074d791b634f0a355bee4ac340c2af882f2c937",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/replay.test.ts"
+        },
+        {
+          "path": "tests/unit/scene-retention.test.ts",
+          "blobSha": "24257b7010f42fc7d3168685aaf63f348c2ad4ee",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/scene-retention.test.ts"
+        },
+        {
+          "path": "tests/unit/tween-actor.test.ts",
+          "blobSha": "922b637b634d05140e02101039bc7a6002b70e70",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/tween-actor.test.ts"
+        },
+        {
+          "path": "tests/unit/tween-clocks.test.ts",
+          "blobSha": "1eea8263efe3fc754291b033831c61e37fe9cf88",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/tween-clocks.test.ts"
+        },
+        {
+          "path": "tests/unit/tween-composition.test.ts",
+          "blobSha": "18f9cb6c78ed1ea8c908e7baec010c0849e14b23",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/tween-composition.test.ts"
+        },
+        {
+          "path": "tests/unit/tween-lab.test.ts",
+          "blobSha": "5a9eef4249e2321b3959963c33ad8a6bb11bb267",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/tween-lab.test.ts"
+        },
+        {
+          "path": "tests/unit/tween-ui.test.ts",
+          "blobSha": "36441cccfa0cddd2f082709289bad263afc1dfbf",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/tween-ui.test.ts"
+        },
+        {
+          "path": "tests/unit/tween.test.ts",
+          "blobSha": "6d1b23718ff4a75e5caa5059bf5558bdc4301925",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tests/unit/tween.test.ts"
+        },
+        {
+          "path": "tsconfig.json",
+          "blobSha": "2530ffc2a3a558417dc682e6dbe4b2e48520c6c4",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/tsconfig.json"
+        },
+        {
+          "path": "vitest.config.ts",
+          "blobSha": "c18e90c504eb8f77a65dce21e01bc02e05ce31ca",
+          "url": "https://github.com/oz-coden/Simpludify/blob/805bfd1e653d375c257d85421366d36045a77cce/vitest.config.ts"
+        }
+      ]
+    },
+    {
+      "repository": "oz-coden/Scenistry",
+      "defaultBranch": "main",
+      "commit": "59c3d3c237dc1ecc824952595b5203fee2d87294",
+      "treeTruncated": false,
+      "totalBlobs": 122,
+      "downloaded": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "blobSha": "27c99c91a54ac92ca11f2543ebe1d9319ac27bfc",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/.github/workflows/ci.yml"
+        },
+        {
+          "path": "README.md",
+          "blobSha": "42995edfcacfc31e42abf943987f7d1716724960",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/README.md"
+        },
+        {
+          "path": "biome.json",
+          "blobSha": "4c3b55213ab46334f70e6b38e6898549d668c8b4",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/biome.json"
+        },
+        {
+          "path": "package-lock.json",
+          "blobSha": "ab8c09201835bc5866bed27aa4549d9e6a3a494a",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/package-lock.json"
+        },
+        {
+          "path": "package.json",
+          "blobSha": "e131896a25b1d894d069f02adbc09feae45c4a68",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/package.json"
+        },
+        {
+          "path": "playwright.config.ts",
+          "blobSha": "cbc31d9ee404940e87cf03f231037f9de9fa7a0b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/playwright.config.ts"
+        },
+        {
+          "path": "scripts/schema.ts",
+          "blobSha": "fd58689216cb5578635c55466c798243497aecd0",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/scripts/schema.ts"
+        },
+        {
+          "path": "server/audio-mix.ts",
+          "blobSha": "5fe5ddc6ee2ea7bde63195a99dbac480cca00a37",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/audio-mix.ts"
+        },
+        {
+          "path": "server/audit.ts",
+          "blobSha": "543c5aca533ff5f3fc667cacfe09b8d2285c839c",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/audit.ts"
+        },
+        {
+          "path": "server/author-cli.ts",
+          "blobSha": "664dccd6b58e84bd7a4b01073d22011ef518f78d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/author-cli.ts"
+        },
+        {
+          "path": "server/bundle.ts",
+          "blobSha": "4f25a9e64aedf9e46f3dd76a9105bb126d3d5444",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/bundle.ts"
+        },
+        {
+          "path": "server/cli.ts",
+          "blobSha": "ffc6afa916f24dfa4a935433d043a32bd16fcf2e",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/cli.ts"
+        },
+        {
+          "path": "server/local.ts",
+          "blobSha": "ad658343658f120b01cb53d95e504eebfc9f5b21",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/local.ts"
+        },
+        {
+          "path": "server/pipeline.ts",
+          "blobSha": "319f6cb9cab29856f64b79221ccaabdbca43db1b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/pipeline.ts"
+        },
+        {
+          "path": "server/plugin.ts",
+          "blobSha": "162bff5fad5bf743e5b383f0494eb052e7bb2b7b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/plugin.ts"
+        },
+        {
+          "path": "server/project-files.ts",
+          "blobSha": "434b5529d1bcae6a1ca100fa5b70a0a2ffa9d1c8",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/project-files.ts"
+        },
+        {
+          "path": "server/project-picker.ts",
+          "blobSha": "2f8c38c08c7cbc1470a50acc6f6aaf81b153b624",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/project-picker.ts"
+        },
+        {
+          "path": "server/render-page.ts",
+          "blobSha": "4e1a3e89c05e6c7f3e2f76925b8918fbc2bf73a2",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/render-page.ts"
+        },
+        {
+          "path": "server/render.ts",
+          "blobSha": "8d0cce5a64aea4c0900f6901c6fbd4ba71b57630",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/render.ts"
+        },
+        {
+          "path": "server/speech.ts",
+          "blobSha": "3bc56ec0f339dc80d382591a46889a48fa04a973",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/speech.ts"
+        },
+        {
+          "path": "server/workflow-cli.ts",
+          "blobSha": "efe114cafca94db8cc391abaad1d86a91265c99d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/server/workflow-cli.ts"
+        },
+        {
+          "path": "src/authoring/animation-preset.ts",
+          "blobSha": "307aabb919082e7a04031fd65d5c273c460bd3a2",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/animation-preset.ts"
+        },
+        {
+          "path": "src/authoring/design.ts",
+          "blobSha": "0722f13e0c70b351c899f591c757c9b22d09518b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/design.ts"
+        },
+        {
+          "path": "src/authoring/edit-commands.ts",
+          "blobSha": "d65379338086f76859a84b6e4dcba095a4a342dd",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/edit-commands.ts"
+        },
+        {
+          "path": "src/authoring/groups.ts",
+          "blobSha": "3fe070b36ff69cd1712d247b8fa1095860be1ff4",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/groups.ts"
+        },
+        {
+          "path": "src/authoring/motion.ts",
+          "blobSha": "dc12ebe41720db20fcecfaf8e70e96318b3a7f9f",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/motion.ts"
+        },
+        {
+          "path": "src/authoring/patch.ts",
+          "blobSha": "92b401dc9958ae484e90dfebcd843cdd4744d569",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/patch.ts"
+        },
+        {
+          "path": "src/authoring/sdk.ts",
+          "blobSha": "df5e5c855ded0449a066a08760e3e40c4e25a0d4",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/authoring/sdk.ts"
+        },
+        {
+          "path": "src/editor/App.tsx",
+          "blobSha": "a3b0c9ad6ef373c84c25697baab51fd5e2ddbf07",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/App.tsx"
+        },
+        {
+          "path": "src/editor/BatchPanel.tsx",
+          "blobSha": "94325f81e8f494b2b6753f8e84aa940d5957cf20",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/BatchPanel.tsx"
+        },
+        {
+          "path": "src/editor/CompositionOptions.tsx",
+          "blobSha": "0525f6fc3f0a56ec62fcd7a971955a7023d74bb2",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/CompositionOptions.tsx"
+        },
+        {
+          "path": "src/editor/Inspector.tsx",
+          "blobSha": "bc4665fb4aae5ca3e9580d035130872e88e22af0",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/Inspector.tsx"
+        },
+        {
+          "path": "src/editor/MotionPanel.tsx",
+          "blobSha": "ea1ef200f23f68e805997b176cba1a81696443e3",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/MotionPanel.tsx"
+        },
+        {
+          "path": "src/editor/Narration.tsx",
+          "blobSha": "9ddf7d5ba2a80eed8024a27437e86c6fc81f6335",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/Narration.tsx"
+        },
+        {
+          "path": "src/editor/Outline.tsx",
+          "blobSha": "01e86a116ec40a77d6ddb05789421fd37b4df071",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/Outline.tsx"
+        },
+        {
+          "path": "src/editor/PresetLibrary.tsx",
+          "blobSha": "0d0923029c3ebd1075b53e4633a176ad5e0d84b1",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/PresetLibrary.tsx"
+        },
+        {
+          "path": "src/editor/Stage.tsx",
+          "blobSha": "f4ab2477b93192dbed4c646927b46c20cdca5a78",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/Stage.tsx"
+        },
+        {
+          "path": "src/editor/Timeline.tsx",
+          "blobSha": "a0a20b6ae0fdc9fde31b4fbc711e6e9637861843",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/Timeline.tsx"
+        },
+        {
+          "path": "src/editor/audio-import.ts",
+          "blobSha": "6156ac0fa37a8bdeea24429fa1d175810f90db70",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/audio-import.ts"
+        },
+        {
+          "path": "src/editor/edit.ts",
+          "blobSha": "5c4796395cefcfb171f8d88287104f5a9c18e2ae",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/edit.ts"
+        },
+        {
+          "path": "src/editor/main.tsx",
+          "blobSha": "87fa8e451e913bc9891b7f16220f801e38ba1223",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/main.tsx"
+        },
+        {
+          "path": "src/editor/playback.ts",
+          "blobSha": "84baa23d7b672a03198cafcc91056f9dd8164bf3",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/playback.ts"
+        },
+        {
+          "path": "src/editor/project-files.ts",
+          "blobSha": "8dddb96feb9cf61ab418a882517e364b09756e2b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/project-files.ts"
+        },
+        {
+          "path": "src/editor/storage.ts",
+          "blobSha": "bac490f34b63016473bb0c75ba387a8461b18153",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/storage.ts"
+        },
+        {
+          "path": "src/editor/styles.css",
+          "blobSha": "ab8aac273e72e301215ffa18f302cbf09fedafc6",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/styles.css"
+        },
+        {
+          "path": "src/editor/ui.tsx",
+          "blobSha": "9f5ae9ba71b04e727724900af1907b7c987579f5",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor/ui.tsx"
+        },
+        {
+          "path": "src/model/audio.ts",
+          "blobSha": "fabd20fc055020e7879ebfc1c3730ab5a7c7ea0d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/audio.ts"
+        },
+        {
+          "path": "src/model/bundle.ts",
+          "blobSha": "c0f9a898bf6326274ce23ac6264dce0b31f3f64b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/bundle.ts"
+        },
+        {
+          "path": "src/model/layer-tree.ts",
+          "blobSha": "769fc545cb6064eefdc1bdc72e714547c8fe295d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/layer-tree.ts"
+        },
+        {
+          "path": "src/model/project-location.ts",
+          "blobSha": "380cdb558d0b2787b179255ca41101cd654985c3",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/project-location.ts"
+        },
+        {
+          "path": "src/model/project.ts",
+          "blobSha": "6c0b6c5e0ea0399797bc73e6b7b8fe6cb632c14d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/project.ts"
+        },
+        {
+          "path": "src/model/rich-text.ts",
+          "blobSha": "9950e8f4b4a6b744bc708a3bce048606fa75ed4a",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/rich-text.ts"
+        },
+        {
+          "path": "src/model/scene-edit.ts",
+          "blobSha": "c0ffc10da156ce2c10ab9a39891d77fd7736be97",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/scene-edit.ts"
+        },
+        {
+          "path": "src/model/schema.ts",
+          "blobSha": "be5a87271887c0320f6e9b3512d9e5e5fab7196c",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/schema.ts"
+        },
+        {
+          "path": "src/model/styles.ts",
+          "blobSha": "03b7a1346c6fdb67b3075bc7d24af57b1b1f9dd7",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/styles.ts"
+        },
+        {
+          "path": "src/model/svg.ts",
+          "blobSha": "28b116d6e58dad1a2f44fa7509a30aa773a93f3c",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/svg.ts"
+        },
+        {
+          "path": "src/model/sync.ts",
+          "blobSha": "662e7199f150dd4855961d979d379c0cbf2d0b8e",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/sync.ts"
+        },
+        {
+          "path": "src/model/timeline.ts",
+          "blobSha": "bf9ac393440c25601562ad0726b8f03ac911516d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/model/timeline.ts"
+        },
+        {
+          "path": "src/render/audio.ts",
+          "blobSha": "c8954d7a318830d5da6d190ec166a7c5a5d144ea",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/render/audio.ts"
+        },
+        {
+          "path": "src/render/fonts.css",
+          "blobSha": "b43e6bb7969d5f33653e8000edae7b7e003e2c6d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/render/fonts.css"
+        },
+        {
+          "path": "src/render/frame.ts",
+          "blobSha": "c27ddffb198697b39589855ee4ca4e3d9f1e18fd",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/render/frame.ts"
+        },
+        {
+          "path": "src/render/page.ts",
+          "blobSha": "09452a55c7b3431f3ceea679844ae14349419b56",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/render/page.ts"
+        },
+        {
+          "path": "src/render/path-draw.ts",
+          "blobSha": "5ae61680c3a253ed4acd319a5963487b578d4c4a",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/render/path-draw.ts"
+        },
+        {
+          "path": "src/render/review.ts",
+          "blobSha": "432b0d8fe8f3cedc555b5b0e8c80704b58052545",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/src/render/review.ts"
+        },
+        {
+          "path": "tests/audio-mix.test.ts",
+          "blobSha": "d3a3053ef19d111e062fc87c598791af40fbba9d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/audio-mix.test.ts"
+        },
+        {
+          "path": "tests/audio.test.ts",
+          "blobSha": "36a5dda64a4af0432cad7d540690ab7bf319e166",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/audio.test.ts"
+        },
+        {
+          "path": "tests/authoring.spec.ts",
+          "blobSha": "eb97abaccd7fb8cd91e2ba27d8128369113072f5",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/authoring.spec.ts"
+        },
+        {
+          "path": "tests/authoring.test.ts",
+          "blobSha": "d6da77817ba90ceac5ce39cc0ce7babb25c1716c",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/authoring.test.ts"
+        },
+        {
+          "path": "tests/browser-project.ts",
+          "blobSha": "8f718e134bdde5fad71d3368be90c5e2bf89ba8e",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/browser-project.ts"
+        },
+        {
+          "path": "tests/bundle-editor.spec.ts",
+          "blobSha": "19d438d655fc148f1c6ebdc59cfa447c129eac4b",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/bundle-editor.spec.ts"
+        },
+        {
+          "path": "tests/composition.spec.ts",
+          "blobSha": "39a0709edeaacb2d0a7d2a21ce6f5c4a90765c91",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/composition.spec.ts"
+        },
+        {
+          "path": "tests/composition.test.ts",
+          "blobSha": "c0172745c8571ebde8e6d3afac14b97d19832e9c",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/composition.test.ts"
+        },
+        {
+          "path": "tests/editor.spec.ts",
+          "blobSha": "ed80583da3d93f98c497e9d5eb1e0769cbe7b560",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/editor.spec.ts"
+        },
+        {
+          "path": "tests/fixture.ts",
+          "blobSha": "304fef6072cfcc826f3536a873c8c3dfbf7b0b9d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/fixture.ts"
+        },
+        {
+          "path": "tests/model.test.ts",
+          "blobSha": "342c72d30ee81f1dd50fe8b456ffa6b5576450da",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/model.test.ts"
+        },
+        {
+          "path": "tests/narration.spec.ts",
+          "blobSha": "72af8356840a7bb84b9c97c5a4ca33c4607f1fe1",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/narration.spec.ts"
+        },
+        {
+          "path": "tests/preview.ts",
+          "blobSha": "05671af4ee8ce0bc95985678bef72185ba0076e1",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/preview.ts"
+        },
+        {
+          "path": "tests/production-motion.spec.ts",
+          "blobSha": "960bcca00301cc22b94ced1e17a21ec5015fb64d",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/production-motion.spec.ts"
+        },
+        {
+          "path": "tests/production-motion.test.ts",
+          "blobSha": "1c792a6ed44845a62c95c6dc3c7fa4a7bb61ed9a",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/production-motion.test.ts"
+        },
+        {
+          "path": "tests/productivity.spec.ts",
+          "blobSha": "bcf31990a43842133f633a529168c028e57daf60",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/productivity.spec.ts"
+        },
+        {
+          "path": "tests/project-files.test.ts",
+          "blobSha": "c6711b3bce89c627224684fee838cf4b65801703",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/project-files.test.ts"
+        },
+        {
+          "path": "tests/sample.test.ts",
+          "blobSha": "36151c747e53bd690fec6048d24dc1dc5d2ec271",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/sample.test.ts"
+        },
+        {
+          "path": "tests/workflow.test.ts",
+          "blobSha": "8bbb8a9a6e344edccc95b67d19ee698ab8623f09",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tests/workflow.test.ts"
+        },
+        {
+          "path": "tsconfig.json",
+          "blobSha": "24c786f9552a0d34e5271ca323e477dfdca92962",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/tsconfig.json"
+        },
+        {
+          "path": "vite.config.ts",
+          "blobSha": "ebffdba2cebed1c54e4f718d7d5d3be60cf82187",
+          "url": "https://github.com/oz-coden/Scenistry/blob/59c3d3c237dc1ecc824952595b5203fee2d87294/vite.config.ts"
+        }
+      ]
+    }
+  ]
+}

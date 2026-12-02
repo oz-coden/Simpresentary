@@ -1,0 +1,37 @@
+# 決定性・記録・再現
+
+## 保証する範囲（推奨）
+
+同一のruntime契約版、正規化project/hash、初期状態/seed、受理済み外部イベント列と各時刻、明示的なadvance終点から、同じ**論理状態**を再現する。浮動小数点の描画中間値とpixelは別保証である。
+
+|項目|保証・制約|
+|---|---|
+|イベント/同時刻|[events](events.md) の境界順・root seq・queue ordinal。network到着順を端末ごとに採用しない|
+|乱数|seed必須。名前付きLCG32/FNV-1a UTF-16LE v1候補。algorithm/state/callsを保存・復元。renderは消費しない。暗号用途には使用しない|
+|整数/数値|時刻/counterはsafe integer、JSON値はfinite。NaN/Infinity/undefined/関数/-0の不定表現を排除し-0は0へ正規化|
+|float|JS binary64の基本演算を使用。超越関数・三角関数・環境の近似を論理guardに使わない。描画行列の微差は許容|
+|補間|直接評価・固定反復Bézier。描画頻度に依存しない。animation完了は整数の予定境界で判定、値が目標へ近づいたかで判定しない|
+|条件/遷移|型付き変数のeq/lt/and等の小さな式。評価順固定。任意JS/locale/フォント計測をguardにしない|
+|serialization|順序に意味がある配列を保持、ID mapは正規化。versionと全復元要素を保存|
+|異なる端末|branch/PRNG/整数時刻は同一契約で一致目標。public replicaはauthorityの確定差分を使いguardを再判断しない|
+|pixel|同梱font・固定browser/viewport/DPRでgoldenを比較。OS、GPU、AA、Intl/emoji fallbackで差があり、全端末pixel一致は保証しない|
+
+[ECMAScript Math.cos](https://tc39.es/ecma262/#sec-math.cos) は実装近似を許すため、描画行列をguardへ逆流させない。比較が必要なsimulation値は整数/固定小数点を使い、量子化規約を型ごとに固定する。
+
+## hash
+
+JSONの字句差と意味差を分ける。projectはdefaults展開・ref解決後の正規形を [RFC 8785 JCS](https://www.rfc-editor.org/rfc/rfc8785.html) とSHA-256で識別する。duplicate keyと不正Unicodeはparse時拒否。JCSはUnicode正規化を行わないため、文字内容を勝手にNFCへ変えない。asset hashは元bytes、font/compiled preset/plugin build等も依存manifestに含める。
+
+論理stateHashはinteger/JSONの復元対象から作る。描画の計測値、render時刻、connection情報、token、volatile診断は除く。privateHashとpublicHashを別にし、秘密状態をpublicHash算出へ入れない。描画floatのpixel hashを決定性の代用にしない。
+
+## Log / replay / seek
+
+private log headerはproject/compiled/runtime版・hash、seed、初期変数、初期snapshot、time unitを記録。root eventは(rootSeq, sessionTimeUs, epoch, type, payload, commandId)、履歴restoreも新root eventとして記録する。派生timer/完了eventはCoreが再生成し、監査traceとして別に比較できる。派生eventをrootとして二重適用しない。
+
+authorityのadvance watermark（tまで内部境界処理済み）を記録し、最後の入力後の時間進行も再現する。offline replayは境界を飛ばさない。checkpointはsnapshot+適用済rootSeq+watermark。seekは直前checkpointから必要event/境界を再実行する。履歴依存simulationの任意時刻評価を数式だけで済ませない。
+
+stateIdだけでは表示は一意でない。複数経路・同状態再訪・loopにはcapture planかlog、epoch/visit/offsetを指定する。再接続はrole別snapshot+その後の連続commitで復元する。[authoring](authoring.md) と [session](session.md) を参照。
+
+## 受け入れ条件
+
+同一入力を30/60/144Hzで描いても論理hash一致。乱数消費のないevaluateを何回挟んでも同じ結果。checkpoint再開/最初からreplayが一致。逆順の任意sample評価で値一致。異runtime/projectを拒否。丸め境界、-0、巨大時刻、重複JSON key、不正Unicodeを検査する。実端末のpixel一致はこの合格条件に含めない。
