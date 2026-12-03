@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。物理配置/細かなAPI名は内部実装の案であり、外部SDK契約ではない。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 1のcore/projectを実装済み。後続workspaceは提案段階で、外部SDK契約ではない。
 
 ## 実行構成
 
@@ -36,7 +36,7 @@ flowchart TD
 
 実行状態は stateId/visitId/variables/objects/baseValues/animationInstances/scheduler/prng/contentClock/simulation 等。project 定義は不変の hash 参照。内部 mutable 表現と JSON snapshot は別でよい。
 
-`dispatch` と `advanceTo` が状態を変更する。`evaluate` は直接評価、camera/親子行列合成、意味的表示情報を返す。Canvas のフォント計測は browser に隔離し、条件遷移の入力にしない。hit test の結果は objectId を伴う意味イベントへ正規化し、ログに残す。
+`dispatch` と `advanceTo` が状態を変更する。Phase 1の`evaluate`はobject/baseとanimation時間の純粋観測。直接プロパティ評価、camera/親子行列合成、意味的表示情報はPhase 2で追加する。Canvas のフォント計測は browser に隔離し、条件遷移の入力にしない。hit test の結果は objectId を伴う意味イベントへ正規化し、ログに残す。
 
 ## 技術選定
 
@@ -50,7 +50,7 @@ flowchart TD
 |品質|Biome、tsc、import/ambient 境界検査、schema 再生成差分|既存2件の実践。正規表現検査だけで境界保証しない|
 |基準環境|Node 24 系候補|実験ホスト v24.22.3。Phase 1 で下限・対応 TS 版を固定。製品は tsc build し、Node 直接 TS 実行に依存しない|
 
-依存の最新版を無条件に指定しない。Phase 1 開始時に enginesと利用する第三者依存の互換版/lockfile/利用条件を確認し、ローカル発表とCLI起動を検証する。Simpresentary自体のライセンス確定は着手条件にしない。Phase 0 では package.json や空実装を作成しない。
+依存の最新版を無条件に指定しない。Phase 1 開始時に enginesと利用する第三者依存の互換版/lockfile/利用条件を確認し、ローカル発表とCLI起動を検証する。Simpresentary自体のライセンス確定は着手条件にしない。Phase 1ではcore/projectだけを作成し、依存版とビルド手順を固定した。実装APIと検証結果は[開発手順](development.md)、[Phase 1報告](validation/phase-1-report.md)を参照する。
 
 ## 拡張・同期
 

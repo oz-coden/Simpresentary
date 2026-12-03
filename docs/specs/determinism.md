@@ -9,7 +9,7 @@ Status: Accepted — 外部向け互換保証ではなく同じ内部契約版�
 |項目|保証・制約|
 |---|---|
 |イベント/同時刻|[events](events.md) の境界順・root seq・queue ordinal。network到着順を端末ごとに採用しない|
-|乱数|seed必須。名前付きLCG32/FNV-1a UTF-16LE v1候補。algorithm/state/callsを保存・復元。renderは消費しない。暗号用途には使用しない|
+|乱数|seed必須。名前付きLCG32/FNV-1a UTF-16LE v1。algorithm/state/callsを保存・復元。renderは消費しない。暗号用途には使用しない|
 |整数/数値|時刻/counterはsafe integer、JSON値はfinite。NaN/Infinity/undefined/関数/-0の不定表現を排除し-0は0へ正規化|
 |float|JS binary64の基本演算を使用。超越関数・三角関数・環境の近似を論理guardに使わない。描画行列の微差は許容|
 |補間|直接評価・固定反復Bézier。描画頻度に依存しない。animation完了は整数の予定境界で判定、値が目標へ近づいたかで判定しない|
@@ -41,3 +41,7 @@ stateIdだけでは表示は一意でない。複数経路・同状態再訪・l
 ## 合成・Backの再現入力
 
 Add/Multiplyのleft fold順、Replaceのpriority/startOrdinal、instanceUid/所有者を保存する。Backを再生するにはSだけでなく直前Kが同じであることが必要。session logからKを再構築してからpolicy選択する。continue/restore/restartの選択結果をsnapshot/commitに含め、reconnectはその結果をexact適用する。視覚modeを変えても論理hash/PRNG/event順は同一。captureにはpathとSession位置を含め、Session continueがあるBack後の絵をstate/Cだけで一意とみなさない。
+
+## Phase 1の具体化
+
+stateHashは完全stateのうちcommitSeqだけを0へ正規化して算出する。commitSeqはHostのadvance分割で異なるcommitメタデータで、snapshotには保存しBackでも戻さない。rootSeq/epoch/allocator/予約ordinal/historyは除外しない。初期版はprivate full hashのみで、Audience向けpublic hashはPhase 3で追加する。Replayの成功boundary記録はrootではなく指定予約の再実行とhash検証に使う。[実装契約](../development.md)を参照する。

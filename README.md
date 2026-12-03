@@ -8,7 +8,19 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-現在は **Phase 0の設計仕様確定済み**、製品実装前です。設計上はPhase 1へ引継ぎ可能ですが、この文書更新で実装は開始していません。API・CLIの記載は後続実装の契約/案であり実行可能な機能ではありません。
+現在は **Phase 1のCore・最小project基盤を実装し、独立レビュー待ち**です。整数論理時刻、状態遷移、snapshot/Back/Replay、animation時間契約、schema/ID Patchをヘッドレスで実行できます。描画と発表用Webアプリは後続phaseです。
+
+## 開発・検証
+
+Node.js 24系（CI: 24.22.3）、npm、Python 3を使用します。
+
+```bash
+npm ci --ignore-scripts
+npm run check
+npm run example
+```
+
+private npm workspacesは`packages/core`と`packages/project`の二つです。[開発手順・内部API](docs/development.md)、[Phase 1受け入れ検証](docs/validation/phase-1-report.md)、[Phase 2引継ぎ](docs/validation/phase-2-handoff.md)を参照してください。`example`は描画なしでnext/Back/Replayを実行します。
 
 ## 設計文書
 

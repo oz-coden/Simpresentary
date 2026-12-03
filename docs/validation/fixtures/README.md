@@ -13,3 +13,7 @@
 R fixtureのsaved=falseはSに存続しないinstance、targetExists/ownerExistsは論理復元後の候補に対する整合検査。壊れた保存snapshotを許容する形式ではない。deadlineのnullは予約なし。定義が同じでもUIDが違えばcontinue元にならない。
 
 `python3 experiments/design-review/check_contracts.py`で参照算術/選択を確認する。製品event queue、validator、renderer、networkを実行せず、これだけでPhase 1/2受け入れとはしない。製品実装は同じfixtureから実際のAPI出力を検証する。
+
+## Phase 1製品への対応
+
+[全104ケース/190項目の対応表](../phase-1-fixture-map.json)と`tests/fixtures.test.mjs`で、123項目の製品実assertと67項目のPhase 2引継ぎを管理する。元JSONと期待値は変更しない。結果と制約は[Phase 1報告](../phase-1-report.md)を参照する。

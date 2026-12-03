@@ -44,3 +44,7 @@ path detailはbranch detailを通って同じreroutingへ到達する。path rev
 ## 完了の扱い
 
 I11の数値は設計目標であり実測済みではない。同期補正、TLS、Android/iOS差、pixel/font差は実機で記録する。sample完成前にCore/renderer/protocolの小さなfixtureで個別検証し、失敗原因をsample内容と実行器のどちらかへ特定できる構成とする。
+
+## Phase 1の検証済み部分
+
+完成routing sampleは未実装。I01のID生存、I05の旧完了失効、I07/I08の経路依存/Back/再訪、I15のlog/観測頻度、I18のCore予算、不正project、I20の時間選択を製品unit/統合testで検証した。対応は[Phase 1報告](phase-1-report.md)のA01〜A11。描画、画像、phone、通信、routing sample全体の合格を意味しない。

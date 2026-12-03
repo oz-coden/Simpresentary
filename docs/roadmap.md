@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 1へ設計上移行可能、本作業は文書確定まで。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 2026-12-03レビュー反映。Phase 0完了、Phase 1実装・製品検証済みで独立レビュー待ち。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
 
 ## Phase 0: 調査・設計・仕様確定
 
@@ -15,6 +15,8 @@ Status: Accepted — 2026-12-03レビュー反映。Phase 1へ設計上移行可
 - 依存: Accepted ADRと[引継ぎ](validation/phase-1-handoff.md)。受け入れ: 同入力/時刻のlogical hash、exact restoreとBack選択の区別、scope defaults/UID/terminal/paused/予約整合、時刻/採番非巻戻し、transaction失敗不変、予算拒否。
 - 検証: node:test/テーブルfixture、30/60/144Hz相当の観測、同時刻順、checkpoint/replay、rollback、型/import ambient境界、単一/分割project一致。ライブラリ互換版とlockを内部利用範囲で固定する。
 - リスク: snapshot漏れ、UID/定義ID混同、continueと保存deadlineの不整合、演出待ちqueue混入。fixtureを製品テストに移す。公開SDK/ライセンス決定は着手条件でない。
+
+Phase 1の実績: [103製品test・A01〜A11](validation/phase-1-report.md)。規範fixture190項目中123を製品で検証、67をPhase 2へ明示引継ぎ。最大予算付近の性能は未測定。
 
 ## Phase 2: 描画・アニメーション・仮想カメラ・最小CLI
 

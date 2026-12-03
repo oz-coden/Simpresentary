@@ -1,0 +1,94 @@
+# Phase 1 開発・内部API
+
+Phase 1は`packages/core`と`packages/project`だけを作成する。両workspaceはprivate、ESM、ビルド済みJavaScriptを利用する。公開SDKの互換契約ではない。
+
+## 再現手順
+
+検証環境はNode.js 24.22.3 / npm 11.19.1 / Python 3。Node enginesの下限は24、CIは24.22.3に固定する。Python checkerは標準libraryのみ。
+
+```bash
+npm ci --ignore-scripts
+npm run check
+npm run example
+```
+
+`check`はbuild/typecheck、Biome、AST依存境界、生成schema一致、node:test、文書と規範fixtureの順に検査する。`npm test`だけでも先にbuildする。`npm run format`は書換え、`npm run lint`は読取り検査。schemaを変えた場合は`npm run build`後に`node scripts/schema.mjs`を実行する。dist/node_modules/tsbuildinfoはcommitしない。
+
+[最小project](../examples/minimal/project.json)と[実行例](../examples/minimal/run.mjs)は描画を必要としない。next→Back→Replayの実行結果を表示し、Session animationが800,000μsの再生位置を維持することをassertする。
+
+## 依存と配置
+
+|境界|実装|依存|
+|---|---|---|
+|Core|model、value/正規化/hash、有理数、PRNG、animation時間、delivery token、runtime、snapshot|ES2022標準のみ、外部packageなし|
+|Project|TypeBox schema、Ajv構造検証、意味検証、compile、split解決、Patch、migration|Core、TypeBox 0.34.52、Ajv 8.20.0|
+|開発|型/AST検査、format/lint、node:test|TypeScript 6.0.3、Biome 2.6.8|
+
+TypeScript 7.0.2では従来Compiler APIのroot exportが利用できなかったため、AST検査に必要なAPIを備える6.0.3を採用した。新しい不安定APIの導入は不要。選定版でstrict/ESM/Composite、TypeBox/Ajvの型とschemaの一致を実行検証する。解決版とintegrityはpackage-lock.jsonを正本とする。
+
+第三者条件: TypeScript Apache-2.0、Biome MIT OR Apache-2.0、TypeBox/Ajvとfast-deep-equal/json-schema-traverse/require-from-string MIT、fast-uri BSD-3-Clause。各installed packageのpackage.jsonと同梱licenseを確認した。開発者所有コードの再利用は[実装記録](validation/phase-1-report.md)を参照する。
+
+## Project API
+
+```ts
+compileProject(input: unknown): CompiledProject
+parseProject(text: string): CompiledProject
+loadProject(input, readText: (relativePath: string) => Promise<string>): Promise<CompiledProject>
+projectJson(compiled): Json
+applyPatch(compiled, { baseHash, operations }, { dryRun? })
+migration(input, fromVersion, toVersion)
+```
+
+型と[生成JSON Schema](specs/project.schema.json)の唯一の源は`packages/project/src/schema.ts`。文字列入力はduplicate key、不正Unicode、非finite、単体4MiB/depth64を検査する。in-memory入力にもJSON値、schema、16MiB正規化予算を適用する。
+
+collectionはinline配列または`{ "files": ["states/a.json"] }`。fileは一entityまたはentity配列。参照先を明示順に読み、normalized collectionをID順に並べる。actions/handlers/transitions/keysの意味順は保持する。split resolverは正規化相対pathだけを受ける**IO capability**であり、自身ではファイルを開かない。呼出側の安全なrealpath/NOFOLLOW/link検査、asset bytes/hash/MIME検査、atomic保存はPhase 2/4のIO側で実装する。
+
+初期schemaのentityはvariables/events/objects/states/animations/notes/assets/visuals。必須はschemaVersion=1/projectId/entryStateId/states。`sequence`は各隣接stateにnext edgeを展開する補助記法で、明示nextとの競合を拒否する。components/themes/plans、任意metadata/extension、公開・非公開投影はまだ追加しない。未知fieldは拒否する。
+
+Patchのoperationは`{ collection, id, op: "set"|"add"|"remove", value? }`。setはIDを維持してentity全体を置換する。順序配列はentityの置換で明示編集する。baseHash違い、参照切れ、型違い、500操作超を拒否。原project/patchは常に不変で、新しいcompiled candidateと変更一覧を返す。dry-runも同じ全検証を行うが、呼出側は保存を行わない。migrationは明示v1→v1 identityのみで、未知版を推測しない。
+
+## Runtime API
+
+```ts
+const runtime = createRuntime(compiled, { seed: 42 });
+runtime.dispatch({ type: "next", payload: {}, timeUs: 200000, rootSeq: 1 });
+runtime.advanceTo(300000);
+const view = runtime.evaluate();
+const checkpoint = runtime.snapshot();
+const resumed = restore(compiled, checkpoint);
+const verified = replay(compiled, runtime.exportLog());
+```
+
+例外は`CoreError`のcodeとdiagnostics（code/path/message）で診断できる。CompiledProjectはProject compilerを通した内部値が前提。Coreはcompiled hash/contractVersionを確認し、transactionとsnapshotに独立した不変条件検査を行う。未検証JSONを型castしてCoreへ渡す利用は対象外。
+
+時刻はsafe整数μs、seedはuint32。名前付きstreamは安定ID文法。変数はnumber/string/boolean、式はliteral/variable/payload/clock、guardはtrue/eq/lt/gt/and/or/not。action unionは`packages/core/src/model.ts`と生成schemaに固定する。実行するJavaScript callbackはprojectに持たせない。
+
+`next`以外の状態移動・分岐・internal処理は宣言event/edgeで定義する。builtinはback/pause-content/resume-content/emergency-stop/hold-progression/animation.complete。handlerを宣言順に適用後、guard/priorityを評価する。exit→旧State資源破棄→transition actions→state設定→notes既定→entry→FIFO。transition actionsのState資源は新visitにbindingし、State Clock式はentry時計リセット前の値を参照する。
+
+objectは明示create/removeまでruntimeで生存し、group削除は子を再帰削除する。IDは宣言済みobjectから選び、一度使用したIDの再createは拒否する（Back復活は別）。アニメーション・予約はSession/State/Object/Manualのownerを持つ。baseは数値寄与と別の記録で、描画合成をまだ行わない。simulationとanimationの同property二重writerはcompileエラー。
+
+`hold-progression`中もauto eventの非遷移handlerは実行し、最初の成立した遷移eventだけをvisit内に保持する。解除時はhandlerを重ねずguardを再評価し、manual遷移で保留を失効させる。これは演出待ちの発表者操作queueではない。
+
+## 原子性・時刻・観測
+
+root時刻までの予約を先に(time, ordinal)順に処理し、派生raise/0-delayをFIFOでdrainする。各境界とrootはそれぞれmacrostep transaction。root失敗でも、それ以前に成功した時間境界まで巻き戻さない。失敗macrostepだけは変数/PRNG/allocator/予約を含め完全rollbackする。boundary予算超過では成功prefixまで保持し、残りのtickや予約を捨てず、後続advanceでcatch-upできる。
+
+`evaluate(t)`はcommit済みT以下で、現在保持するclock/animation anchorより前でないsampleだけを観測する。純粋で逆順sampleも可能だが、過去の別state/基準値へseekするAPIではない。任意経路のseekはcheckpoint/logを復元したcloneをadvanceする。未commit未来時刻は拒否。Phase 1のviewはobject/baseとanimation時間情報までであり、描画フレームやcamera行列は返さない。
+
+固定stepは`simulation: { stepUs, actions }`。C_origin+k*hを飛ばさず実行する。表示補間・直接評価済みpropertyとの連携はPhase 2。rate/life/sampleは有理数対、整数deadlineはBigIntでceil計算し、JSON化できないBigIntを状態に持たない。
+
+## Snapshot / Back / Log
+
+snapshotはformatVersion/runtimeVersion/projectHash/state/stateHash。完全stateにT/seq/epoch/seed/clock、vars/PRNG、object/base、instance/binding/時間制御、予約、完了ledger、allocator/high-water、履歴を含める。stable境界でのみ取得する。exact restoreはそのまま復元し、Back policyを適用しない。
+
+Backは離脱直前frameの論理集合を復元し、現在TへCを再anchor。同UIDだけをcontinue元とし、Session continue/他restore既定、restartを上書き可能。保存位置を保存Cまでmaterializeしてから選択する。一般T予約は保存remainingを現在Tへ、C予約はdueC維持。animation予約は全て再構築、epoch/generationを更新する。履歴frame数の上限では最古frameを解放し、byte予算超はtransactionを拒否する。
+
+stateHashはJCS互換の有限JSON正規化＋SHA-256。**commitSeqのみ**を除く。commitSeqはHostのadvance分割数で増える内部commitメタデータで、snapshotには正確に保存し、Backで戻さない。同じ意味状態/同じTの比較からだけ除外する。T/rootSeq/epoch/UID/予約ordinal/PRNG/history等はhashに含む。Phase 1はprivate full state/hash/logのみ。Audienceへ渡せる投影ではない。
+
+Logは初期完全snapshotとdispatch/advance/boundary記録。boundary記録は成功prefixを再現する内部監査で、rootに変換しない。Replayは指定UIDの予約を一つずつ再実行し、各hashを照合する。同時刻の次の境界が失敗しても、直前の成功prefixを再現できる。視覚modeは論理再現に不要。Instant/Reverse fallback/Custom requestは別Resultで、実描画と完了callbackはまだ持たない。
+
+## 検証と限界
+
+[実装検証報告](validation/phase-1-report.md)、[fixture全項目対応](validation/phase-1-fixture-map.json)、[Phase 2引継ぎ](validation/phase-2-handoff.md)を参照する。A01〜A11は製品APIと不変条件で検証し、設計checkerの結果と区別する。AST禁止依存検査とDOM/Node ambient無し型検査は回帰防止であり、任意JavaScriptのsandboxではない。
+
+snapshotは毎macrostep copy+検証、履歴もJSONで複製する参照実装ではなく初期製品実装である。正しさを優先し、最大予算付近の性能・長時間heap推移は未計測。描画/画像/実機/ネットワークの品質は未検証で、それぞれ後続phaseの受け入れで確認する。

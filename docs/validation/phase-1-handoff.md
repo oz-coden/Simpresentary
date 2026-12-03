@@ -1,6 +1,6 @@
 # Phase 1 実装担当者への引継ぎ
 
-Status: Ready for implementation planning。設計上の重大な未決事項はない。本作業で製品実装は開始せず、後続依頼でPhase 1を着手する。公開/配布/licenseを着手条件に追加しない。
+Status: Implemented, independent review pending。以下はPhase 1の受け入れ正本。実装結果は[Phase 1報告](phase-1-report.md)、具体的APIは[開発手順](../development.md)を参照する。設計上の重大な未決事項はない。公開/配布/licenseを着手条件に追加しない。
 
 ## 確定契約
 

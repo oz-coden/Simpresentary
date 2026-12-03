@@ -1,0 +1,28 @@
+{
+  "name": "simpresentary",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --pretty false && tsc -p tests/tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "lint": "biome check packages tests scripts examples package.json biome.json tsconfig.json",
+    "format": "biome check --write packages tests scripts examples package.json biome.json tsconfig.json",
+    "boundary": "node scripts/check-boundaries.mjs",
+    "schema:check": "node scripts/schema.mjs --check",
+    "check:docs": "python3 tools/check_docs.py && python3 experiments/design-review/check_contracts.py",
+    "check": "npm run typecheck && npm run lint && npm run boundary && npm run schema:check && npm test && npm run check:docs",
+    "example": "npm run build && node examples/minimal/run.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。現タスクは文書・契約fixtureの整備までであり、Phase 1実装を開始しない。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。Phase 1製品実装済み、独立レビュー待ち。Core/projectのみを実装し、Phase 2以降の描画/UI/通信は追加しない。
 
 ## 正本と範囲
 
@@ -8,7 +8,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - Acceptedの契約、実装裁量、将来の未決事項、実測待ちを区別する。実装済みと誤記しない。
 - 日本語文書・識別子英語を基本に、このrepoだけで理解可能にする。過去の実験結果を現在の仕様に合わせて書き換えない。
 - 公開SDK、外部consumer互換、HTML/PDF/ZIP、npm/OSS公開、プロジェクトライセンスの決定は現在の要求外。実装開始条件にしない。LICENSEは作成しない。
-- main反映は最新HEADを再確認し、forceなし・expected SHA付き。既存変更を失わない。
+- 最新mainから実装ブランチを作成し、forceなし・expected SHA付きで反映してPRを提出する。自動マージしない。
 
 ## 必須境界
 
@@ -22,6 +22,14 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - 標準UIはAudience/Presenter/Remote。Remoteは原稿+操作を一体化。QRの通常接続でcapabilityの個別設定を要求しない。
 - 原稿をAudienceへ送らない。mode変更だけで昇格しない。安全でない通信へ暗黙fallbackしない。TLS等の運用検証はPhase 3。
 - GUI/CLI/発表は同じproject/検証/command/Coreを使う。任意JSをproject runtimeで実行しない。外部TSで通常JSONを生成する方式は可。
+
+## 製品開発手順
+
+- docs/development.mdとdocs/validation/phase-1-report.mdを読み、実装済み境界と後続機能を区別する。workspaceはcore/projectのみ。
+- `npm ci --ignore-scripts`、`npm run check`、`npm run example`を使用する。`npm run format`は書換え。schema更新後はbuild→`node scripts/schema.mjs`→差分確認。
+- Coreはlib ES2022/types空で型検査。AST境界checkerの禁止例testも維持する。型assertでIOや暗黙clockを潜り込ませない。
+- docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。123項目は製品test、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
+- macrostep失敗と既に成功したadvance prefixを区別する。logのboundary記録はrootとして二重配送しない。commitSeqは完全snapshotに含み、論理hashからだけ除外する。
 
 ## 再利用・検証
 

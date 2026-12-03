@@ -7,7 +7,7 @@ Status: Accepted — 内部APIの名前はPhase 1で具体化する。
 Core は同期・ホスト非依存。IO、フォント読み込み、network、実時計、暗黙乱数を行わない。関数・DOM object・Promise を snapshot に含めない。概念 API は次の通り。型の細部は Phase 1 で固定する。
 
 ```ts
-createRuntime(compiledProject, { seed, initialVariables }): Runtime
+createRuntime(compiledProject, { seed }): Runtime
 dispatch(runtime, acceptedEvent): CommitResult
 advanceTo(runtime, sessionTimeUs): CommitResult
 evaluate(runtime, { sessionTimeUs }): ResolvedFrame
@@ -42,3 +42,7 @@ DOM/Node ambientなしで型検査・headless実行が通る。同一eventの再
 `restore(snapshot, project)`はcheckpoint/replay/reconnect用のexact restore。Backは別の`restoreHistory(target, current, command)`契約でcurrentと保存内容を比較しpolicy選択する。仕様は [履歴復元](history-restoration.md)。論理復元の完了を視覚演出終了まで待たせず、Phase 1ではInstant/Reverse/Custom enum・参照・取消/fallbackの契約だけを持つ。
 
 Phase 1で同UID/別UID、保存のみ/現在のみ、停止/完了/制御変更、予約再構築、allocator非巻戻しを検証する。exact restore→続行の一致とBackのpolicy選択後一致は別テストとする。
+
+## Phase 1実装
+
+実APIはinstance methodの`runtime.dispatch/advanceTo/evaluate/snapshot/exportLog/stateHash`と`restore(project,snapshot)`/`replay(project,log)`。構造・型・例外は[開発手順](../development.md)とmodel.ts、A01〜A11の実績は[報告](../validation/phase-1-report.md)を参照する。initial variablesはproject定義に固定し、外部callbackは受け付けない。schemaVersionはhashで参照するcompiled project内に保持する。描画値/公開投影/Host effectの非同期実行は未実装。

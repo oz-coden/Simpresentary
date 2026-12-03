@@ -1,0 +1,957 @@
+{
+  "fixtureVersion": 1,
+  "cases": 104,
+  "expectedFields": 190,
+  "fields": {
+    "E01-boundary-before-back.labels": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E02-root-order.labels": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E03-session-timer-rebase.dueUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E04-content-timer-restore.dueUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E05-old-epoch.accepted": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E06-old-run.accepted": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E07-current-run.accepted": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E08-exact-not-back.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "E08-exact-not-back.paused": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V01-instant.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V01-instant.logicalCommit": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V01-instant.emitLogicalComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V02-compatible-reverse.effective": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "V02-compatible-reverse.logicalCommit": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V03-no-trace.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V03-no-trace.diagnostic": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V04-infinite.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V05-side-effects.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V06-endpoints-continue-mismatch.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V07-custom.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V07-custom.emitLogicalComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V08-invalid-custom.error": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V09-interrupt.oldCancelled": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V09-interrupt.operationQueued": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V09-interrupt.emitLogicalComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V10-target-mismatch.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V11-logical-complete-during-effect.emitLogicalComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V11-logical-complete-during-effect.logicalAnimationCompletion": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V12-custom-target-unavailable.effective": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V12-custom-target-unavailable.diagnostic": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "V12-custom-target-unavailable.logicalCommit": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "C01-base.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C02-replace.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C03-priority.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C04-start-order.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C05-add.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C06-multiply.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C07-full.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C07-full.replaceValue": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C08-stages.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C09-add-fold-order.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C10-mul-fold-order.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C11-opacity-clamp.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C12-invalid-text.error": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "C13-invalid-color.error": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "C14-invalid-zoom.error": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C15-overflow.error": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C16-retarget-replace.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C16-retarget-replace.capture": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C16-retarget-replace.afterStart": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C17-retarget-add.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C17-retarget-add.capture": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C17-retarget-add.afterStart": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C18-retarget-multiply.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C18-retarget-multiply.capture": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C18-retarget-multiply.afterStart": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C19-zero-factor-no-inversion.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C19-zero-factor-no-inversion.capture": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C19-zero-factor-no-inversion.afterStart": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C20-retarget-no-replace.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C20-retarget-no-replace.capture": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C20-retarget-no-replace.afterStart": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C21-fill-release.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C22-base-update-captured.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "C23-clamp-after-fold.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P01-origin.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P02-quarter.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P03-loop-boundary.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P04-negative-phase.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P05-phase.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P06-reverse.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P07-negative-rate.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P08-double-reverse.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P09-alternate-boundary.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P10-alternate-return.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P11-alternate-wrap.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P12-alternate-negative-phase.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P13-gap.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P14-gap-wrap.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P15-reverse-gap.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P16-once-terminal.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P17-once-held.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P18-finite-repeat-terminal.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P19-finite-alternate-terminal.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P20-finite-gap-terminal.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P21-finite-phase-terminal.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P22-fill-restore.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P23-speed.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P24-speed-finish.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P25-rate-zero.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P26-delay-before.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P27-delay-edge.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P28-negative-alternate.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P29-pause-resume.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P29-pause-resume.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P30-paused-no-complete.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P30-paused-no-complete.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P31-sign-retarget-continuity.sampleAnchorUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P31-sign-retarget-continuity.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P31-sign-retarget-continuity.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P32-sign-retarget-next.sampleAnchorUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P32-sign-retarget-next.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P32-sign-retarget-next.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P33-rational-deadline.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P34-zero-deadline.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P35-paused-deadline.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P36-direction-change-continuity.sampleAnchorUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P36-direction-change-continuity.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P36-direction-change-continuity.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P37-speed-change-anchor.sampleUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P37-speed-change-anchor.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "P37-speed-change-anchor.value": {
+      "phase": 2,
+      "test": null,
+      "reason": "Phase 2の描画プロパティ直接評価・合成算術・Reverse表示実装に依存するため、規範期待値を保持する。"
+    },
+    "P37-speed-change-anchor.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R01-session-default.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R01-session-default.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R01-session-default.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R01-session-default.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R02-state-default.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R02-state-default.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R02-state-default.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R03-object-default.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R03-object-default.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R03-object-default.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R04-manual-default.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R04-manual-default.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R04-manual-default.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R05-explicit-restore.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R05-explicit-restore.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R05-explicit-restore.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R06-override-state-continue.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R06-override-state-continue.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R06-override-state-continue.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R07-saved-only-continue.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R07-saved-only-continue.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R07-saved-only-continue.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R08-different-instance-same-definition.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R08-different-instance-same-definition.uid": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R08-different-instance-same-definition.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R09-invalid-binding.error": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R10-target-absent.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R11-owner-absent.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R12-paused-continue.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R12-paused-continue.paused": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R12-paused-continue.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R12-paused-continue.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R13-completed-continue.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R13-completed-continue.status": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R13-completed-continue.completed": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R13-completed-continue.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R13-completed-continue.emitComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R14-completed-restore.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R14-completed-restore.status": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R14-completed-restore.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R14-completed-restore.emitComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R15-restore-active-from-completed.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R15-restore-active-from-completed.status": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R15-restore-active-from-completed.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R15-restore-active-from-completed.emitComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R16-restart-completed.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R16-restart-completed.status": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R16-restart-completed.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R16-restart-completed.lifeTravelUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R16-restart-completed.completed": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R16-restart-completed.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R17-restart-preserves-pause.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R17-restart-preserves-pause.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R17-restart-preserves-pause.paused": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R17-restart-preserves-pause.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R18-continue-speed-direction.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R18-continue-speed-direction.rate": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R18-continue-speed-direction.direction": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R18-continue-speed-direction.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R19-restore-speed-direction.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R19-restore-speed-direction.rate": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R19-restore-speed-direction.direction": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R19-restore-speed-direction.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R20-restart-definition-controls.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R20-restart-definition-controls.rate": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R20-restart-definition-controls.direction": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R20-restart-definition-controls.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R21-continue-infinite.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R21-continue-infinite.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R22-stopped-current-fallback.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R22-stopped-current-fallback.positionUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R22-stopped-current-fallback.dueInUs": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R23-current-only-drop.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R24-logical-ordinal-saved.source": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R24-logical-ordinal-saved.startOrdinal": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R24-logical-ordinal-saved.emitComplete": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    },
+    "R24-logical-ordinal-saved.generationChanged": {
+      "phase": 1,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品の時間・選択・予約・検証APIを実行する。"
+    }
+  }
+}

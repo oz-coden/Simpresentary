@@ -38,3 +38,7 @@
 Phase 1を妨げる重大な仕様未決はない。TLS等の運用はPhase 3、性能閾値は実測で調整。実ライブラリ版・内部API/JSON schema詳細はAccepted契約とfixtureに従ってPhase 1で具体化する。公開/配布/licenseはDeferredのまま。変更する場合は根拠・影響仕様・fixtureを一緒に更新する。
 
 [レビュー記録](../validation/design-review.md)、[Phase 1引継ぎ](../validation/phase-1-handoff.md)。
+
+## Phase 1実装との対応
+
+ADR-001/002/003/004/006/008のPhase 1部分を実装し、全8 ADRのAccepted状態を維持した。ADR-005の描画はPhase 2、ADR-007の通信・RemoteはPhase 3。実装裁量（内部schema/API/hashメタデータ等）と検証根拠は[Phase 1報告](../validation/phase-1-report.md)に記録する。
