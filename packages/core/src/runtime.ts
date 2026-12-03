@@ -13,6 +13,7 @@ import {
   LOG_CHUNK_RECORDS,
   type LogOperation,
   OperationLog,
+  validateEnd,
   validateOperation,
 } from "./log.js";
 import type {
@@ -21,11 +22,13 @@ import type {
   CompiledProject,
   Content,
   CoreProject,
+  DeferredSource,
   Event,
   Expr,
   Guard,
   HistoryFrame,
   Log,
+  LogEnd,
   Owner,
   Reservation,
   Result,
@@ -36,7 +39,12 @@ import type {
   StateDefinition,
   VisualSpec,
 } from "./model.js";
-import { PROPERTY_TYPES, validateProperty } from "./model.js";
+import {
+  LOG_FORMAT_VERSION,
+  PROPERTY_TYPES,
+  SNAPSHOT_FORMAT_VERSION,
+  validateProperty,
+} from "./model.js";
 import { randomNext, streamSeed } from "./random.js";
 import { Scheduler } from "./scheduler.js";
 import { logicalHash, type ValidationCache, validateState, validationCache } from "./snapshot.js";
@@ -45,6 +53,7 @@ import {
   canonical,
   copy,
   type Diagnostic,
+  deferredEventClass,
   fail,
   finite,
   hash,
@@ -100,7 +109,7 @@ export class Runtime {
       )
         fail("snapshot.shape", "Unexpected snapshot envelope");
       if (
-        snapshot.formatVersion !== 1 ||
+        snapshot.formatVersion !== SNAPSHOT_FORMAT_VERSION ||
         snapshot.runtimeVersion !== 1 ||
         snapshot.projectHash !== project.hash ||
         snapshot.stateHash !== logicalHash(snapshot.state)
@@ -126,7 +135,7 @@ export class Runtime {
       });
     }
     this.initial = {
-      formatVersion: 1,
+      formatVersion: SNAPSHOT_FORMAT_VERSION,
       runtimeVersion: 1,
       projectHash: this.compiled.hash,
       state: this.state,
@@ -410,10 +419,15 @@ export class Runtime {
     _diagnostics: Diagnostic[],
     automatic = false,
     recheck = false,
+    completionSource?: DeferredSource,
   ): void {
     type Delivery = { event: Event; reservation?: Reservation; cancelled?: boolean };
     const queue: Delivery[] = cloneOwned(events).map((event) => ({ event }));
     const pending = new Map<string, Delivery>();
+    const validDelivery = (delivery: Delivery): boolean =>
+      !delivery.cancelled &&
+      (!delivery.reservation ||
+        (delivery.reservation.epoch === d.epoch && this.alive(d, delivery.reservation.owner)));
     let cursor = 0;
     let actions = 0,
       count = 0;
@@ -452,10 +466,17 @@ export class Runtime {
             queue.push({ event: cloneOwned(a.event) });
             break;
           case "schedule": {
+            identifier(a.id);
             integer(a.delayUs);
             internalEvent(a.event.type);
             this.eventValid(a.event);
             const owner = this.owner(d, a.scope, a.objectId);
+            const prior = pending.get(a.id);
+            if (prior && !validDelivery(prior)) {
+              // Keep the old FIFO slot as a tombstone; release only its name binding.
+              prior.cancelled = true;
+              pending.delete(a.id);
+            }
             if (pending.has(a.id) || d.content.timers.some((x) => x.id === a.id))
               fail("timer.duplicate", "Timer ID already pending");
             if (a.delayUs === 0) {
@@ -492,6 +513,7 @@ export class Runtime {
             break;
           }
           case "cancel":
+            identifier(a.id);
             if (pending.has(a.id)) {
               const delivery = pending.get(a.id);
               if (delivery) delivery.cancelled = true;
@@ -584,7 +606,7 @@ export class Runtime {
       const delivery = queue[cursor++] as Delivery;
       const r = delivery.reservation;
       if (r && pending.get(r.id) === delivery) pending.delete(r.id);
-      if (delivery.cancelled || (r && (r.epoch !== d.epoch || !this.alive(d, r.owner)))) continue;
+      if (!validDelivery(delivery)) continue;
       const e = delivery.event;
       this.eventValid(e);
       trace.push(e.type);
@@ -598,7 +620,15 @@ export class Runtime {
       const edge = edges.find((x) => !x.edge.guard || this.guard(d, x.edge.guard, e.payload))?.edge;
       if (!edge) continue;
       if (automatic && d.content.progressionHeld && edge.target !== undefined) {
-        d.content.deferred ??= copy(e);
+        const kind = deferredEventClass(e.type);
+        if (kind === "animation" && completionSource?.kind !== "animation")
+          fail("event.deferred", "Completion needs its delivered generation");
+        d.content.deferred ??= {
+          type: e.type,
+          payload: copy(e.payload),
+          visitUid: d.content.visitUid,
+          source: kind === "animation" ? copy(completionSource as DeferredSource) : { kind },
+        };
         continue;
       }
       if (edge.target !== undefined) {
@@ -686,7 +716,13 @@ export class Runtime {
             payload: { uid: a.uid, definitionId: a.definitionId },
           };
           this.classify(d, a);
-          this.drain(d, [event], [], trace, [], true);
+          this.drain(d, [event], [], trace, [], true, false, {
+            kind: "animation",
+            generation: a.generation,
+            targetUid: a.targetUid,
+            owner: copy(a.owner),
+            startOrdinal: a.startOrdinal,
+          });
           this.gc(d);
         } else if (r.event) this.drain(d, [r.event], [], trace, [], true);
       });
@@ -856,7 +892,20 @@ export class Runtime {
         if (!d.content.progressionHeld && d.content.deferred) {
           const deferred = d.content.deferred;
           d.content.deferred = null;
-          this.drain(d, [deferred], [], trace, diagnostics, false, true);
+          if (
+            deferred.visitUid !== d.content.visitUid ||
+            deferred.source.kind !== deferredEventClass(deferred.type)
+          )
+            fail("event.deferred", "Deferred delivery differs from this visit/source");
+          this.drain(
+            d,
+            [{ type: deferred.type, payload: deferred.payload }],
+            [],
+            trace,
+            diagnostics,
+            false,
+            true,
+          );
         }
       } else this.drain(d, [e], [], trace, diagnostics);
     });
@@ -904,7 +953,7 @@ export class Runtime {
   }
   snapshot(): Snapshot {
     return {
-      formatVersion: 1,
+      formatVersion: SNAPSHOT_FORMAT_VERSION,
       runtimeVersion: 1,
       projectHash: this.compiled.hash,
       state: copy(this.state),
@@ -929,34 +978,29 @@ export class Runtime {
   exportLog(): Log | SegmentedLog {
     const initial = copy(this.initial),
       operations = this.log.flat();
-    return operations
-      ? {
-          formatVersion: 1,
-          runtimeVersion: 1,
-          projectHash: this.compiled.hash,
-          initial,
-          operations,
-        }
-      : {
-          formatVersion: 2,
-          runtimeVersion: 1,
-          projectHash: this.compiled.hash,
-          initial,
-          chunks: this.log.encoded(),
-        };
+    const header = {
+      formatVersion: LOG_FORMAT_VERSION,
+      runtimeVersion: 1 as const,
+      projectHash: this.compiled.hash,
+      initial,
+      end: this.log.end(this.state.t, this.state.rootSeq, this.stateHash()),
+    };
+    return operations ? { ...header, operations } : { ...header, chunks: this.log.encoded() };
   }
-  /** JSON Lines header + bounded canonical operation arrays. Captures a stable export view. */
+  /** Complete JSON Lines: header, bounded operation arrays, then a required terminal manifest. */
   exportLogLines(): IterableIterator<string> {
     const header = canonical({
-      formatVersion: 2,
+      formatVersion: LOG_FORMAT_VERSION,
       runtimeVersion: 1,
       projectHash: this.compiled.hash,
       initial: this.initial,
     });
     const chunks = this.log.encoded();
+    const end = canonical(this.log.end(this.state.t, this.state.rootSeq, this.stateHash()));
     return (function* () {
       yield header;
       yield* chunks;
+      yield end;
     })();
   }
 }
@@ -983,18 +1027,30 @@ function replayHeader(
   data: Pick<SegmentedLog, "formatVersion" | "runtimeVersion" | "projectHash" | "initial">,
 ): Runtime {
   if (
-    ![1, 2].includes(data.formatVersion) ||
+    data.formatVersion !== LOG_FORMAT_VERSION ||
     data.runtimeVersion !== 1 ||
     data.projectHash !== project.hash
   )
     fail("replay.incompatible", "Log version/project mismatch");
   return restore(project, data.initial);
 }
-function replayChunk(r: Runtime, text: string): void {
-  const operations = parseJson(text, LOG_CHUNK_BYTES);
-  if (!Array.isArray(operations) || operations.length > LOG_CHUNK_RECORDS)
+function replayChunk(r: Runtime, operations: unknown): number {
+  if (!Array.isArray(operations) || !operations.length || operations.length > LOG_CHUNK_RECORDS)
     fail("replay.budget", "Invalid log chunk");
-  for (const operation of operations) replayOperation(r, operation as unknown as LogOperation);
+  for (const operation of operations) replayOperation(r, operation as LogOperation);
+  return operations.length;
+}
+function verifyEnd(r: Runtime, end: LogEnd, chunks: number, records: number): void {
+  validateEnd(end);
+  const state = r.snapshot().state;
+  if (
+    end.chunkCount !== chunks ||
+    end.recordCount !== records ||
+    end.timeUs !== state.t ||
+    end.rootSeq !== state.rootSeq ||
+    end.hash !== r.stateHash()
+  )
+    fail("replay.end", "Complete-log count/watermark/hash differs");
 }
 export function replay(project: CompiledProject, log: Log | SegmentedLog): Runtime {
   // Inspect descriptors before accessing untrusted values; never execute input getters.
@@ -1011,40 +1067,48 @@ export function replay(project: CompiledProject, log: Log | SegmentedLog): Runti
     if (!descriptor || !("value" in descriptor) || !descriptor.enumerable)
       fail("replay.shape", "Log accessors/non-JSON fields forbidden");
   }
-  if (log.formatVersion !== 2) {
-    const data = log as Log;
-    if (
-      Object.keys(data).sort().join(",") !==
-        "formatVersion,initial,operations,projectHash,runtimeVersion" ||
-      !Array.isArray(data.operations) ||
-      data.operations.length > 1000000
-    )
-      fail("replay.shape", "Invalid legacy log envelope/budget");
-    const r = replayHeader(project, data as unknown as SegmentedLog);
-    for (const op of copy(data.operations)) replayOperation(r, op);
-    return r;
-  }
+  if (log.formatVersion !== LOG_FORMAT_VERSION)
+    fail("replay.incompatible", "Unsupported log format; complete format 3 required");
+  const flat = Object.hasOwn(log, "operations");
   if (
     Object.keys(log).sort().join(",") !==
-      "chunks,formatVersion,initial,projectHash,runtimeVersion" ||
-    !Array.isArray(log.chunks) ||
-    Object.keys(log.chunks).length !== log.chunks.length ||
-    Object.keys(log.chunks).some((key, i) => key !== String(i)) ||
-    Object.getOwnPropertySymbols(log.chunks).length
+    (flat
+      ? "end,formatVersion,initial,operations,projectHash,runtimeVersion"
+      : "chunks,end,formatVersion,initial,projectHash,runtimeVersion")
   )
-    fail("replay.shape", "Invalid segmented log envelope");
+    fail("replay.shape", "Invalid complete-log envelope");
+  const end = copy(log.end);
+  validateEnd(end);
   const r = replayHeader(project, log);
-  for (let i = 0; i < log.chunks.length; i++) {
-    const descriptor = Object.getOwnPropertyDescriptor(log.chunks, String(i));
+  if (flat) {
+    const operations = (log as Log).operations;
+    const checked = parseJson(canonical(operations, LOG_CHUNK_BYTES), LOG_CHUNK_BYTES);
+    if (!Array.isArray(checked)) fail("replay.shape", "Expected flat operation array");
+    const count = checked.length ? replayChunk(r, checked) : 0;
+    verifyEnd(r, end, count ? 1 : 0, count);
+    return r;
+  }
+  const chunks = (log as SegmentedLog).chunks;
+  if (
+    !Array.isArray(chunks) ||
+    Object.keys(chunks).length !== chunks.length ||
+    Object.keys(chunks).some((key, i) => key !== String(i)) ||
+    Object.getOwnPropertySymbols(chunks).length
+  )
+    fail("replay.shape", "Invalid chunk array");
+  let records = 0;
+  for (let i = 0; i < chunks.length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(chunks, String(i));
     if (
       !descriptor ||
       !("value" in descriptor) ||
       !descriptor.enumerable ||
       typeof descriptor.value !== "string"
     )
-      fail("replay.shape", "Expected canonical chunk string");
-    replayChunk(r, descriptor.value);
+      fail("replay.shape", "Expected chunk string");
+    records = add(records, replayChunk(r, parseJson(descriptor.value, LOG_CHUNK_BYTES)));
   }
+  verifyEnd(r, end, chunks.length, records);
   return r;
 }
 export function replayLogLines(project: CompiledProject, lines: Iterable<string>): Runtime {
@@ -1060,14 +1124,22 @@ export function replayLogLines(project: CompiledProject, lines: Iterable<string>
   if (
     !header ||
     Array.isArray(header) ||
-    Object.keys(header).sort().join(",") !== "formatVersion,initial,projectHash,runtimeVersion" ||
-    header.formatVersion !== 2
+    Object.keys(header).sort().join(",") !== "formatVersion,initial,projectHash,runtimeVersion"
   )
     fail("replay.shape", "Invalid JSON Lines header");
   const r = replayHeader(project, header);
+  let chunks = 0,
+    records = 0;
   for (let item = iterator.next(); !item.done; item = iterator.next()) {
-    if (typeof item.value !== "string") fail("replay.shape", "Expected log chunk text");
-    replayChunk(r, item.value);
+    if (typeof item.value !== "string") fail("replay.shape", "Expected log line");
+    const value = parseJson(item.value, LOG_CHUNK_BYTES);
+    if (!Array.isArray(value)) {
+      verifyEnd(r, value as unknown as LogEnd, chunks, records);
+      if (!iterator.next().done) fail("replay.end", "Data after complete-log end");
+      return r;
+    }
+    records = add(records, replayChunk(r, value));
+    chunks = add(chunks, 1);
   }
-  return r;
+  return fail("replay.end", "Missing complete-log end");
 }

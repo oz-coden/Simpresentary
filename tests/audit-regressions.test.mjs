@@ -1133,7 +1133,7 @@ test(
       send(r, "go", i * 10);
     }
     const log = r.exportLog();
-    assert.equal(log.formatVersion, 2);
+    assert.equal(log.formatVersion, 3);
     assert.ok(log.chunks.length >= 3);
     const b = C.replay(project, log);
     assert.equal(b.stateHash(), r.stateHash());
@@ -1155,10 +1155,11 @@ test(
     assert.equal(C.replayLogLines(project, lines).snapshot().state.t, 10);
     let calls = 0;
     const log = {
-      formatVersion: 2,
+      formatVersion: 3,
       runtimeVersion: 1,
       projectHash: project.hash,
       initial: r.snapshot(),
+      end: r.exportLog().end,
       chunks: [],
     };
     Object.defineProperty(log, "chunks", {
@@ -1171,10 +1172,11 @@ test(
     assert.throws(() => C.replay(project, log));
     assert.equal(calls, 0);
     const malformed = {
-      formatVersion: 2,
+      formatVersion: 3,
       runtimeVersion: 1,
       projectHash: project.hash,
       initial: r.snapshot(),
+      end: r.exportLog().end,
       chunks: ['[{"kind":"unknown"}]'],
     };
     assert.throws(() => C.replay(project, malformed));
@@ -1238,7 +1240,7 @@ test(
     );
     assert.equal(r.snapshot().state.t, 10);
     const log = r.exportLog();
-    assert.equal(log.formatVersion, 2);
+    assert.equal(log.formatVersion, 3);
     assert.equal(C.replay(project, log).stateHash(), r.stateHash());
     assert.equal(C.replayLogLines(project, r.exportLogLines()).stateHash(), r.stateHash());
   },

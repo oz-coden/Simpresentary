@@ -46,10 +46,14 @@ Add/Multiplyのleft fold順、Replaceのpriority/startOrdinal、instanceUid/所�
 
 stateHashは完全stateのうちcommitSeqだけを0へ正規化して算出する。commitSeqはHostのadvance分割で異なるcommitメタデータで、snapshotには保存しBackでも戻さない。rootSeq/epoch/allocator/予約ordinal/historyは除外しない。初期版はprivate full hashのみで、Audience向けpublic hashはPhase 3で追加する。Replayの成功boundary記録はrootではなく指定予約の再実行とhash検証に使う。[実装契約](../development.md)を参照する。
 
-## Log format 2と保存単位
+## 完全Log format 3と保存単位
 
-短いLogはformat 1のinitial/operations、長いLogはformat 2のinitial/chunks。format 2のchunkはcanonical JSONのoperation配列を保持する文字列で、各1MiB・4096記録以内。共通headerはruntimeVersion/projectHash/初期完全Snapshotを持つ。各chunkを順に検証・適用し、各記録hashと境界UID順を照合する。全chunkを一括canonical-copyする構造予算は課さず、保存/Replayの予算を単位ごとに一致させる。
+全ての新規LogはformatVersion=3/runtimeVersion=1。短いLogはinitial/operations、長いLogはinitial/chunksを持ち、どちらもend manifestを必須とする。chunkはoperation配列のJSON文字列で、非空・1MiB/4096記録以内。JSON Linesはheader一行、非空chunk配列行、最後にend object一行。headerはprojectHashと初期完全Snapshot format 2を含む。全chunkを一括canonical-copyしない。旧Log format 1/2はreplay.incompatibleとして拒否する。
 
-状態不変のadvanceは省略し、境界やdispatchを挟まない連続advanceは最後のwatermarkへまとめる。境界、root、Back、失敗prefixの記録を越えて圧縮しない。root列と最終watermark、全意味stateは再現するが、Hostの分割回数に由来するcommitSeqの一致はlogical Replayの保証に含めない。
+endは`{ kind: "end", chunkCount, recordCount, timeUs, rootSeq, hash }`。chunkCountは保存配列数（短いoperationsなら空=0/非空=1）、recordCountは圧縮後のdispatch/advance/boundary記録数。timeUs/rootSeq/hashは最終確定状態と一致させる。全counterはsafe整数、hashはlogical SHA-256。各記録のhash/境界UID順を検証したうえでendも照合する。JSONLはend後の追加行も拒否する。
 
-exportLogLines/replayLogLinesはJSON Lines形式（header一行、以後chunk配列一行ずつ）で保存・再生する。headerには開始時点の完全な履歴も含む。自動checkpointで古い意味記録を捨てず、Logは全開始状態からの範囲を保持する。外部側でcheckpointを作る場合は、別Logの開始Snapshotと再生範囲を明示する。
+末尾chunk/終端行の欠落、件数/watermark/hashの不一致をcomplete importでは拒否する。正当なprefixを禁止する意味ではないが、任意prefix読込APIは提供しない。失敗後の成功prefixは現在の確定stateまでを保存範囲とする完全Logとしてexportできる。明示checkpointをrestoreすれば、その開始stateからの新しいLogになる。endを含む全体を意図的に整合編集した入力の真正性までは認証しない。暗号署名は要求しない。
+
+状態不変advanceは省略し、境界/dispatchを挟まない連続advanceは最後のwatermarkへ圧縮する。root/Back/境界/成功prefixを越えて圧縮せず、圧縮後の件数をendへ反映する。Hostの分割回数に由来するcommitSeqはlogical Replay/最終watermarkの比較対象に含めず、完全Snapshotでは保存する。
+
+exportLogLinesは取得時点のheader/chunks/endを固定し、後続操作や複数exportで既存viewを変更しない。読み取りはheader 64MiB/2,000,000 nodes/depth128、各data/footer行1MiBの単位予算を守る。確定chunk文字列とReplay出力Logは実記録量に比例して保持する。JSONL化は全体一括文字列化を避けるが、無制限常駐/定メモリ処理を保証しない。catch-upの成功prefixを捨てず、必要なhost側分割はPhase2で測定する。

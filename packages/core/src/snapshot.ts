@@ -1,11 +1,17 @@
 import { animationDelay, temporalAt, validateRate, validScope } from "./animation.js";
 import type { CompiledProject, Content, RuntimeState } from "./model.js";
-import { PROPERTY_TYPES, validateProperty } from "./model.js";
+import {
+  LOG_FORMAT_VERSION,
+  PROPERTY_TYPES,
+  SNAPSHOT_FORMAT_VERSION,
+  validateProperty,
+} from "./model.js";
 import {
   add,
   type CanonicalCache,
   canonical,
   copy,
+  deferredEventClass,
   fail,
   finiteSpan,
   hash,
@@ -65,11 +71,11 @@ export function validateState(
     // Reserve envelope overhead too: every committed state must roundtrip as a Snapshot/log header.
     canonical(
       {
-        formatVersion: 2,
+        formatVersion: LOG_FORMAT_VERSION,
         runtimeVersion: 1,
         projectHash: project.hash,
         initial: {
-          formatVersion: 1,
+          formatVersion: SNAPSHOT_FORMAT_VERSION,
           runtimeVersion: 1,
           projectHash: project.hash,
           state: d,
@@ -82,7 +88,6 @@ export function validateState(
     const index = trusted ?? validationCache(project);
     const bindings = new Map<string, string>();
     const ordinals = new Map<number, string>();
-    const visits = new Map<string, string>();
     const reservationBindings = new Map<number, string>();
     const generations = new Map<number, string>();
     exactKeys(d, [
@@ -129,6 +134,13 @@ export function validateState(
         fail("snapshot.allocator", "Invalid allocated ID");
       allocated.add(uid);
     }
+    // Distinct visits may share a state ID; a retained visit itself occurs exactly once.
+    // Check the relation even when immutable frame contents are already trusted.
+    const visitUids = new Set<string>();
+    for (const c of [d.content, ...d.history.map((f) => f.content)]) {
+      if (visitUids.has(c.visitUid)) fail("snapshot.identity", "Duplicate retained visit UID");
+      visitUids.add(c.visitUid);
+    }
     const content = (c: Content, t: number, live = false) => {
       exactKeys(c, [
         "clock",
@@ -169,12 +181,6 @@ export function validateState(
         Number(c.visitUid.slice(1)) > d.allocator.visit
       )
         fail("snapshot.state", "Invalid state or visit");
-      if (!trusted) {
-        const binding = canonical({ stateId: c.stateId, enteredC: c.enteredC });
-        if (visits.has(c.visitUid) && visits.get(c.visitUid) !== binding)
-          fail("snapshot.identity", "Visit binding changed");
-        visits.set(c.visitUid, binding);
-      }
       if (Object.keys(c.variables).sort().join(",") !== variableIds)
         fail("snapshot.variables", "Variable set differs");
       for (const v of def.variables)
@@ -401,6 +407,7 @@ export function validateState(
         )
           fail("snapshot.timer", "Stale animation timer");
         if (x.kind === "event" && !known) {
+          identifier(x.id);
           if (!x.event) fail("snapshot.event", "Missing event");
           exactKeys(x.event, ["type", "payload"]);
           record(x.event.payload);
@@ -493,16 +500,83 @@ export function validateState(
       } else if (c.timers.some((x) => x.kind === "simulation"))
         fail("snapshot.simulation", "Unexpected simulation timer");
       if (c.deferred !== null) {
-        exactKeys(c.deferred, ["type", "payload"]);
-        record(c.deferred.payload);
-        if (!c.progressionHeld) fail("snapshot.event", "Deferred event without hold");
-        const ed = def.events.find((x) => x.id === c.deferred?.type);
+        const e = c.deferred;
+        exactKeys(e, ["type", "payload", "visitUid", "source"]);
+        record(e.payload);
+        record(e.source);
+        if (!c.progressionHeld || e.visitUid !== c.visitUid)
+          fail("snapshot.event", "Deferred event without this held visit");
+        const kind = deferredEventClass(e.type);
+        if (e.source.kind !== kind) fail("snapshot.event", "Deferred delivery source differs");
+        canonical(e.payload, 65536, trusted?.canonical);
+        const ed = def.events.find((x) => x.id === e.type);
         if (
           !ed ||
-          Object.keys(ed.fields).length !== Object.keys(c.deferred.payload).length ||
-          Object.entries(ed.fields).some(([k, v]) => typeof c.deferred?.payload[k] !== v)
+          Object.keys(ed.fields).length !== Object.keys(e.payload).length ||
+          Object.entries(ed.fields).some(([k, v]) => typeof e.payload[k] !== v) ||
+          !def.states
+            .find((x) => x.id === c.stateId)
+            ?.transitions.some((edge) => edge.event === e.type && edge.target !== undefined)
         )
-          fail("snapshot.event", "Invalid deferred event");
+          fail("snapshot.event", "Invalid deferred transition event");
+        if (e.source.kind === "event") exactKeys(e.source, ["kind"]);
+        else {
+          const source = e.source;
+          exactKeys(source, ["kind", "generation", "targetUid", "owner", "startOrdinal"]);
+          exactKeys(source.owner, ["scope", "uid"]);
+          const uid = e.payload.uid;
+          const ad = index.animations.get(e.payload.definitionId as string);
+          integer(source.generation, 1);
+          integer(source.startOrdinal, 1);
+          if (
+            typeof uid !== "string" ||
+            !/^a[1-9]\d*$/.test(uid) ||
+            Number(uid.slice(1)) > d.allocator.animation ||
+            !ad ||
+            ad.count === null ||
+            source.generation > d.allocator.generation ||
+            source.startOrdinal > d.allocator.start ||
+            source.targetUid !== d.allocator.usedIds[ad.targetId] ||
+            source.owner.scope !== ad.scope ||
+            (ad.scope === "State"
+              ? source.owner.uid !== c.visitUid
+              : ad.scope === "Object"
+                ? source.owner.uid !== source.targetUid
+                : source.owner.uid !== "session")
+          )
+            fail("snapshot.event", "Invalid delivered completion identity");
+          const instance = c.animations[uid] ?? c.terminal[uid];
+          if (
+            instance &&
+            (instance.definitionId !== ad.id ||
+              instance.targetUid !== source.targetUid ||
+              canonical(instance.owner) !== canonical(source.owner) ||
+              instance.startOrdinal !== source.startOrdinal ||
+              instance.generation < source.generation ||
+              (instance.generation === source.generation && !instance.temporal.completed))
+          )
+            fail("snapshot.event", "Completion was not delivered by this run/binding");
+          if (!trusted) {
+            const binding = canonical({
+              definitionId: ad.id,
+              definitionHash: index.hashes.get(ad.id),
+              targetId: ad.targetId,
+              targetUid: source.targetUid,
+              owner: source.owner,
+              startOrdinal: source.startOrdinal,
+              tracks: ad.tracks,
+            });
+            if (
+              (bindings.has(uid) && bindings.get(uid) !== binding) ||
+              (ordinals.has(source.startOrdinal) && ordinals.get(source.startOrdinal) !== uid) ||
+              (generations.has(source.generation) && generations.get(source.generation) !== uid)
+            )
+              fail("snapshot.identity", "Deferred completion binding changed");
+            bindings.set(uid, binding);
+            ordinals.set(source.startOrdinal, uid);
+            generations.set(source.generation, uid);
+          }
+        }
       }
       if (c.noteId !== null && !def.notes.some((x) => x.id === c.noteId))
         fail("reference.notes", "Unknown notes");

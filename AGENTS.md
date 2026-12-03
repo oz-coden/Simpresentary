@@ -43,5 +43,12 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 
 - privateなobject/base、instance/temporal、stream、reservation、history frameを共有後に直接変更しない。writerはrecordを置換し、外部返却copyと内部candidateを区別する。
 - 外部Snapshot/Logは完全検証。内部検証cacheはcommit済み不変frame/recordだけに用い、currentの時刻・owner・予約整合性を省略しない。
-- Logは全意味記録を保存し、no-op/連続advanceだけを圧縮。format 2/JSON Linesの単位予算とReplayを維持する。
+- Logは全意味記録を保存し、no-op/連続advanceだけを圧縮。format 3/JSON Linesの単位予算とReplayを維持する。
 - 性能harnessはscripts/benchmark-phase1.mjs。測定は通常checkと逐次実行し、warm-up/反復/環境を記録する。自己検証で独立監査FAILを完了扱いにしない。
+
+## 第2回監査対応後の境界
+
+- 予約IDは現在有効な名前、reservation UIDは個々の配送identity。失効0-delayは名前を解放してFIFO tombstoneとして残せる。旧entryで同名新予約を取消/削除しない。
+- Snapshot format 2はdeferredのvisit/sourceと完了originを保持する。root専用操作を保留eventにせず、配送済みcompletionのoriginと現在の生存/再start世代を区別する。
+- current/historyに同じvisit UIDを保持しない。同じstate IDの再訪は異なるvisit。trusted frameの利用時もこの横断関係は確認する。
+- 完全Log format 3はend manifestが必須。通常Replayで末尾欠落をprefixとして受理しない。旧Snapshot format 1/Log format 1・2は明示拒否する。

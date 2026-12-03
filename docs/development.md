@@ -79,7 +79,7 @@ root時刻までの予約を先に(time, ordinal)順に処理し、派生raise/0
 
 ## Snapshot / Back / Log
 
-snapshotはformatVersion/runtimeVersion/projectHash/state/stateHash。完全stateにT/seq/epoch/seed/clock、vars/PRNG、object/base、instance/binding/時間制御、予約、完了ledger、allocator/high-water、履歴を含める。stable境界でのみ取得する。exact restoreはそのまま復元し、Back policyを適用しない。
+snapshotはformatVersion=2/runtimeVersion=1/projectHash/state/stateHash。完全stateにT/seq/epoch/seed/clock、vars/PRNG、object/base、instance/binding/時間制御、予約、完了ledger、allocator/high-water、履歴を含める。stable境界でのみ取得する。exact restoreはそのまま復元し、Back policyを適用しない。
 
 Backは離脱直前frameの論理集合を復元し、現在TへCを再anchor。同UIDだけをcontinue元とし、Session continue/他restore既定、restartを上書き可能。保存位置を保存Cまでmaterializeしてから選択する。一般T予約は保存remainingを現在Tへ、C予約はdueC維持。animation予約は全て再構築、epoch/generationを更新する。履歴frame数の上限では最古frameを解放し、byte予算超はtransactionを拒否する。
 
@@ -99,7 +99,7 @@ snapshotの外部copyと内部candidateを区別する。内部はcopy-on-write�
 - object/base、animation/temporal、PRNG streamを変更するときはrecordを置換する。履歴/予約/projectから共有したrecordへ直接書き込まない。map/配列/clock/simulationはtransaction-owned。
 - Snapshot/Log importは完全検証。private canonical/検証cacheを外部入力へ使わない。cached hashはcommitごとに更新し、外部Snapshotからの再計算とも比較する。
 - root専用操作とRuntime completionの分類は[events](specs/events.md)。ドット付きcustom event IDはcompile/Patchで共通。
-- `exportLog()`は短いformat 1またはchunked format 2を返す。`exportLogLines()`は安定したheader/chunk文字列のiteratorを返し、後続操作で取得済みviewを変更しない。
+- `exportLog()`は完全Log format 3を返す（短いoperations配列または長いchunks文字列配列、必須end）。`exportLogLines()`はheader/chunks/endの安定したiteratorを返し、後続操作で取得済みviewを変更しない。
 - `replay(project, log)`は両formatを検証する。`replayLogLines(project, lines)`は文字列iteratorを順に読む。headerは64MiB/200万node以内、chunkは1MiB/4096記録以内。JSON Linesを巨大な平坦配列へ戻す必要はない。
 - 意味記録を自動削除しない。長い保存にはJSON Linesを逐次fileへ書くadapterを使う。実ファイルIOは後続phaseの責務。
 - constructor accessのAST拒否は安価な回帰防止。動的な任意JavaScriptの完全sandboxや禁止依存の形式証明ではない。
@@ -113,3 +113,17 @@ TARGET_ROOT=/absolute/path/to/baseline BENCH_OUTPUT=/tmp/simpresentary-before.js
 ```
 
 TypeScript/lock/PRNG出典と外部依存は監査前から変更していない。第三者依存や汎用永続データ構造libraryは追加していない。
+
+## 第2回監査対応: 名前・保留配送・完全Log
+
+予約名と予約UIDは異なる。macrostep内の0-delay配送がowner/visit失効で無効になった場合、同名登録時に有効性を確認して古い名前bindingを解放する。FIFOの旧entryは取消済みtombstoneとして残し、配送時のpointer/UID照合で新予約を削除しない。有効な同名予約の重複はtimer.duplicate。正のdelayも同じowner lifetimeに従う。
+
+Snapshot format 2のdeferredは`{ type, payload, visitUid, source }`。一般eventは`source: { kind: "event" }`、有限completionは`{ kind: "animation", generation, targetUid, owner, startOrdinal }`。root専用操作は不可。payload schema/64KiB、現在visit/hold/対象edge、allocation/binding/世代を検証する。一般予約IDはcompile/Runtime/importで共通identifier。current/historyのvisit UIDは重複せず、同state再訪は別UIDとなる。
+
+completionのsourceは既に配送したrunのoriginであって未来の予約ではない。handlerのstop/remove後にinstanceが不在でも、allocatorと保存bindingが有効なら保留を復元できる。Back restart後の新runより古いgenerationの保留も成立する。同じgenerationの未完了activeをcompletionとして持ち込むことは拒否する。これは完全到達可能性の証明や入力の真正性認証ではない。
+
+Log format 3の詳細は[記録仕様](specs/determinism.md)。objectには必須end、JSON Linesには最後のend行を持たせる。endはchunkCount/recordCount/timeUs/rootSeq/hashを検証する。recordCountは圧縮後のdispatch/advance/boundary総数、chunkCountは非空保存配列の数（短いoperationsなら0または1）。commitSeqは最終watermarkに含めない。通常Replayは全範囲だけを受理し、欠落データをprefixと解釈しない。任意prefix読込APIは提供しない。処理失敗後の成功prefixは、その時点の確定状態をendとする完全Logとして保存できる。明示checkpointをrestoreすると、その状態をinitialとした新しい完全Logを開始する。
+
+旧Snapshot format 1と旧Log format 1/2は明示的に非対応として拒否し、自動migrationしない。変更は初期内部形式の版更新であり、AcceptedのBack/決定性/所有権を緩和していない。
+
+`tests/reaudit-regressions.test.mjs`は第2回10再現を含む配送/復元/完全Logを検証し、`tests/heap-reference.test.mjs`は5 seedsの単純参照scheduler、独立canonical/Node SHA照合、分割advanceを検証する。元の規範190項目とRuntime/helper/schema分類は維持する。

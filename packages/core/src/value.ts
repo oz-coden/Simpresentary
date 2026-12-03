@@ -36,6 +36,7 @@ export function finite(value: number): number {
 }
 export function identifier(id: string): string {
   if (
+    typeof id !== "string" ||
     !/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(id) ||
     ["__proto__", "prototype", "constructor"].includes(id)
   )
@@ -422,4 +423,11 @@ export function internalEvent(type: string): void {
       "event.internal",
       "Root-only controls and runtime completion cannot be raised or scheduled",
     );
+}
+
+/** Deferred work is an already delivered automatic event, not a root control. */
+export function deferredEventClass(type: string): "event" | "animation" {
+  if ((ROOT_ONLY_EVENTS as readonly string[]).includes(type))
+    fail("event.deferred", "Root-only control cannot be deferred");
+  return type === "animation.complete" ? "animation" : "event";
 }

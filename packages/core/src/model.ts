@@ -171,6 +171,20 @@ export interface Reservation {
   animationUid: string | null;
   generation: number;
 }
+/** A delivered automatic event, retained only inside this visit for guard re-evaluation. */
+export type DeferredSource =
+  | { kind: "event" }
+  | {
+      kind: "animation";
+      generation: number;
+      targetUid: string;
+      owner: Owner;
+      startOrdinal: number;
+    };
+export interface DeferredEvent extends Event {
+  visitUid: string;
+  source: DeferredSource;
+}
 export interface Content {
   clock: { anchorT: number; anchorC: number; paused: boolean };
   stateId: string;
@@ -185,7 +199,7 @@ export interface Content {
   noteId: string | null;
   gate: { events: string[]; dueT: number } | null;
   progressionHeld: boolean;
-  deferred: Event | null;
+  deferred: DeferredEvent | null;
   simulation: { tick: number; originC: number };
 }
 export interface HistoryFrame {
@@ -211,8 +225,10 @@ export interface RuntimeState {
   content: Content;
   history: HistoryFrame[];
 }
+export const SNAPSHOT_FORMAT_VERSION = 2 as const;
+export const LOG_FORMAT_VERSION = 3 as const;
 export interface Snapshot {
-  formatVersion: 1;
+  formatVersion: typeof SNAPSHOT_FORMAT_VERSION;
   runtimeVersion: 1;
   projectHash: string;
   state: RuntimeState;
@@ -242,11 +258,20 @@ export interface Result {
   diagnostics: Diagnostic[];
   visual: VisualRequest | null;
 }
+export interface LogEnd {
+  kind: "end";
+  chunkCount: number;
+  recordCount: number;
+  timeUs: number;
+  rootSeq: number;
+  hash: string;
+}
 export interface Log {
-  formatVersion: 1;
+  formatVersion: typeof LOG_FORMAT_VERSION;
   runtimeVersion: 1;
   projectHash: string;
   initial: Snapshot;
+  end: LogEnd;
   operations: (
     | { kind: "boundary"; timeUs: number; reservationUid: number; hash: string }
     | { kind: "advance"; timeUs: number; hash: string }
@@ -301,9 +326,10 @@ export function validateProperty(property: string, value: unknown): void {
 
 /** Bounded canonical JSON operation chunks; header retains the complete starting checkpoint. */
 export interface SegmentedLog {
-  formatVersion: 2;
+  formatVersion: typeof LOG_FORMAT_VERSION;
   runtimeVersion: 1;
   projectHash: string;
   initial: Snapshot;
   chunks: string[];
+  end: LogEnd;
 }

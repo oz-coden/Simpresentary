@@ -58,3 +58,47 @@ npm run build
 BENCH_OUTPUT=/tmp/after.json node --expose-gc scripts/benchmark-phase1.mjs
 TARGET_ROOT=/absolute/path/to/baseline BENCH_OUTPUT=/tmp/before.json node --expose-gc scripts/benchmark-phase1.mjs
 ```
+
+## 第2回監査指摘対応の追加比較
+
+修正前は第2回監査HEAD `2835c8004381da2ab1bb283b95e7a0e9f42d9ea8`、修正後は本追加修正。上記の第1回対応の生値/結果は変更していない。以下は新しい同一hostの逐次測定で、独立監査の代替ではない。
+
+Node v24.22.3 / Linux x64 / AMD EPYC 9V74 / 利用可能CPU 9 / OS memory 10,451,402,752 bytes。前→後を別processで順に実行し、測定中は重いtestを走らせていない。共有hostで専用CPUの保証はない。
+
+controlled測定のwarm-up/反復は前述と同じ（global20 roots、通常3 warm-up後7試行、timer各3batch、50遷移/20往復各3batch、5 Restore×3、no-op1試行）。全samples/heap/RSSは[修正前](performance/phase-1-second-fixes-controlled-before.json)・[修正後](performance/phase-1-second-fixes-controlled-after.json)。
+
+|scenario|規模|修正前 平均 / 中央ms|修正後 平均 / 中央ms|
+|---|---:|---:|---:|
+|object-root|100|1.299 / 1.304|1.278 / 1.281|
+|object-root|1000|9.957 / 7.412|8.522 / 8.523|
+|object-root|10000|87.134 / 88.362|77.459 / 76.849|
+|timer-drain|100|44.224 / 43.022|43.130 / 43.426|
+|timer-drain|500|898.857 / 901.928|1008.539 / 976.045|
+|timer-drain|1000|3904.769 / 3924.664|3936.058 / 3856.764|
+|history-root|0|0.619 / 0.616|0.772 / 0.680|
+|history-root|20|10.584 / 8.975|7.600 / 7.363|
+|history-root|50|21.846 / 18.292|17.469 / 17.419|
+|50-transitions|50|994.542 / 993.063|1039.052 / 1018.678|
+|20-next-back|20|100.863 / 80.377|71.116 / 72.282|
+|100-infinite-advance|100|3.288 / 3.019|3.262 / 3.059|
+|one-hour-logical-jump|3600000000|3.392 / 3.392|3.611 / 3.611|
+|5-snapshot-restore|5|338.449 / 338.007|344.556 / 335.225|
+|500001-noop-log|500001|24.212 / 24.212|26.952 / 26.952|
+
+代表要求の履歴50rootは21.846→17.469ms、1000予約は3904.769→3936.058ms、50遷移は994.542→1039.052ms。多数境界の同期費用は残るが、本変更による顕著な構造的増大は見つからない。全state hash/現在検証を保持し、履歴全量copyやLog一括copyを復活させていない。
+
+500予約の主groupは898.857→1008.539msと増えたため、同じ入力を20件warm-up後5独立試行で再確認した。追加平均1043.870→996.430ms、中央値953.007→989.947ms。主groupを破棄せず両方を記録し、ばらつきのある小標本から厳密な速度改善/劣化保証を作らない。[追加前](performance/phase-1-second-fixes-timer-focus-before.json)・[追加後](performance/phase-1-second-fixes-timer-focus-after.json)。
+
+長期Logは別processで指定warm-upなし、各1試行、時刻進行→意味rootsの順。compile/initを除外し、操作/export/Replayを分離した。[前](performance/phase-1-second-fixes-long-log-before.json)・[後](performance/phase-1-second-fixes-long-log-after.json)。500001進行advanceは29169.458→29382.895ms、exportは0.396→0.329ms、Replayは1.679→1.905ms。8200意味rootsは637.316→594.070ms、Replayは681.336→593.921ms。no-op+exportの主測定は24.212→26.952ms。全て保存・Replay成功。
+
+Log bytesは進行1記録で965→1119、8200意味rootsで1,434,757→1,434,912。増分は終端情報等の固定費で、JSONL行はheader/dataにendを一行追加する。長期processの累積maxRSSは約323.9→318.4MiB、8200 roots後GC heapは約16.29→16.33MB（単独peakや全allocationの測定ではない）。全raw値と測定方法はJSONを正本とする。
+
+再現:
+
+```bash
+TARGET_ROOT=/absolute/before BENCH_OUTPUT=/tmp/before.json node --expose-gc scripts/benchmark-phase1.mjs
+TARGET_ROOT=/absolute/after BENCH_OUTPUT=/tmp/after.json node --expose-gc scripts/benchmark-phase1.mjs
+TARGET_ROOT=/absolute/after BENCH_OUTPUT=/tmp/log.json node --expose-gc scripts/benchmark-phase1-log.mjs
+```
+
+今回、全予算同時最大/実browser常駐/phone/OOMは測定していない。1000予約等の残存同期負荷はPhase2のbudget/成功prefix/catch-up検証へ引き継ぐ。

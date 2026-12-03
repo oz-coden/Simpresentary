@@ -71,3 +71,11 @@ transactionはprivateなmap/配列をcandidateへ複製し、変更するobject/
 外部Snapshot/Logは完全な構造・意味検証を行う。private Runtimeの検証cacheは、不変frame/予約とcanonical表現のみ再利用し、外部入力の検証を省く根拠にしない。derived schedulerはSession/Content二つのheapとUID indexを持ち、commit後だけ差分適用し、失敗時は更新しない。Back/Restoreでは再構築する。古いheap recordはlazy取消と閾値付きcompactionで解放する。
 
 logical hashは全意味stateを維持し、commit時に一回算出して観測から再利用する。意味状態を除外する最適化ではない。操作Logは初期完全Snapshotとbounded chunkで保存できる。[監査対応報告](validation/phase-1-report.md)と[性能](validation/phase-1-performance.md)を参照する。
+
+## 第2回監査対応の入力・保存境界
+
+0-delayの名前解決は現在有効なenvelopeだけを対象とし、UIDによる配送identityと分離する。失効entryはFIFOに残せるが、新予約の名前bindingへ干渉しない。候補内だけの変更とcommit後のheap journalを維持する。
+
+deferredは配送済みeventのvisit/sourceを保存するSnapshot format 2の意味状態。一般eventとcompletionのoriginを区別し、外部importとhold解除の双方でroot-only迂回を防ぐ。visitのcurrent/history横断一意性はtrusted frameの共有時にも検査する。
+
+Log format 3の終端manifestは保存範囲の完全性を確認する。Snapshot2/Log3の初期内部形式更新に旧形式の互換層は追加しない。COW/weak cache/heap構造は保ち、全履歴の再コピー・再検証や全Logの一括copyを復活させない。

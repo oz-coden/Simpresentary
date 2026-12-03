@@ -1,0 +1,37 @@
+{
+  "node": "v24.22.3",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 9,
+  "memory": 10451402752,
+  "method": "Single trial, no designated unmeasured warm-up; progressing scenario runs before roots in this process. Compile/init excluded; operation wall time excludes export/replay; heap samples and cumulative maxRSS. No latency pass threshold.",
+  "cases": [
+    {
+      "mode": "progress-500001",
+      "repetitions": 1,
+      "operationMs": 29382.894787,
+      "exportMs": 0.3290550000019721,
+      "replayMs": 1.904594999999972,
+      "bytes": 1119,
+      "lines": 3,
+      "heapBefore": 13776944,
+      "heapAfter": 119414248,
+      "heapAfterGC": 11632360,
+      "rss": 325640192,
+      "maxRSSKiB": 318136
+    },
+    {
+      "mode": "meaningful-8200",
+      "repetitions": 1,
+      "operationMs": 594.0702560000027,
+      "exportMs": 0.1765460000024177,
+      "replayMs": 593.9214109999994,
+      "bytes": 1434912,
+      "lines": 5,
+      "heapBefore": 11093576,
+      "heapAfter": 155907720,
+      "heapAfterGC": 16329840,
+      "rss": 330985472,
+      "maxRSSKiB": 326020
+    }
+  ]
+}

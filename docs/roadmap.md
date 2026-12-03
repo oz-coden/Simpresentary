@@ -16,7 +16,7 @@ Status: Accepted — 2026-12-03レビュー反映。Phase 0完了、Phase 1実�
 - 検証: node:test/テーブルfixture、30/60/144Hz相当の観測、同時刻順、checkpoint/replay、rollback、型/import ambient境界、単一/分割project一致。ライブラリ互換版とlockを内部利用範囲で固定する。
 - リスク: snapshot漏れ、UID/定義ID混同、continueと保存deadlineの不整合、演出待ちqueue混入。fixtureを製品テストに移す。公開SDK/ライセンス決定は着手条件でない。
 
-Phase 1の実績: [監査対応と154製品test・A01〜A11](validation/phase-1-report.md)。独立再監査待ち。規範190項目中123をRuntime/helper/schemaの証拠へ分類、67をPhase 2へ明示引継ぎ。[性能測定](validation/phase-1-performance.md)を追加した。
+Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-report.md)。独立再監査待ち。規範190項目中123をRuntime/helper/schemaの証拠へ分類、67をPhase 2へ明示引継ぎ。[性能測定](validation/phase-1-performance.md)を追加した。
 
 ## Phase 2: 描画・アニメーション・仮想カメラ・最小CLI
 

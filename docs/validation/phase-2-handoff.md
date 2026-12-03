@@ -32,4 +32,12 @@ Coreにはprivate full snapshotのみがある。Audience用の投影とRemote�
 
 immutableなprivate recordをrendererが変更しない。Snapshot/evaluate/projectの返却copyだけを参照する。Coreのwriterを追加するときもrecord置換とrollbackを維持する。phase 2でRetarget capture/slot編集を追加する際は、これらの共通Core commandへ統合する。
 
-Log format 2/JSON Linesと圧縮advanceはlogical Replayの契約。Phase 3の配信seqや欠番検査はauthority envelopeとして別途扱い、logical hash一致を同じwire cursorとみなさない。多数境界/最大規模にはflat state hash費用が残るため、[実測](phase-1-performance.md)を基に表示/authorityのcatch-up方針を検証する。
+Log format 3/JSON Linesと圧縮advanceはlogical Replayの契約。Phase 3の配信seqや欠番検査はauthority envelopeとして別途扱い、logical hash一致を同じwire cursorとみなさない。多数境界/最大規模にはflat state hash費用が残るため、[実測](phase-1-performance.md)を基に表示/authorityのcatch-up方針を検証する。
+
+## 第2回監査対応後の保存・復元
+
+Snapshot format 2/Log format 3を利用する。旧形式は明示拒否。JSONLはend必須で、通常importが欠落prefixを完全保存と誤認しない。成功prefix後の保存はその確定stateを終端とする。Renderer/capture/CLIはendまで検証されたReplay結果だけを完全な保存範囲として扱う。
+
+deferredのsourceは既に配送したeventのoriginであり、新しい予定完了の予約ではない。再配送/完了latchと混同せず、Coreが保持するvisit/sourceをrenderer側で書換えない。新commandやcapture writerもCOW/不変binding/完全import検証を維持する。
+
+今回の変更は多数境界の同期費用を全面最適化するものではない。1000予約等のflat hash/検証費用は[追加実測](phase-1-performance.md)に残し、Phase2でboundary budgetと成功prefixによるcatch-upを検証する。独立監査FAILの解除・thread解決は実装担当の自己評価で行わない。
