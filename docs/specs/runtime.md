@@ -46,3 +46,11 @@ Phase 1で同UID/別UID、保存のみ/現在のみ、停止/完了/制御変更
 ## Phase 1実装
 
 実APIはinstance methodの`runtime.dispatch/advanceTo/evaluate/snapshot/exportLog/stateHash`と`restore(project,snapshot)`/`replay(project,log)`。構造・型・例外は[開発手順](../development.md)とmodel.ts、A01〜A11の実績は[報告](../validation/phase-1-report.md)を参照する。initial variablesはproject定義に固定し、外部callbackは受け付けない。schemaVersionはhashで参照するcompiled project内に保持する。描画値/公開投影/Host effectの非同期実行は未実装。
+
+## 監査対応後の復元・不変性
+
+外部SnapshotはRecord/Array/primitive、必須/未知field、clock/owner/visit、high-water、live/terminal、寿命/latch、Gate予約、予約とanimationのbinding、同UIDのcurrent/history不変bindingを検証する。整合hashだけでは受理しない。正規の同時刻pendingや成功prefixは受理する。履歴内のsimulationはtick macrostep途中に保存されるため、次tick予約が未登録のframeも許容し、Backで再構築する。
+
+保存live/terminalの全候補をBack時間選択へ渡す。選択後status/fillでlive寄与/terminalへ分類する。stopは双方を解決し、明示停止した記録をcontinue元として残さない。terminal ledgerは保存active候補から参照されなくなれば解放する。保存済みterminal自体のrestartは、そのframeの記録から選択できる。
+
+privateなimmutable履歴を共有するcandidateと、外部返却copyは別の責務。変更時はobject/base、instance/temporal、streamを置換する。失敗したcandidateの変更を元stateへ漏らさない。外部importの完全検証は維持し、内部の検証済み不変recordだけをcacheする。

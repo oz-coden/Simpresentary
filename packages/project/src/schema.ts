@@ -237,7 +237,10 @@ export const visual = Type.Object(
 );
 export const variable = Type.Object({ id, type: scalarType, initial: scalar }, strict);
 export const eventDefinition = Type.Object(
-  { id: Type.String({ minLength: 1, maxLength: 80 }), fields: Type.Record(id, scalarType) },
+  {
+    id: Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$", minLength: 1, maxLength: 80 }),
+    fields: Type.Record(id, scalarType),
+  },
   strict,
 );
 function collection<T extends import("@sinclair/typebox").TSchema>(schema: T, maxItems = 10000) {

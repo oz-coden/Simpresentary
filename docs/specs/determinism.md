@@ -45,3 +45,11 @@ Add/Multiplyのleft fold順、Replaceのpriority/startOrdinal、instanceUid/所�
 ## Phase 1の具体化
 
 stateHashは完全stateのうちcommitSeqだけを0へ正規化して算出する。commitSeqはHostのadvance分割で異なるcommitメタデータで、snapshotには保存しBackでも戻さない。rootSeq/epoch/allocator/予約ordinal/historyは除外しない。初期版はprivate full hashのみで、Audience向けpublic hashはPhase 3で追加する。Replayの成功boundary記録はrootではなく指定予約の再実行とhash検証に使う。[実装契約](../development.md)を参照する。
+
+## Log format 2と保存単位
+
+短いLogはformat 1のinitial/operations、長いLogはformat 2のinitial/chunks。format 2のchunkはcanonical JSONのoperation配列を保持する文字列で、各1MiB・4096記録以内。共通headerはruntimeVersion/projectHash/初期完全Snapshotを持つ。各chunkを順に検証・適用し、各記録hashと境界UID順を照合する。全chunkを一括canonical-copyする構造予算は課さず、保存/Replayの予算を単位ごとに一致させる。
+
+状態不変のadvanceは省略し、境界やdispatchを挟まない連続advanceは最後のwatermarkへまとめる。境界、root、Back、失敗prefixの記録を越えて圧縮しない。root列と最終watermark、全意味stateは再現するが、Hostの分割回数に由来するcommitSeqの一致はlogical Replayの保証に含めない。
+
+exportLogLines/replayLogLinesはJSON Lines形式（header一行、以後chunk配列一行ずつ）で保存・再生する。headerには開始時点の完全な履歴も含む。自動checkpointで古い意味記録を捨てず、Logは全開始状態からの範囲を保持する。外部側でcheckpointを作る場合は、別Logの開始Snapshotと再生範囲を明示する。

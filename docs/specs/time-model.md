@@ -48,3 +48,9 @@ Visual Reverse/CustomはSession T上の表示overlayで、Content/simulationを�
 ## Phase 1実装境界
 
 simulationは整数stepUsと宣言actionsとして実装し、予約の成功prefix後に失敗/予算到達した場合も未処理tickを捨てない。現在のviewはbase/時間記録までで、simulationへの描画評価値入力・補間はPhase 2。holdでは自動eventのhandlerを実行後に成立したedgeを保留し、解除時はhandlerを二重実行せずguardを再評価する。単体testと具体的APIは[Phase 1報告](../validation/phase-1-report.md)、[開発手順](../development.md)に記録する。
+
+## 整数演算と遠未来予約
+
+有限寿命`count*(durationUs+gapUs)-gapUs`は共通BigInt演算から最終safe整数へ変換する。unsafeなNumber中間積を使わない。rate/remaining/ceilも整数対/BigIntを維持する。
+
+C予約のSession到達時刻はscheduler内で正確なBigIntとして比較し、要求されたsafe整数終点に到達する場合だけNumberへ変換する。pause/resume/Backの再アンカーで到達時刻がsafe範囲外になっても、遠未来予約が近傍のadvance/取消を妨げない。保存するT/C/dueCとcounterは引き続きsafe整数で、JSONへBigIntを出さない。

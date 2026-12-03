@@ -13,6 +13,7 @@ import {
   completionDelay,
   copy,
   fail,
+  finiteSpan,
   integer,
   type Rational,
   ratAdd,
@@ -26,9 +27,7 @@ export function validateRate(rate: Rational): void {
   integer(rate[1], 1);
 }
 export function span(def: AnimationDefinition): number | null {
-  return def.count === null
-    ? null
-    : integer(def.count * (def.durationUs + def.gapUs) - def.gapUs, 1);
+  return def.count === null ? null : finiteSpan(def.durationUs, def.gapUs, def.count);
 }
 export function temporalAt(source: Temporal, def: AnimationDefinition, c: number): Temporal {
   integer(c);

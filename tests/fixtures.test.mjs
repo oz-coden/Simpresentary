@@ -26,6 +26,28 @@ function check(c, actual) {
   }
 }
 const numeric = (pair) => pair[0] / pair[1];
+// Observe real Runtime dispatches for non-emission; the selector helper has no event sink.
+function restorationEmission(id) {
+  if (!["R13", "R14", "R15", "R24"].some((prefix) => id.startsWith(prefix))) return undefined;
+  const { runtime: r } = setup((d) => {
+    d.animations = [
+      animation("f", "Session", {
+        count: 1,
+        historyTimePolicy: id.startsWith("R14") || id.startsWith("R15") ? "restore" : "continue",
+      }),
+    ];
+    d.states[0].entry = [{ op: "start", id: "f" }];
+  });
+  if (id.startsWith("R14")) {
+    r.advanceTo(1000);
+    send(r, "next", 1100);
+  } else {
+    send(r, "next", 400);
+    if (!id.startsWith("R24")) r.advanceTo(1000);
+  }
+  const result = send(r, "back", id.startsWith("R24") ? 900 : 1200);
+  return result.trace.includes("animation.complete");
+}
 for (const c of fixtures("animation-restoration"))
   test(`fixture ${c.id}`, () => {
     const basis = c.saved || c.current;
@@ -91,9 +113,23 @@ for (const c of fixtures("animation-restoration"))
         direction: a.temporal.direction,
         startOrdinal: a.startOrdinal,
         generationChanged: a.generation !== 1,
-        emitComplete: false,
+        emitComplete: restorationEmission(c.id),
       });
     check(c, Object.fromEntries(Object.keys(c.expected).map((k) => [k, actual[k]])));
+    if (c.id.startsWith("R22")) {
+      const { runtime } = setup((d) => {
+        d.animations = [animation("f", "Session", { count: 1 })];
+        d.states[0].entry = [{ op: "start", id: "f" }];
+        d.states[1].entry = [{ op: "stop", uid: "a1" }];
+      });
+      send(runtime, "next", 400);
+      const restored = send(runtime, "back", 900);
+      assert.equal(
+        numeric(runtime.evaluate().animations.a1.temporal.sample),
+        c.expected.positionUs,
+      );
+      assert.ok(restored.diagnostics.some((d) => d.code === "animation.continue-fallback"));
+    }
   });
 for (const c of fixtures("animation-playback").filter((c) => c.kind !== "sample"))
   test(`fixture ${c.id} temporal contract`, () => {
@@ -201,12 +237,20 @@ for (const c of fixtures("event-contracts"))
       };
     }
     if (c.id.startsWith("E02")) {
-      const { runtime: r } = setup();
-      const first = send(r, "next", 1000);
-      const second = send(r, "next", 1000);
-      assert.equal(r.snapshot().state.rootSeq, 2);
-      assert.deepEqual([first.trace, second.trace], [["next"], ["next"]]);
-      actual = { labels: ["next-a", "next-b"] };
+      const { runtime: r } = setup((d) => {
+        d.events.push(...["next-a", "next-b"].map((id) => ({ id, fields: {} })));
+        for (const state of d.states)
+          state.on = [
+            { event: "next-a", actions: [{ op: "set", variable: "n", value: { literal: 1 } }] },
+            { event: "next-b", actions: [{ op: "set", variable: "n", value: { literal: 2 } }] },
+          ];
+      });
+      send(r, "go", 0);
+      const first = send(r, "next-a", 1000),
+        second = send(r, "next-b", 1000);
+      assert.equal(r.snapshot().state.rootSeq, 3);
+      assert.equal(r.snapshot().state.content.variables.n, 2);
+      actual = { labels: [...first.trace, ...second.trace] };
     }
     if (c.kind === "exactRestore") {
       const { project, runtime: r } = setup((d) => {
@@ -255,7 +299,10 @@ for (const c of fixtures("restore-visuals"))
     const result = r.dispatch({ type: "back", payload: {}, timeUs: 200, rootSeq: 2 }, spec);
     assert.equal(r.evaluate().stateId, "a");
     const actual = {
-      logicalCommit: "immediate",
+      logicalCommit:
+        result && typeof result.then !== "function" && r.evaluate().stateId === "a"
+          ? "immediate"
+          : "deferred",
       effective: result.visual.effectiveMode,
       emitLogicalComplete: result.trace.includes("animation.complete"),
       diagnostic: result.diagnostics.find((x) => x.code === "restore.visual-fallback")?.code,
@@ -304,6 +351,7 @@ test("fixture map covers exactly 104 cases / 190 fields; implemented entries exe
     if (v.phase === 1) {
       assert.ok(checked.has(key), `missing executed assertion ${key}`);
       assert.equal(v.test, "tests/fixtures.test.mjs");
+      assert.ok(["product-runtime", "product-helper", "schema-contract"].includes(v.verification));
     } else {
       assert.equal(v.phase, 2);
       assert.ok(v.reason.length > 10);

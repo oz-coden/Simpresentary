@@ -63,3 +63,11 @@ flowchart TD
 Backは論理復元、animation時間policy、表示effectを分離する。Session=continue、他scope=restoreが既定で、生存/ownershipを優先。完全checkpoint/reconnectはpolicy再選択なしのexact restore。base→Replace→Add→Multiply→constraintの順、RetargetはReplace段階をcaptureする。正本は [animation](specs/animation.md) と [履歴復元](specs/history-restoration.md)。
 
 一般のrenderer差替えframeworkや拡張ABIを初期実装しない。CanvasとCoreの責務境界を保つことで将来の変更余地を確保する。HTML/PDF/ZIP、npm/OSS公開、自体のlicenseは [現在の要求外](specs/export.md)。
+
+## Phase 1監査対応後の内部境界
+
+transactionはprivateなmap/配列をcandidateへ複製し、変更するobject/animation/PRNG streamを置き換える。commit済み履歴・予約record・project定義は不変として共有し、外部返却時だけJSONの独立copyにする。新しいwriterは共有recordを直接編集しない。Backは保存contentの独立candidateに時間方針を適用する。
+
+外部Snapshot/Logは完全な構造・意味検証を行う。private Runtimeの検証cacheは、不変frame/予約とcanonical表現のみ再利用し、外部入力の検証を省く根拠にしない。derived schedulerはSession/Content二つのheapとUID indexを持ち、commit後だけ差分適用し、失敗時は更新しない。Back/Restoreでは再構築する。古いheap recordはlazy取消と閾値付きcompactionで解放する。
+
+logical hashは全意味stateを維持し、commit時に一回算出して観測から再利用する。意味状態を除外する最適化ではない。操作Logは初期完全Snapshotとbounded chunkで保存できる。[監査対応報告](validation/phase-1-report.md)と[性能](validation/phase-1-performance.md)を参照する。

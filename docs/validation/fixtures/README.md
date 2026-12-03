@@ -17,3 +17,5 @@ R fixtureのsaved=falseはSに存続しないinstance、targetExists/ownerExists
 ## Phase 1製品への対応
 
 [全104ケース/190項目の対応表](../phase-1-fixture-map.json)と`tests/fixtures.test.mjs`で、123項目の製品実assertと67項目のPhase 2引継ぎを管理する。元JSONと期待値は変更しない。結果と制約は[Phase 1報告](../phase-1-report.md)を参照する。
+
+監査対応後のPhase 1側123項目は、Runtime観測31・製品helper90・schema検証2として区別する。helper単体の成功はRuntime全体の統合保証ではない。Rの完了非発行、E02のイベント順、Vの即時commitは実API結果から検証し、R16/R22はRuntime Back経路でも回帰する。規範JSONは変更しない。

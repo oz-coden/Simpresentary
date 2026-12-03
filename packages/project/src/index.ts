@@ -1,5 +1,6 @@
 import {
   type Action,
+  BUILTIN_EVENT_IDS,
   type CompiledProject,
   type CoreProject,
   canonical,
@@ -7,11 +8,14 @@ import {
   DEFAULT_BUDGET,
   type Event,
   type Expr,
+  eventIdentifier,
   fail,
+  finiteSpan,
   type Guard,
   hash,
   identifier,
   integer,
+  internalEvent,
   type Json,
   PROPERTY_TYPES,
   parseJson,
@@ -196,7 +200,8 @@ function validateSemantics(d: CoreProject): void {
   for (const key of collections) {
     const ids = new Set<string>();
     for (const v of d[key]) {
-      if (key !== "events") identifier(v.id);
+      if (key === "events") eventIdentifier(v.id);
+      else identifier(v.id);
       if (ids.has(v.id)) fail("identifier.duplicate", `Duplicate ${key} ID ${v.id}`);
       ids.add(v.id);
     }
@@ -273,6 +278,7 @@ function validateSemantics(d: CoreProject): void {
           break;
         case "raise":
         case "schedule":
+          internalEvent(a.event.type);
           event(a.event);
           if (a.op === "schedule") {
             identifier(a.id);
@@ -356,7 +362,7 @@ function validateSemantics(d: CoreProject): void {
   for (const a of d.animations) {
     ref(objects.has(a.targetId), "animation target");
     integer(a.durationUs + a.gapUs, 1);
-    if (a.count !== null) integer(a.count * (a.durationUs + a.gapUs) - a.gapUs, 1);
+    if (a.count !== null) finiteSpan(a.durationUs, a.gapUs, a.count);
     const seen = new Set<string>();
     for (const track of a.tracks) {
       if (seen.has(track.property)) fail("animation.track", "Duplicate property");
@@ -460,9 +466,12 @@ export function applyPatch(
   raw.budget = copy(project.definition.budget);
   for (const op of patch.operations) {
     if (!collections.includes(op.collection)) fail("patch.collection", "Unknown collection");
-    identifier(op.id);
+    if (op.collection === "events") eventIdentifier(op.id);
+    else identifier(op.id);
     const values = raw[op.collection] as { id: string }[];
     const index = values.findIndex((x) => x.id === op.id);
+    if (op.collection === "events" && BUILTIN_EVENT_IDS.includes(op.id) && op.op !== "set")
+      fail("event.reserved", "Built-in event cannot be added or removed");
     if (op.op === "remove") {
       if (index < 0) fail("patch.missing", "Missing target");
       values.splice(index, 1);

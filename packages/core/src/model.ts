@@ -298,3 +298,12 @@ export function validateProperty(property: string, value: unknown): void {
       throw new Error("property.constraint");
   }
 }
+
+/** Bounded canonical JSON operation chunks; header retains the complete starting checkpoint. */
+export interface SegmentedLog {
+  formatVersion: 2;
+  runtimeVersion: 1;
+  projectHash: string;
+  initial: Snapshot;
+  chunks: string[];
+}

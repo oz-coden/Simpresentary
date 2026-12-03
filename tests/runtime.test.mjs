@@ -269,7 +269,8 @@ test("A05/A06 completed released Session record continues without a second compl
   r.advanceTo(1000);
   assert.ok(r.snapshot().state.content.terminal.a1);
   send(r, "back", 1200);
-  assert.equal(r.evaluate().animations.a1.temporal.status, "completed");
+  // fill=restore contributes no live track; the completed ledger may be GC'd after the final historical reference is popped.
+  assert.equal(r.evaluate().animations.a1, undefined);
   assert.equal(r.snapshot().state.content.timers.filter((t) => t.kind === "animation").length, 0);
   assert.deepEqual(r.advanceTo(3000).trace, []);
 });

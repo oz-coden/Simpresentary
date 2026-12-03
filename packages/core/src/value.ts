@@ -53,22 +53,75 @@ export function unicode(text: string): void {
 }
 export function utf8(text: string): Uint8Array {
   unicode(text);
-  const bytes: number[] = [];
-  for (const c of text) {
-    const x = c.codePointAt(0) as number;
-    if (x < 128) bytes.push(x);
-    else if (x < 2048) bytes.push(192 | (x >> 6), 128 | (x & 63));
-    else if (x < 65536) bytes.push(224 | (x >> 12), 128 | ((x >> 6) & 63), 128 | (x & 63));
-    else bytes.push(240 | (x >> 18), 128 | ((x >> 12) & 63), 128 | ((x >> 6) & 63), 128 | (x & 63));
+  const bytes = new Uint8Array(utf8Length(text));
+  let i = 0;
+  for (let k = 0; k < text.length; k++) {
+    let x = text.charCodeAt(k);
+    if (x < 128) bytes[i++] = x;
+    else if (x < 2048) {
+      bytes[i++] = 192 | (x >> 6);
+      bytes[i++] = 128 | (x & 63);
+    } else if (x >= 0xd800 && x <= 0xdbff) {
+      x = ((x - 0xd800) << 10) + (text.charCodeAt(++k) - 0xdc00) + 0x10000;
+      bytes[i++] = 240 | (x >> 18);
+      bytes[i++] = 128 | ((x >> 12) & 63);
+      bytes[i++] = 128 | ((x >> 6) & 63);
+      bytes[i++] = 128 | (x & 63);
+    } else {
+      bytes[i++] = 224 | (x >> 12);
+      bytes[i++] = 128 | ((x >> 6) & 63);
+      bytes[i++] = 128 | (x & 63);
+    }
   }
-  return new Uint8Array(bytes);
+  return bytes;
+}
+export function utf8Length(text: string): number {
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    const x = text.charCodeAt(i);
+    if (x < 128) n++;
+    else if (x < 2048) n += 2;
+    else if (x >= 0xd800 && x <= 0xdbff) {
+      n += 4;
+      i++;
+    } else n += 3;
+  }
+  return n;
 }
 /** JCS-compatible finite JSON primitives, UTF-16 key order; rejects non-JSON input. */
-export function canonical(input: unknown, maxBytes = 64 * 1024 * 1024): string {
+export interface CanonicalEntry {
+  text: string;
+  nodes: number;
+  depth: number;
+}
+/** Caller-private cache for immutable, already validated values only. External boundaries omit it. */
+export type CanonicalCache = WeakMap<object, CanonicalEntry>;
+export function canonical(
+  input: unknown,
+  maxBytes = 64 * 1024 * 1024,
+  cache?: CanonicalCache,
+): string {
   const seen = new Set<object>();
   let nodes = 0;
+  const depths: number[] = [];
   function visit(v: unknown, depth: number): string {
     if (++nodes > 2_000_000 || depth > 128) fail("json.budget", "JSON structure budget exceeded");
+    if (depths.length)
+      depths[depths.length - 1] = Math.max(depths[depths.length - 1] ?? depth, depth);
+    const saved = v && typeof v === "object" ? cache?.get(v) : undefined;
+    if (saved) {
+      if (depths.length)
+        depths[depths.length - 1] = Math.max(
+          depths[depths.length - 1] ?? depth,
+          depth + saved.depth,
+        );
+      nodes += saved.nodes - 1;
+      if (nodes > 2_000_000 || depth + saved.depth > 128)
+        fail("json.budget", "JSON structure budget exceeded");
+      return saved.text;
+    }
+    const firstNode = nodes;
+
     if (v === null || typeof v === "boolean") return String(v);
     if (typeof v === "number") return JSON.stringify(finite(v));
     if (typeof v === "string") {
@@ -78,9 +131,11 @@ export function canonical(input: unknown, maxBytes = 64 * 1024 * 1024): string {
     if (typeof v !== "object" || seen.has(v)) fail("json.value", "Non-JSON value or cycle");
     if (Object.getOwnPropertySymbols(v).length) fail("json.value", "Symbols are not JSON");
     seen.add(v);
+    depths.push(depth);
     let result: string;
     if (Array.isArray(v)) {
-      if (Object.keys(v).length !== v.length) fail("json.value", "Sparse or decorated array");
+      if (Object.keys(v).length !== v.length || Object.keys(v).some((key, i) => key !== String(i)))
+        fail("json.value", "Sparse or decorated array");
       const parts: string[] = [];
       for (let i = 0; i < v.length; i++) {
         const descriptor = Object.getOwnPropertyDescriptor(v, String(i));
@@ -105,17 +160,26 @@ export function canonical(input: unknown, maxBytes = 64 * 1024 * 1024): string {
         .join(",")}}`;
     }
     seen.delete(v);
+    const deepest = depths.pop() ?? depth;
+    if (depths.length)
+      depths[depths.length - 1] = Math.max(depths[depths.length - 1] ?? depth, deepest);
+    cache?.set(v, { text: result, nodes: nodes - firstNode + 1, depth: deepest - depth });
     return result;
   }
   const result = visit(input, 0);
-  if (utf8(result).length > maxBytes) fail("json.budget", "JSON byte budget exceeded");
+  if (utf8Length(result) > maxBytes) fail("json.budget", "JSON byte budget exceeded");
   return result;
 }
 export function copy<T>(value: T): T {
   return JSON.parse(canonical(value)) as T;
 }
 /** Strict JSON parser: duplicate keys are detected before JSON.parse can erase them. */
-export function parseJson(text: string, maxBytes = 4 * 1024 * 1024): Json {
+export function parseJson(
+  text: string,
+  maxBytes = 4 * 1024 * 1024,
+  maxNodes = 500_000,
+  maxDepth = 64,
+): Json {
   if (text.length > maxBytes || utf8(text).length > maxBytes) fail("json.budget", "JSON too large");
   let i = 0;
   let nodes = 0;
@@ -144,7 +208,7 @@ export function parseJson(text: string, maxBytes = 4 * 1024 * 1024): Json {
   }
   function value(depth: number): Json {
     ws();
-    if (++nodes > 500_000 || depth > 64) fail("json.budget", "JSON nesting budget");
+    if (++nodes > maxNodes || depth > maxDepth) fail("json.budget", "JSON nesting budget");
     if (text[i] === '"') return string();
     if (text[i] === "{") {
       i++;
@@ -213,8 +277,8 @@ const K = [
   0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ];
 /** SHA-256 over UTF-8 with ES-only integer operations. FIPS 180-4 constants. */
-export function hash(value: unknown): string {
-  const bytes = utf8(canonical(value));
+export function hash(value: unknown, cache?: CanonicalCache): string {
+  const bytes = utf8(canonical(value, 64 * 1024 * 1024, cache));
   const length = Math.ceil((bytes.length + 9) / 64) * 64;
   const data = new Uint8Array(length);
   data.set(bytes);
@@ -319,4 +383,43 @@ export function completionDelay(
   const n = BigInt(remaining[0]) * BigInt(rate[1]),
     d = BigInt(remaining[1]) * BigInt(Math.abs(rate[0]));
   return integer(Number((n + d - 1n) / d));
+}
+
+/** Exact nonnegative integer expression, converted only after final range validation. */
+export function exactInteger(value: bigint, min = 0): number {
+  return integer(Number(value), min);
+}
+export function finiteSpan(durationUs: number, gapUs: number, count: number): number {
+  integer(durationUs, 1);
+  integer(gapUs);
+  integer(count, 1);
+  return exactInteger(BigInt(count) * (BigInt(durationUs) + BigInt(gapUs)) - BigInt(gapUs), 1);
+}
+export function eventIdentifier(id: string): string {
+  if (
+    typeof id !== "string" ||
+    !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(id) ||
+    ["__proto__", "prototype", "constructor"].includes(id)
+  )
+    fail("identifier.invalid", "Invalid event ID");
+  return id;
+}
+export const ROOT_ONLY_EVENTS = [
+  "back",
+  "pause-content",
+  "resume-content",
+  "emergency-stop",
+  "hold-progression",
+] as const;
+export const BUILTIN_EVENT_IDS: readonly string[] = [
+  "next",
+  ...ROOT_ONLY_EVENTS,
+  "animation.complete",
+];
+export function internalEvent(type: string): void {
+  if ((ROOT_ONLY_EVENTS as readonly string[]).includes(type) || type === "animation.complete")
+    fail(
+      "event.internal",
+      "Root-only controls and runtime completion cannot be raised or scheduled",
+    );
 }

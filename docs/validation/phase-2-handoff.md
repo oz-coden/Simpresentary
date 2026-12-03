@@ -24,3 +24,12 @@ Coreにはprivate full snapshotのみがある。Audience用の投影とRemote�
 ## レビュー時の確認事項
 
 [Phase 1報告](phase-1-report.md)と[開発手順](../development.md)の成功prefix/rollback、commitSeq除外、snapshot防御、単一/分割hash、所有権/完了ledgerを維持する。最大負荷時のcopy+検証コストは未測定なので、実際の描画負荷を加えて測定する。必要になった内部最適化を決定性の緩和で解決しない。
+
+
+## Phase 1監査指摘対応後の注意
+
+[現行報告](phase-1-report.md)の自己検証と独立再監査を区別する。fixtureのPhase 1側123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2のまま。描画で使用するlive集合はfill=restoreのcompletedを含まず、保存terminalのrestartはCore側でliveへ再分類される。
+
+immutableなprivate recordをrendererが変更しない。Snapshot/evaluate/projectの返却copyだけを参照する。Coreのwriterを追加するときもrecord置換とrollbackを維持する。phase 2でRetarget capture/slot編集を追加する際は、これらの共通Core commandへ統合する。
+
+Log format 2/JSON Linesと圧縮advanceはlogical Replayの契約。Phase 3の配信seqや欠番検査はauthority envelopeとして別途扱い、logical hash一致を同じwire cursorとみなさない。多数境界/最大規模にはflat state hash費用が残るため、[実測](phase-1-performance.md)を基に表示/authorityのcatch-up方針を検証する。

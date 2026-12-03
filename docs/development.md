@@ -91,4 +91,25 @@ Logは初期完全snapshotとdispatch/advance/boundary記録。boundary記録は
 
 [実装検証報告](validation/phase-1-report.md)、[fixture全項目対応](validation/phase-1-fixture-map.json)、[Phase 2引継ぎ](validation/phase-2-handoff.md)を参照する。A01〜A11は製品APIと不変条件で検証し、設計checkerの結果と区別する。AST禁止依存検査とDOM/Node ambient無し型検査は回帰防止であり、任意JavaScriptのsandboxではない。
 
-snapshotは毎macrostep copy+検証、履歴もJSONで複製する参照実装ではなく初期製品実装である。正しさを優先し、最大予算付近の性能・長時間heap推移は未計測。描画/画像/実機/ネットワークの品質は未検証で、それぞれ後続phaseの受け入れで確認する。
+snapshotの外部copyと内部candidateを区別する。内部はcopy-on-writeと検証済み不変履歴の共有を利用する。監査前後の性能・資源測定は[性能報告](validation/phase-1-performance.md)を参照する。描画/画像/実機/ネットワークの品質は未検証で、それぞれ後続phaseの受け入れで確認する。
+
+
+## 監査対応後の内部APIと実装規約
+
+- object/base、animation/temporal、PRNG streamを変更するときはrecordを置換する。履歴/予約/projectから共有したrecordへ直接書き込まない。map/配列/clock/simulationはtransaction-owned。
+- Snapshot/Log importは完全検証。private canonical/検証cacheを外部入力へ使わない。cached hashはcommitごとに更新し、外部Snapshotからの再計算とも比較する。
+- root専用操作とRuntime completionの分類は[events](specs/events.md)。ドット付きcustom event IDはcompile/Patchで共通。
+- `exportLog()`は短いformat 1またはchunked format 2を返す。`exportLogLines()`は安定したheader/chunk文字列のiteratorを返し、後続操作で取得済みviewを変更しない。
+- `replay(project, log)`は両formatを検証する。`replayLogLines(project, lines)`は文字列iteratorを順に読む。headerは64MiB/200万node以内、chunkは1MiB/4096記録以内。JSON Linesを巨大な平坦配列へ戻す必要はない。
+- 意味記録を自動削除しない。長い保存にはJSON Linesを逐次fileへ書くadapterを使う。実ファイルIOは後続phaseの責務。
+- constructor accessのAST拒否は安価な回帰防止。動的な任意JavaScriptの完全sandboxや禁止依存の形式証明ではない。
+
+性能測定（build後、検証コマンドとは逐次実行）:
+
+```bash
+BENCH_OUTPUT=/tmp/simpresentary-after.json node --expose-gc scripts/benchmark-phase1.mjs
+# 別の固定HEADを同じharnessで測る場合
+TARGET_ROOT=/absolute/path/to/baseline BENCH_OUTPUT=/tmp/simpresentary-before.json node --expose-gc scripts/benchmark-phase1.mjs
+```
+
+TypeScript/lock/PRNG出典と外部依存は監査前から変更していない。第三者依存や汎用永続データ構造libraryは追加していない。

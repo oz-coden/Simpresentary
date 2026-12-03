@@ -100,6 +100,13 @@ export function boundaryErrors(source, file = "packages/core/src/probe.ts") {
       node.initializer.text === "Math"
     )
       errors.push(`${file}: destructured Math access`);
+    if (
+      (ts.isPropertyAccessExpression(node) && node.name.text === "constructor") ||
+      (ts.isElementAccessExpression(node) &&
+        ts.isStringLiteral(node.argumentExpression) &&
+        node.argumentExpression.text === "constructor")
+    )
+      errors.push(`${file}: constructor-based dynamic code access`);
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
       errors.push(`${file}: dynamic import`);
     ts.forEachChild(node, visit);

@@ -7,6 +7,14 @@ import {
   visualRequest,
 } from "./animation.js";
 import { deliveryMatches } from "./delivery.js";
+import { cloneOwned, contentCandidate, own } from "./internal.js";
+import {
+  LOG_CHUNK_BYTES,
+  LOG_CHUNK_RECORDS,
+  type LogOperation,
+  OperationLog,
+  validateOperation,
+} from "./log.js";
 import type {
   Action,
   AnimationInstance,
@@ -23,13 +31,15 @@ import type {
   Result,
   RootEvent,
   RuntimeState,
+  SegmentedLog,
   Snapshot,
   StateDefinition,
   VisualSpec,
 } from "./model.js";
 import { PROPERTY_TYPES, validateProperty } from "./model.js";
 import { randomNext, streamSeed } from "./random.js";
-import { logicalHash, validateState } from "./snapshot.js";
+import { Scheduler } from "./scheduler.js";
+import { logicalHash, type ValidationCache, validateState, validationCache } from "./snapshot.js";
 import {
   add,
   canonical,
@@ -40,6 +50,8 @@ import {
   hash,
   identifier,
   integer,
+  internalEvent,
+  parseJson,
   type Scalar,
 } from "./value.js";
 export class Runtime {
@@ -49,15 +61,38 @@ export class Runtime {
     return copy(this.compiled);
   }
   private initial: Snapshot;
-  private operations: Log["operations"] = [];
+  private log: OperationLog;
   private busy = false;
+  private scheduler: Scheduler | null = null;
+  private timerJournal: { removed: number[]; added: Reservation[] } | null = null;
+  private validation: ValidationCache;
+  private currentHash: string | null = null;
+  private readonly statesById: Map<string, StateDefinition>;
+  private readonly eventsById: Map<string, CoreProject["events"][number]>;
+  private readonly variablesById: Map<string, CoreProject["variables"][number]>;
   constructor(project: CompiledProject, options: { seed: number }, snapshot?: Snapshot) {
     this.compiled = copy(project);
+    project = this.compiled;
+    if (snapshot !== undefined) {
+      snapshot = copy(snapshot);
+      if (
+        !snapshot ||
+        typeof snapshot !== "object" ||
+        Array.isArray(snapshot) ||
+        !snapshot.state ||
+        typeof snapshot.state !== "object"
+      )
+        fail("snapshot.shape", "Expected snapshot state");
+    }
     if (project.contractVersion !== 1 || project.hash !== hash(project.definition))
       fail("project.hash", "Invalid compiled project");
-    const seed = integer(options.seed);
+    this.validation = validationCache(this.compiled);
+    this.statesById = new Map(this.def.states.map((x) => [x.id, x]));
+    this.eventsById = new Map(this.def.events.map((x) => [x.id, x]));
+    this.variablesById = new Map(this.def.variables.map((x) => [x.id, x]));
+    const seed = integer(snapshot ? snapshot.state.seed : options.seed);
     if (seed > 0xffffffff) fail("random.seed", "Seed must be uint32");
-    this.state = snapshot ? copy(snapshot.state) : this.empty(seed);
+    this.state = snapshot ? snapshot.state : this.empty(seed);
     if (snapshot) {
       if (
         Object.keys(snapshot).sort().join(",") !==
@@ -71,14 +106,15 @@ export class Runtime {
         snapshot.stateHash !== logicalHash(snapshot.state)
       )
         fail("snapshot.incompatible", "Snapshot version/project/hash mismatch");
-      this.check();
+      validateState(this.compiled, this.state);
+      for (const frame of this.state.history) this.validation.frames.add(frame);
     } else {
       const trace: string[] = [],
         diagnostics: Diagnostic[] = [];
       this.transaction((d) => {
         const pending = this.def.objects.filter((o) => o.initial);
         while (pending.length) {
-          const index = pending.findIndex((o) => !o.parentId || d.content.objects[o.parentId]);
+          const index = pending.findIndex((o) => !o.parentId || own(d.content.objects, o.parentId));
           if (index < 0) fail("reference.parent", "Initial graph has missing/cyclic parent");
           const o = pending.splice(index, 1)[0] as CoreProject["objects"][number];
           this.create(d, o.id, o.id);
@@ -89,7 +125,14 @@ export class Runtime {
         if (this.def.simulation) this.simulationTimer(d);
       });
     }
-    this.initial = this.snapshot();
+    this.initial = {
+      formatVersion: 1,
+      runtimeVersion: 1,
+      projectHash: this.compiled.hash,
+      state: this.state,
+      stateHash: this.stateHash(),
+    };
+    this.log = new OperationLog(this.stateHash());
   }
   private get def(): CoreProject {
     return this.compiled.definition;
@@ -133,7 +176,7 @@ export class Runtime {
     };
   }
   private definition(id: string): StateDefinition {
-    const x = this.def.states.find((x) => x.id === id);
+    const x = this.statesById.get(id);
     if (!x) fail("reference.state", `Missing state ${id}`);
     return x;
   }
@@ -151,7 +194,7 @@ export class Runtime {
   private owner(d: RuntimeState, scope: Owner["scope"], objectId?: string): Owner {
     if (scope === "State") return { scope, uid: d.content.visitUid };
     if (scope === "Object") {
-      const o = d.content.objects[objectId ?? ""];
+      const o = own(d.content.objects, objectId ?? "");
       if (!o) fail("reference.object", "Missing owner object");
       return { scope, uid: o.uid };
     }
@@ -167,18 +210,37 @@ export class Runtime {
   private transaction(run: (draft: RuntimeState) => void): void {
     if (this.busy) fail("runtime.reentrant", "Reentrant runtime call");
     this.busy = true;
+    this.timerJournal = { removed: [], added: [] };
     try {
-      const d = copy(this.state);
+      // Current content is private and validated. History frames are immutable after commit.
+      const d: RuntimeState = {
+        ...this.state,
+        allocator: { ...this.state.allocator },
+        content: contentCandidate(this.state.content),
+        history: [...this.state.history],
+      };
       run(d);
       d.commitSeq = add(d.commitSeq, 1);
       this.check(d);
+      const digest = hash({ ...d, commitSeq: 0 }, this.validation.canonical);
+      for (const frame of d.history) this.validation.frames.add(frame);
+      if (this.scheduler) {
+        if (d.epoch !== this.state.epoch) this.scheduler = null;
+        else {
+          for (const uid of this.timerJournal.removed) this.scheduler.remove(uid);
+          for (const timer of this.timerJournal.added)
+            if (d.content.timers.some((t) => t.uid === timer.uid)) this.scheduler.add(timer);
+        }
+      }
       this.state = d;
+      this.currentHash = digest;
     } finally {
+      this.timerJournal = null;
       this.busy = false;
     }
   }
   private check(d = this.state): void {
-    validateState(this.compiled, d);
+    validateState(this.compiled, d, this.validation);
   }
   private expr(d: RuntimeState, e: Expr, payload: Record<string, Scalar>): Scalar {
     if ("literal" in e) return e.literal;
@@ -219,7 +281,7 @@ export class Runtime {
     }
   }
   private set(d: RuntimeState, id: string, value: Scalar): void {
-    const v = this.def.variables.find((x) => x.id === id);
+    const v = this.variablesById.get(id);
     if (!v) fail("reference.variable", "Unknown variable");
     if (typeof value !== v.type) fail("variable.type", `Wrong value for ${id}`);
     if (typeof value === "number") finite(value);
@@ -229,24 +291,24 @@ export class Runtime {
     identifier(id);
     if (Object.hasOwn(d.allocator.usedIds, id))
       fail("object.reused", `Object ID already used: ${id}`);
-    const def = this.def.objects.find((x) => x.id === id),
-      template = this.def.objects.find((x) => x.id === templateId);
+    const def = this.validation.objects.get(id),
+      template = this.validation.objects.get(templateId);
     if (!def || !template || def.kind !== template.kind)
       fail("reference.object", "Invalid object/template");
-    if (def.parentId && !d.content.objects[def.parentId])
+    if (def.parentId && !own(d.content.objects, def.parentId))
       fail("reference.parent", "Parent is not alive");
     const uid = `o${this.next(d, "object")}`;
-    d.allocator.usedIds[id] = uid;
+    d.allocator.usedIds = { ...d.allocator.usedIds, [id]: uid };
     d.content.objects[id] = {
       id,
       uid,
       kind: def.kind,
       parentId: def.parentId ?? null,
-      base: copy(template.base),
+      base: template.base,
     };
   }
   private remove(d: RuntimeState, id: string): void {
-    if (!d.content.objects[id]) fail("reference.object", "Object is not alive");
+    if (!own(d.content.objects, id)) fail("reference.object", "Object is not alive");
     for (const child of Object.values(d.content.objects).filter((x) => x.parentId === id))
       this.remove(d, child.id);
     delete d.content.objects[id];
@@ -257,22 +319,32 @@ export class Runtime {
       for (const a of Object.values(group))
         if (d.content.objects[a.targetId]?.uid !== a.targetUid || !this.alive(d, a.owner))
           delete group[a.uid];
-    d.content.timers = d.content.timers.filter(
+    this.removeTimers(
+      d,
       (t) =>
-        this.alive(d, t.owner) &&
-        (t.kind !== "animation" ||
-          d.content.animations[t.animationUid ?? ""]?.generation === t.generation),
+        !this.alive(d, t.owner) ||
+        (t.kind === "animation" &&
+          d.content.animations[t.animationUid ?? ""]?.generation !== t.generation),
     );
+  }
+  private removeTimers(d: RuntimeState, remove: (timer: Reservation) => boolean): void {
+    d.content.timers = d.content.timers.filter((timer) => {
+      if (!remove(timer)) return true;
+      this.timerJournal?.removed.push(timer.uid);
+      return false;
+    });
   }
   private reserve(d: RuntimeState, r: Omit<Reservation, "uid" | "ordinal" | "epoch">): void {
     if (d.content.timers.some((x) => x.id === r.id))
       fail("timer.duplicate", "Timer ID is already pending");
     const uid = this.next(d, "reservation");
-    d.content.timers.push({ ...r, uid, ordinal: uid, epoch: d.epoch });
+    const timer = { ...r, uid, ordinal: uid, epoch: d.epoch };
+    d.content.timers.push(timer);
+    this.timerJournal?.added.push(timer);
   }
   private scheduleAnimation(d: RuntimeState, a: AnimationInstance): void {
-    d.content.timers = d.content.timers.filter((x) => x.animationUid !== a.uid);
-    const def = this.def.animations.find((x) => x.id === a.definitionId);
+    this.removeTimers(d, (x) => x.animationUid === a.uid);
+    const def = this.validation.animations.get(a.definitionId);
     if (!def) fail("reference.animation", "Missing definition");
     const t = temporalAt(a.temporal, def, this.c(d)),
       delay = animationDelay(t, def);
@@ -289,22 +361,22 @@ export class Runtime {
     });
   }
   private start(d: RuntimeState, id: string): void {
-    const def = this.def.animations.find((x) => x.id === id);
+    const def = this.validation.animations.get(id);
     if (!def) fail("reference.animation", "Missing animation");
-    const object = d.content.objects[def.targetId];
+    const object = own(d.content.objects, def.targetId);
     if (!object) fail("reference.object", "Animation target is not alive");
     const uid = `a${this.next(d, "animation")}`;
     const a: AnimationInstance = {
       uid,
       definitionId: id,
-      definitionHash: hash(def),
+      definitionHash: this.validation.hashes.get(id) as string,
       targetId: object.id,
       targetUid: object.uid,
       owner: this.owner(d, def.scope, object.id),
       startOrdinal: this.next(d, "start"),
       generation: this.next(d, "generation"),
       temporal: initialTemporal(def, this.c(d)),
-      tracks: copy(def.tracks),
+      tracks: def.tracks,
     };
     d.content.animations[uid] = a;
     this.scheduleAnimation(d, a);
@@ -321,7 +393,7 @@ export class Runtime {
       typeof e.payload !== "object"
     )
       fail("event.payload", "Expected event object payload");
-    const def = this.def.events.find((x) => x.id === e.type);
+    const def = this.eventsById.get(e.type);
     if (!def) fail("event.type", `Unknown event ${e.type}`);
     if (Object.keys(e.payload).length !== Object.keys(def.fields).length)
       fail("event.payload", "Unexpected payload fields");
@@ -339,7 +411,10 @@ export class Runtime {
     automatic = false,
     recheck = false,
   ): void {
-    const queue = copy(events);
+    type Delivery = { event: Event; reservation?: Reservation; cancelled?: boolean };
+    const queue: Delivery[] = cloneOwned(events).map((event) => ({ event }));
+    const pending = new Map<string, Delivery>();
+    let cursor = 0;
     let actions = 0,
       count = 0;
     const run = (list: Action[], payload: Record<string, Scalar>) => {
@@ -356,9 +431,11 @@ export class Runtime {
             break;
           }
           case "random": {
-            const s = d.content.random[a.stream] ?? {
-              state: streamSeed(d.seed, a.stream),
-              calls: 0,
+            const s = {
+              ...(own(d.content.random, a.stream) ?? {
+                state: streamSeed(d.seed, a.stream),
+                calls: 0,
+              }),
             };
             s.state = randomNext(s.state);
             s.calls = add(s.calls, 1);
@@ -370,15 +447,38 @@ export class Runtime {
             if (!this.guard(d, a.guard, payload)) fail("action.assert", "Assertion failed");
             break;
           case "raise":
+            internalEvent(a.event.type);
             this.eventValid(a.event);
-            queue.push(copy(a.event));
+            queue.push({ event: cloneOwned(a.event) });
             break;
           case "schedule": {
             integer(a.delayUs);
+            internalEvent(a.event.type);
             this.eventValid(a.event);
             const owner = this.owner(d, a.scope, a.objectId);
-            if (a.delayUs === 0) queue.push(copy(a.event));
-            else
+            if (pending.has(a.id) || d.content.timers.some((x) => x.id === a.id))
+              fail("timer.duplicate", "Timer ID already pending");
+            if (a.delayUs === 0) {
+              const uid = this.next(d, "reservation");
+              const delivery: Delivery = {
+                event: cloneOwned(a.event),
+                reservation: {
+                  id: a.id,
+                  uid,
+                  ordinal: uid,
+                  epoch: d.epoch,
+                  event: cloneOwned(a.event),
+                  owner,
+                  domain: a.domain,
+                  dueUs: a.domain === "session" ? d.t : this.c(d),
+                  kind: "event",
+                  animationUid: null,
+                  generation: 0,
+                },
+              };
+              pending.set(a.id, delivery);
+              queue.push(delivery);
+            } else
               this.reserve(d, {
                 id: a.id,
                 event: copy(a.event),
@@ -392,7 +492,12 @@ export class Runtime {
             break;
           }
           case "cancel":
-            d.content.timers = d.content.timers.filter((t) => t.id !== a.id);
+            if (pending.has(a.id)) {
+              const delivery = pending.get(a.id);
+              if (delivery) delivery.cancelled = true;
+              pending.delete(a.id);
+            }
+            this.removeTimers(d, (t) => t.id === a.id);
             break;
           case "create":
             this.create(d, a.id, a.templateId);
@@ -401,8 +506,10 @@ export class Runtime {
             this.remove(d, a.id);
             break;
           case "set-object": {
-            const o = d.content.objects[a.id];
-            if (!o) fail("reference.object", "Object not alive");
+            const prior = own(d.content.objects, a.id);
+            if (!prior) fail("reference.object", "Object not alive");
+            const o = { ...prior, base: { ...prior.base } };
+            d.content.objects[a.id] = o;
             const v = this.expr(d, a.value, payload);
             if (typeof v !== PROPERTY_TYPES[a.property])
               fail("property.type", "Incorrect base property type");
@@ -428,8 +535,10 @@ export class Runtime {
             this.start(d, a.id);
             break;
           case "control": {
-            const x = d.content.animations[a.uid];
-            if (!x) fail("reference.animation", "Missing instance");
+            const prior = own(d.content.animations, a.uid);
+            if (!prior) fail("reference.animation", "Missing instance");
+            const x = { ...prior };
+            d.content.animations[a.uid] = x;
             const def = this.def.animations.find(
               (t) => t.id === x.definitionId,
             ) as CoreProject["animations"][number];
@@ -439,7 +548,7 @@ export class Runtime {
             break;
           }
           case "stop":
-            if (!d.content.animations[a.uid]) fail("reference.animation", "Missing instance");
+            if (!this.instance(d, a.uid)) fail("reference.animation", "Missing instance");
             delete d.content.animations[a.uid];
             delete d.content.terminal[a.uid];
             this.cleanup(d);
@@ -449,7 +558,7 @@ export class Runtime {
             for (const e of a.events)
               if (["back", "pause-content", "resume-content", "emergency-stop"].includes(e))
                 fail("gate.event", "Ungateable event");
-            d.content.timers = d.content.timers.filter((x) => x.kind !== "gate");
+            this.removeTimers(d, (x) => x.kind === "gate");
             d.content.gate = { events: copy(a.events), dueT: add(d.t, a.durationUs) };
             this.reserve(d, {
               id: "gate",
@@ -469,10 +578,14 @@ export class Runtime {
       }
     };
     run(initial, {});
-    while (queue.length) {
+    while (cursor < queue.length) {
       if (++count > this.def.budget.events)
         fail("runtime.budget", "Internal event budget exceeded");
-      const e = queue.shift() as Event;
+      const delivery = queue[cursor++] as Delivery;
+      const r = delivery.reservation;
+      if (r && pending.get(r.id) === delivery) pending.delete(r.id);
+      if (delivery.cancelled || (r && (r.epoch !== d.epoch || !this.alive(d, r.owner)))) continue;
+      const e = delivery.event;
       this.eventValid(e);
       trace.push(e.type);
       const state = this.definition(d.content.stateId);
@@ -489,13 +602,13 @@ export class Runtime {
         continue;
       }
       if (edge.target !== undefined) {
-        const frame: HistoryFrame = { savedT: d.t, content: copy(d.content) };
+        const frame: HistoryFrame = { savedT: d.t, content: contentCandidate(d.content) };
         d.history.push(frame);
         if (d.history.length > this.def.budget.history) d.history.shift();
         run(state.exit, e.payload);
         for (const g of [d.content.animations, d.content.terminal])
           for (const x of Object.values(g)) if (x.owner.scope === "State") delete g[x.uid];
-        d.content.timers = d.content.timers.filter((x) => x.owner.scope !== "State");
+        this.removeTimers(d, (x) => x.owner.scope === "State");
         d.content.gate = null;
         d.content.deferred = null;
         d.content.visitUid = `v${this.next(d, "visit")}`;
@@ -509,6 +622,16 @@ export class Runtime {
       this.gc(d);
     }
   }
+  private instance(d: RuntimeState, uid: string): AnimationInstance | undefined {
+    return own(d.content.animations, uid) ?? own(d.content.terminal, uid);
+  }
+  private classify(d: RuntimeState, a: AnimationInstance): void {
+    delete d.content.animations[a.uid];
+    delete d.content.terminal[a.uid];
+    const definition = this.validation.animations.get(a.definitionId);
+    if (a.temporal.completed && definition?.fill === "restore") d.content.terminal[a.uid] = a;
+    else d.content.animations[a.uid] = a;
+  }
   private gc(d: RuntimeState): void {
     const needed = new Set(d.history.flatMap((f) => Object.keys(f.content.animations)));
     for (const x of Object.keys(d.content.terminal))
@@ -520,31 +643,22 @@ export class Runtime {
     this.c(d, t);
     d.t = t;
   }
-  private due(d: RuntimeState, r: Reservation): number | null {
-    if (r.domain === "session") return r.dueUs;
-    if (d.content.clock.paused) return null;
-    const delta = r.dueUs - this.c(d);
-    if (delta < 0) fail("snapshot.timer", "Overdue content timer");
-    return add(d.t, delta);
-  }
   private advanceInternal(t: number, limit = Number.POSITIVE_INFINITY): string[] {
     integer(t);
     if (t < this.state.t) fail("time.past", "Session time must be monotonic");
     const trace: string[] = [];
     let boundaries = 0;
     for (;;) {
-      const due = this.state.content.timers
-        .map((r) => ({ r, t: this.due(this.state, r) }))
-        .filter((x): x is { r: Reservation; t: number } => x.t !== null && x.t <= t)
-        .sort((a, b) => a.t - b.t || a.r.ordinal - b.r.ordinal)[0];
-      if (!due || boundaries === limit) break;
+      this.scheduler ??= new Scheduler(this.state.content.timers);
+      const due = this.scheduler.next(this.state);
+      if (!due || due.t > BigInt(t) || boundaries === limit) break;
       if (++boundaries > this.def.budget.boundaries)
         fail("runtime.budget", "Advance boundary budget exceeded");
       this.transaction((d) => {
-        this.move(d, due.t);
+        this.move(d, integer(Number(due.t)));
         const r = d.content.timers.find((x) => x.uid === due.r.uid);
         if (!r) fail("timer.missing", "Missing timer");
-        d.content.timers = d.content.timers.filter((x) => x.uid !== r.uid);
+        this.removeTimers(d, (x) => x.uid === r.uid);
         if (r.epoch !== d.epoch || !this.alive(d, r.owner)) return;
         if (r.kind === "gate") {
           d.content.gate = null;
@@ -557,8 +671,10 @@ export class Runtime {
           return;
         }
         if (r.kind === "animation") {
-          const a = d.content.animations[r.animationUid ?? ""];
-          if (!a || !deliveryMatches(r, { epoch: d.epoch, generation: a.generation })) return;
+          const prior = d.content.animations[r.animationUid ?? ""];
+          if (!prior || !deliveryMatches(r, { epoch: d.epoch, generation: prior.generation }))
+            return;
+          const a = { ...prior };
           const def = this.def.animations.find(
             (x) => x.id === a.definitionId,
           ) as CoreProject["animations"][number];
@@ -569,17 +685,14 @@ export class Runtime {
             type: "animation.complete",
             payload: { uid: a.uid, definitionId: a.definitionId },
           };
-          if (def.fill === "restore") {
-            delete d.content.animations[a.uid];
-            d.content.terminal[a.uid] = a;
-          }
+          this.classify(d, a);
           this.drain(d, [event], [], trace, [], true);
           this.gc(d);
         } else if (r.event) this.drain(d, [r.event], [], trace, [], true);
       });
-      this.operations.push({
+      this.log.append({
         kind: "boundary",
-        timeUs: due.t,
+        timeUs: integer(Number(due.t)),
         reservationUid: due.r.uid,
         hash: this.stateHash(),
       });
@@ -608,7 +721,7 @@ export class Runtime {
     const frame = d.history.pop();
     if (!frame) fail("history.empty", "No prior visit");
     const now = this.c(d),
-      k = copy(d.content);
+      k = cloneOwned(d.content);
     for (const group of [k.animations, k.terminal])
       for (const a of Object.values(group)) {
         const def = this.def.animations.find(
@@ -616,7 +729,7 @@ export class Runtime {
         ) as CoreProject["animations"][number];
         a.temporal = temporalAt(a.temporal, def, now);
       }
-    d.content = copy(frame.content);
+    d.content = cloneOwned(frame.content);
     const c = this.c(d, frame.savedT);
     d.content.clock = { anchorT: d.t, anchorC: c, paused: d.content.clock.paused };
     d.epoch = add(d.epoch, 1);
@@ -625,7 +738,13 @@ export class Runtime {
       if (r.domain === "session") r.dueUs = add(d.t, integer(r.dueUs - frame.savedT));
       r.epoch = d.epoch;
     }
-    for (const a of Object.values(d.content.animations)) {
+    const candidates = [
+      ...Object.values(d.content.animations),
+      ...Object.values(d.content.terminal),
+    ];
+    d.content.animations = {};
+    d.content.terminal = {};
+    for (const a of candidates) {
       const def = this.def.animations.find(
         (x) => x.id === a.definitionId,
       ) as CoreProject["animations"][number];
@@ -637,7 +756,7 @@ export class Runtime {
       });
       if (!selected.instance) delete d.content.animations[a.uid];
       else {
-        d.content.animations[a.uid] = selected.instance;
+        this.classify(d, selected.instance);
         if (selected.source === "saved-fallback")
           diagnostics.push({
             code: "animation.continue-fallback",
@@ -692,12 +811,19 @@ export class Runtime {
       fail("event.shape", "Unexpected root field");
     integer(e.timeUs);
     integer(e.rootSeq, 1);
+    if (e.expectedEpoch !== undefined) integer(e.expectedEpoch);
+    if (
+      e.expectedVisit !== undefined &&
+      (typeof e.expectedVisit !== "string" || !/^v[1-9]\d{0,15}$/.test(e.expectedVisit))
+    )
+      fail("event.shape", "Invalid expected visit");
     this.eventValid(e);
+    if (e.type === "animation.complete") fail("event.root", "Completion is runtime-generated only");
     if (e.rootSeq !== this.state.rootSeq + 1) fail("event.order", "Expected next root sequence");
     const before = this.stateHash();
     const trace = this.advanceInternal(e.timeUs);
     if (this.stateHash() !== before)
-      this.operations.push({ kind: "advance", timeUs: this.state.t, hash: this.stateHash() });
+      this.log.append({ kind: "advance", timeUs: this.state.t, hash: this.stateHash() });
     const diagnostics: Diagnostic[] = [];
     let request: Result["visual"] = null;
     this.transaction((d) => {
@@ -723,7 +849,7 @@ export class Runtime {
         if (e.type === "emergency-stop") {
           d.content.progressionHeld = true;
           d.content.gate = null;
-          d.content.timers = d.content.timers.filter((x) => x.kind !== "gate");
+          this.removeTimers(d, (x) => x.kind === "gate");
         }
       } else if (e.type === "hold-progression") {
         d.content.progressionHeld = e.payload.held as boolean;
@@ -735,13 +861,13 @@ export class Runtime {
       } else this.drain(d, [e], [], trace, diagnostics);
     });
     const result = { hash: this.stateHash(), trace, diagnostics, visual: request };
-    this.operations.push({ kind: "dispatch", input: e, hash: result.hash });
+    this.log.append({ kind: "dispatch", input: e, hash: result.hash });
     return result;
   }
   advanceTo(t: number): Result {
     const trace = this.advanceInternal(t);
     const result = { hash: this.stateHash(), trace, diagnostics: [], visual: null };
-    this.operations.push({ kind: "advance", timeUs: t, hash: result.hash });
+    this.log.append({ kind: "advance", timeUs: t, hash: result.hash });
     return result;
   }
   evaluate(t = this.state.t): {
@@ -786,78 +912,162 @@ export class Runtime {
     };
   }
   stateHash(): string {
-    return logicalHash(this.state);
+    this.currentHash ??= hash({ ...this.state, commitSeq: 0 }, this.validation.canonical);
+    return this.currentHash;
   }
   /** @internal One recorded successful boundary, including prefixes of failed advances. */
   replayBoundary(timeUs: number, reservationUid: number): Result {
-    const first = this.state.content.timers
-      .map((r) => ({ r, t: this.due(this.state, r) }))
-      .filter((x) => x.t !== null)
-      .sort((a, b) => (a.t as number) - (b.t as number) || a.r.ordinal - b.r.ordinal)[0];
-    if (!first || first.t !== timeUs || first.r.uid !== reservationUid)
+    integer(timeUs);
+    integer(reservationUid, 1);
+    this.scheduler ??= new Scheduler(this.state.content.timers);
+    const first = this.scheduler.next(this.state);
+    if (!first || first.t !== BigInt(timeUs) || first.r.uid !== reservationUid)
       fail("replay.boundary", "Boundary order differs");
     const trace = this.advanceInternal(timeUs, 1);
     return { hash: this.stateHash(), trace, diagnostics: [], visual: null };
   }
-  exportLog(): Log {
-    return {
-      formatVersion: 1,
+  exportLog(): Log | SegmentedLog {
+    const initial = copy(this.initial),
+      operations = this.log.flat();
+    return operations
+      ? {
+          formatVersion: 1,
+          runtimeVersion: 1,
+          projectHash: this.compiled.hash,
+          initial,
+          operations,
+        }
+      : {
+          formatVersion: 2,
+          runtimeVersion: 1,
+          projectHash: this.compiled.hash,
+          initial,
+          chunks: this.log.encoded(),
+        };
+  }
+  /** JSON Lines header + bounded canonical operation arrays. Captures a stable export view. */
+  exportLogLines(): IterableIterator<string> {
+    const header = canonical({
+      formatVersion: 2,
       runtimeVersion: 1,
       projectHash: this.compiled.hash,
-      initial: copy(this.initial),
-      operations: copy(this.operations),
-    };
+      initial: this.initial,
+    });
+    const chunks = this.log.encoded();
+    return (function* () {
+      yield header;
+      yield* chunks;
+    })();
   }
 }
 export function createRuntime(project: CompiledProject, options: { seed: number }): Runtime {
   return new Runtime(project, options);
 }
 export function restore(project: CompiledProject, snapshot: Snapshot): Runtime {
-  if (
-    !snapshot ||
-    typeof snapshot !== "object" ||
-    !snapshot.state ||
-    typeof snapshot.state !== "object"
-  )
-    fail("snapshot.shape", "Expected snapshot state");
-  return new Runtime(project, { seed: snapshot.state.seed }, snapshot);
+  if (snapshot === undefined) fail("snapshot.shape", "Expected snapshot");
+  return new Runtime(project, { seed: 0 }, snapshot);
 }
-export function replay(project: CompiledProject, log: Log): Runtime {
-  const data = copy(log);
+
+function replayOperation(r: Runtime, op: LogOperation): void {
+  validateOperation(op);
+  const result =
+    op.kind === "advance"
+      ? r.advanceTo(op.timeUs)
+      : op.kind === "boundary"
+        ? r.replayBoundary(op.timeUs, op.reservationUid)
+        : r.dispatch(op.input);
+  if (result.hash !== op.hash) fail("replay.diverged", "Replay hash mismatch");
+}
+function replayHeader(
+  project: CompiledProject,
+  data: Pick<SegmentedLog, "formatVersion" | "runtimeVersion" | "projectHash" | "initial">,
+): Runtime {
   if (
-    !data ||
-    typeof data !== "object" ||
-    Array.isArray(data) ||
-    Object.keys(data).sort().join(",") !==
-      "formatVersion,initial,operations,projectHash,runtimeVersion" ||
-    !Array.isArray(data.operations) ||
-    data.operations.length > 1000000
+    ![1, 2].includes(data.formatVersion) ||
+    data.runtimeVersion !== 1 ||
+    data.projectHash !== project.hash
   )
-    fail("replay.shape", "Invalid log envelope or budget");
-  for (const op of data.operations) {
-    if (!op || typeof op !== "object") fail("replay.shape", "Expected log operation");
-    const keys =
-      op.kind === "advance"
-        ? ["hash", "kind", "timeUs"]
-        : op.kind === "boundary"
-          ? ["hash", "kind", "reservationUid", "timeUs"]
-          : op.kind === "dispatch"
-            ? ["hash", "input", "kind"]
-            : [];
-    if (Object.keys(op).sort().join(",") !== keys.join(","))
-      fail("replay.shape", "Invalid operation");
-  }
-  if (data.formatVersion !== 1 || data.runtimeVersion !== 1 || data.projectHash !== project.hash)
     fail("replay.incompatible", "Log version/project mismatch");
-  const r = restore(project, data.initial);
-  for (const op of data.operations) {
-    const result =
-      op.kind === "advance"
-        ? r.advanceTo(op.timeUs)
-        : op.kind === "boundary"
-          ? r.replayBoundary(op.timeUs, op.reservationUid)
-          : r.dispatch(op.input);
-    if (result.hash !== op.hash) fail("replay.diverged", "Replay hash mismatch");
+  return restore(project, data.initial);
+}
+function replayChunk(r: Runtime, text: string): void {
+  const operations = parseJson(text, LOG_CHUNK_BYTES);
+  if (!Array.isArray(operations) || operations.length > LOG_CHUNK_RECORDS)
+    fail("replay.budget", "Invalid log chunk");
+  for (const operation of operations) replayOperation(r, operation as unknown as LogOperation);
+}
+export function replay(project: CompiledProject, log: Log | SegmentedLog): Runtime {
+  // Inspect descriptors before accessing untrusted values; never execute input getters.
+  if (
+    !log ||
+    typeof log !== "object" ||
+    Array.isArray(log) ||
+    (Object.getPrototypeOf(log) !== Object.prototype && Object.getPrototypeOf(log) !== null) ||
+    Object.getOwnPropertySymbols(log).length
+  )
+    fail("replay.shape", "Expected log object");
+  for (const key of Object.getOwnPropertyNames(log)) {
+    const descriptor = Object.getOwnPropertyDescriptor(log, key);
+    if (!descriptor || !("value" in descriptor) || !descriptor.enumerable)
+      fail("replay.shape", "Log accessors/non-JSON fields forbidden");
+  }
+  if (log.formatVersion !== 2) {
+    const data = log as Log;
+    if (
+      Object.keys(data).sort().join(",") !==
+        "formatVersion,initial,operations,projectHash,runtimeVersion" ||
+      !Array.isArray(data.operations) ||
+      data.operations.length > 1000000
+    )
+      fail("replay.shape", "Invalid legacy log envelope/budget");
+    const r = replayHeader(project, data as unknown as SegmentedLog);
+    for (const op of copy(data.operations)) replayOperation(r, op);
+    return r;
+  }
+  if (
+    Object.keys(log).sort().join(",") !==
+      "chunks,formatVersion,initial,projectHash,runtimeVersion" ||
+    !Array.isArray(log.chunks) ||
+    Object.keys(log.chunks).length !== log.chunks.length ||
+    Object.keys(log.chunks).some((key, i) => key !== String(i)) ||
+    Object.getOwnPropertySymbols(log.chunks).length
+  )
+    fail("replay.shape", "Invalid segmented log envelope");
+  const r = replayHeader(project, log);
+  for (let i = 0; i < log.chunks.length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(log.chunks, String(i));
+    if (
+      !descriptor ||
+      !("value" in descriptor) ||
+      !descriptor.enumerable ||
+      typeof descriptor.value !== "string"
+    )
+      fail("replay.shape", "Expected canonical chunk string");
+    replayChunk(r, descriptor.value);
+  }
+  return r;
+}
+export function replayLogLines(project: CompiledProject, lines: Iterable<string>): Runtime {
+  const iterator = lines[Symbol.iterator](),
+    first = iterator.next();
+  if (first.done || typeof first.value !== "string") fail("replay.shape", "Missing log header");
+  const header = parseJson(
+    first.value,
+    64 * 1024 * 1024,
+    2_000_000,
+    128,
+  ) as unknown as SegmentedLog;
+  if (
+    !header ||
+    Array.isArray(header) ||
+    Object.keys(header).sort().join(",") !== "formatVersion,initial,projectHash,runtimeVersion" ||
+    header.formatVersion !== 2
+  )
+    fail("replay.shape", "Invalid JSON Lines header");
+  const r = replayHeader(project, header);
+  for (let item = iterator.next(); !item.done; item = iterator.next()) {
+    if (typeof item.value !== "string") fail("replay.shape", "Expected log chunk text");
+    replayChunk(r, item.value);
   }
   return r;
 }

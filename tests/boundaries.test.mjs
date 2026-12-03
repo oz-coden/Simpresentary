@@ -15,6 +15,9 @@ test("A11 Core compiles without host ambient; AST guard rejects imports, aliases
     'await import("node:fs");',
     "const r=Math.random;",
     "setTimeout(()=>{},1);",
+    'const clock = (({}).constructor.constructor as (code: string) => () => number)("return Date.now()")();',
+    'const build = ({})["constructor"]["constructor"];',
+
     'window["document"];',
   ]) {
     // Destructuring Math is detected separately to prevent an alias bypass.

@@ -28,7 +28,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - docs/development.mdとdocs/validation/phase-1-report.mdを読み、実装済み境界と後続機能を区別する。workspaceはcore/projectのみ。
 - `npm ci --ignore-scripts`、`npm run check`、`npm run example`を使用する。`npm run format`は書換え。schema更新後はbuild→`node scripts/schema.mjs`→差分確認。
 - Coreはlib ES2022/types空で型検査。AST境界checkerの禁止例testも維持する。型assertでIOや暗黙clockを潜り込ませない。
-- docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。123項目は製品test、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
+- docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
 - macrostep失敗と既に成功したadvance prefixを区別する。logのboundary記録はrootとして二重配送しない。commitSeqは完全snapshotに含み、論理hashからだけ除外する。
 
 ## 再利用・検証
@@ -38,3 +38,10 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - `python3 tools/check_docs.py` と `python3 experiments/design-review/check_contracts.py` を実行する。後者は設計算術/選択fixtureの検査であり製品runtimeのtestではない。
 - 初回source実験は `node --experimental-transform-types experiments/phase-0/source-probes.mjs <source parent>`。元結果は変更しない。
 - 境界fixture、snapshot、同時刻順、Back、render頻度非依存、秘匿、再接続を検証。実施/未実施/限界を明記する。
+
+## 監査対応後の不変性
+
+- privateなobject/base、instance/temporal、stream、reservation、history frameを共有後に直接変更しない。writerはrecordを置換し、外部返却copyと内部candidateを区別する。
+- 外部Snapshot/Logは完全検証。内部検証cacheはcommit済み不変frame/recordだけに用い、currentの時刻・owner・予約整合性を省略しない。
+- Logは全意味記録を保存し、no-op/連続advanceだけを圧縮。format 2/JSON Linesの単位予算とReplayを維持する。
+- 性能harnessはscripts/benchmark-phase1.mjs。測定は通常checkと逐次実行し、warm-up/反復/環境を記録する。自己検証で独立監査FAILを完了扱いにしない。
