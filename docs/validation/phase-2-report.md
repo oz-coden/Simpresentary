@@ -8,6 +8,8 @@ Status: Implemented / self-verified — 独立レビュー待ち。Phase 1受け
 
 Core/Projectを拡張し、browser/tools workspaceを追加。純粋sample/合成/graph/camera、Core Retargetとslot、Canvas text/shape/path/image/SVG/group、実IO/font readiness、ViewController、catch-up、CLI/Previewを実装した。[内部契約](../specs/phase-2-implementation.md)、[CLI](../cli.md)、[再利用](../research/phase-2-reuse.md)を参照する。
 
+[既存要求・I01〜I22との対応](requirements-matrix.md)に、Phase 2で確認した部分と後続に残る部分を明記する。
+
 ## B01〜B13
 
 |ID|自己検証評価|製品経路と根拠|

@@ -48,3 +48,11 @@ I11の数値は設計目標であり実測済みではない。同期補正、TL
 ## Phase 1の検証済み部分
 
 完成routing sampleは未実装。I01のID生存、I05の旧完了失効、I07/I08の経路依存/Back/再訪、I15のlog/観測頻度、I18のCore予算、不正project、I20の時間選択を製品unit/統合testで検証した。対応は[Phase 1報告](phase-1-report.md)のA01〜A11。描画、画像、phone、通信、routing sample全体の合格を意味しない。
+
+## Phase 2の製品経路への接続
+
+[サンプル](../../examples/phase2/README.md)は3拠点の抽象network図で、上記の4-router完全routing scenarioそのものではない。I01/I03/I04/I05/I14/I19/I20/I21の関連部分を、共通Runtime/Canvas、数値fixture、browser/CLIで検証した。対応するB01〜B13と証拠は[要求対応表](requirements-matrix.md)と[Phase 2報告](phase-2-report.md)。
+
+I02は無期限loopの24時間相当直接jump、複数sample、実rAF進行、繰返しresource解放を測定した。10分実常駐のGC/GPU trendと全loop位相は未測定。I18はIO/画像/font/SVG/出力保存とCore予算を追加検証した。I14は固定環境でbyte一致を確認し、異browser/OS pixel一致へ拡張しない。
+
+I06/I09〜I13/I16/I17/I22の正式発表・phone・通信・秘匿・LAN/TLS条件、I07の広範な制作capture path、I15の最終統合常駐は後続の対応範囲を維持する。暫定frame目標と実測未達も[性能報告](phase-2-performance.md)に分離し、統合I01〜I22全合格とは扱わない。
