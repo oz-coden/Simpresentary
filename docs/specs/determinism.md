@@ -9,7 +9,7 @@ Status: Accepted — 外部向け互換保証ではなく同じ内部契約版�
 |項目|保証・制約|
 |---|---|
 |イベント/同時刻|[events](events.md) の境界順・root seq・queue ordinal。network到着順を端末ごとに採用しない|
-|乱数|seed必須。名前付きLCG32/FNV-1a UTF-16LE v1候補。algorithm/state/callsを保存・復元。renderは消費しない。暗号用途には使用しない|
+|乱数|seed必須。名前付きLCG32/FNV-1a UTF-16LE v1。algorithm/state/callsを保存・復元。renderは消費しない。暗号用途には使用しない|
 |整数/数値|時刻/counterはsafe integer、JSON値はfinite。NaN/Infinity/undefined/関数/-0の不定表現を排除し-0は0へ正規化|
 |float|JS binary64の基本演算を使用。超越関数・三角関数・環境の近似を論理guardに使わない。描画行列の微差は許容|
 |補間|直接評価・固定反復Bézier。描画頻度に依存しない。animation完了は整数の予定境界で判定、値が目標へ近づいたかで判定しない|
@@ -41,3 +41,19 @@ stateIdだけでは表示は一意でない。複数経路・同状態再訪・l
 ## 合成・Backの再現入力
 
 Add/Multiplyのleft fold順、Replaceのpriority/startOrdinal、instanceUid/所有者を保存する。Backを再生するにはSだけでなく直前Kが同じであることが必要。session logからKを再構築してからpolicy選択する。continue/restore/restartの選択結果をsnapshot/commitに含め、reconnectはその結果をexact適用する。視覚modeを変えても論理hash/PRNG/event順は同一。captureにはpathとSession位置を含め、Session continueがあるBack後の絵をstate/Cだけで一意とみなさない。
+
+## Phase 1の具体化
+
+stateHashは完全stateのうちcommitSeqだけを0へ正規化して算出する。commitSeqはHostのadvance分割で異なるcommitメタデータで、snapshotには保存しBackでも戻さない。rootSeq/epoch/allocator/予約ordinal/historyは除外しない。初期版はprivate full hashのみで、Audience向けpublic hashはPhase 3で追加する。Replayの成功boundary記録はrootではなく指定予約の再実行とhash検証に使う。[実装契約](../development.md)を参照する。
+
+## 完全Log format 3と保存単位
+
+全ての新規LogはformatVersion=3/runtimeVersion=1。短いLogはinitial/operations、長いLogはinitial/chunksを持ち、どちらもend manifestを必須とする。chunkはoperation配列のJSON文字列で、非空・1MiB/4096記録以内。JSON Linesはheader一行、非空chunk配列行、最後にend object一行。headerはprojectHashと初期完全Snapshot format 2を含む。全chunkを一括canonical-copyしない。旧Log format 1/2はreplay.incompatibleとして拒否する。
+
+endは`{ kind: "end", chunkCount, recordCount, timeUs, rootSeq, hash }`。chunkCountは保存配列数（短いoperationsなら空=0/非空=1）、recordCountは圧縮後のdispatch/advance/boundary記録数。timeUs/rootSeq/hashは最終確定状態と一致させる。全counterはsafe整数、hashはlogical SHA-256。各記録のhash/境界UID順を検証したうえでendも照合する。JSONLはend後の追加行も拒否する。
+
+末尾chunk/終端行の欠落、件数/watermark/hashの不一致をcomplete importでは拒否する。正当なprefixを禁止する意味ではないが、任意prefix読込APIは提供しない。失敗後の成功prefixは現在の確定stateまでを保存範囲とする完全Logとしてexportできる。明示checkpointをrestoreすれば、その開始stateからの新しいLogになる。endを含む全体を意図的に整合編集した入力の真正性までは認証しない。暗号署名は要求しない。
+
+状態不変advanceは省略し、境界/dispatchを挟まない連続advanceは最後のwatermarkへ圧縮する。root/Back/境界/成功prefixを越えて圧縮せず、圧縮後の件数をendへ反映する。Hostの分割回数に由来するcommitSeqはlogical Replay/最終watermarkの比較対象に含めず、完全Snapshotでは保存する。
+
+exportLogLinesは取得時点のheader/chunks/endを固定し、後続操作や複数exportで既存viewを変更しない。読み取りはheader 64MiB/2,000,000 nodes/depth128、各data/footer行1MiBの単位予算を守る。確定chunk文字列とReplay出力Logは実記録量に比例して保持する。JSONL化は全体一括文字列化を避けるが、無制限常駐/定メモリ処理を保証しない。catch-upの成功prefixを捨てず、必要なhost側分割はPhase2で測定する。

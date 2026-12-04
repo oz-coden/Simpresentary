@@ -18,7 +18,9 @@ required += ['docs/specs/' + n + '.md' for n in
               'speaker-notes', 'session', 'editor', 'authoring', 'security', 'export']]
 for name in required:
     if not (ROOT / name).is_file(): errors.append(f'missing: {name}')
-markdown = sorted(ROOT.rglob('*.md'))
+def owned(path):
+    return not any(part in {'node_modules', 'dist', '.git'} for part in path.relative_to(ROOT).parts)
+markdown = sorted(p for p in ROOT.rglob('*.md') if owned(p))
 links = 0
 for path in markdown:
     text = path.read_text(encoding='utf-8')
@@ -50,7 +52,7 @@ for repo in manifest['repositories']:
 results = json.loads((ROOT/'experiments/phase-0/results.json').read_text())
 if results['assertions'] != 25: errors.append('unexpected source probe assertion count')
 if not all(c['result'] == 'pass' for c in results['checks']): errors.append('failed source probe')
-for path in sorted(ROOT.rglob('*.json')):
+for path in sorted(p for p in ROOT.rglob('*.json') if owned(p)):
     json.loads(path.read_text())
 # Current contracts are distinct from the preserved initial report and source findings.
 historical = {'docs/validation/phase-0-report-initial.md'}

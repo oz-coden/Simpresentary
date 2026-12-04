@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。現タスクは文書・契約fixtureの整備までであり、Phase 1実装を開始しない。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。Phase 1製品実装済み、独立レビュー待ち。Core/projectのみを実装し、Phase 2以降の描画/UI/通信は追加しない。
 
 ## 正本と範囲
 
@@ -8,7 +8,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - Acceptedの契約、実装裁量、将来の未決事項、実測待ちを区別する。実装済みと誤記しない。
 - 日本語文書・識別子英語を基本に、このrepoだけで理解可能にする。過去の実験結果を現在の仕様に合わせて書き換えない。
 - 公開SDK、外部consumer互換、HTML/PDF/ZIP、npm/OSS公開、プロジェクトライセンスの決定は現在の要求外。実装開始条件にしない。LICENSEは作成しない。
-- main反映は最新HEADを再確認し、forceなし・expected SHA付き。既存変更を失わない。
+- 最新mainから実装ブランチを作成し、forceなし・expected SHA付きで反映してPRを提出する。自動マージしない。
 
 ## 必須境界
 
@@ -23,6 +23,14 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - 原稿をAudienceへ送らない。mode変更だけで昇格しない。安全でない通信へ暗黙fallbackしない。TLS等の運用検証はPhase 3。
 - GUI/CLI/発表は同じproject/検証/command/Coreを使う。任意JSをproject runtimeで実行しない。外部TSで通常JSONを生成する方式は可。
 
+## 製品開発手順
+
+- docs/development.mdとdocs/validation/phase-1-report.mdを読み、実装済み境界と後続機能を区別する。workspaceはcore/projectのみ。
+- `npm ci --ignore-scripts`、`npm run check`、`npm run example`を使用する。`npm run format`は書換え。schema更新後はbuild→`node scripts/schema.mjs`→差分確認。
+- Coreはlib ES2022/types空で型検査。AST境界checkerの禁止例testも維持する。型assertでIOや暗黙clockを潜り込ませない。
+- docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
+- macrostep失敗と既に成功したadvance prefixを区別する。logのboundary記録はrootとして二重配送しない。commitSeqは完全snapshotに含み、論理hashからだけ除外する。
+
 ## 再利用・検証
 
 - Simpludify/Scenistry所有者コードは自由に利用・改変・移植・依存・共通化できる。再利用は目的にせず保守性と境界で判断。第三者条件は遵守する。
@@ -30,3 +38,17 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - `python3 tools/check_docs.py` と `python3 experiments/design-review/check_contracts.py` を実行する。後者は設計算術/選択fixtureの検査であり製品runtimeのtestではない。
 - 初回source実験は `node --experimental-transform-types experiments/phase-0/source-probes.mjs <source parent>`。元結果は変更しない。
 - 境界fixture、snapshot、同時刻順、Back、render頻度非依存、秘匿、再接続を検証。実施/未実施/限界を明記する。
+
+## 監査対応後の不変性
+
+- privateなobject/base、instance/temporal、stream、reservation、history frameを共有後に直接変更しない。writerはrecordを置換し、外部返却copyと内部candidateを区別する。
+- 外部Snapshot/Logは完全検証。内部検証cacheはcommit済み不変frame/recordだけに用い、currentの時刻・owner・予約整合性を省略しない。
+- Logは全意味記録を保存し、no-op/連続advanceだけを圧縮。format 3/JSON Linesの単位予算とReplayを維持する。
+- 性能harnessはscripts/benchmark-phase1.mjs。測定は通常checkと逐次実行し、warm-up/反復/環境を記録する。自己検証で独立監査FAILを完了扱いにしない。
+
+## 第2回監査対応後の境界
+
+- 予約IDは現在有効な名前、reservation UIDは個々の配送identity。失効0-delayは名前を解放してFIFO tombstoneとして残せる。旧entryで同名新予約を取消/削除しない。
+- Snapshot format 2はdeferredのvisit/sourceと完了originを保持する。root専用操作を保留eventにせず、配送済みcompletionのoriginと現在の生存/再start世代を区別する。
+- current/historyに同じvisit UIDを保持しない。同じstate IDの再訪は異なるvisit。trusted frameの利用時もこの横断関係は確認する。
+- 完全Log format 3はend manifestが必須。通常Replayで末尾欠落をprefixとして受理しない。旧Snapshot format 1/Log format 1・2は明示拒否する。

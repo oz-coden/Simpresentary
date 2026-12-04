@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。物理配置/細かなAPI名は内部実装の案であり、外部SDK契約ではない。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 1のcore/projectを実装済み。後続workspaceは提案段階で、外部SDK契約ではない。
 
 ## 実行構成
 
@@ -36,7 +36,7 @@ flowchart TD
 
 実行状態は stateId/visitId/variables/objects/baseValues/animationInstances/scheduler/prng/contentClock/simulation 等。project 定義は不変の hash 参照。内部 mutable 表現と JSON snapshot は別でよい。
 
-`dispatch` と `advanceTo` が状態を変更する。`evaluate` は直接評価、camera/親子行列合成、意味的表示情報を返す。Canvas のフォント計測は browser に隔離し、条件遷移の入力にしない。hit test の結果は objectId を伴う意味イベントへ正規化し、ログに残す。
+`dispatch` と `advanceTo` が状態を変更する。Phase 1の`evaluate`はobject/baseとanimation時間の純粋観測。直接プロパティ評価、camera/親子行列合成、意味的表示情報はPhase 2で追加する。Canvas のフォント計測は browser に隔離し、条件遷移の入力にしない。hit test の結果は objectId を伴う意味イベントへ正規化し、ログに残す。
 
 ## 技術選定
 
@@ -50,7 +50,7 @@ flowchart TD
 |品質|Biome、tsc、import/ambient 境界検査、schema 再生成差分|既存2件の実践。正規表現検査だけで境界保証しない|
 |基準環境|Node 24 系候補|実験ホスト v24.22.3。Phase 1 で下限・対応 TS 版を固定。製品は tsc build し、Node 直接 TS 実行に依存しない|
 
-依存の最新版を無条件に指定しない。Phase 1 開始時に enginesと利用する第三者依存の互換版/lockfile/利用条件を確認し、ローカル発表とCLI起動を検証する。Simpresentary自体のライセンス確定は着手条件にしない。Phase 0 では package.json や空実装を作成しない。
+依存の最新版を無条件に指定しない。Phase 1 開始時に enginesと利用する第三者依存の互換版/lockfile/利用条件を確認し、ローカル発表とCLI起動を検証する。Simpresentary自体のライセンス確定は着手条件にしない。Phase 1ではcore/projectだけを作成し、依存版とビルド手順を固定した。実装APIと検証結果は[開発手順](development.md)、[Phase 1報告](validation/phase-1-report.md)を参照する。
 
 ## 拡張・同期
 
@@ -63,3 +63,19 @@ flowchart TD
 Backは論理復元、animation時間policy、表示effectを分離する。Session=continue、他scope=restoreが既定で、生存/ownershipを優先。完全checkpoint/reconnectはpolicy再選択なしのexact restore。base→Replace→Add→Multiply→constraintの順、RetargetはReplace段階をcaptureする。正本は [animation](specs/animation.md) と [履歴復元](specs/history-restoration.md)。
 
 一般のrenderer差替えframeworkや拡張ABIを初期実装しない。CanvasとCoreの責務境界を保つことで将来の変更余地を確保する。HTML/PDF/ZIP、npm/OSS公開、自体のlicenseは [現在の要求外](specs/export.md)。
+
+## Phase 1監査対応後の内部境界
+
+transactionはprivateなmap/配列をcandidateへ複製し、変更するobject/animation/PRNG streamを置き換える。commit済み履歴・予約record・project定義は不変として共有し、外部返却時だけJSONの独立copyにする。新しいwriterは共有recordを直接編集しない。Backは保存contentの独立candidateに時間方針を適用する。
+
+外部Snapshot/Logは完全な構造・意味検証を行う。private Runtimeの検証cacheは、不変frame/予約とcanonical表現のみ再利用し、外部入力の検証を省く根拠にしない。derived schedulerはSession/Content二つのheapとUID indexを持ち、commit後だけ差分適用し、失敗時は更新しない。Back/Restoreでは再構築する。古いheap recordはlazy取消と閾値付きcompactionで解放する。
+
+logical hashは全意味stateを維持し、commit時に一回算出して観測から再利用する。意味状態を除外する最適化ではない。操作Logは初期完全Snapshotとbounded chunkで保存できる。[監査対応報告](validation/phase-1-report.md)と[性能](validation/phase-1-performance.md)を参照する。
+
+## 第2回監査対応の入力・保存境界
+
+0-delayの名前解決は現在有効なenvelopeだけを対象とし、UIDによる配送identityと分離する。失効entryはFIFOに残せるが、新予約の名前bindingへ干渉しない。候補内だけの変更とcommit後のheap journalを維持する。
+
+deferredは配送済みeventのvisit/sourceを保存するSnapshot format 2の意味状態。一般eventとcompletionのoriginを区別し、外部importとhold解除の双方でroot-only迂回を防ぐ。visitのcurrent/history横断一意性はtrusted frameの共有時にも検査する。
+
+Log format 3の終端manifestは保存範囲の完全性を確認する。Snapshot2/Log3の初期内部形式更新に旧形式の互換層は追加しない。COW/weak cache/heap構造は保ち、全履歴の再コピー・再検証や全Logの一括copyを復活させない。

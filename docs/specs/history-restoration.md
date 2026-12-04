@@ -64,3 +64,9 @@ Custom/ReverseはSession Tを入力とする表示overlay（または凍結sourc
 ## 受け入れ条件
 
 S/Kの存在・同一性・pause/terminal/rate変更の全行、Session既定continue、scope別上書き、queue再構築、旧callback無効、Backとcheckpoint/reconnectの差、各visual modeの適用/fallback/連打をfixtureで検証する。Reverse不可でもlogical restoreは成功し、視覚modeによりPRNG/base/notes/順序が変わらない。
+
+## Phase 1監査対応の統合境界
+
+Sの候補はliveとterminalの両mapから列挙する。選択したcompleted+fill=restoreはterminal、activeまたはfill=holdの完了寄与はliveへ分類する。restartでactiveとなった保存terminalは同UID/startOrdinalのまま新generationを得て、選択済みlife/rateから完了予約を再構築する。明示stopはlive/terminal双方を消去する。
+
+候補列挙・分類・予約のRuntime統合をhelper選択と別に検証する。R16/R22の対応testは[fixture対応表](../validation/phase-1-fixture-map.json)に記録する。描画実装の延期を理由に、terminal選択や明示stopを後続phaseへ延期しない。

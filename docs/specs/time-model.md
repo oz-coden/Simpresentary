@@ -44,3 +44,13 @@ live処理の仕事量上限に達しても論理tickを捨てない。backlog�
 説明待ちでC/loopが進みstateが不変。hold中の自動遷移は解除時一件だけ再評価。content pause/resumeで位相連続。back後もT/seq単調、C/乱数/一般queueを復元し、位相と完了予約はscope別policyの結果になる。大きな時刻jumpで完了eventを一回だけ処理し、低FPSやbacklogでtickを捨てない。
 
 Visual Reverse/CustomはSession T上の表示overlayで、Content/simulationを逆再生しない。exact snapshot復元とBackの時間選択を混同しない。[復元正本](history-restoration.md)。
+
+## Phase 1実装境界
+
+simulationは整数stepUsと宣言actionsとして実装し、予約の成功prefix後に失敗/予算到達した場合も未処理tickを捨てない。現在のviewはbase/時間記録までで、simulationへの描画評価値入力・補間はPhase 2。holdでは自動eventのhandlerを実行後に成立したedgeを保留し、解除時はhandlerを二重実行せずguardを再評価する。単体testと具体的APIは[Phase 1報告](../validation/phase-1-report.md)、[開発手順](../development.md)に記録する。
+
+## 整数演算と遠未来予約
+
+有限寿命`count*(durationUs+gapUs)-gapUs`は共通BigInt演算から最終safe整数へ変換する。unsafeなNumber中間積を使わない。rate/remaining/ceilも整数対/BigIntを維持する。
+
+C予約のSession到達時刻はscheduler内で正確なBigIntとして比較し、要求されたsafe整数終点に到達する場合だけNumberへ変換する。pause/resume/Backの再アンカーで到達時刻がsafe範囲外になっても、遠未来予約が近傍のadvance/取消を妨げない。保存するT/C/dueCとcounterは引き続きsafe整数で、JSONへBigIntを出さない。

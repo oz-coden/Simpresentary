@@ -1,0 +1,785 @@
+{
+  "kind": "implementation-verification-not-independent-audit",
+  "baselineHead": "2835c8004381da2ab1bb283b95e7a0e9f42d9ea8",
+  "revision": "This change; exact commit is reported in PR completion comment",
+  "sourceSHA256": {
+    "packages/core/src/snapshot.ts": "48a154f88cad47af9aecce5a493ac0ce45384eca68be1950ccd3ade15639a40f",
+    "packages/core/src/internal.ts": "3b07e6df277b7c1952dac3295bea0f7df7227e58b932555ed98dfde3990aefad",
+    "packages/core/src/value.ts": "9531d6a165a52de3a46b46a475d2147858f18e5d2fde7302b8d8de240380b49a",
+    "packages/core/src/model.ts": "7821f2c964fc8abd32aaaf72d4b47dc509bd5e1549946329df5860f10ec0687b",
+    "packages/core/src/random.ts": "fd17f753a6aba750e1a77cda9486b3240ff4f983bfa97347cb9524489d6e5e48",
+    "packages/core/src/log.ts": "83f52f213423dd93f4078c00dfdc369cf197905480b50b5cc8778d287038184f",
+    "packages/core/src/animation.ts": "f358fb07035eccc2e6ea04fb4f998bb255475889c8153ae038c02ceef30b5aa6",
+    "packages/core/src/runtime.ts": "3124a821e451ee9f11c0f8635680f2c6337eab2f2a6e2e4c5b457bf59a865cf8",
+    "packages/core/src/index.ts": "2f047b23cdd4d69a066398c3fcff8506894e92a06048f451dc6e9b71c6adbc07",
+    "packages/core/src/scheduler.ts": "08a06dbae756464257e0e37a4230fe1494253b27bc5647abec564b82e422fe17",
+    "packages/core/src/delivery.ts": "94428b4538f0304c0bc964e9f997f600edcfeaa9042b706953dfb3f74d5c04de"
+  },
+  "formats": {
+    "Snapshot": 2,
+    "Log": 3,
+    "runtime": 1
+  },
+  "product": {
+    "total": 230,
+    "passed": 230,
+    "failed": 0,
+    "skipped": 0
+  },
+  "independentRunnerReexecution": [
+    {
+      "name": "first-35",
+      "total": 35,
+      "passed": 35,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "R01",
+          "pass": true
+        },
+        {
+          "id": "R02",
+          "pass": true
+        },
+        {
+          "id": "R03",
+          "pass": true
+        },
+        {
+          "id": "R04",
+          "pass": true
+        },
+        {
+          "id": "R05",
+          "pass": true
+        },
+        {
+          "id": "R06",
+          "pass": true
+        },
+        {
+          "id": "R07",
+          "pass": true
+        },
+        {
+          "id": "R08",
+          "pass": true
+        },
+        {
+          "id": "R09",
+          "pass": true
+        },
+        {
+          "id": "R10",
+          "pass": true
+        },
+        {
+          "id": "R11",
+          "pass": true
+        },
+        {
+          "id": "R12",
+          "pass": true
+        },
+        {
+          "id": "R13",
+          "pass": true
+        },
+        {
+          "id": "P01",
+          "pass": true
+        },
+        {
+          "id": "P02",
+          "pass": true
+        },
+        {
+          "id": "P03",
+          "pass": true
+        },
+        {
+          "id": "P04",
+          "pass": true
+        },
+        {
+          "id": "P05",
+          "pass": true
+        },
+        {
+          "id": "P06",
+          "pass": true
+        },
+        {
+          "id": "P07",
+          "pass": true
+        },
+        {
+          "id": "P08",
+          "pass": true
+        },
+        {
+          "id": "P09",
+          "pass": true
+        },
+        {
+          "id": "P10",
+          "pass": true
+        },
+        {
+          "id": "P11",
+          "pass": true
+        },
+        {
+          "id": "P12",
+          "pass": true
+        },
+        {
+          "id": "P13",
+          "pass": true
+        },
+        {
+          "id": "P14",
+          "pass": true
+        },
+        {
+          "id": "P15",
+          "pass": true
+        },
+        {
+          "id": "P16",
+          "pass": true
+        },
+        {
+          "id": "P17",
+          "pass": true
+        },
+        {
+          "id": "P18",
+          "pass": true
+        },
+        {
+          "id": "P19",
+          "pass": true
+        },
+        {
+          "id": "P20",
+          "pass": true
+        },
+        {
+          "id": "P21",
+          "pass": true
+        },
+        {
+          "id": "P22",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "new-77",
+      "total": 77,
+      "passed": 77,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "N01-state-name-reuse",
+          "pass": true
+        },
+        {
+          "id": "N01-object-name-reuse",
+          "pass": true
+        },
+        {
+          "id": "Z01-cancel-rearm-fifo",
+          "pass": true
+        },
+        {
+          "id": "Z02-valid-duplicate-rejects",
+          "pass": true
+        },
+        {
+          "id": "Z03-zero-delivery-rollback",
+          "pass": true
+        },
+        {
+          "id": "Z04-positive-state-name-reuse",
+          "pass": true
+        },
+        {
+          "id": "Z05-reenter-old-zero",
+          "pass": true
+        },
+        {
+          "id": "T-Session-continue-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Session-continue-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Session-restore-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Session-restore-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Session-restart-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Session-restart-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Object-continue-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Object-continue-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Object-restore-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Object-restore-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Object-restart-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Object-restart-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Manual-continue-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Manual-continue-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Manual-restore-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Manual-restore-absent",
+          "pass": true
+        },
+        {
+          "id": "T-Manual-restart-terminal",
+          "pass": true
+        },
+        {
+          "id": "T-Manual-restart-absent",
+          "pass": true
+        },
+        {
+          "id": "T-paused-saved-restart",
+          "pass": true
+        },
+        {
+          "id": "T-other-UID-stop-rollback",
+          "pass": true
+        },
+        {
+          "id": "S-random-array",
+          "pass": true
+        },
+        {
+          "id": "S-object-map-array",
+          "pass": true
+        },
+        {
+          "id": "S-variables-array",
+          "pass": true
+        },
+        {
+          "id": "S-animations-array",
+          "pass": true
+        },
+        {
+          "id": "S-ledger-array",
+          "pass": true
+        },
+        {
+          "id": "S-usedIDs-array",
+          "pass": true
+        },
+        {
+          "id": "S-timers-record",
+          "pass": true
+        },
+        {
+          "id": "S-clock-extra",
+          "pass": true
+        },
+        {
+          "id": "S-gate-no-reservation",
+          "pass": true
+        },
+        {
+          "id": "S-gate-wrong-domain",
+          "pass": true
+        },
+        {
+          "id": "S-gate-invalid-event",
+          "pass": true
+        },
+        {
+          "id": "S-gate-expired",
+          "pass": true
+        },
+        {
+          "id": "S-active-at-span",
+          "pass": true
+        },
+        {
+          "id": "S-missing-completion",
+          "pass": true
+        },
+        {
+          "id": "S-bad-completion-generation",
+          "pass": true
+        },
+        {
+          "id": "S-stale-epoch",
+          "pass": true
+        },
+        {
+          "id": "S-wrong-owner",
+          "pass": true
+        },
+        {
+          "id": "S-bad-status-ledger",
+          "pass": true
+        },
+        {
+          "id": "S-wrong-definition",
+          "pass": true
+        },
+        {
+          "id": "S-wrong-start",
+          "pass": true
+        },
+        {
+          "id": "S-generation-over-highwater",
+          "pass": true
+        },
+        {
+          "id": "S-rate-zero-denominator",
+          "pass": true
+        },
+        {
+          "id": "S-non-normal-rational",
+          "pass": true
+        },
+        {
+          "id": "S-future-animation-anchor",
+          "pass": true
+        },
+        {
+          "id": "S-pause-type",
+          "pass": true
+        },
+        {
+          "id": "S-unknown-event-field",
+          "pass": true
+        },
+        {
+          "id": "S-root-only-general-timer",
+          "pass": true
+        },
+        {
+          "id": "S-simulation-future-tick",
+          "pass": true
+        },
+        {
+          "id": "S-history-extra",
+          "pass": true
+        },
+        {
+          "id": "S-history-future",
+          "pass": true
+        },
+        {
+          "id": "S-history-reordered",
+          "pass": true
+        },
+        {
+          "id": "S-history-binding",
+          "pass": true
+        },
+        {
+          "id": "S-visit-binding",
+          "pass": true
+        },
+        {
+          "id": "S-object-counter",
+          "pass": true
+        },
+        {
+          "id": "S-animation-counter",
+          "pass": true
+        },
+        {
+          "id": "S-duplicate-name",
+          "pass": true
+        },
+        {
+          "id": "S-terminal-in-live",
+          "pass": true
+        },
+        {
+          "id": "S-bad-deferred-type",
+          "pass": true
+        },
+        {
+          "id": "S-bad-parent-type",
+          "pass": true
+        },
+        {
+          "id": "S-root-only-deferred",
+          "pass": true
+        },
+        {
+          "id": "S-invalid-general-id",
+          "pass": true
+        },
+        {
+          "id": "S-duplicated-visit-frame",
+          "pass": true
+        },
+        {
+          "id": "S-normal-rich-boundary",
+          "pass": true
+        },
+        {
+          "id": "N02-deferred-root-meaning",
+          "pass": true
+        },
+        {
+          "id": "M02-exact-bigint",
+          "pass": true
+        },
+        {
+          "id": "M03-near-and-far",
+          "pass": true
+        },
+        {
+          "id": "M03-back-session-overflow-atomic",
+          "pass": true
+        },
+        {
+          "id": "M05-custom-edit",
+          "pass": true
+        },
+        {
+          "id": "COW-all-existing-writers",
+          "pass": true
+        },
+        {
+          "id": "COW-external-aliases",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "reference-6",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "heap-linear-seed-1",
+          "pass": true
+        },
+        {
+          "id": "heap-linear-seed-7",
+          "pass": true
+        },
+        {
+          "id": "heap-linear-seed-73",
+          "pass": true
+        },
+        {
+          "id": "heap-linear-seed-177",
+          "pass": true
+        },
+        {
+          "id": "heap-linear-seed-65537",
+          "pass": true
+        },
+        {
+          "id": "partition-seeds",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "normal-5",
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "valid-held-completion-restore",
+          "pass": true
+        },
+        {
+          "id": "valid-same-time-prefix-restore",
+          "pass": true
+        },
+        {
+          "id": "N02-invalid-timer-ID-isolated",
+          "pass": true
+        },
+        {
+          "id": "N02-duplicate-visit-back",
+          "pass": true
+        },
+        {
+          "id": "N02-deferred-through-Log-header",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "animation-15",
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "terminal-current-live-Session",
+          "pass": true
+        },
+        {
+          "id": "terminal-current-live-Object",
+          "pass": true
+        },
+        {
+          "id": "terminal-current-live-Manual",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Session-continue",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Session-restore",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Session-restart",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-State-continue",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-State-restore",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-State-restart",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Object-continue",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Object-restore",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Object-restart",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Manual-continue",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Manual-restore",
+          "pass": true
+        },
+        {
+          "id": "completed-live-hold-Manual-restart",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "log-23",
+      "total": 23,
+      "passed": 23,
+      "failed": 0,
+      "cases": [
+        {
+          "id": "log-500001-noop",
+          "pass": true
+        },
+        {
+          "id": "log-500001-progress",
+          "pass": true
+        },
+        {
+          "id": "log-budget-split-and-prefix",
+          "pass": true
+        },
+        {
+          "id": "log-advance-coalescing-hash",
+          "pass": true
+        },
+        {
+          "id": "log-record-chunks-4095-4097",
+          "pass": true
+        },
+        {
+          "id": "log-byte-chunks-and-max-record",
+          "pass": true
+        },
+        {
+          "id": "log-reject-version",
+          "pass": true
+        },
+        {
+          "id": "log-reject-initial",
+          "pass": true
+        },
+        {
+          "id": "log-reject-unknown-op",
+          "pass": true
+        },
+        {
+          "id": "log-reject-duplicate",
+          "pass": true
+        },
+        {
+          "id": "log-reject-reorder",
+          "pass": true
+        },
+        {
+          "id": "log-reject-middle-missing",
+          "pass": true
+        },
+        {
+          "id": "log-reject-oversize",
+          "pass": true
+        },
+        {
+          "id": "log-reject-too-many",
+          "pass": true
+        },
+        {
+          "id": "log-reject-time",
+          "pass": true
+        },
+        {
+          "id": "log-reject-hash",
+          "pass": true
+        },
+        {
+          "id": "log-reject-array-record",
+          "pass": true
+        },
+        {
+          "id": "log-reject-runtime-generated-root",
+          "pass": true
+        },
+        {
+          "id": "log-reject-extra-envelope",
+          "pass": true
+        },
+        {
+          "id": "log-lines-partial-line-reject",
+          "pass": true
+        },
+        {
+          "id": "N03-log-tail-missing-v2",
+          "pass": true
+        },
+        {
+          "id": "N03-log-tail-missing-lines",
+          "pass": true
+        },
+        {
+          "id": "log-long-mixed-semantic",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "formerTenFailures": [
+    {
+      "auditCase": "N01-state-name-reuse",
+      "productTestPrefix": "N01 State departure",
+      "pass": true
+    },
+    {
+      "auditCase": "N01-object-name-reuse",
+      "productTestPrefix": "N01 Object removal",
+      "pass": true
+    },
+    {
+      "auditCase": "S-root-only-deferred",
+      "productTestPrefix": "N02 root-only deferred pause-content",
+      "pass": true
+    },
+    {
+      "auditCase": "S-duplicated-visit-frame",
+      "productTestPrefix": "N02 duplicate visit history",
+      "pass": true
+    },
+    {
+      "auditCase": "N02-deferred-root-meaning",
+      "productTestPrefix": "N02 root-only deferred back",
+      "pass": true
+    },
+    {
+      "auditCase": "N02-invalid-timer-ID-isolated",
+      "productTestPrefix": "N02 ordinary reservation ID",
+      "pass": true
+    },
+    {
+      "auditCase": "N02-duplicate-visit-back",
+      "productTestPrefix": "N02 duplicate visit history",
+      "pass": true
+    },
+    {
+      "auditCase": "N02-deferred-through-Log-header",
+      "productTestPrefix": "N02 root-only deferred back (Snapshot/Log/JSONL)",
+      "pass": true
+    },
+    {
+      "auditCase": "N03-log-tail-missing-v2",
+      "productTestPrefix": "N03 object rejects last chunk",
+      "pass": true
+    },
+    {
+      "auditCase": "N03-log-tail-missing-lines",
+      "productTestPrefix": "N03 JSONL rejects last chunk and end",
+      "pass": true
+    }
+  ],
+  "fixture": {
+    "cases": 104,
+    "fields": 190,
+    "runtime": 31,
+    "helper": 90,
+    "schema": 2,
+    "phase2": 67,
+    "normativeExpectedChanged": false
+  },
+  "adapterNotes": "Output paths and format3 discrimination/footer offsets changed; duplicate visit now asserts import rejection; malformed initial state tested inside valid new envelope. No accepted expected value or normative fixture changed."
+}

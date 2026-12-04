@@ -1,0 +1,273 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpus": 9,
+    "memory": 10451402752,
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "method": {
+    "clock": "performance.now wall time",
+    "memory": "memoryUsage sampled before/after; maxRSS cumulative process peak; global.gc before measured groups",
+    "warmup": "20 small dispatches globally; 3 warmup operations for repeated root/advance cases; one unmeasured 20-timer drain",
+    "repeats": "7 for small operations, 3 independent timer/transition batches, 3 x 5 restores, 1 long-log trial",
+    "limits": "No p95 or fixed performance pass threshold; shared host; full canonical state hash maintained"
+  },
+  "cases": [
+    {
+      "name": "object-root",
+      "size": 100,
+      "samplesMs": [
+        1.326667999999927,
+        1.303912999999966,
+        1.3042339999999513,
+        1.271003999999948,
+        1.267076999999972,
+        1.3142789999999422,
+        1.3088409999999158
+      ],
+      "meanMs": 1.2994308571428033,
+      "medianMs": 1.3042339999999513,
+      "heapUsed": 31812696,
+      "rss": 117542912,
+      "maxRSSKiB": 115804,
+      "initializeMs": 5.703151000000048,
+      "snapshotBytes": 11457
+    },
+    {
+      "name": "object-root",
+      "size": 1000,
+      "samplesMs": [
+        8.784144999999967,
+        5.5250109999999495,
+        7.411557000000016,
+        23.49462900000003,
+        13.04251899999997,
+        5.573576000000003,
+        5.8682719999999335
+      ],
+      "meanMs": 9.957101285714268,
+      "medianMs": 7.411557000000016,
+      "heapUsed": 50090360,
+      "rss": 141361152,
+      "maxRSSKiB": 138048,
+      "initializeMs": 139.990009,
+      "snapshotBytes": 114060
+    },
+    {
+      "name": "object-root",
+      "size": 10000,
+      "samplesMs": [
+        75.89042400000108,
+        70.44675200000347,
+        88.8289909999985,
+        88.36249500000122,
+        88.2384069999971,
+        97.9399880000019,
+        100.23036200000206
+      ],
+      "meanMs": 87.13391700000076,
+      "medianMs": 88.36249500000122,
+      "heapUsed": 127488928,
+      "rss": 322826240,
+      "maxRSSKiB": 315260,
+      "initializeMs": 15689.844339000001,
+      "snapshotBytes": 1194063
+    },
+    {
+      "name": "timer-drain",
+      "size": 100,
+      "samplesMs": [
+        49.107873000000836,
+        40.54093799999828,
+        43.02177899999879
+      ],
+      "meanMs": 44.2235299999993,
+      "medianMs": 43.02177899999879,
+      "heapUsed": 81835360,
+      "rss": 243150848,
+      "maxRSSKiB": 315260
+    },
+    {
+      "name": "timer-drain",
+      "size": 500,
+      "samplesMs": [
+        901.9275779999989,
+        904.8655180000023,
+        889.7790800000002
+      ],
+      "meanMs": 898.8573920000005,
+      "medianMs": 901.9275779999989,
+      "heapUsed": 72901552,
+      "rss": 255213568,
+      "maxRSSKiB": 315260
+    },
+    {
+      "name": "timer-drain",
+      "size": 1000,
+      "samplesMs": [
+        4045.884441000002,
+        3924.664101999999,
+        3743.7591600000014
+      ],
+      "meanMs": 3904.769234333334,
+      "medianMs": 3924.664101999999,
+      "heapUsed": 207218920,
+      "rss": 405180416,
+      "maxRSSKiB": 448048
+    },
+    {
+      "name": "history-root",
+      "size": 0,
+      "samplesMs": [
+        0.6143789999987348,
+        0.6698020000003453,
+        0.6571729999996023,
+        0.5584239999989222,
+        0.6500030000024708,
+        0.6157099999982165,
+        0.5706930000014836
+      ],
+      "meanMs": 0.6194548571428251,
+      "medianMs": 0.6157099999982165,
+      "heapUsed": 46400688,
+      "rss": 271486976,
+      "maxRSSKiB": 448048,
+      "objects": 100,
+      "snapshotBytes": 11457
+    },
+    {
+      "name": "history-root",
+      "size": 20,
+      "samplesMs": [
+        20.688436999997066,
+        10.802655999999843,
+        10.867944999998144,
+        7.426123000004736,
+        8.206513000004634,
+        7.119139999995241,
+        8.97521499999857
+      ],
+      "meanMs": 10.583718428571176,
+      "medianMs": 8.97521499999857,
+      "heapUsed": 92531904,
+      "rss": 291295232,
+      "maxRSSKiB": 448048,
+      "objects": 100,
+      "snapshotBytes": 208809
+    },
+    {
+      "name": "history-root",
+      "size": 50,
+      "samplesMs": [
+        16.956036000003223,
+        18.02429100000154,
+        27.377746999998635,
+        25.310002000005625,
+        29.557490999999573,
+        17.405135000000882,
+        18.291515000004438
+      ],
+      "meanMs": 21.84603100000199,
+      "medianMs": 18.291515000004438,
+      "heapUsed": 182717032,
+      "rss": 365867008,
+      "maxRSSKiB": 448048,
+      "objects": 100,
+      "snapshotBytes": 504849
+    },
+    {
+      "name": "50-transitions",
+      "size": 50,
+      "samplesMs": [
+        993.0625670000009,
+        1001.5908190000046,
+        988.9726410000003
+      ],
+      "meanMs": 994.5420090000019,
+      "medianMs": 993.0625670000009,
+      "heapUsed": 217385520,
+      "rss": 400302080,
+      "maxRSSKiB": 448048,
+      "objects": 100
+    },
+    {
+      "name": "20-next-back",
+      "size": 20,
+      "samplesMs": [
+        80.37710199999856,
+        147.22626799999853,
+        74.98494799999753
+      ],
+      "meanMs": 100.86277266666487,
+      "medianMs": 80.37710199999856,
+      "heapUsed": 56186392,
+      "rss": 275492864,
+      "maxRSSKiB": 448048,
+      "objects": 100
+    },
+    {
+      "name": "100-infinite-advance",
+      "size": 100,
+      "samplesMs": [
+        3.2372119999999995,
+        3.2583250000025146,
+        3.019413000001805,
+        4.557226999997511,
+        2.997220000004745,
+        2.987795000000915,
+        2.9616860000023735
+      ],
+      "meanMs": 3.288411142858552,
+      "medianMs": 3.019413000001805,
+      "heapUsed": 55777568,
+      "rss": 275492864,
+      "maxRSSKiB": 448048,
+      "snapshotBytes": 54479
+    },
+    {
+      "name": "one-hour-logical-jump",
+      "size": 3600000000,
+      "samplesMs": [
+        3.392267000002903
+      ],
+      "meanMs": 3.392267000002903,
+      "medianMs": 3.392267000002903,
+      "heapUsed": 59515784,
+      "rss": 275492864,
+      "maxRSSKiB": 448048,
+      "instances": 100
+    },
+    {
+      "name": "5-snapshot-restore",
+      "size": 5,
+      "samplesMs": [
+        338.0066300000035,
+        341.4844659999944,
+        335.8572409999979
+      ],
+      "meanMs": 338.44944566666527,
+      "medianMs": 338.0066300000035,
+      "heapUsed": 45477752,
+      "rss": 278249472,
+      "maxRSSKiB": 448048,
+      "objects": 100,
+      "history": 20
+    },
+    {
+      "name": "500001-noop-log",
+      "size": 500001,
+      "samplesMs": [
+        24.211701000000176
+      ],
+      "meanMs": 24.211701000000176,
+      "medianMs": 24.211701000000176,
+      "heapUsed": 77413160,
+      "rss": 276541440,
+      "maxRSSKiB": 448048,
+      "exportError": null,
+      "exportBytes": 857
+    }
+  ]
+}

@@ -26,3 +26,19 @@
 ## 受け入れの正本
 
 [Phase 1引継ぎ](phase-1-handoff.md)、[統合I01〜I22](integration-scenarios.md)、[仕様索引](../specs/README.md)、[Accepted ADR](../decisions/README.md)。契約fixtureは製品テストへ移し、設計checkerの合格を実装検証の代替にしない。
+
+## Phase 1実装要求の対応
+
+|要求領域|製品/検証|状態|
+|---|---|---|
+|Core/時間/状態/event/object|packages/core、runtime/adversarial test|A01/A02/A08 Pass|
+|snapshot/Back/Exact/log/replay/hash|runtime/snapshot/animation、生成経路test|A03〜A07 Pass|
+|animation契約/予約/visual要求|animation/delivery/schema、規範fixture製品照合|A05/A06/A10 Pass、実描画はPhase 2|
+|Project/schema/Patch|packages/project、project/adversarial test、生成schema|A09 Pass|
+|環境/CI/host境界|tsconfig、AST checker、workflow|A11 Pass、CI状態はPR Checks|
+|fixture 104/190|phase-1-fixture-map.json、fixtures.test.mjs|31 Runtime/90 helper/2 schema、67項目Phase 2|
+|文書/制約/再利用/引継ぎ|development、phase-1-report、phase-2-handoff|過去の実測記録を保持|
+
+根拠の詳細は[Phase 1報告](phase-1-report.md)にまとめる。
+
+監査対応後のA01〜A11は実装担当の自己検証であり、独立再監査とマージ判断は未完了。[現行報告](phase-1-report.md)参照。

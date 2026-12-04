@@ -55,3 +55,15 @@ migrationは明示コマンドで旧→新へ純粋変換、入力backupと変�
 単一/分割でhash一致。ID維持、patch部分更新、dry-run/失敗不変、競合拒否、migration fixture、asset変更検知、link/path攻撃拒否、保存中断復旧、Audienceへnotesと秘密素材を渡さないことを検証する。
 
 Animation定義にはcomposition/historyTimePolicyを持ち [animation](animation.md)の型対応表・既定値をcompile時検証する。BackのrestoreVisualはInstant既定、Reverse/Customのtemplate参照と有限性を検証する。ZIP/HTML/PDFや拡張ABIは現在の契約に含めない。外部TypeScript等から通常JSONを生成して同じvalidatorを通す制作は許容する。
+
+## Phase 1で固定した最小契約
+
+[生成schema](project.schema.json)とTypeBox定義を実装の正本とする。最小manifestの必須fieldはschemaVersion/projectId/entryStateId/states。variables/events/objects/animations/notes/assets/visuals、sequence、simulation、budgetを必要時に追加できる。components/themes/plans/metadata/dependencyLockやaccess分類・public投影、実asset bytes検証/安全な保存は、利用する後続phaseで同じモデルへ追加する。未知fieldは拒否する。
+
+Patchは内部APIの`baseHash/operations`で具体化し、operationはcollection/id/set-add-remove/value。setはentity全体の置換でIDは不変。index依存操作や自動cascadeはまだ提供せず、参照切れは拒否する。dry-runでも候補全体の検証を行い、入力を変更しない。詳細は[開発手順](../development.md)、製品検証は[Phase 1報告](../validation/phase-1-report.md)。
+
+## event IDと組み込み予約
+
+custom event IDは`[A-Za-z0-9][A-Za-z0-9_.-]{0,79}`とし、compileとID Patchで共通に検証する。prototype/constructor等の禁止名は拒否する。他collectionの既存ID文法は変えない。組み込みeventのschemaは固定し、Patchでadd/removeできない。同一schemaのsetは許容し、変更したschemaはevent.reservedで拒否する。
+
+内部配送の可否は[events](events.md)の分類に従い、compileで検証する。型が一致するだけでroot専用操作を内部配送可能とは扱わない。

@@ -38,3 +38,21 @@ state遷移はexit actions→state scope cleanup→transition actions→新state
 ## 演出待ちとの区別
 
 内部FIFOは受理済みrootと派生処理を安定境界まで整列する機構。Gateや視覚effect終了まで利用者操作を保存するqueueは設けない。短い同期macrostepへの配送bufferは演出待ちqueueではない。Backはtまで既存境界を処理した後に選択するので、tと同時刻の旧completeは先に発火し得る。復元macrostep自身はcompleteを新規発行しない。Reverse/Custom完了は論理イベントではない。
+
+## Phase 1で具体化した配送分類
+
+|分類|event|入口|
+|---|---|---|
+|外部root専用操作|back、pause-content、resume-content、emergency-stop、hold-progression|dispatchのみ。raise/scheduleはcompile時event.internal|
+|一般の宣言的event|next、custom event|dispatch/raise/scheduleで同じhandler/edge意味を実行|
+|Runtime生成専用|animation.complete|schedulerからのみ。dispatchはevent.root、raise/scheduleはevent.internal|
+
+BackのrootSeq/transaction境界を内部raiseへ持ち込まないための分類。専用操作を受理してtraceだけにする挙動はない。handler/edgeがanimation.completeを受け取ることは許可するが、project側で完了通知を合成しない。
+
+0-delayも予約UID/ordinal/epoch/owner（Stateならvisit UID、Objectならobject UID）/generationを持つ配送envelopeとしてFIFOへ入れる。実行直前に取消・epoch・ownerを検証する。通常raiseには予約所有権を付けず、両者を同じFIFO順でdrainする。取消済みIDを同macrostepで再予約した場合も新UIDとなり、古いenvelopeを新予約として扱わない。同runtimeで削除したobject IDの新規再利用は引き続き拒否する。
+
+## 予約名の解放と保留配送のorigin
+
+予約IDは現在有効な予約を名前で解決するためのキー、UID/ordinalは個々の登録・配送identity。owner消失/visit離脱/明示取消で失効した0-delayは同名登録を妨げない。旧FIFO entryをtombstoneとして残しても、旧entryの処理で同名の新予約を消さず、登録順・有効重複拒否・transaction rollbackを維持する。
+
+holdのdeferredは配送済み自動event一件を現在visitに結び付ける。一般eventとRuntime生成の有限animation.completeをsourceで区別する。Back/pause/resume/emergency/holdはroot専用のまま。解除時も分類/visitを照合し、handlerを二重実行せずguardだけを再評価する。completionは配送したgeneration/targetUid/owner/startOrdinalを保持し、stop/removeやBack restart後の現recordとは区別する。保存入力にも同じ配送分類を検証する。
