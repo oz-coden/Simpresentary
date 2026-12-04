@@ -20,6 +20,8 @@ captured keysとreleased indicesは論理継続状態であり、Snapshot/hash/h
 
 cameraは一つの安定target。既定centerは論理画面中心。world→screenは `T(W/2,H/2) S(zoom) R(-rotation) T(-centerX,-centerY)`。Screen rootはcameraを通らない。CSS fit/letterbox（既定）またはfill→DPRのbacking変換を最後に適用。`pointerLogical`はletterbox外を拒否し、hitTestは最前面から逆行列で判定する。現段階のpath/image/SVG hitTestはbounding box基盤で、alphaやpath塗り形状の厳密判定ではない。clip ancestorを尊重し、singularは診断してhit不可。
 
+ProjectでSVG pathの文法・有限数・arc flagと色形式を検証し、Canvasの黙示的な無視を入力の受理根拠にしない。
+
 shapeはrect/ellipse/line/arrow、pathは静的SVG pathまたはpolyline、pathBindingはpolyline arc-length。text/image/SVG/groupを同じ描画順で処理。Canvas save/restore、明示strokeWidth、clip、alpha、resource cacheを隔離。固定CPU読み戻しcontextを使用し、連続PNGと新規headlessの差を防ぐ。
 
 ## 文字・IO・readiness

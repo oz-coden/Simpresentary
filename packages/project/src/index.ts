@@ -27,6 +27,7 @@ import {
   validateProperty,
 } from "@simpresentary/core";
 import { Ajv } from "ajv";
+import { validatePath } from "./path.js";
 import { type ActionInput, type ProjectDocument, projectSchema } from "./schema.js";
 
 export * from "./schema.js";
@@ -367,7 +368,7 @@ function validateSemantics(d: CoreProject): void {
       o.paint?.stroke,
       ...(o.paint?.spans?.map((x) => x.color) ?? []),
     ])
-      if (color) colorChannels(color);
+      if (color !== undefined) colorChannels(color);
     if (o.kind === "camera" && (o.parentId || o.space === "screen"))
       fail("camera.graph", "Camera must be an unparented world target");
     if (o.paint?.fontId)
@@ -378,8 +379,7 @@ function validateSemantics(d: CoreProject): void {
     if (o.pathBinding) ref(objects.get(o.pathBinding.pathId)?.paint?.points, "polyline binding");
     for (const span of o.paint?.spans ?? [])
       if (span.end <= span.start) fail("text.span", "Span must be a nonempty UTF-16 range");
-    if (o.paint?.path && !/^[MmLlHhVvCcSsQqTtAaZzEe0-9.,+\-\s]+$/.test(o.paint.path))
-      fail("path.invalid", "Invalid SVG path commands");
+    if (o.paint?.path !== undefined) validatePath(o.paint.path);
     let p = o.parentId;
     const seen = new Set([o.id]);
     let depth = 0;

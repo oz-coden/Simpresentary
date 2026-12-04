@@ -44,7 +44,7 @@ Golden方針: `tests/browser/render.test.mjs`のliteral Canvas oracleは仕様�
 
 Snapshot format 3へ明示更新（Retarget captured keys/released slots）。Log format 3の圧縮・chunkと必須end照合は維持。旧版を暗黙解釈しない。Project schemaVersionは1で、既存定義の意味・正規化hashを維持するoptional属性拡張。
 
-実画像比較で発見したCanvas線幅0の無視、連続読み戻し時の細線差、browser single-process再利用不具合を修正。strokeを明示判定、CPU読み戻しcontext、process分離を採用し回帰テストを追加した。PNG+metadataの競合時には既存fileを保持し、今回の部分出力を除去する。
+実画像比較で発見したCanvas線幅0の無視、連続読み戻し時の細線差、browser single-process再利用不具合を修正。strokeを明示判定、CPU読み戻しcontext、process分離を採用し回帰テストを追加した。Project path文法・非有限値・arc flagと空paint色をCanvasへ渡す前に拒否する検証も追加した。PNG+metadataの競合時には既存fileを保持し、今回の部分出力を除去する。
 
 ## 制約と次段階
 
@@ -54,7 +54,7 @@ Linux安全IO、固定headless Chromium、明示font subsetの範囲。全日本
 
 ## 最終実行結果
 
-[機械可読結果](phase-2-execution.json): clean `npm ci --ignore-scripts`成功、`npm run check`内の製品358件（既存230を含む）全成功、browser/CLI 18件全成功、旧独立335scenario全適合、skip 0。example、schema/型/依存境界/lint、文書checker、設計参照checkerも成功。設計参照190assertは製品件数に加算しない。
+[機械可読結果](phase-2-execution.json): clean `npm ci --ignore-scripts`成功、`npm run check`内の製品359件（既存230を含む）全成功、browser/CLI 18件全成功、旧独立335scenario全適合、skip 0。example、schema/型/依存境界/lint、文書checker、設計参照checkerも成功。設計参照190assertは製品件数に加算しない。
 
 代表PNGの目視では日本語・rich text・結合文字/emoji、親子カード、camera/HUD、Retarget、Customに目立つ欠落・崩れを認めなかった。pixel oracleは独立の描画指示から比較する。目視結果を全経路・全環境の保証へ拡張しない。
 

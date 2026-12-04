@@ -372,3 +372,47 @@ test("B11 browser dependency boundary rejects Node and tools/project imports", a
     0,
   );
 });
+test("B04/B07 Project rejects malformed/non-finite SVG path data and empty paint colors before Canvas", () => {
+  for (const path of [
+    "",
+    "L0 0",
+    "M",
+    "M0",
+    "M0 0 L",
+    "M0 0 C1 2 3",
+    "M0 0 A10 10 0 2 0 20 20",
+    "M0 0 A-1 10 0 0 1 20 20",
+    "M1e999 0",
+    "M0,,0",
+    "M0 0,",
+    "M,0 0",
+    "M0 0 Z 1 2",
+  ]) {
+    const d = base();
+    d.objects[0].kind = "path";
+    d.objects[0].paint = { path, fill: "#ff0000" };
+    assert.throws(
+      () => compileProject(d),
+      (e) => e.code === "path.invalid",
+      path,
+    );
+  }
+  for (const path of [
+    "M0 0L10-20 30.5.6Z",
+    "m0,0 l10,20 h-2 v3 c1 2 3 4 5 6s1 2 3 4q1 2 3 4t5 6",
+    "M0 0A10 20 30 0 1 40 50",
+    "M0 0 A10 20 30 0140 50",
+    "M1e2 -2E-1",
+  ]) {
+    const d = base();
+    d.objects[0].kind = "path";
+    d.objects[0].paint = { path };
+    assert.doesNotThrow(() => compileProject(d), path);
+  }
+  const d = base();
+  d.objects[0].paint = { fill: "" };
+  assert.throws(
+    () => compileProject(d),
+    (e) => e.code === "color.invalid",
+  );
+});
