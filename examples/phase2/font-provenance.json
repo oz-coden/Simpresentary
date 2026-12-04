@@ -1,0 +1,42 @@
+{
+  "generator": "fontTools 4.61.1 / brotli 1.2.1",
+  "sourceFiles": {
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+    "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf": "dac5c27651082d6c53dab5081f50d2022ddf6877d730fa919cf6a4fc2af22de0"
+  },
+  "subset": "Sample corpus + ASCII + Hiragana/Katakana/Japanese punctuation; emoji U+1F600/U+1F44D. Unsupported glyphs are errors. Internal names renamed; no OS fallback is used.",
+  "assets": [
+    {
+      "id": "jp",
+      "path": "assets/be613093b629b3f678cf83e0fa8d8d3420dec847b331421b685ea2627555bccb.woff2",
+      "sha256": "be613093b629b3f678cf83e0fa8d8d3420dec847b331421b685ea2627555bccb",
+      "bytes": 101940,
+      "mime": "font/woff2",
+      "fontFamily": "Simpresentary Sample Sans",
+      "license": "SIL OFL 1.1; see FONT-LICENSE.txt"
+    },
+    {
+      "id": "emoji",
+      "path": "assets/dd8ccd4f4d3fadc1917f006c412e724e9b6d4c381fe0b373439822096f382490.woff2",
+      "sha256": "dd8ccd4f4d3fadc1917f006c412e724e9b6d4c381fe0b373439822096f382490",
+      "bytes": 5596,
+      "mime": "font/woff2",
+      "fontFamily": "Simpresentary Sample Emoji",
+      "license": "SIL OFL 1.1; see FONT-LICENSE.txt"
+    },
+    {
+      "id": "mark",
+      "path": "assets/3f8ba6215d2bfd0ae41e4db694ed37d28e42dfb632c669899f6e82d22908c3f2.svg",
+      "sha256": "3f8ba6215d2bfd0ae41e4db694ed37d28e42dfb632c669899f6e82d22908c3f2",
+      "bytes": 234,
+      "mime": "image/svg+xml"
+    },
+    {
+      "id": "raster",
+      "path": "assets/51dfe7698020ce2f176d37cf118a7c8a5859e61f0df3aa8708f6144685f3fce2.png",
+      "sha256": "51dfe7698020ce2f176d37cf118a7c8a5859e61f0df3aa8708f6144685f3fce2",
+      "bytes": 724,
+      "mime": "image/png"
+    }
+  ]
+}

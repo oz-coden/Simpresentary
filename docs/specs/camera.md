@@ -21,3 +21,7 @@ zoomを中心固定で操作するかpointer固定で操作するかはGUI comma
 ## 検証
 
 世界点のround trip、DPR/letterbox、回転/拡大/親子、screen固定、camera keyframe、focus余白を検査。論理幅とviewport比が異なるPC/スマートフォンで同じcontentを表示する。極端なzoomでも不正逆行列を返さない。cameraの描画floatを分岐guardへ使用しない。
+
+## Phase 2の製品対応
+
+[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。

@@ -1,4 +1,5 @@
 import { animationDelay, temporalAt, validateRate, validScope } from "./animation.js";
+import { capturedTracks } from "./evaluation.js";
 import type { CompiledProject, Content, RuntimeState } from "./model.js";
 import {
   LOG_FORMAT_VERSION,
@@ -253,6 +254,8 @@ export function validateState(
             "generation",
             "temporal",
             "tracks",
+            ...(Object.hasOwn(a, "captures") ? ["captures"] : []),
+            ...(Object.hasOwn(a, "released") ? ["released"] : []),
           ]);
           exactKeys(a.owner, ["scope", "uid"]);
           const ad = index.animations.get(a.definitionId);
@@ -302,9 +305,23 @@ export function validateState(
             fail("snapshot.counter", "Animation counter invalid");
           if (
             canonical(a.tracks, 64 * 1024 * 1024, trusted?.canonical) !==
-            index.tracks.get(a.definitionId)
+            (a.captures
+              ? canonical(capturedTracks(ad, a.captures))
+              : index.tracks.get(a.definitionId))
           )
             fail("snapshot.tracks", "Captured tracks differ from explicit Phase 1 keys");
+          if (a.captures && (!Array.isArray(a.captures) || a.captures.length > ad.tracks.length))
+            fail("snapshot.capture", "Invalid captures");
+          for (const capture of a.captures ?? [])
+            exactKeys(capture, ["trackIndex", "offsetUs", "value"]);
+          if (
+            a.released &&
+            (!Array.isArray(a.released) ||
+              new Set(a.released).size !== a.released.length ||
+              a.released.some((i) => !Number.isSafeInteger(i) || i < 0 || i >= a.tracks.length) ||
+              a.released.length === a.tracks.length)
+          )
+            fail("snapshot.slot", "Invalid released slots");
           const s = a.temporal;
           exactKeys(s, [
             "anchorC",

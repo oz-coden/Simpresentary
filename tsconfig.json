@@ -1,1 +1,17 @@
-{ "files": [], "references": [{ "path": "packages/core" }, { "path": "packages/project" }] }
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/project"
+    },
+    {
+      "path": "packages/browser"
+    },
+    {
+      "path": "packages/tools"
+    }
+  ]
+}

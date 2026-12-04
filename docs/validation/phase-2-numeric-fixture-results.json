@@ -1,0 +1,330 @@
+{
+  "C01-base.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 10
+  },
+  "C02-replace.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 20
+  },
+  "C03-priority.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 30
+  },
+  "C04-start-order.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 30
+  },
+  "C05-add.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 13
+  },
+  "C06-multiply.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 10
+  },
+  "C07-full.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C07-full.replaceValue": {
+    "api": "core evaluation / Runtime",
+    "actual": 20
+  },
+  "C08-stages.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 30
+  },
+  "C09-add-fold-order.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 1e-13
+  },
+  "C10-mul-fold-order.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 1
+  },
+  "C11-opacity-clamp.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 1
+  },
+  "C12-invalid-text.error": {
+    "api": "compose",
+    "actual": "composition.unsupported"
+  },
+  "C13-invalid-color.error": {
+    "api": "compose",
+    "actual": "composition.unsupported"
+  },
+  "C14-invalid-zoom.error": {
+    "api": "compose",
+    "actual": "property.constraint"
+  },
+  "C15-overflow.error": {
+    "api": "compose",
+    "actual": "number.nonfinite"
+  },
+  "C16-retarget-replace.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C16-retarget-replace.capture": {
+    "api": "core evaluation / Runtime",
+    "actual": 20
+  },
+  "C16-retarget-replace.afterStart": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C17-retarget-add.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C17-retarget-add.capture": {
+    "api": "core evaluation / Runtime",
+    "actual": 5
+  },
+  "C17-retarget-add.afterStart": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C18-retarget-multiply.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C18-retarget-multiply.capture": {
+    "api": "core evaluation / Runtime",
+    "actual": 2
+  },
+  "C18-retarget-multiply.afterStart": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C19-zero-factor-no-inversion.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "C19-zero-factor-no-inversion.capture": {
+    "api": "core evaluation / Runtime",
+    "actual": 20
+  },
+  "C19-zero-factor-no-inversion.afterStart": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "C20-retarget-no-replace.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 30
+  },
+  "C20-retarget-no-replace.capture": {
+    "api": "core evaluation / Runtime",
+    "actual": 10
+  },
+  "C20-retarget-no-replace.afterStart": {
+    "api": "core evaluation / Runtime",
+    "actual": 30
+  },
+  "C21-fill-release.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 15
+  },
+  "C22-base-update-captured.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "C23-clamp-after-fold.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0.5
+  },
+  "P01-origin.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P02-quarter.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P03-loop-boundary.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P04-negative-phase.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 75
+  },
+  "P05-phase.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P06-reverse.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 75
+  },
+  "P07-negative-rate.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 75
+  },
+  "P08-double-reverse.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P09-alternate-boundary.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P10-alternate-return.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 75
+  },
+  "P11-alternate-wrap.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P12-alternate-negative-phase.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P13-gap.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P14-gap-wrap.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P15-reverse-gap.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P16-once-terminal.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P17-once-held.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P18-finite-repeat-terminal.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P19-finite-alternate-terminal.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P20-finite-gap-terminal.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P21-finite-phase-terminal.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P22-fill-restore.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 7
+  },
+  "P23-speed.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 50
+  },
+  "P24-speed-finish.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 100
+  },
+  "P25-rate-zero.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P26-delay-before.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 7
+  },
+  "P27-delay-edge.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 0
+  },
+  "P28-negative-alternate.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P29-pause-resume.lifeTravelUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 350
+  },
+  "P29-pause-resume.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 35
+  },
+  "P30-paused-no-complete.lifeTravelUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 250
+  },
+  "P30-paused-no-complete.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P31-sign-retarget-continuity.sampleAnchorUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 750
+  },
+  "P31-sign-retarget-continuity.lifeTravelUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 250
+  },
+  "P31-sign-retarget-continuity.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P32-sign-retarget-next.sampleAnchorUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 750
+  },
+  "P32-sign-retarget-next.lifeTravelUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 350
+  },
+  "P32-sign-retarget-next.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 15
+  },
+  "P33-rational-deadline.dueInUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 334
+  },
+  "P34-zero-deadline.dueInUs": {
+    "api": "core evaluation / Runtime",
+    "actual": null
+  },
+  "P35-paused-deadline.dueInUs": {
+    "api": "core evaluation / Runtime",
+    "actual": null
+  },
+  "P36-direction-change-continuity.sampleAnchorUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 750
+  },
+  "P36-direction-change-continuity.lifeTravelUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 250
+  },
+  "P36-direction-change-continuity.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 25
+  },
+  "P37-speed-change-anchor.sampleUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 450
+  },
+  "P37-speed-change-anchor.lifeTravelUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 450
+  },
+  "P37-speed-change-anchor.value": {
+    "api": "core evaluation / Runtime",
+    "actual": 45
+  },
+  "P37-speed-change-anchor.dueInUs": {
+    "api": "core evaluation / Runtime",
+    "actual": 275
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "baselineAuditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "target": "Phase 2 workspace",
+  "node": "v24.22.3",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "id": "heap-linear-seed-1",
+      "category": "heap/cache",
+      "pass": true,
+      "detail": {
+        "operations": 320,
+        "finalTime": 1788
+      },
+      "ms": 898
+    },
+    {
+      "id": "heap-linear-seed-7",
+      "category": "heap/cache",
+      "pass": true,
+      "detail": {
+        "operations": 320,
+        "finalTime": 1723
+      },
+      "ms": 1450
+    },
+    {
+      "id": "heap-linear-seed-73",
+      "category": "heap/cache",
+      "pass": true,
+      "detail": {
+        "operations": 320,
+        "finalTime": 1619
+      },
+      "ms": 2087
+    },
+    {
+      "id": "heap-linear-seed-177",
+      "category": "heap/cache",
+      "pass": true,
+      "detail": {
+        "operations": 320,
+        "finalTime": 1790
+      },
+      "ms": 1406
+    },
+    {
+      "id": "heap-linear-seed-65537",
+      "category": "heap/cache",
+      "pass": true,
+      "detail": {
+        "operations": 320,
+        "finalTime": 1824
+      },
+      "ms": 647
+    },
+    {
+      "id": "partition-seeds",
+      "category": "determinism",
+      "pass": true,
+      "ms": 42
+    }
+  ]
+}

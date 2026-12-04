@@ -1,0 +1,1575 @@
+{
+  "cases": 104,
+  "expectedFields": 190,
+  "baselinePhase1": 123,
+  "phase2ProductFields": 67,
+  "unverifiedFields": 0,
+  "fields": {
+    "C01-base.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C02-replace.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C03-priority.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C04-start-order.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C05-add.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C06-multiply.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C07-full.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C07-full.replaceValue": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C08-stages.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C09-add-fold-order.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C10-mul-fold-order.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C11-opacity-clamp.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C12-invalid-text.error": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品Project compilerの構造化型エラーを観測する。",
+      "verification": "schema-contract",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "C13-invalid-color.error": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品Project compilerの構造化型エラーを観測する。",
+      "verification": "schema-contract",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "C14-invalid-zoom.error": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "compose",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C15-overflow.error": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "compose",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C16-retarget-replace.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C16-retarget-replace.capture": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C16-retarget-replace.afterStart": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C17-retarget-add.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C17-retarget-add.capture": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C17-retarget-add.afterStart": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C18-retarget-multiply.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C18-retarget-multiply.capture": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C18-retarget-multiply.afterStart": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C19-zero-factor-no-inversion.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C19-zero-factor-no-inversion.capture": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C19-zero-factor-no-inversion.afterStart": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C20-retarget-no-replace.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C20-retarget-no-replace.capture": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C20-retarget-no-replace.afterStart": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C21-fill-release.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C22-base-update-captured.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "C23-clamp-after-fold.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P01-origin.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P02-quarter.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P03-loop-boundary.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P04-negative-phase.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P05-phase.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P06-reverse.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P07-negative-rate.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P08-double-reverse.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P09-alternate-boundary.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P10-alternate-return.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P11-alternate-wrap.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P12-alternate-negative-phase.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P13-gap.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P14-gap-wrap.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P15-reverse-gap.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P16-once-terminal.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P17-once-held.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P18-finite-repeat-terminal.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P19-finite-alternate-terminal.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P20-finite-gap-terminal.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P21-finite-phase-terminal.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P22-fill-restore.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P23-speed.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P24-speed-finish.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P25-rate-zero.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P26-delay-before.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P27-delay-edge.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P28-negative-alternate.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P29-pause-resume.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P29-pause-resume.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P30-paused-no-complete.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P30-paused-no-complete.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P31-sign-retarget-continuity.sampleAnchorUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P31-sign-retarget-continuity.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P31-sign-retarget-continuity.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P32-sign-retarget-next.sampleAnchorUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P32-sign-retarget-next.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P32-sign-retarget-next.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P33-rational-deadline.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P34-zero-deadline.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P35-paused-deadline.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P36-direction-change-continuity.sampleAnchorUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P36-direction-change-continuity.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P36-direction-change-continuity.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P37-speed-change-anchor.sampleUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P37-speed-change-anchor.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "P37-speed-change-anchor.value": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-fixtures.test.mjs",
+      "api": "core evaluation / Runtime",
+      "verification": "product-numeric-runtime",
+      "executedEvidence": "phase-2-numeric-fixture-results.json"
+    },
+    "P37-speed-change-anchor.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R01-session-default.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R01-session-default.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R01-session-default.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R01-session-default.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R02-state-default.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R02-state-default.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R02-state-default.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R03-object-default.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R03-object-default.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R03-object-default.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R04-manual-default.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R04-manual-default.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R04-manual-default.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R05-explicit-restore.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R05-explicit-restore.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R05-explicit-restore.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R06-override-state-continue.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R06-override-state-continue.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R06-override-state-continue.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R07-saved-only-continue.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R07-saved-only-continue.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R07-saved-only-continue.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R08-different-instance-same-definition.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R08-different-instance-same-definition.uid": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R08-different-instance-same-definition.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R09-invalid-binding.error": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R10-target-absent.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R11-owner-absent.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R12-paused-continue.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R12-paused-continue.paused": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R12-paused-continue.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R12-paused-continue.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R13-completed-continue.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R13-completed-continue.status": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R13-completed-continue.completed": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R13-completed-continue.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R13-completed-continue.emitComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R14-completed-restore.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R14-completed-restore.status": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R14-completed-restore.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R14-completed-restore.emitComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R15-restore-active-from-completed.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R15-restore-active-from-completed.status": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R15-restore-active-from-completed.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R15-restore-active-from-completed.emitComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R16-restart-completed.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "H02-matrix",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R16-restart-completed.status": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "H02-matrix",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R16-restart-completed.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "H02-matrix",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R16-restart-completed.lifeTravelUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "H02-matrix",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R16-restart-completed.completed": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "H02-matrix",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R16-restart-completed.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "H02-matrix",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R17-restart-preserves-pause.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R17-restart-preserves-pause.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R17-restart-preserves-pause.paused": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R17-restart-preserves-pause.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R18-continue-speed-direction.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R18-continue-speed-direction.rate": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R18-continue-speed-direction.direction": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R18-continue-speed-direction.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R19-restore-speed-direction.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R19-restore-speed-direction.rate": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R19-restore-speed-direction.direction": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R19-restore-speed-direction.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R20-restart-definition-controls.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R20-restart-definition-controls.rate": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R20-restart-definition-controls.direction": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R20-restart-definition-controls.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R21-continue-infinite.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R21-continue-infinite.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R22-stopped-current-fallback.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "P22",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R22-stopped-current-fallback.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "P22",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R22-stopped-current-fallback.dueInUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "runtimeRegression": {
+        "test": "tests/audit-regressions.test.mjs",
+        "case": "P22",
+        "note": "Runtime Backの統合回帰。抽象fixtureの個別binding値はhelper証拠と区別。"
+      },
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R23-current-only-drop.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R24-logical-ordinal-saved.source": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R24-logical-ordinal-saved.startOrdinal": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R24-logical-ordinal-saved.emitComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "R24-logical-ordinal-saved.generationChanged": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V01-instant.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V01-instant.logicalCommit": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V01-instant.emitLogicalComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V02-compatible-reverse.effective": {
+      "phase": 2,
+      "baselinePhase": 2,
+      "test": "tests/phase2-visual.test.mjs",
+      "api": "ViewController / Runtime",
+      "verification": "product-visual-controller",
+      "executedEvidence": "phase-2-visual-fixture-results.json",
+      "browserIntegration": "tests/browser/render.test.mjs; actual Reverse/Custom and mode hash tests (not every field is a pixel golden)"
+    },
+    "V02-compatible-reverse.logicalCommit": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V03-no-trace.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V03-no-trace.diagnostic": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V04-infinite.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V05-side-effects.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V06-endpoints-continue-mismatch.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V07-custom.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V07-custom.emitLogicalComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V08-invalid-custom.error": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V09-interrupt.oldCancelled": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V09-interrupt.operationQueued": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V09-interrupt.emitLogicalComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V10-target-mismatch.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V11-logical-complete-during-effect.emitLogicalComplete": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V11-logical-complete-during-effect.logicalAnimationCompletion": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V12-custom-target-unavailable.effective": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V12-custom-target-unavailable.diagnostic": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "V12-custom-target-unavailable.logicalCommit": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E01-boundary-before-back.labels": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E02-root-order.labels": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E03-session-timer-rebase.dueUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E04-content-timer-restore.dueUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E05-old-epoch.accepted": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E06-old-run.accepted": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E07-current-run.accepted": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "製品helper単体の時間算術・選択・token判定。Runtime全体の同条件成立とは別の証拠。",
+      "verification": "product-helper",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E08-exact-not-back.positionUs": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    },
+    "E08-exact-not-back.paused": {
+      "phase": 2,
+      "test": "tests/fixtures.test.mjs",
+      "reason": "実Runtimeのdispatch/advance/restoreの結果・trace・同期的commitを観測する。",
+      "verification": "product-runtime",
+      "baselinePhase": 1,
+      "executedEvidence": "phase-2-phase1-fixture-results.json"
+    }
+  }
+}

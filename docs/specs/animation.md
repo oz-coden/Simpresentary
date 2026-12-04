@@ -66,3 +66,7 @@ linear/hold/cubic ease、custom cubic Bézier [0,1]の制御点とxの24回二�
 ## 受け入れ条件
 
 合成3種、固定fold順、型エラー、constraint、Retarget二重適用なし、base不変、loop/gap/count/負phase/rate0/負rate/alternate/pause/方向変更/terminalのfixtureを通す。Session continueを含め、同じUIDと別UID、欠落/完了/停止中、予約再構築を検証。Phase 1は復元のデータ契約と参照選択、Phase 2で実評価・視覚演出を検証する。
+
+## Phase 2の製品対応
+
+[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。

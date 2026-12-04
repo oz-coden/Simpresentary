@@ -42,6 +42,8 @@ export type Action =
   | { op: "set-object"; id: string; property: string; value: Expr }
   | { op: "notes"; id: string | null }
   | { op: "start"; id: string }
+  | { op: "retarget"; id: string; sourceUid?: string; properties?: string[]; paused?: boolean }
+  | { op: "release-slot"; uid: string; property: string }
   | {
       op: "control";
       uid: string;
@@ -76,12 +78,30 @@ export interface ObjectDefinition {
   parentId?: string;
   space?: "world" | "screen";
   assetId?: string;
+  order?: number;
+  anchor?: { x: number; y: number };
+  referenceSize?: { width: number; height: number };
+  semantic?: { role: string; label: string; order: number };
+  paint?: {
+    shape?: "rect" | "ellipse" | "line" | "arrow";
+    fill?: string;
+    stroke?: string;
+    path?: string;
+    points?: { x: number; y: number }[];
+    fit?: "contain" | "cover" | "stretch";
+    clip?: boolean;
+    fontId?: string;
+    fontWeight?: number;
+    align?: "left" | "center" | "right";
+    spans?: { start: number; end: number; color?: string; weight?: number; size?: number }[];
+  };
+  pathBinding?: { pathId: string; rotate: boolean };
 }
 export interface Track {
   property: string;
   composition: Composition;
   priority: number;
-  keys: { offsetUs: number; value: Scalar; easing: string }[];
+  keys: { offsetUs: number; value: Scalar; easing: import("./evaluation.js").Easing }[];
 }
 export interface AnimationDefinition {
   id: string;
@@ -119,8 +139,21 @@ export interface CoreProject {
   states: StateDefinition[];
   animations: AnimationDefinition[];
   notes: { id: string; script: string; supplement: string; instructions: string }[];
-  assets: { id: string; path: string; sha256: string; bytes: number; mime: string }[];
-  visuals: { id: string; durationUs: number; targets: string[] }[];
+  assets: {
+    id: string;
+    path: string;
+    sha256: string;
+    bytes: number;
+    mime: string;
+    fontFamily?: string;
+    license?: string;
+  }[];
+  visuals: {
+    id: string;
+    durationUs: number;
+    targets: string[];
+    easing?: import("./evaluation.js").Easing;
+  }[];
   simulation: null | { stepUs: number; actions: Action[] };
   budget: Budget;
 }
@@ -157,6 +190,8 @@ export interface AnimationInstance {
   generation: number;
   temporal: Temporal;
   tracks: Track[];
+  captures?: import("./evaluation.js").CapturedKey[];
+  released?: number[];
 }
 export interface Reservation {
   id: string;
@@ -225,7 +260,7 @@ export interface RuntimeState {
   content: Content;
   history: HistoryFrame[];
 }
-export const SNAPSHOT_FORMAT_VERSION = 2 as const;
+export const SNAPSHOT_FORMAT_VERSION = 3 as const;
 export const LOG_FORMAT_VERSION = 3 as const;
 export interface Snapshot {
   formatVersion: typeof SNAPSHOT_FORMAT_VERSION;
@@ -305,6 +340,12 @@ export const PROPERTY_TYPES: Readonly<Record<string, ScalarType>> = {
   text: "string",
   visible: "boolean",
   assetId: "string",
+  anchorX: "number",
+  anchorY: "number",
+  fontSize: "number",
+  lineHeight: "number",
+  strokeWidth: "number",
+  radius: "number",
 };
 export function defaultTimePolicy(scope: Scope): TimePolicy {
   return scope === "Session" ? "continue" : "restore";
@@ -315,7 +356,9 @@ export function validateProperty(property: string, value: unknown): void {
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new Error("number.nonfinite");
     if (
-      (["width", "height", "zoom"].includes(property) && value <= 0) ||
+      (["width", "height", "zoom", "fontSize", "lineHeight"].includes(property) && value <= 0) ||
+      (["strokeWidth", "radius"].includes(property) && value < 0) ||
+      (["anchorX", "anchorY"].includes(property) && (value < 0 || value > 1)) ||
       (property === "zoom" && (value < 0.01 || value > 100)) ||
       (["opacity", "pathProgress"].includes(property) && (value < 0 || value > 1)) ||
       (["x", "y", "centerX", "centerY"].includes(property) && Math.abs(value) > 100000)

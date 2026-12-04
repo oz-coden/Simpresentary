@@ -4,10 +4,12 @@ import {
   type CompiledProject,
   type CoreProject,
   canonical,
+  colorChannels,
   copy,
   DEFAULT_BUDGET,
   type Event,
   type Expr,
+  ease,
   eventIdentifier,
   fail,
   finiteSpan,
@@ -305,6 +307,18 @@ function validateSemantics(d: CoreProject): void {
               "notes",
             );
           break;
+        case "retarget":
+          if (
+            a.properties?.some(
+              (p) => !d.animations.find((x) => x.id === a.id)?.tracks.some((t) => t.property === p),
+            )
+          )
+            fail("retarget.track", "Retarget property missing from definition");
+          ref(
+            d.animations.some((x) => x.id === a.id),
+            "animation",
+          );
+          break;
         case "start":
           ref(
             d.animations.some((x) => x.id === a.id),
@@ -323,6 +337,7 @@ function validateSemantics(d: CoreProject): void {
           break;
         case "cancel":
         case "stop":
+        case "release-slot":
           break;
       }
     }
@@ -334,6 +349,7 @@ function validateSemantics(d: CoreProject): void {
           d.assets.some((asset) => asset.id === v),
           "base asset",
         );
+      if (k === "color" && typeof v === "string") colorChannels(v);
       if (typeof v !== PROPERTY_TYPES[k]) fail("property.type", `Invalid base property ${k}`);
       try {
         validateProperty(k, v);
@@ -346,6 +362,24 @@ function validateSemantics(d: CoreProject): void {
         d.assets.some((x) => x.id === o.assetId),
         "asset",
       );
+    for (const color of [
+      o.paint?.fill,
+      o.paint?.stroke,
+      ...(o.paint?.spans?.map((x) => x.color) ?? []),
+    ])
+      if (color) colorChannels(color);
+    if (o.kind === "camera" && (o.parentId || o.space === "screen"))
+      fail("camera.graph", "Camera must be an unparented world target");
+    if (o.paint?.fontId)
+      ref(
+        d.assets.some((a) => a.id === o.paint?.fontId && a.mime.startsWith("font/")),
+        "font",
+      );
+    if (o.pathBinding) ref(objects.get(o.pathBinding.pathId)?.paint?.points, "polyline binding");
+    for (const span of o.paint?.spans ?? [])
+      if (span.end <= span.start) fail("text.span", "Span must be a nonempty UTF-16 range");
+    if (o.paint?.path && !/^[MmLlHhVvCcSsQqTtAaZzEe0-9.,+\-\s]+$/.test(o.paint.path))
+      fail("path.invalid", "Invalid SVG path commands");
     let p = o.parentId;
     const seen = new Set([o.id]);
     let depth = 0;
@@ -359,6 +393,8 @@ function validateSemantics(d: CoreProject): void {
       p = x?.parentId;
     }
   }
+  if (d.objects.filter((o) => o.kind === "camera" && o.initial).length > 1)
+    fail("camera.multiple", "Use one active camera");
   for (const a of d.animations) {
     ref(objects.has(a.targetId), "animation target");
     integer(a.durationUs + a.gapUs, 1);
@@ -373,6 +409,21 @@ function validateSemantics(d: CoreProject): void {
         fail("composition.unsupported", "Add/Multiply require supported numeric property");
       let last = -1;
       for (const key of track.keys) {
+        ease(key.easing, 0);
+        if (
+          track.composition === "Replace" &&
+          !["opacity", "pathProgress"].includes(track.property)
+        ) {
+          try {
+            validateProperty(track.property, key.value);
+          } catch (error) {
+            fail(
+              error instanceof Error ? error.message : "property.constraint",
+              "Invalid key value",
+            );
+          }
+        }
+        if (track.property === "color" && typeof key.value === "string") colorChannels(key.value);
         if (key.offsetUs <= last || key.offsetUs > a.durationUs || typeof key.value !== t)
           fail("animation.keys", "Invalid keys");
         last = key.offsetUs;

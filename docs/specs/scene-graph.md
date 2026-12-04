@@ -37,3 +37,7 @@ packet移動を専用network機能にしない。数値property `pathProgress` �
 ## 受け入れ条件
 
 遷移前後でobject ID不変、session animation継続。親のrotate/scaleと子の座標合成・screen固定・draw order・reparent保持を検査。循環/孤立/重複/深さ超を拒否。remove後に予約が発火しない。巨大図でもvisible評価とasset解放が追跡できる。
+
+## Phase 2の製品対応
+
+[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。

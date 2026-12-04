@@ -1,0 +1,101 @@
+{
+  "baselineMain": "15bad25116b50b799228b9f1a3a3184c5fda364a",
+  "branch": "codex/phase-2-rendering",
+  "purpose": "Phase 2 implementer verification; independent acceptance pending",
+  "product": {
+    "tests": 358,
+    "passed": 358,
+    "failed": 0,
+    "skipped": 0,
+    "baselinePhase1Tests": 230
+  },
+  "browserCli": {
+    "tests": 18,
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "browser": "143.0.7499.0",
+    "playwright": "1.57.0",
+    "chromiumPackage": "143.0.4"
+  },
+  "phase1IndependentRerun": {
+    "scenarios": 335,
+    "passed": 335,
+    "failed": 0,
+    "newIndependentPhase2Audit": false
+  },
+  "fixtures": {
+    "cases": 104,
+    "fields": 190,
+    "baselineFields": 123,
+    "phase2Fields": 67,
+    "unverifiedFields": 0
+  },
+  "formats": {
+    "snapshot": 3,
+    "log": 3,
+    "runtime": 1,
+    "projectSchema": 1
+  },
+  "commands": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "exitCode": 0,
+      "logSha256": "9aed41b76f8bb4e8a1dc2e60d52bc28b66b3a4add881377ed29b04da40c306ee"
+    },
+    {
+      "command": "npm run check",
+      "exitCode": 0,
+      "logSha256": "915f308b5166524d072b3def41e0d420ef9f1194ba93ea7772eb3ce1844a4f3a",
+      "tests": 358,
+      "passed": 358,
+      "failed": 0
+    },
+    {
+      "command": "npm run example",
+      "exitCode": 0,
+      "logSha256": "1a4ed2287bd609ff23a0e243a2351668ba020cb94e9a188c7981370039ec7d15"
+    },
+    {
+      "command": "npm run test:browser",
+      "exitCode": 0,
+      "logSha256": "49d43a765f3173967cb6d1e5472c73855c19abdb10d0c99ae2f86858c7133a1e",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "command": "npm run test:phase1-independent",
+      "exitCode": 0,
+      "logSha256": "f14bbc89284fa4d26a78b107774dbfbc287bc3033a5fc810e3c1f9166cf3f4e6"
+    },
+    {
+      "command": "python3 tools/check_docs.py",
+      "exitCode": 0
+    },
+    {
+      "command": "python3 experiments/design-review/check_contracts.py",
+      "exitCode": 0,
+      "referenceAssertions": 190,
+      "notProductTestCount": true
+    },
+    {
+      "command": "node scripts/phase2-fixtures.mjs --check",
+      "exitCode": 0,
+      "cases": 104,
+      "expectedFields": 190
+    }
+  ],
+  "visualInspection": {
+    "images": [
+      "network.png",
+      "camera.png",
+      "retarget.png",
+      "custom.png",
+      "geometry-golden.png",
+      "reverse-midpoint.png"
+    ],
+    "scope": "Representative generated PNGs inspected; not exhaustive paths or physical devices"
+  },
+  "ci": "GitHub push/PR results are recorded on the PR; not inferred from local success"
+}

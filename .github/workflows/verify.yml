@@ -1,4 +1,4 @@
-name: Phase 1 verification
+name: Phase 2 verification
 on:
   push:
     branches: [main, 'codex/**']
@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,3 +18,10 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - run: npm run test:browser
+      - run: npm run example
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase2-captures
+          path: docs/validation/phase2-captures/

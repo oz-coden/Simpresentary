@@ -1,0 +1,140 @@
+import { readFile } from "node:fs/promises";
+import { createServer, type Server } from "node:http";
+import { fileURLToPath } from "node:url";
+import type { AssetPacket } from "@simpresentary/browser";
+import { type CompiledProject, fail } from "@simpresentary/core";
+import packedChromium from "@sparticuz/chromium";
+import { type Browser, chromium } from "playwright";
+import type { CaptureInput } from "../../browser/src/page.js";
+
+const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Simpresentary Preview</title><style>body{margin:20px;background:#e9e8e2;color:#202830;font:16px system-ui}nav{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}button,select{font:inherit;padding:6px 12px}canvas{display:block;max-width:100%;height:auto!important;box-shadow:0 8px 32px #0002}pre{white-space:pre-wrap;font-size:12px}</style><h1>Simpresentary Preview</h1><nav><button data-command="next">Next</button><button data-command="back">Back</button><button data-command="retarget">Retarget</button><button data-command="branch">Branch</button><button data-command="play">Play</button><button data-command="stop">Stop clock</button><button data-command="pause">Pause content</button><button data-command="resume">Resume content</button><select id="mode"><option>Instant</option><option>Reverse</option><option>Custom</option></select><label>Width <input id="viewport-width" type="number" value="960" min="1" max="4096" size="5"></label><label>Height <input id="viewport-height" type="number" value="540" min="1" max="4096" size="5"></label><label>DPR <input id="viewport-dpr" type="number" value="1" min="0.25" max="4" step="0.25" size="3"></label><select id="viewport-fit"><option>fit</option><option>fill</option></select></nav><canvas id="frame"></canvas><pre id="status">Loading resources…</pre><script src="/bundle.js"></script></html>`;
+export async function previewServer(
+  bundle: { project: CompiledProject; packets: AssetPacket[] },
+  port = 0,
+): Promise<{ server: Server; url: string; close: () => Promise<void> }> {
+  const script = await readFile(
+    fileURLToPath(new URL("../../browser/dist/page.bundle.js", import.meta.url)),
+  );
+  const data = JSON.stringify(bundle);
+  const server = createServer((req, res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src blob:; font-src blob:; connect-src 'self'",
+    );
+    if (req.headers.host !== `127.0.0.1:${(server.address() as { port: number }).port}`) {
+      res.writeHead(403).end();
+      return;
+    }
+    const path = req.url?.split("?")[0];
+    if (req.method !== "GET") {
+      res.writeHead(405).end();
+      return;
+    }
+    if (path === "/") {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.end(html);
+    } else if (path === "/bundle.js") {
+      res.setHeader("Content-Type", "text/javascript");
+      res.end(script);
+    } else if (path === "/project") {
+      res.setHeader("Content-Type", "application/json");
+      res.end(data);
+    } else res.writeHead(404).end();
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address === "string") throw Error("server.address");
+  return {
+    server,
+    url: `http://127.0.0.1:${address.port}`,
+    close: () =>
+      new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve()))),
+  };
+}
+export async function launchBrowser(): Promise<Browser> {
+  const custom = process.env.SIMPRESENTARY_CHROMIUM;
+  if (custom) return chromium.launch({ executablePath: custom, headless: true });
+  // The npm-pinned Linux build is used in CI and capture; no implicit browser download.
+  return chromium.launch({
+    executablePath: await packedChromium.executablePath(),
+    args: packedChromium.args.filter(
+      (a) =>
+        ![
+          "--single-process",
+          "--disable-web-security",
+          "--allow-running-insecure-content",
+          "--disable-site-isolation-trials",
+        ].includes(a),
+    ),
+    headless: true,
+  });
+}
+export async function renderCapture(
+  bundle: { project: CompiledProject; packets: AssetPacket[] },
+  input: CaptureInput,
+) {
+  const server = await previewServer(bundle);
+  let browser: Browser | undefined;
+  try {
+    browser = await launchBrowser();
+    const page = await browser.newPage({
+      viewport: { width: input.options.width, height: input.options.height },
+      deviceScaleFactor: input.options.dpr,
+    });
+    await page.route("**/*", (route) => {
+      const url = route.request().url();
+      return url.startsWith(server.url + "/") ? route.continue() : route.abort();
+    });
+    await page.goto(server.url + "/?capture=1");
+    await page.waitForFunction(() => Boolean(window.simpresentary));
+    const result = await page.evaluate(
+      async ({ bundle, input }) => {
+        try {
+          await window.simpresentary.prepare(bundle.project, bundle.packets);
+          return { ok: true as const, out: window.simpresentary.capture(input) };
+        } catch (error) {
+          return {
+            ok: false as const,
+            error: {
+              code:
+                error && typeof error === "object" && "code" in error
+                  ? String(error.code)
+                  : "capture.failed",
+              message: error instanceof Error ? error.message : String(error),
+              diagnostics:
+                error && typeof error === "object" && "diagnostics" in error
+                  ? error.diagnostics
+                  : null,
+            },
+          };
+        }
+      },
+      { bundle, input },
+    );
+    if (!result.ok) throw Object.assign(new Error(result.error.message), result.error);
+    const out = result.out;
+    if (!out.png) fail("capture.failed", "No PNG generated");
+    return {
+      png: Buffer.from(out.png, "base64"),
+      metadata: {
+        ...out.metadata,
+        browserVersion: browser.version(),
+        browserPackage: process.env.SIMPRESENTARY_CHROMIUM
+          ? "explicit SIMPRESENTARY_CHROMIUM override"
+          : "@sparticuz/chromium@143.0.4",
+        platform: process.platform,
+      },
+    };
+  } finally {
+    try {
+      await browser?.close();
+    } finally {
+      await server.close();
+    }
+  }
+}

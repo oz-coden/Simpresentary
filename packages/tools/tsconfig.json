@@ -1,0 +1,22 @@
+{
+  "extends": "../core/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": ["ES2022", "DOM", "ES2022.Intl"],
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../project"
+    },
+    {
+      "path": "../browser"
+    }
+  ],
+  "include": ["src/**/*.ts"]
+}

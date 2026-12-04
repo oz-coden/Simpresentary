@@ -1,6 +1,6 @@
-# Phase 1 開発・内部API
+# 開発手順・内部API
 
-Phase 1は`packages/core`と`packages/project`だけを作成する。両workspaceはprivate、ESM、ビルド済みJavaScriptを利用する。公開SDKの互換契約ではない。
+現在はprivate ESMのcore/project/browser/toolsを利用する。Phase 1時点のcore/project API記録を以下に残し、Phase 2の追加手順は末尾に記載する。公開SDKの互換契約ではない。
 
 ## 再現手順
 
@@ -127,3 +127,22 @@ Log format 3の詳細は[記録仕様](specs/determinism.md)。objectには必�
 旧Snapshot format 1と旧Log format 1/2は明示的に非対応として拒否し、自動migrationしない。変更は初期内部形式の版更新であり、AcceptedのBack/決定性/所有権を緩和していない。
 
 `tests/reaudit-regressions.test.mjs`は第2回10再現を含む配送/復元/完全Logを検証し、`tests/heap-reference.test.mjs`は5 seedsの単純参照scheduler、独立canonical/Node SHA照合、分割advanceを検証する。元の規範190項目とRuntime/helper/schema分類は維持する。
+
+## Phase 2の開発・再現
+
+```bash
+npm ci --ignore-scripts
+npm run check
+npm run example
+npm run test:browser
+npm run test:phase1-independent
+npm run benchmark:phase2
+```
+
+追加workspaceは`@simpresentary/browser`と`@simpresentary/tools`。Core/ProjectはstrictのままDOM/Node型を含めない。browser/toolsもstrictで、Saxes 6の外部宣言とTS6の差異に限り`skipLibCheck`を使う。TypeBox/Ajvとlockfileは継続する。Node 24.22.3、Playwright 1.57.0、Chromium package 143.0.4（browser 143.0.7499.0）、esbuild 0.28.2を固定。ブラウザはnpm package内の圧縮binaryを展開するためPlaywright CDN downloadは不要。
+
+Node IOはLinux `/proc/self/fd`、`O_NOFOLLOW`、directory fdとinode/size/time確認を使う。他OSは明示拒否。`SIMPRESENTARY_CHROMIUM=/absolute/path`で別binaryを指定できるが、その結果は固定環境のpixel保証対象外。通常Chromeの手動Previewは可能。実端末の性能は別途測定が必要。
+
+CIはクリーンnpm ci→check→browser/CLI→exampleを実行し、PNGをartifactに保存する。性能測定と実画像の目視はローカル記録。独立Phase 1 runnerの再実行は追加コマンドであり、Phase 2独立レビューとは呼ばない。
+
+[CLI手順](cli.md)・[サンプル](../examples/phase2/README.md)・[Phase 2検証](validation/phase-2-report.md)・[再利用と第三者条件](research/phase-2-reuse.md)を参照。現在のSnapshotは3、Logは3。以下のPhase 1記述にあるSnapshot 2は過去の保存形式で、暗黙変換しない。

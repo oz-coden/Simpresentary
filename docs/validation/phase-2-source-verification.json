@@ -1,0 +1,503 @@
+{
+  "baselineMain": "15bad25116b50b799228b9f1a3a3184c5fda364a",
+  "auditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "baselineTree": "006b703c9fd335c33aeb8c42b5e5833666c36eb0",
+  "sourceBlobsVerified": 118,
+  "unchangedNormativePaths": [
+    "docs/decisions/001-runtime-and-clocks.md",
+    "docs/decisions/002-navigation-and-history.md",
+    "docs/decisions/003-transition-input.md",
+    "docs/decisions/004-animation-composition.md",
+    "docs/decisions/005-rendering.md",
+    "docs/decisions/006-project-and-extensions.md",
+    "docs/decisions/007-session-authority.md",
+    "docs/decisions/008-export-reuse-license.md",
+    "docs/decisions/README.md",
+    "docs/validation/fixtures/README.md",
+    "docs/validation/fixtures/animation-composition.json",
+    "docs/validation/fixtures/animation-playback.json",
+    "docs/validation/fixtures/animation-restoration.json",
+    "docs/validation/fixtures/event-contracts.json",
+    "docs/validation/fixtures/restore-visuals.json",
+    "docs/validation/phase-1-fixture-map.json"
+  ],
+  "verifiedBlobs": [
+    {
+      "path": ".github/workflows/verify.yml",
+      "blobSha": "da96ea2e365779973158ae36abc75aa3473fa114"
+    },
+    {
+      "path": ".gitignore",
+      "blobSha": "ea3c5cd749f53a1b530d3000d858342e6113ec15"
+    },
+    {
+      "path": "AGENTS.md",
+      "blobSha": "e2e8ac9757a7b8c7f0e5f6f9a5ea1537943088d1"
+    },
+    {
+      "path": "README.md",
+      "blobSha": "ab68db6b5415615e0f14f8720db0e833527e8a4a"
+    },
+    {
+      "path": "biome.json",
+      "blobSha": "98dd75b38c1644be08e159b684f10c095bf4bfab"
+    },
+    {
+      "path": "docs/architecture.md",
+      "blobSha": "36e2ec5378557234957f8ed8870c69442e9085b6"
+    },
+    {
+      "path": "docs/decisions/001-runtime-and-clocks.md",
+      "blobSha": "d98c2f9fca892a39010e3faf3ffd07f5be2b1cd8"
+    },
+    {
+      "path": "docs/decisions/002-navigation-and-history.md",
+      "blobSha": "c13ce784bf3b3f0356fcdd0f9b66e67bd0dbcdb3"
+    },
+    {
+      "path": "docs/decisions/003-transition-input.md",
+      "blobSha": "c0f901abf881bd69002a246a5ffad3fe97613799"
+    },
+    {
+      "path": "docs/decisions/004-animation-composition.md",
+      "blobSha": "3b7a0d2e5032bc2d707d9cd76ad60ea2cee6fab1"
+    },
+    {
+      "path": "docs/decisions/005-rendering.md",
+      "blobSha": "dc2e4429874946b2273e34f211f5a991b81aeb0b"
+    },
+    {
+      "path": "docs/decisions/006-project-and-extensions.md",
+      "blobSha": "ee2b7edc784031643f9d5154274ea169bb3c9746"
+    },
+    {
+      "path": "docs/decisions/007-session-authority.md",
+      "blobSha": "2549a7c5f981f7d54e2557a10953a10c804a9a19"
+    },
+    {
+      "path": "docs/decisions/008-export-reuse-license.md",
+      "blobSha": "a9ffc842dce1ed4b0ae205622d1c2bd7070bc34b"
+    },
+    {
+      "path": "docs/decisions/README.md",
+      "blobSha": "ec9000caac5f61a2738bb27fb646505eba3d037c"
+    },
+    {
+      "path": "docs/development.md",
+      "blobSha": "c28ff27713d6d1a92d8e4757fe19f4cf12aab7a4"
+    },
+    {
+      "path": "docs/research/reuse-strategy.md",
+      "blobSha": "f9f8e6a826f2de638161cf254495105a0e0b0952"
+    },
+    {
+      "path": "docs/research/scenistry.md",
+      "blobSha": "fbbb2f8f14e919e6d8c3f506de1e3891b308fef5"
+    },
+    {
+      "path": "docs/research/simpludify.md",
+      "blobSha": "05bd100cdd36033900c1f27af21b69089b66f6de"
+    },
+    {
+      "path": "docs/research/source-manifest.json",
+      "blobSha": "395aca63133565780152bb8353fc5506d6d6d71a"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "blobSha": "0cbc39ceaff464dc5c71a6ff78fd23fb09c26c9c"
+    },
+    {
+      "path": "docs/specs/README.md",
+      "blobSha": "bae3a8d7f777063d759652b605b6c4d1399167c4"
+    },
+    {
+      "path": "docs/specs/animation.md",
+      "blobSha": "eeda863db3a626246122cc370dadd92a72705d5a"
+    },
+    {
+      "path": "docs/specs/authoring.md",
+      "blobSha": "3eaea96b8712b319a0411fbcf7659bdb9cafba29"
+    },
+    {
+      "path": "docs/specs/camera.md",
+      "blobSha": "6723fd608d836e78eaa95f2b9af3416fc93633d3"
+    },
+    {
+      "path": "docs/specs/determinism.md",
+      "blobSha": "11f44437e190eecea422435fe83093ea5e2784df"
+    },
+    {
+      "path": "docs/specs/editor.md",
+      "blobSha": "3f0be0e2ccb81dc37fb0d885f353c8f90c356fe9"
+    },
+    {
+      "path": "docs/specs/events.md",
+      "blobSha": "eb466c6e900185d22c9db64b764cdd756579dd80"
+    },
+    {
+      "path": "docs/specs/export.md",
+      "blobSha": "dd7275d4239e8da170bef262f02e6ff9962ac82c"
+    },
+    {
+      "path": "docs/specs/history-restoration.md",
+      "blobSha": "c2b1a5dc548f130cea53ecb49f08c49da0ba052a"
+    },
+    {
+      "path": "docs/specs/project-format.md",
+      "blobSha": "c74dd84012e30e79de484288368a6e98a6a88629"
+    },
+    {
+      "path": "docs/specs/project.schema.json",
+      "blobSha": "496b35be4d7cb48c119a07e3dd1d96b42c816664"
+    },
+    {
+      "path": "docs/specs/renderer.md",
+      "blobSha": "f01acc5eb3ffbe9d11603cc9996618dd025baec1"
+    },
+    {
+      "path": "docs/specs/runtime.md",
+      "blobSha": "94e5c1b6a9c8a86da3299da612f73cc2800599b7"
+    },
+    {
+      "path": "docs/specs/scene-graph.md",
+      "blobSha": "c1649b570f0c5cad8e86b501d3e8bb9c430e2a45"
+    },
+    {
+      "path": "docs/specs/security.md",
+      "blobSha": "92c6cdda35e62f67acbbf618acea19c9b053c4fa"
+    },
+    {
+      "path": "docs/specs/session.md",
+      "blobSha": "0a42e694cda58f148020df45316f54fba93583c5"
+    },
+    {
+      "path": "docs/specs/speaker-notes.md",
+      "blobSha": "956844f862abf49d5bf6af9f700c468def2d44c1"
+    },
+    {
+      "path": "docs/specs/state-machine.md",
+      "blobSha": "6361b46690578ad9cfd9d8dee11f4573d355aa54"
+    },
+    {
+      "path": "docs/specs/time-model.md",
+      "blobSha": "5a163b78d21cd2f14d3299049fa8179a45b54f62"
+    },
+    {
+      "path": "docs/validation/design-review-check-results.json",
+      "blobSha": "bc306a7437824e4379d73927f108baa4b5dcbc13"
+    },
+    {
+      "path": "docs/validation/design-review-fixture-results.json",
+      "blobSha": "7f42529ba6ae8673eb31fd552121b8cbe4f67127"
+    },
+    {
+      "path": "docs/validation/design-review.md",
+      "blobSha": "d83fb71f0a2dee0d81ea227a39b7f32a97397ae8"
+    },
+    {
+      "path": "docs/validation/document-check-results.json",
+      "blobSha": "9dfe8e19c4b798361a7601c5bb856d560dba2bc2"
+    },
+    {
+      "path": "docs/validation/fixtures/README.md",
+      "blobSha": "6db8c0606ecde0251a02c55f2483b1840a7f18bb"
+    },
+    {
+      "path": "docs/validation/fixtures/animation-composition.json",
+      "blobSha": "c27485c0264480c92e78d2da4141cfb0e384566b"
+    },
+    {
+      "path": "docs/validation/fixtures/animation-playback.json",
+      "blobSha": "b4aa09a724aa9e91a915b143f969259c3acc6f1b"
+    },
+    {
+      "path": "docs/validation/fixtures/animation-restoration.json",
+      "blobSha": "259ff995df9b068a0ee73ddbd694d93f4b40ee15"
+    },
+    {
+      "path": "docs/validation/fixtures/event-contracts.json",
+      "blobSha": "4d0a9b27f302afe92e3caebfe1abbce57d655c34"
+    },
+    {
+      "path": "docs/validation/fixtures/restore-visuals.json",
+      "blobSha": "a5bd945336c477853a5ceb870947d88100386f40"
+    },
+    {
+      "path": "docs/validation/historical-evidence-check.json",
+      "blobSha": "05babdd41ed9b2fe4064c7c2bd805dd4b3013737"
+    },
+    {
+      "path": "docs/validation/integration-scenarios.md",
+      "blobSha": "bb4ae6d505143c32edd32b66f595cff9473fa235"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-after.json",
+      "blobSha": "d4f997835a83b38b0d4db46db74ddfb4b6d697cb"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-before.json",
+      "blobSha": "a8695e7dc2e487affb4a9268eca1e776d4d1e86e"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-second-fixes-controlled-after.json",
+      "blobSha": "54295ed62893d5a623f7e40b260e53b651feb65b"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-second-fixes-controlled-before.json",
+      "blobSha": "8779364dca1dc0c1328a4e004db060615541e70e"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-second-fixes-long-log-after.json",
+      "blobSha": "4adace0b07c77ca15f7c874128a26dd7b5ba63db"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-second-fixes-long-log-before.json",
+      "blobSha": "5d854262541438824a42dbeb502d63af1974cd2b"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-second-fixes-timer-focus-after.json",
+      "blobSha": "6be253a201c8fc0ad4adcedb788832f1aed50751"
+    },
+    {
+      "path": "docs/validation/performance/phase-1-second-fixes-timer-focus-before.json",
+      "blobSha": "48a27070ce3c2dd60ebf951ee62281fb18d2986c"
+    },
+    {
+      "path": "docs/validation/phase-0-report-initial.md",
+      "blobSha": "0ad8ea1e470b1b519acddea1dfcf114cf514ffd7"
+    },
+    {
+      "path": "docs/validation/phase-0-report.md",
+      "blobSha": "7e8d3bc8e6360efd8d9f8de31713c8cbf24ffc70"
+    },
+    {
+      "path": "docs/validation/phase-1-fixture-map.json",
+      "blobSha": "7c902d95c1f8f929a28fc76fdd2b4fbbd3fdef26"
+    },
+    {
+      "path": "docs/validation/phase-1-handoff.md",
+      "blobSha": "429e85dcf4955f8c2d2778d54538f41857b5dc7c"
+    },
+    {
+      "path": "docs/validation/phase-1-performance.md",
+      "blobSha": "92132c05f81d7c1693e1ad7cda44af9ae1059b2c"
+    },
+    {
+      "path": "docs/validation/phase-1-report-before-audit-fixes.md",
+      "blobSha": "1fd3337cf5ab9b20a569c32900d136e393c9042a"
+    },
+    {
+      "path": "docs/validation/phase-1-report-before-second-audit-fixes.md",
+      "blobSha": "97b090fcee95c70583cf092d4f9cbea8dc9ab982"
+    },
+    {
+      "path": "docs/validation/phase-1-report.md",
+      "blobSha": "237344d7713fbeb6a9fdf412e28bf82d247cb02c"
+    },
+    {
+      "path": "docs/validation/phase-1-second-fixes-validation.json",
+      "blobSha": "065f216c0e26a720362a6a911ca037e898641fa4"
+    },
+    {
+      "path": "docs/validation/phase-2-handoff.md",
+      "blobSha": "269ab0796c9fbec8c251c7c8fac8be1977b75a3b"
+    },
+    {
+      "path": "docs/validation/publishing.json",
+      "blobSha": "4d9bace5121eb2a10813fea76d568af106ecdcda"
+    },
+    {
+      "path": "docs/validation/requirements-matrix.md",
+      "blobSha": "5f4fb06e5a664b7c4a14f3ee070396cf052b9c10"
+    },
+    {
+      "path": "docs/validation/review-publication.json",
+      "blobSha": "50b2fe311e77953b285ad9b1b354df88275f6a0a"
+    },
+    {
+      "path": "docs/vision.md",
+      "blobSha": "54b738189a188d1f3ec925790afa3da8a297e543"
+    },
+    {
+      "path": "examples/minimal/project.json",
+      "blobSha": "af7ab90d16ea61bb9d7d04de278a3b1ea3f32216"
+    },
+    {
+      "path": "examples/minimal/run.mjs",
+      "blobSha": "79a6b5dff8520ae6911c6548fb1674ea1ed09d02"
+    },
+    {
+      "path": "experiments/design-review/README.md",
+      "blobSha": "2dfaa45af6245adbcdb1cf98e99cac830995d319"
+    },
+    {
+      "path": "experiments/design-review/check_contracts.py",
+      "blobSha": "9b5de34207f4a3dca5dfa0527cabc3475c4fa3eb"
+    },
+    {
+      "path": "experiments/phase-0/README.md",
+      "blobSha": "9bcb3cc50861983d24a9698c515c7079d076b3e7"
+    },
+    {
+      "path": "experiments/phase-0/results.json",
+      "blobSha": "6404d572209b3e751a3691bbe91f6c1b75478de8"
+    },
+    {
+      "path": "experiments/phase-0/source-probes.mjs",
+      "blobSha": "7e8355e3a13c116d83c6e82c511219fd98ee00e5"
+    },
+    {
+      "path": "package-lock.json",
+      "blobSha": "c7007577ee1aa237d08301f796bf0b49d3cc3bed"
+    },
+    {
+      "path": "package.json",
+      "blobSha": "57f3e4663cc2c75e581f283cbeb81f3cff195b72"
+    },
+    {
+      "path": "packages/core/package.json",
+      "blobSha": "1a9a27c9549ee5ff543ca2e53d52bcb958b3c506"
+    },
+    {
+      "path": "packages/core/src/animation.ts",
+      "blobSha": "c613673a22c900bde444db1c60eaf85f56955a94"
+    },
+    {
+      "path": "packages/core/src/delivery.ts",
+      "blobSha": "b159fd0ddc89f6063626495c0639dbf4ebe23419"
+    },
+    {
+      "path": "packages/core/src/index.ts",
+      "blobSha": "edf7b574fb9f4b61f32fb5f7ddd3fa385bdc2ff1"
+    },
+    {
+      "path": "packages/core/src/internal.ts",
+      "blobSha": "e57c5549529db44f0a00b68b53dfef140594a3dc"
+    },
+    {
+      "path": "packages/core/src/log.ts",
+      "blobSha": "a19690ff6b089dfe949ed886a7dd42195316ab02"
+    },
+    {
+      "path": "packages/core/src/model.ts",
+      "blobSha": "635a9caf541191bbbdc6a4fc9c740c555c144cb0"
+    },
+    {
+      "path": "packages/core/src/random.ts",
+      "blobSha": "d3a608fbfb315a2302937861c579ac3b4c41bc90"
+    },
+    {
+      "path": "packages/core/src/runtime.ts",
+      "blobSha": "47f3203f7eb7700d7a8cbcfc350e327ccc1f26fb"
+    },
+    {
+      "path": "packages/core/src/scheduler.ts",
+      "blobSha": "2a7d6397172f312e699da8cd6a678290f6db9bfc"
+    },
+    {
+      "path": "packages/core/src/snapshot.ts",
+      "blobSha": "13997dfd68eef4edda48305677740c0f7119c615"
+    },
+    {
+      "path": "packages/core/src/value.ts",
+      "blobSha": "9341d1e5d1c485904a17717000865d14627fa29f"
+    },
+    {
+      "path": "packages/core/tsconfig.json",
+      "blobSha": "c2c75ea224a26acc4d9f39d38e6456202c2e0157"
+    },
+    {
+      "path": "packages/project/package.json",
+      "blobSha": "ca9f8dfca85de56dcfec4b874124e4ee55f7df2a"
+    },
+    {
+      "path": "packages/project/src/index.ts",
+      "blobSha": "b9bcce74c5a9913b1524c579e6447718aca07a1a"
+    },
+    {
+      "path": "packages/project/src/schema.ts",
+      "blobSha": "921d6855d34ac52f855f18020f6bc235a8259731"
+    },
+    {
+      "path": "packages/project/tsconfig.json",
+      "blobSha": "ddb64960f30c8b6955914680b4b76daef23bfa9b"
+    },
+    {
+      "path": "scripts/benchmark-phase1-log.mjs",
+      "blobSha": "cae9187da89214302e2f5585caa8f8b847398b6c"
+    },
+    {
+      "path": "scripts/benchmark-phase1.mjs",
+      "blobSha": "5541cb84f2df0c5416d4c091f4dff9f3d8e4f2d7"
+    },
+    {
+      "path": "scripts/check-boundaries.mjs",
+      "blobSha": "c2ef3393bb375a5051294ffad77d184ceaae2f6d"
+    },
+    {
+      "path": "scripts/schema.mjs",
+      "blobSha": "99ebf191226536712aaf443c846d1d281f0346f9"
+    },
+    {
+      "path": "tests/adversarial.test.mjs",
+      "blobSha": "b04a8644f7b70b5ec586585832727be25d024429"
+    },
+    {
+      "path": "tests/audit-regressions.test.mjs",
+      "blobSha": "f9dd91b67d6c9b29aa10122d91e057c60c9519e6"
+    },
+    {
+      "path": "tests/boundaries.test.mjs",
+      "blobSha": "11ff66b875ded902f8cd9a9355c80c7c8235c785"
+    },
+    {
+      "path": "tests/fixtures.test.mjs",
+      "blobSha": "a4510190b8a62ba880cdec17a076cfe568d2508f"
+    },
+    {
+      "path": "tests/heap-reference.test.mjs",
+      "blobSha": "c5cd98d6025bf5d402a4174cdc02002aafed1bd6"
+    },
+    {
+      "path": "tests/helpers.mjs",
+      "blobSha": "b887a611139230c718f085afac9ca439a829b43b"
+    },
+    {
+      "path": "tests/project.test.mjs",
+      "blobSha": "eac371519810309814712cb597a3301ba7c3ef65"
+    },
+    {
+      "path": "tests/random-vectors.test.mjs",
+      "blobSha": "1dd79a4771759cdd53d247ece0fd7d7c5541714e"
+    },
+    {
+      "path": "tests/reaudit-regressions.test.mjs",
+      "blobSha": "0084abed27d93742112eeb8db963534adc926863"
+    },
+    {
+      "path": "tests/runtime.test.mjs",
+      "blobSha": "1e0c2c6408b1bd1c8cda4e2c79e250d6fd2aac5b"
+    },
+    {
+      "path": "tests/tsconfig.json",
+      "blobSha": "124b6c54bf9dde67c3fc47d6c8715e313560b0cb"
+    },
+    {
+      "path": "tests/types.ts",
+      "blobSha": "a784475fa4ffcfc2eb98e6b657bb3638a51fa64b"
+    },
+    {
+      "path": "tools/check_docs.py",
+      "blobSha": "3ee209f51ebadb3e2bad1a5a8120deffe7e70efd"
+    },
+    {
+      "path": "tsconfig.json",
+      "blobSha": "e78191238b34b1e1c099a2f3f6f2f12aa84e8c0b"
+    }
+  ],
+  "historicalReportsPreserved": [
+    "docs/validation/phase-1-report-at-acceptance.md",
+    "docs/validation/phase-1-performance.md"
+  ],
+  "workingCopyMethod": "Source blobs verified against GitHub tree; local diff baseline is synthetic. Published commit must use the actual main SHA as parent."
+}

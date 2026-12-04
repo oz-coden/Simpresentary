@@ -8,7 +8,7 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-現在は **Phase 1のCore・最小project基盤を実装し、独立レビュー待ち**です。整数論理時刻、状態遷移、snapshot/Back/Replay、animation時間契約、schema/ID Patchをヘッドレスで実行できます。描画と発表用Webアプリは後続phaseです。
+Phase 1は独立監査PASS・mainマージ済み。現在は **Phase 2の描画・アニメーション・camera・最小CLIを実装し、独立レビュー待ち**です。共通のCanvas経路でLive Previewとheadless PNGを生成します。[実装・検証報告](docs/validation/phase-2-report.md)に確認範囲と制約を記録しています。
 
 ## 開発・検証
 
@@ -20,7 +20,16 @@ npm run check
 npm run example
 ```
 
-private npm workspacesは`packages/core`と`packages/project`の二つです。[開発手順・内部API](docs/development.md)、[Phase 1受け入れ検証](docs/validation/phase-1-report.md)、[Phase 2引継ぎ](docs/validation/phase-2-handoff.md)を参照してください。`example`は描画なしでnext/Back/Replayを実行します。
+private npm workspacesは`core`、`project`、`browser`、`tools`です。[開発手順](docs/development.md)、[CLI](docs/cli.md)、[動くサンプル](examples/phase2/README.md)を参照してください。
+
+```bash
+npm run build
+npm run test:browser
+npm run preview
+npm run cli -- render --project examples/phase2/project.json --time-us 750000 --out /tmp/network.png
+```
+
+Linux x64/arm64の固定Chromiumをnpm lockで取得します。Node IOの安全なファイル解決にはLinuxのdirectory fdを使用します。詳細は開発手順を参照してください。
 
 ## 設計文書
 

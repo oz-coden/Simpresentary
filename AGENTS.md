@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。Phase 1製品実装済み、独立レビュー待ち。Core/projectのみを実装し、Phase 2以降の描画/UI/通信は追加しない。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。Phase 1は独立監査PASS・PR #1のmainマージで完了。現在はPhase 2（描画・animation・camera・最小CLI）を実装する。Phase 3のsession/Remote/通信は追加しない。
 
 ## 正本と範囲
 
@@ -25,10 +25,10 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 
 ## 製品開発手順
 
-- docs/development.mdとdocs/validation/phase-1-report.mdを読み、実装済み境界と後続機能を区別する。workspaceはcore/projectのみ。
+- docs/development.mdとdocs/validation/phase-1-report.mdを読み、実装済み境界と後続機能を区別する。workspaceはcore/project/browser/tools。
 - `npm ci --ignore-scripts`、`npm run check`、`npm run example`を使用する。`npm run format`は書換え。schema更新後はbuild→`node scripts/schema.mjs`→差分確認。
 - Coreはlib ES2022/types空で型検査。AST境界checkerの禁止例testも維持する。型assertでIOや暗黙clockを潜り込ませない。
-- docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
+- docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。Phase 1の123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
 - macrostep失敗と既に成功したadvance prefixを区別する。logのboundary記録はrootとして二重配送しない。commitSeqは完全snapshotに含み、論理hashからだけ除外する。
 
 ## 再利用・検証
@@ -49,6 +49,13 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 ## 第2回監査対応後の境界
 
 - 予約IDは現在有効な名前、reservation UIDは個々の配送identity。失効0-delayは名前を解放してFIFO tombstoneとして残せる。旧entryで同名新予約を取消/削除しない。
-- Snapshot format 2はdeferredのvisit/sourceと完了originを保持する。root専用操作を保留eventにせず、配送済みcompletionのoriginと現在の生存/再start世代を区別する。
+- Snapshot format 3はcaptured keys/slot解放状態を加え、deferredのvisit/sourceと完了originを保持する。root専用操作を保留eventにせず、配送済みcompletionのoriginと現在の生存/再start世代を区別する。
 - current/historyに同じvisit UIDを保持しない。同じstate IDの再訪は異なるvisit。trusted frameの利用時もこの横断関係は確認する。
-- 完全Log format 3はend manifestが必須。通常Replayで末尾欠落をprefixとして受理しない。旧Snapshot format 1/Log format 1・2は明示拒否する。
+- 完全Log format 3はend manifestが必須。通常Replayで末尾欠落をprefixとして受理しない。旧Snapshot format 1・2/Log format 1・2は明示拒否する。
+
+## 現在の製品検証
+
+- `npm run test:browser`で固定ChromiumのCanvas/CLI検証、`npm run test:phase1-independent`で監査済み335scenarioの回帰を実行する。
+- [Phase 2対応表](docs/validation/phase-2-fixture-map.json)は全190項目。旧Phase 1対応表と規範fixtureは保存する。
+- Snapshot 3はcaptured keys/released slotsを含み、旧版を明示拒否。Log 3の必須end照合を維持する。
+- pixel比較は固定環境だけ。実端末/異browser/Japanese全glyph/無限経路を検証済みとしない。新機能の受け入れは独立レビュー後。

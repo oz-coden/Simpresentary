@@ -7,6 +7,14 @@ import {
   visualRequest,
 } from "./animation.js";
 import { deliveryMatches } from "./delivery.js";
+import {
+  capturedTracks,
+  compose,
+  contributionsFor,
+  PROPERTY_DEFAULTS,
+  resolveProperties,
+  samplePosition,
+} from "./evaluation.js";
 import { cloneOwned, contentCandidate, own } from "./internal.js";
 import {
   LOG_CHUNK_BYTES,
@@ -250,6 +258,12 @@ export class Runtime {
   }
   private check(d = this.state): void {
     validateState(this.compiled, d, this.validation);
+    const instances = copy(d.content.animations);
+    for (const a of Object.values(instances)) {
+      const ad = this.validation.animations.get(a.definitionId);
+      if (ad) a.temporal = temporalAt(a.temporal, ad, this.c(d));
+    }
+    if (Object.keys(instances).length) resolveProperties(this.def, d.content.objects, instances);
   }
   private expr(d: RuntimeState, e: Expr, payload: Record<string, Scalar>): Scalar {
     if ("literal" in e) return e.literal;
@@ -389,6 +403,87 @@ export class Runtime {
     };
     d.content.animations[uid] = a;
     this.scheduleAnimation(d, a);
+  }
+  private releaseTracks(d: RuntimeState, prior: AnimationInstance, indexes: number[]): void {
+    const released = [...new Set([...(prior.released ?? []), ...indexes])].sort((a, b) => a - b);
+    if (released.length === prior.tracks.length) {
+      delete d.content.animations[prior.uid];
+      delete d.content.terminal[prior.uid];
+      this.removeTimers(d, (t) => t.animationUid === prior.uid);
+    } else {
+      const next = { ...prior, released };
+      if (d.content.animations[prior.uid]) d.content.animations[prior.uid] = next;
+      else d.content.terminal[prior.uid] = next;
+    }
+  }
+  private retarget(d: RuntimeState, action: Extract<Action, { op: "retarget" }>): void {
+    const def = this.validation.animations.get(action.id);
+    if (!def) fail("reference.animation", "Missing Retarget definition");
+    const current = copy(d.content.animations);
+    for (const a of Object.values(current)) {
+      const ad = this.validation.animations.get(a.definitionId);
+      if (ad) a.temporal = temporalAt(a.temporal, ad, this.c(d));
+    }
+    const source = action.sourceUid ? current[action.sourceUid] : undefined;
+    if (action.sourceUid && !source) fail("reference.animation", "Retarget source is not live");
+    if (source && source.targetId !== def.targetId)
+      fail("retarget.binding", "Retarget source belongs to another target");
+    const props = action.properties ?? def.tracks.map((t) => t.property),
+      captures = [];
+    const offset = samplePosition(def, initialTemporal(def, this.c(d)));
+    for (const [trackIndex, t] of def.tracks.entries())
+      if (props.includes(t.property)) {
+        const contributions = contributionsFor(this.def, current, def.targetId, t.property);
+        if (
+          source &&
+          t.composition !== "Replace" &&
+          !contributions.some((c) => c.uid === source.uid && c.mode === t.composition)
+        )
+          fail("retarget.slot", "Explicit source has no live slot for this property/mode");
+        const camera = this.def.objects.find((o) => o.id === def.targetId)?.kind === "camera";
+        const fallback =
+          camera && t.property === "centerX"
+            ? this.def.logicalViewport.width / 2
+            : camera && t.property === "centerY"
+              ? this.def.logicalViewport.height / 2
+              : PROPERTY_DEFAULTS[t.property];
+        const base = d.content.objects[def.targetId]?.base[t.property] ?? fallback ?? 0;
+        const value =
+          t.composition === "Replace"
+            ? compose(t.property, base, contributions).replaceValue
+            : (contributions.find((c) => c.uid === action.sourceUid && c.mode === t.composition)
+                ?.value ?? (t.composition === "Add" ? 0 : 1));
+        captures.push({ trackIndex, offsetUs: offset, value });
+      }
+    if (captures.length !== props.length)
+      fail("retarget.track", "Unknown or duplicate Retarget property");
+    for (const prior of Object.values(d.content.animations))
+      if (prior.targetId === def.targetId) {
+        const indexes = prior.tracks
+          .map((t, i) =>
+            props.includes(t.property) &&
+            def.tracks.some(
+              (nt) => nt.property === t.property && nt.composition === t.composition,
+            ) &&
+            (t.composition === "Replace" || prior.uid === action.sourceUid)
+              ? i
+              : -1,
+          )
+          .filter((i) => i >= 0);
+        if (indexes.length) this.releaseTracks(d, prior, indexes);
+      }
+    this.start(d, action.id);
+    const uid = `a${d.allocator.animation}`,
+      next = d.content.animations[uid];
+    if (!next) fail("reference.animation", "Missing new Retarget instance");
+    next.captures = captures;
+    next.tracks = capturedTracks(def, captures);
+    next.released = def.tracks
+      .map((t, i) => (props.includes(t.property) ? -1 : i))
+      .filter((i) => i >= 0);
+    if (action.paused !== undefined || source?.temporal.paused)
+      next.temporal.paused = action.paused ?? true;
+    this.scheduleAnimation(d, next);
   }
   private notesDefault(d: RuntimeState, state: StateDefinition): void {
     if (state.notesRef !== undefined) d.content.noteId = state.notesRef;
@@ -556,6 +651,20 @@ export class Runtime {
           case "start":
             this.start(d, a.id);
             break;
+          case "release-slot": {
+            const prior = this.instance(d, a.uid);
+            if (!prior) fail("reference.animation", "Missing slot instance");
+            const indexes = prior.tracks
+              .map((t, i) => (t.property === a.property ? i : -1))
+              .filter((i) => i >= 0);
+            if (!indexes.length) fail("retarget.track", "Missing property slot");
+            this.releaseTracks(d, prior, indexes);
+            break;
+          }
+          case "retarget": {
+            this.retarget(d, a);
+            break;
+          }
           case "control": {
             const prior = own(d.content.animations, a.uid);
             if (!prior) fail("reference.animation", "Missing instance");
@@ -673,7 +782,11 @@ export class Runtime {
     this.c(d, t);
     d.t = t;
   }
-  private advanceInternal(t: number, limit = Number.POSITIVE_INFINITY): string[] {
+  private advanceInternal(
+    t: number,
+    limit = Number.POSITIVE_INFINITY,
+    budget = this.def.budget.boundaries,
+  ): string[] {
     integer(t);
     if (t < this.state.t) fail("time.past", "Session time must be monotonic");
     const trace: string[] = [];
@@ -682,7 +795,7 @@ export class Runtime {
       this.scheduler ??= new Scheduler(this.state.content.timers);
       const due = this.scheduler.next(this.state);
       if (!due || due.t > BigInt(t) || boundaries === limit) break;
-      if (++boundaries > this.def.budget.boundaries)
+      if (++boundaries > Math.min(budget, this.def.budget.boundaries))
         fail("runtime.budget", "Advance boundary budget exceeded");
       this.transaction((d) => {
         this.move(d, integer(Number(due.t)));
@@ -913,11 +1026,25 @@ export class Runtime {
     this.log.append({ kind: "dispatch", input: e, hash: result.hash });
     return result;
   }
-  advanceTo(t: number): Result {
-    const trace = this.advanceInternal(t);
+  advanceTo(t: number, boundaryBudget = this.def.budget.boundaries): Result {
+    integer(boundaryBudget, 1);
+    const trace = this.advanceInternal(t, Number.POSITIVE_INFINITY, boundaryBudget);
     const result = { hash: this.stateHash(), trace, diagnostics: [], visual: null };
     this.log.append({ kind: "advance", timeUs: t, hash: result.hash });
     return result;
+  }
+  /** Small read-only host observation; no complete Snapshot copy or hash computation. */
+  status() {
+    return {
+      sessionUs: this.state.t,
+      contentUs: this.c(this.state),
+      rootSeq: this.state.rootSeq,
+      seed: this.state.seed,
+      stateId: this.state.content.stateId,
+      visitUid: this.state.content.visitUid,
+      historyVisits: this.state.history.map((f) => f.content.visitUid),
+      hasGeneralReservations: this.state.content.timers.some((t) => t.kind !== "animation"),
+    };
   }
   evaluate(t = this.state.t): {
     sessionUs: number;
