@@ -1,0 +1,100 @@
+{
+  "baselineAuditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "target": "Phase 2 workspace",
+  "node": "v24.22.3",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "id": "terminal-current-live-Session",
+      "category": "animation/restart",
+      "pass": true,
+      "ms": 77
+    },
+    {
+      "id": "terminal-current-live-Object",
+      "category": "animation/restart",
+      "pass": true,
+      "ms": 15
+    },
+    {
+      "id": "terminal-current-live-Manual",
+      "category": "animation/restart",
+      "pass": true,
+      "ms": 21
+    },
+    {
+      "id": "completed-live-hold-Session-continue",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "completed-live-hold-Session-restore",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "completed-live-hold-Session-restart",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 10
+    },
+    {
+      "id": "completed-live-hold-State-continue",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "completed-live-hold-State-restore",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "completed-live-hold-State-restart",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "completed-live-hold-Object-continue",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "completed-live-hold-Object-restore",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "completed-live-hold-Object-restart",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "completed-live-hold-Manual-continue",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "completed-live-hold-Manual-restore",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "completed-live-hold-Manual-restart",
+      "category": "animation/fill",
+      "pass": true,
+      "ms": 5
+    }
+  ]
+}

@@ -274,6 +274,8 @@ export interface RootEvent extends Event {
   rootSeq: number;
   expectedEpoch?: number;
   expectedVisit?: string;
+  /** Rescue control serialized at the committed prefix, before pending same-time boundaries. */
+  atCommitted?: true;
 }
 export interface VisualSpec {
   mode: "Instant" | "Reverse" | "Custom";
@@ -353,6 +355,11 @@ export function defaultTimePolicy(scope: Scope): TimePolicy {
 
 export function validateProperty(property: string, value: unknown): void {
   if (typeof value !== PROPERTY_TYPES[property]) throw new Error("property.type");
+  if (
+    property === "color" &&
+    (typeof value !== "string" || !/^#(?:[a-f0-9]{6}|[a-f0-9]{8})$/i.test(value))
+  )
+    throw new Error("color.invalid");
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new Error("number.nonfinite");
     if (
@@ -375,4 +382,22 @@ export interface SegmentedLog {
   initial: Snapshot;
   chunks: string[];
   end: LogEnd;
+}
+
+/** Key/capture contributions precede the final property constraint. */
+export function validateContribution(
+  property: string,
+  composition: Composition,
+  value: unknown,
+): void {
+  const type = PROPERTY_TYPES[property];
+  if (!type || typeof value !== type) throw new Error("property.type");
+  if (
+    !["Replace", "Add", "Multiply"].includes(composition) ||
+    (composition !== "Replace" && type !== "number")
+  )
+    throw new Error("composition.unsupported");
+  if (typeof value === "number" && !Number.isFinite(value)) throw new Error("number.nonfinite");
+  if (composition === "Replace" && !["opacity", "pathProgress"].includes(property))
+    validateProperty(property, value);
 }

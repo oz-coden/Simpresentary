@@ -1,0 +1,72 @@
+{
+  "total": 9,
+  "passed": 8,
+  "failed": 1,
+  "results": [
+    {
+      "id": "CLI-reverse-nonmidpoint-must-render",
+      "pass": false,
+      "error": "Reverse capture must render at arbitrary integer Session time\n\n1 !== 0\n",
+      "actual": 1,
+      "expected": 0
+    },
+    {
+      "id": "CLI-snapshot-capture",
+      "pass": true,
+      "detail": {
+        "hash": "b63f30f407e2599d3c09cc8060b7357bd30c9654356088eabba6642d1b1e729f",
+        "initial": {
+          "kind": "snapshot",
+          "hash": "a55018318622df700e7db286bf40eb13bff6294f984ef3a518841689220c9c36"
+        }
+      }
+    },
+    {
+      "id": "CLI-log-capture",
+      "pass": true,
+      "detail": {
+        "hash": "b63f30f407e2599d3c09cc8060b7357bd30c9654356088eabba6642d1b1e729f",
+        "initial": {
+          "kind": "log-jsonl",
+          "end": {
+            "chunkCount": 1,
+            "hash": "a55018318622df700e7db286bf40eb13bff6294f984ef3a518841689220c9c36",
+            "kind": "end",
+            "recordCount": 2,
+            "rootSeq": 1,
+            "timeUs": 500000
+          }
+        }
+      }
+    },
+    {
+      "id": "CLI-prefix-Log-rejected-output-clean",
+      "pass": true
+    },
+    {
+      "id": "CLI-split-JSON-same-structure",
+      "pass": true,
+      "detail": {
+        "states": [
+          "a"
+        ]
+      }
+    },
+    {
+      "id": "CLI-invalid-5",
+      "pass": true
+    },
+    {
+      "id": "CLI-invalid-6",
+      "pass": true
+    },
+    {
+      "id": "CLI-invalid-7",
+      "pass": true
+    },
+    {
+      "id": "CLI-invalid-8",
+      "pass": true
+    }
+  ]
+}

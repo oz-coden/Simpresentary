@@ -59,3 +59,11 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - [Phase 2対応表](docs/validation/phase-2-fixture-map.json)は全190項目。旧Phase 1対応表と規範fixtureは保存する。
 - Snapshot 3はcaptured keys/released slotsを含み、旧版を明示拒否。Log 3の必須end照合を維持する。
 - pixel比較は固定環境だけ。実端末/異browser/Japanese全glyph/無限経路を検証済みとしない。新機能の受け入れは独立レビュー後。
+
+## Phase 2初回独立監査の修正境界
+
+- [修正記録](docs/validation/phase-2-fixes-report.md)と[内部契約](docs/specs/phase-2-implementation.md)を読む。初回独立監査FAILは自己検証で解除しない。
+- catch-up継続はBoundaryYieldだけ。transaction失敗は伝播・停止し、成功prefixを保存する。
+- host停止/target取消と論理pause/Backを混同しない。救済rootは現在TでatCommitted:trueを記録して同時刻pendingより先に原子的に実行する。通常rootへの迂回に使わない。
+- Snapshot 3のoptional capture/releasedはhasOwnと完全な意味検証、外部入力は最終合成constraintも検査。Add/Multiplyに絶対属性の値域を適用しない。
+- `npm run test:phase2-independent`は原本ZIPからrunnerを再構成する実装担当の回帰であり、独立再監査ではない。元監査、fixture、旧性能生値は改変しない。

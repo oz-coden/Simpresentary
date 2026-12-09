@@ -8,7 +8,7 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 1は独立監査PASS・mainマージ済み。現在は **Phase 2の描画・アニメーション・camera・最小CLIを実装し、独立レビュー待ち**です。共通のCanvas経路でLive Previewとheadless PNGを生成します。[実装・検証報告](docs/validation/phase-2-report.md)に確認範囲と制約を記録しています。
+Phase 1は独立監査PASS・mainマージ済み。現在は **Phase 2の初回独立監査12指摘を修正し、独立再監査待ち**です。共通のCanvas経路でLive Previewとheadless PNGを生成します。[実装・検証報告](docs/validation/phase-2-report.md)に確認範囲と制約を記録しています。
 
 ## 開発・検証
 
@@ -48,3 +48,5 @@ Linux x64/arm64の固定Chromiumをnpm lockで取得します。Node IOの安全
 GUI完成前にAI/CLIで制作し実際の発表に使えることを優先します。公開SDK、外部互換性保証、製品化のための工程は要求しません。HTML/PDF/ZIP、npm/OSS公開、プロジェクト自体のライセンスは未決定・現在の要求外です。
 
 [Simpludify](https://github.com/oz-coden/Simpludify)・[Scenistry](https://github.com/oz-coden/Scenistry)の開発者所有コードは自由に利用・移植・改変できます。方式は技術的合理性で選び、第三者依存・フォント・素材の利用条件は個別に扱います。
+
+初回監査FAILの解除は独立再監査で判断します。[修正・再検証記録](docs/validation/phase-2-fixes-report.md)に入力検証、停止・復旧、再現方法をまとめています。`npm run test:phase2-independent`で保存した監査runnerの回帰を再実行できます。

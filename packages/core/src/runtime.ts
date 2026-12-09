@@ -58,6 +58,7 @@ import { Scheduler } from "./scheduler.js";
 import { logicalHash, type ValidationCache, validateState, validationCache } from "./snapshot.js";
 import {
   add,
+  BoundaryYield,
   canonical,
   copy,
   type Diagnostic,
@@ -320,6 +321,8 @@ export class Runtime {
       fail("reference.object", "Invalid object/template");
     if (def.parentId && !own(d.content.objects, def.parentId))
       fail("reference.parent", "Parent is not alive");
+    if (def.kind === "camera" && Object.values(d.content.objects).some((o) => o.kind === "camera"))
+      fail("camera.multiple", "Only one camera may be alive");
     const uid = `o${this.next(d, "object")}`;
     d.allocator.usedIds = { ...d.allocator.usedIds, [id]: uid };
     d.content.objects[id] = {
@@ -795,8 +798,7 @@ export class Runtime {
       this.scheduler ??= new Scheduler(this.state.content.timers);
       const due = this.scheduler.next(this.state);
       if (!due || due.t > BigInt(t) || boundaries === limit) break;
-      if (++boundaries > Math.min(budget, this.def.budget.boundaries))
-        fail("runtime.budget", "Advance boundary budget exceeded");
+      if (++boundaries > Math.min(budget, this.def.budget.boundaries)) throw new BoundaryYield();
       this.transaction((d) => {
         this.move(d, integer(Number(due.t)));
         const r = d.content.timers.find((x) => x.uid === due.r.uid);
@@ -954,7 +956,15 @@ export class Runtime {
     if (
       Object.keys(e).some(
         (k) =>
-          !["type", "payload", "timeUs", "rootSeq", "expectedEpoch", "expectedVisit"].includes(k),
+          ![
+            "type",
+            "payload",
+            "timeUs",
+            "rootSeq",
+            "expectedEpoch",
+            "expectedVisit",
+            "atCommitted",
+          ].includes(k),
       )
     )
       fail("event.shape", "Unexpected root field");
@@ -969,8 +979,18 @@ export class Runtime {
     this.eventValid(e);
     if (e.type === "animation.complete") fail("event.root", "Completion is runtime-generated only");
     if (e.rootSeq !== this.state.rootSeq + 1) fail("event.order", "Expected next root sequence");
+    if (
+      Object.hasOwn(e, "atCommitted") &&
+      (e.atCommitted !== true ||
+        e.timeUs !== this.state.t ||
+        !["back", "pause-content", "emergency-stop"].includes(e.type))
+    )
+      fail(
+        "event.boundary",
+        "Committed-prefix delivery is restricted to rescue controls at current T",
+      );
     const before = this.stateHash();
-    const trace = this.advanceInternal(e.timeUs);
+    const trace = e.atCommitted ? [] : this.advanceInternal(e.timeUs);
     if (this.stateHash() !== before)
       this.log.append({ kind: "advance", timeUs: this.state.t, hash: this.stateHash() });
     const diagnostics: Diagnostic[] = [];
@@ -1035,7 +1055,10 @@ export class Runtime {
   }
   /** Small read-only host observation; no complete Snapshot copy or hash computation. */
   status() {
+    this.scheduler ??= new Scheduler(this.state.content.timers);
+    const pending = this.scheduler.next(this.state);
     return {
+      pendingAtCommitted: Boolean(pending && pending.t <= BigInt(this.state.t)),
       sessionUs: this.state.t,
       contentUs: this.c(this.state),
       rootSeq: this.state.rootSeq,

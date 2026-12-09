@@ -1,0 +1,31 @@
+[
+  {
+    "name": "baseline-browser-cli",
+    "command": [
+      "npm",
+      "run",
+      "test:browser"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 11.419988632202148
+  },
+  {
+    "name": "performance-before",
+    "command": [
+      "node",
+      "scripts/benchmark-phase2.mjs"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 52.93604850769043
+  },
+  {
+    "name": "performance-after",
+    "command": [
+      "node",
+      "scripts/benchmark-phase2.mjs",
+      "/workspace/scratch/87c0fce123eb/Simpresentary/docs/validation/phase-2-fixes/performance-after.json"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 59.12857627868652
+  }
+]

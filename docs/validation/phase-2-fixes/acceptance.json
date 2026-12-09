@@ -1,0 +1,151 @@
+{
+  "assessment": "Implementation self-validation; independent re-audit required",
+  "A": [
+    {
+      "id": "A01",
+      "name": "決定性・整数時間",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A02",
+      "name": "FIFO・原子性・prefix",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A03",
+      "name": "完全Snapshot・Exact Restore",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A04",
+      "name": "Back・履歴・予約",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A05",
+      "name": "animation選択",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A06",
+      "name": "予約再構築",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A07",
+      "name": "Log・Replay・終端",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A08",
+      "name": "生存・資源・予算",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A09",
+      "name": "Project・Patch・入力",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A10",
+      "name": "論理/視覚分離",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    },
+    {
+      "id": "A11",
+      "name": "Host非依存境界",
+      "result": "PASS within tested scope",
+      "evidence": "420 product tests / preserved 335 Phase 1 scenarios"
+    }
+  ],
+  "B": [
+    {
+      "id": "B01",
+      "name": "数値直接評価",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B02",
+      "name": "合成・property制約",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B03",
+      "name": "Retarget・保存",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B04",
+      "name": "Scene Graph・Canvas",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B05",
+      "name": "camera・bounds",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B06",
+      "name": "Back視覚演出",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B07",
+      "name": "安全IO・asset",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B08",
+      "name": "Live/headless PNG",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B09",
+      "name": "CLI・metadata",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B10",
+      "name": "Catch-up・停止・復旧",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B11",
+      "name": "Phase 1回帰",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B12",
+      "name": "全190規範項目",
+      "result": "PASS within tested scope",
+      "evidence": "28 browser/CLI + 647 preserved first-audit scenarios + fixture map"
+    },
+    {
+      "id": "B13",
+      "name": "性能・資源の測定範囲",
+      "result": "Measured; physical-device performance target unverified",
+      "evidence": "before/after performance raw data, resource cleanup, focused restore"
+    }
+  ]
+}

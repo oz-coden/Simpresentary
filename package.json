@@ -25,7 +25,8 @@
     "test:browser": "node --test tests/browser/*.test.mjs",
     "benchmark:phase2": "node scripts/benchmark-phase2.mjs",
     "test:phase1-independent": "node scripts/regress-phase1-independent.mjs",
-    "fixture:check": "node scripts/phase2-fixtures.mjs --check"
+    "fixture:check": "node scripts/phase2-fixtures.mjs --check",
+    "test:phase2-independent": "node scripts/regress-phase2-independent.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

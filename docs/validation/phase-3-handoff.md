@@ -14,3 +14,11 @@ Status: Handoff — Phase 2は製品自己検証とPR独立レビューの対象
 - 全190規範expected（旧描画67を含む）はPhase 2対応表で製品経路に分類。広範な制作/視覚探索・batch/contact sheetはPhase 4へ。
 
 [Phase 2報告](phase-2-report.md)、[性能](phase-2-performance.md)、[内部契約](../specs/phase-2-implementation.md)を実装の正本とする。Audience/Presenter/Remote、WS、QR、role投影、認証、LAN/TLSは後続の独立した作業。
+
+## 初回監査修正後の引継ぎ
+
+[Phase 2修正報告](phase-2-fixes-report.md)と[停止・復旧契約](../specs/phase-2-implementation.md)を優先する。単一authorityはhost clock、catch-up target、確定T、root受付・実行receiptの唯一の所有者になる。Remoteの時刻をそのまま救済時刻にせず、authorityの確定T/epoch/visit/rootSeqへ正規化する。未受付操作は再接続時も暗黙queue化しない。
+
+救済rootのatCommitted:trueは同時刻pendingより前の明示位置であり、通常入力や未来入力に許可しない。authority停止はtarget取消、論理pause/Back/予約再構築は別macrostep。失敗停止の原因と確定状態をUIへ出し、復旧は明示的に行う。新Log fieldを理解しない旧readerへの暗黙fallbackは禁止。
+
+capture metadataのlogical Contentとvisual trace sampleを区別する。camera一意性・色constraint・capture/released・geometry検証を、新しいwriterとcheckpoint/reconnectにも適用する。物理端末性能、通信・認証・role投影は今回検証していない。独立再監査で受け入れられるまでPhase 3の実装開始条件を満たしたと扱わない。

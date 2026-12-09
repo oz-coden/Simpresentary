@@ -17,6 +17,12 @@ export class CoreError extends Error {
     this.diagnostics = [{ code, path, message }];
   }
 }
+/** Only thrown before a boundary transaction begins; the committed prefix is valid. */
+export class BoundaryYield extends CoreError {
+  constructor() {
+    super("runtime.budget", "Advance boundary budget reached");
+  }
+}
 export function fail(code: string, message: string, path = "/"): never {
   throw new CoreError(code, message, path);
 }

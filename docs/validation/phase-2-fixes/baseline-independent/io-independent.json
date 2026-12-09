@@ -1,0 +1,44 @@
+{
+  "total": 9,
+  "passed": 8,
+  "failed": 1,
+  "results": [
+    {
+      "id": "IO-normal-relative",
+      "pass": true
+    },
+    {
+      "id": "IO-dotdot",
+      "pass": true
+    },
+    {
+      "id": "IO-absolute",
+      "pass": true
+    },
+    {
+      "id": "IO-symlink-file",
+      "pass": true
+    },
+    {
+      "id": "IO-symlink-directory",
+      "pass": true
+    },
+    {
+      "id": "IO-hardlink",
+      "pass": true
+    },
+    {
+      "id": "IO-directory",
+      "pass": true
+    },
+    {
+      "id": "IO-byte-budget",
+      "pass": true
+    },
+    {
+      "id": "IO-FIFO-rejected-without-block",
+      "pass": false,
+      "error": "NOFOLLOW O_RDONLY open blocks before fstat for FIFO"
+    }
+  ]
+}

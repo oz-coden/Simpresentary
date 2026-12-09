@@ -1,0 +1,49 @@
+{
+  "projectHash": "6f1e0824d174f6b63dda689da31fa232c109ec7d05a1ad9b17f9afad1b3cd026",
+  "logicalHash": "6df5c1b7ad72e4d0cbdc9dfe568e9e6d849d490260f14b2ab2ce3ca6628c9acb",
+  "seed": 17,
+  "stateId": "a",
+  "visitUid": "v1",
+  "sessionUs": 750000,
+  "contentUs": 750000,
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#f4f3ef",
+  "logicalViewport": {
+    "width": 640,
+    "height": 360
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [],
+  "diagnostics": [],
+  "viewEffect": null,
+  "path": [],
+  "initial": {
+    "kind": "initial",
+    "seed": 17
+  },
+  "uninspected": [
+    "other paths and times",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ],
+  "browserVersion": "143.0.7499.0",
+  "browserPackage": "@sparticuz/chromium@143.0.4",
+  "platform": "linux",
+  "auditHead": "a7c232caff1307507fb521ad28a150ebfe808f00",
+  "input": {
+    "timeUs": 750000,
+    "seed": 17,
+    "operations": [],
+    "options": {
+      "width": 960,
+      "height": 540,
+      "dpr": 1
+    }
+  }
+}

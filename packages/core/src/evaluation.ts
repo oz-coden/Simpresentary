@@ -1,4 +1,4 @@
-import { span } from "./animation.js";
+import { initialTemporal, span } from "./animation.js";
 import type {
   AnimationDefinition,
   AnimationInstance,
@@ -8,7 +8,7 @@ import type {
   Temporal,
   Track,
 } from "./model.js";
-import { PROPERTY_TYPES, validateProperty } from "./model.js";
+import { PROPERTY_TYPES, validateContribution, validateProperty } from "./model.js";
 import { copy, fail, finite, integer, type Scalar } from "./value.js";
 
 export type Easing =
@@ -265,19 +265,37 @@ export function capturedTracks(
 ): Track[] {
   const tracks = copy(def.tracks),
     seen = new Set<number>();
+  if (!Array.isArray(captures) || captures.length > def.tracks.length)
+    fail("retarget.capture", "Expected captured key array");
+  let previous = -1;
+  const initialOffset = samplePosition(def, initialTemporal(def, 0));
   for (const c of captures) {
+    if (
+      !c ||
+      typeof c !== "object" ||
+      Array.isArray(c) ||
+      Object.keys(c).sort().join(",") !== "offsetUs,trackIndex,value"
+    )
+      fail("retarget.capture", "Invalid captured key record");
     integer(c.trackIndex);
     integer(c.offsetUs);
     const t = tracks[c.trackIndex];
     if (
       !t ||
       seen.has(c.trackIndex) ||
+      c.trackIndex <= previous ||
+      c.offsetUs !== initialOffset ||
       c.offsetUs > def.durationUs ||
       typeof c.value !== PROPERTY_TYPES[t.property]
     )
       fail("retarget.capture", "Invalid captured key");
     seen.add(c.trackIndex);
-    if (typeof c.value === "number") finite(c.value);
+    previous = c.trackIndex;
+    try {
+      validateContribution(t.property, t.composition, c.value);
+    } catch {
+      fail("retarget.capture", "Captured contribution violates property metadata");
+    }
     const exact = t.keys.find((k) => k.offsetUs === c.offsetUs);
     if (exact) exact.value = c.value;
     else {

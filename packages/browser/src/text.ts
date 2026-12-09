@@ -30,7 +30,8 @@ export function layoutText(
     fontSize = p.fontSize as number,
     lineHeight = p.lineHeight as number;
   const runs: GlyphRun[] = [];
-  for (const { segment, index } of segmenter.segment(text)) {
+  for (const { segment: original, index } of segmenter.segment(text)) {
+    const segment = /^(?:\r\n|\r|\n)$/.test(original) ? "\n" : original;
     const span = paint?.spans?.find((s) => index >= s.start && index < s.end),
       size = span?.size ?? fontSize,
       weight = span?.weight ?? paint?.fontWeight ?? 400,
@@ -75,7 +76,7 @@ export function layoutText(
     }
     line.push(run);
   }
-  if (line.length || !lines.length || text.endsWith("\n")) emit();
+  if (line.length || !lines.length || /[\r\n]$/.test(text)) emit();
   const height = lines.reduce((s, l) => s + l.height, 0);
   if (height > (p.height as number) || lines.some((l) => l.width > boxWidth))
     diagnostics.push({

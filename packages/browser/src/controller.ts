@@ -1,10 +1,12 @@
 import {
   animationDelay,
+  BoundaryYield,
   type CompiledProject,
   canonical,
   copy,
   createRuntime,
   ease,
+  integer,
   interpolate,
   type ResolvedFrame,
   type RootEvent,
@@ -83,7 +85,7 @@ export class ViewController {
     }
   }
   dispatch(event: RootEvent, visual: VisualSpec = { mode: "Instant" }) {
-    this.advanceTo(event.timeUs);
+    if (!event.atCommitted) this.advanceTo(event.timeUs);
     const beforeView = this.runtime.evaluate(),
       source = this.frame(event.timeUs),
       hadEffect = Boolean(this.effect),
@@ -212,7 +214,8 @@ export class ViewController {
       },
     };
   }
-  frame(t = this.runtime.evaluate().sessionUs): ResolvedFrame {
+  frame(t = this.runtime.status().sessionUs): ResolvedFrame {
+    integer(t);
     const logical = this.logical(),
       effect = this.effect;
     if (!effect) return logical;
@@ -222,10 +225,7 @@ export class ViewController {
       return logical;
     }
     if (effect.mode === "Reverse" && effect.trace)
-      return this.traceFrame(
-        effect.trace,
-        (effect.cursorUs ?? 0) * (1 - elapsed / effect.durationUs),
-      );
+      return this.traceFrame(effect.trace, (effect.cursorUs ?? 0) - elapsed);
     const progress = ease(effect.easing, elapsed / effect.durationUs),
       view = this.runtime.evaluate();
     for (const node of logical.nodes) {
@@ -287,6 +287,11 @@ export class ViewController {
           mode: this.effect.mode,
           sessionOffsetUs: Math.max(0, t - this.effect.startT),
           durationUs: this.effect.durationUs,
+          traceSampleUs:
+            this.effect.mode === "Reverse" && this.effect.trace
+              ? this.effect.trace.view.contentUs +
+                Math.max(0, (this.effect.cursorUs ?? 0) - Math.max(0, t - this.effect.startT))
+              : null,
         }
       : null;
   }
@@ -301,32 +306,96 @@ export class ViewController {
 export class CatchUpDriver {
   targetUs: number;
   backlog = false;
+  stopped = false;
   lastDiagnostic: string | null = null;
+  failure: { code: string; message: string } | null = null;
+  lastCommand: {
+    type: string;
+    timeUs: number;
+    status: "unaccepted" | "accepted" | "executed" | "failed";
+  } | null = null;
   constructor(readonly controller: ViewController) {
-    this.targetUs = controller.runtime.evaluate().sessionUs;
+    this.targetUs = controller.runtime.status().sessionUs;
   }
-  advanceTo(targetUs: number): { committedUs: number; targetUs: number; backlog: boolean } {
+  status() {
+    const logical = this.controller.runtime.status();
+    return {
+      pendingAtCommitted: logical.pendingAtCommitted,
+      committedUs: logical.sessionUs,
+      targetUs: this.targetUs,
+      backlog: this.backlog,
+      stopped: this.stopped,
+      reason: this.lastDiagnostic,
+      failure: this.failure,
+      command: this.lastCommand,
+    };
+  }
+  /** Cancels only uncommitted host intent. Logical reservations remain intact. */
+  stop(reason = "host.stop", retainTarget = false) {
+    this.stopped = true;
+    if (!retainTarget) {
+      this.targetUs = this.controller.runtime.status().sessionUs;
+      this.backlog = false;
+    }
+    this.lastDiagnostic = reason;
+    return this.status();
+  }
+  /** Explicit recovery/retry. A failed boundary will be attempted only after this call. */
+  resume(retainTarget = false) {
+    if (!retainTarget) this.targetUs = this.controller.runtime.status().sessionUs;
+    this.stopped = false;
+    this.failure = null;
+    this.lastDiagnostic = null;
+    this.backlog = this.targetUs > this.controller.runtime.status().sessionUs;
+    return this.status();
+  }
+  advanceTo(targetUs: number) {
+    integer(targetUs);
+    if (this.stopped) return this.status();
     this.targetUs = Math.max(this.targetUs, targetUs);
     try {
       this.controller.advanceTo(this.targetUs, 32);
       this.backlog = false;
       this.lastDiagnostic = null;
     } catch (e) {
-      if (!(e instanceof Error) || !("code" in e) || e.code !== "runtime.budget") throw e;
-      this.backlog = true;
-      this.lastDiagnostic = "runtime.catch-up";
+      if (e instanceof BoundaryYield) {
+        this.backlog = true;
+        this.lastDiagnostic = "runtime.catch-up";
+      } else {
+        this.failure = {
+          code: e && typeof e === "object" && "code" in e ? String(e.code) : "runtime.failure",
+          message: e instanceof Error ? e.message : String(e),
+        };
+        this.backlog = true;
+        this.stop(this.failure.code, true);
+        throw e;
+      }
     }
-    return {
-      committedUs: this.controller.runtime.evaluate().sessionUs,
-      targetUs: this.targetUs,
-      backlog: this.backlog,
-    };
+    return this.status();
   }
   dispatch(event: RootEvent, visual?: VisualSpec) {
-    if (this.backlog)
-      throw Object.assign(new Error("Catch-up is pending; command was not accepted or queued"), {
-        code: "runtime.catch-up",
-      });
-    return this.controller.dispatch(event, visual);
+    const rescue = ["back", "pause-content", "emergency-stop"].includes(event.type);
+    const committed = this.controller.runtime.status().sessionUs;
+    this.lastCommand = { type: event.type, timeUs: event.timeUs, status: "unaccepted" };
+    if ((!rescue && (this.backlog || this.failure)) || (rescue && event.timeUs !== committed))
+      throw Object.assign(
+        new Error("Command was not accepted or queued; use committed T for rescue controls"),
+        {
+          code: "runtime.catch-up",
+        },
+      );
+    if (rescue) this.stop("control." + event.type);
+    this.lastCommand.status = "accepted";
+    try {
+      const result = this.controller.dispatch(
+        rescue ? { ...event, atCommitted: true } : event,
+        visual,
+      );
+      this.lastCommand.status = "executed";
+      return result;
+    } catch (error) {
+      this.lastCommand.status = "failed";
+      throw error;
+    }
   }
 }

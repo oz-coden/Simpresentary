@@ -19,9 +19,13 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run test:browser
+      - run: npm run test:phase1-independent
+      - run: npm run test:phase2-independent
       - run: npm run example
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: phase2-captures
-          path: docs/validation/phase2-captures/
+          path: |
+            docs/validation/phase2-captures/
+            docs/validation/phase-2-fixes/independent/

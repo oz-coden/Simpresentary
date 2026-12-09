@@ -48,6 +48,7 @@ export function drawFrame(
   ctx.setLineDash([]);
   ctx.lineCap = "butt";
   ctx.lineJoin = "miter";
+  ctx.miterLimit = 10;
   ctx.fillStyle = options.background ?? "#f4f3ef";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   const view = viewportMatrix(frame, options, options.fit ?? "fit"),
@@ -122,13 +123,7 @@ export function drawFrame(
             ctx.lineTo(w, h / 2);
           } else ctx.roundRect(0, 0, w, h, Math.min(p.radius as number, w / 2, h / 2));
           if (paint?.shape !== "line" && paint?.shape !== "arrow" && !paint?.points) ctx.fill();
-          if (
-            strokeWidth > 0 ||
-            paint?.points ||
-            paint?.shape === "line" ||
-            paint?.shape === "arrow"
-          )
-            ctx.stroke();
+          if (strokeWidth > 0) ctx.stroke();
           if (paint?.shape === "arrow") {
             ctx.beginPath();
             ctx.moveTo(w, h / 2);

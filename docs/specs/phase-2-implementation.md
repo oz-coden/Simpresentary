@@ -38,4 +38,36 @@ Core Result.visualはtraceを持たない保守的な要求であり、実表示
 
 overlayはSession Tで進み、Content pauseで止まらない。Next/Back割込時は現在表示をcaptureし旧tokenを取消。古い完了通知は無効。論理visit変化・対象消失で取消、cleanupしても論理rootを生成しない。captureにはeffect ID/mode/start/offsetを含め、同じlogical hashでも表示来歴が違うことを区別する。
 
-`advanceTo(t,boundaryBudget?)`のhost予算はProject予算以下。CatchUpDriverはframeごとに32境界までcommitし、成功prefix/target/backlogを保持して次frameで続行する。未処理境界をskipしない。backlog中の新操作は明示エラー（未受付）にし、時刻の遡及や待機queueへ蓄積しない。rAFはSession targetを与えるだけで完了判定しない。
+`advanceTo(t,boundaryBudget?)`のhost予算はProject予算以下。32境界/frameの正常yieldだけを`BoundaryYield`（互換codeはruntime.budget）で識別する。action/event/resource/validation等のtransaction失敗は同じcodeでもyieldに変換せず原因を伝播し、hostを停止する。成功済みprefixは保持し、失敗macrostepだけをrollbackする。
+
+CatchUpDriverの状態は確定T、未確定target、backlog、stopped、failure、操作receiptを別々に保持する。停止中の`advanceTo`はtargetを増やさず進行もしない。`stop(reason, retainTarget=false)`は未確定targetだけを取消し、論理時刻・予約・PRNG・履歴を変更しない。retainTarget=trueは明示再試行用。`resume(retainTarget=false)`またはLiveのPlay/`resumeClock()`でだけ再開し、失敗境界も明示再開後にだけ再試行する。古いrAF tokenは無効。失敗停止とhost停止のreason・failureはinspect/statusで観測できる。
+
+通常操作はbacklog/未復旧failure中に未受付errorとし、蓄積・暗黙再実行しない。Back/pause-content/emergency-stopは最後の確定Tで受付可能。利用者要求を受付後、host targetを取消して自動進行を停止し、macrostep間でrootを原子的に実行する。receiptはunaccepted→accepted→executed、実行例外時failed。rootSeq/expectedEpoch/expectedVisitの検証は省略しない。未来時刻を指定した救済要求は未受付。
+
+救済rootには`RootEvent.atCommitted:true`を明記する。Coreは救済3種かつtimeUs=現在Tだけを認め、成功prefix直後・同時刻pending境界より先に実行する。後のTのrootが未処理境界を飛び越えることはない。同時刻pending予約は消去せず、`status.pendingAtCommitted`とSnapshotで確認できる。Backによる既定の予約再構築や緊急停止のContent pauseは通常の論理操作であり、host target取消とは別。Session予約はContent pause後も保存され、再開時に通常順序で処理する。
+
+この救済位置をLogのdispatch入力に保存しReplayでも同じ順序を実行する。Log 3/Snapshot 3の版は維持。従来Logは従来順序のまま再生し、新fieldを含むLogは旧readerが未知fieldとして明示拒否する。形式を偽装して旧readerへ渡す互換変換は行わない。待機queue、境界破棄、macrostep途中への割込みは導入しない。
+
+## 初回監査修正後の意味検証
+
+capturedTracksは配列/record/必須・未知key、trackIndexの昇順一意性、初期phase/rate/directionから求めるsample位置とのoffset一致を検証する。capture値は`validateContribution`で検査し、Replaceの絶対属性制約、Addのoffset、Multiplyのfactorを区別する。Replace opacity/pathProgressのpre-clamp値も許可する。releasedは存在判定にhasOwnを使い、false/nullを拒否し、昇順一意の有効track indexのみ許す。全slot解放したinstanceの保存は認めない。
+
+Snapshot current/historyは既存のdefinition/hash/target/owner/UID/startOrdinal/generation/allocator/terminal/予約bindingも検証する。外部入力はcaptureを組み込んだ全tracks一致と保存時点の最終合成constraintまで検証し、整合hashだけを受理根拠にしない。内部cacheはcommit済み不変frame専用で、外部Snapshot/完全Log initial/JSON Linesへ流用しない。保存形式の変更はないが、従来誤受理していた不正Snapshot 3は拒否する。
+
+cameraは生存0台なら既定camera、1台なら明示camera。2台以上はcreate・current/history importの段階で原子的に拒否する。正常なcamera animation、削除後の既定camera、Backでの復元を維持する。
+
+色propertyは全writer/import/合成で大文字小文字を区別しない#RRGGBB/#RRGGBBAAのみ。入力の文字列表記は保存・projectHashのため保持し、補間出力は小文字hexでchannel四捨五入。透明色はalpha=00。定数set-objectはcompile、動的値はRuntimeで検証する。SVG assetのpaint subsetは別記の限定SVG文法で検証する。strokeWidthは有限非負、全primitive/path/polylineは正の幅だけstrokeする。arrow headの独立fillは0幅でも維持する。
+
+Reverseは同速の整数cursorUs−elapsedUsでtraceをsampleし、float進捗率や丸めを経由しない。現実装はcursorUs=effect.durationUsであり、異durationへの写像は追加していない。開始・終端は明示処理し、trace範囲とsafe integer時刻を検証する。Content pauseでもSession overlayは進行する。
+
+captureのstateId/visit/Session/Content/seed/hashは同一の確定Runtime statusとhashから取得する。表示traceはlogical Contentを上書きせず、`viewEffect.traceSampleUs`へ分離する。effect ID/mode/Session offset、fallback診断、操作path、Snapshot/Log保存範囲は従来どおり別に保持する。CRLF/CR/LFはlayoutのgraphemeだけを一改行markerとして扱い、元文字列・hash・UTF-16 span indexは変更しない。空行・末尾改行・禁則・alignment/lineHeightを維持する。
+
+## path/SVGとIOの範囲
+
+共通Core path parserはM/L/H/V/C/S/Q/T/A/Zと相対・反復引数を検証する。SVG資産とProject pathで同じ文法・arc flag・有限性を使う。source最大262144文字、10000segment、引数絶対値1e9以下、計算後の座標絶対値1e12以下。範囲外・非有限演算は拒否する。
+
+path boundsは描画座標のlocal boundsを使う。線分・polylineは点のmin/max、Bézierは制御点の包絡（smooth反射controlを含む）、arcはSVGの半径補正と中心計算後の回転楕円全体で保守的に囲む。曲線の厳密な極値boundsではない。miterLimit=10に合わせpath/polylineのstrokeは半幅×10、通常shapeは半幅で拡張する。transform/parent/cameraは既存inverse経路、clipはCanvasと同じ明示box、visibility/opacity/singularの条件を適用する。精密な塗り/alpha hitは含まない。
+
+SVGは既存Saxes構造allowlistに加えてd/points、数値・単位・寸法/viewBox、transformのarityと合成、paint/enums/local参照を検証する。lengthはunitlessまたはpx、offsetはunitlessまたは%、他のCSS長さ/任意CSS色/未対応文法は拒否。paintはhex3/4/6/8桁、none/transparent、列挙した基本色、local url(#id)のみ。数値絶対値1e9、viewBoxの幅高さは1e-6以上、transformは最大64個/合成係数絶対値1e12、数値list最大20000個、属性合計2MiB、source4MiB/5000要素/深さ32。外部参照・style/script/event/foreignObject/DOCTYPE等は引き続き拒否する。正常geometryでも透明/clip/viewport外の意図的な空画像まではエラーとしない。
+
+Linux RootReaderは/から選択rootの各componentもdirectory fd/NOFOLLOWで開き、中間symlinkを拒否する。ファイルはO_RDONLY|O_NOFOLLOW|O_NONBLOCKで開き、fd自身のfstatでregular/nlink/byte予算を確定する。FIFO待機を防ぎ、事前statだけによるTOCTOU判定へ置換しない。失敗時も全fdを閉じる。未対応OSは明示拒否を維持する。

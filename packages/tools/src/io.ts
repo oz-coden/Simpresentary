@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { type FileHandle, lstat, open, realpath } from "node:fs/promises";
+import { type FileHandle, open } from "node:fs/promises";
 import { resolve } from "node:path";
 import { type AssetPacket, validateSvg } from "@simpresentary/browser";
 import { type CompiledProject, fail } from "@simpresentary/core";
@@ -17,13 +17,21 @@ export class RootReader {
     if (process.platform !== "linux")
       fail("io.platform", "The descriptor-anchored local adapter currently requires Linux or WSL");
     const selected = resolve(path);
-    if ((await lstat(selected)).isSymbolicLink()) fail("path.link", "Root cannot be a symlink");
-    const canonical = await realpath(selected),
-      root = await open(
-        canonical,
-        constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW,
-      );
-    return new RootReader(root, canonical);
+    let root = await open("/", constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+    try {
+      for (const part of selected.split("/").filter(Boolean)) {
+        const next = await open(
+          `/proc/self/fd/${root.fd}/${part}`,
+          constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW,
+        );
+        await root.close();
+        root = next;
+      }
+      return new RootReader(root, selected);
+    } catch (error) {
+      await root.close();
+      throw error;
+    }
   }
   async read(path: string, maxBytes = 32 * 1024 * 1024): Promise<Buffer> {
     safeRelativePath(path);
@@ -41,7 +49,7 @@ export class RootReader {
       }
       const file = await open(
         `/proc/self/fd/${parent.fd}/${parts.at(-1)}`,
-        constants.O_RDONLY | constants.O_NOFOLLOW,
+        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
       );
       handles.push(file);
       const before = await file.stat({ bigint: true });

@@ -36,7 +36,8 @@ let resources: PreparedResources | undefined,
 let playing = false,
   raf = 0,
   baseT = 0,
-  baseClock = 0;
+  baseClock = 0,
+  playToken = 0;
 let lastDiagnostics: unknown[] = [];
 function draw(t = controller.runtime.evaluate().sessionUs) {
   const frame = controller.frame(t);
@@ -48,11 +49,12 @@ function draw(t = controller.runtime.evaluate().sessionUs) {
   if (status)
     status.textContent = JSON.stringify(
       {
-        state: frame.stateId,
-        visit: frame.visitUid,
-        sessionUs: frame.sessionUs,
-        contentUs: frame.contentUs,
-        backlog: driver.backlog,
+        state: controller.runtime.status().stateId,
+        visit: controller.runtime.status().visitUid,
+        sessionUs: controller.runtime.status().sessionUs,
+        contentUs: controller.runtime.status().contentUs,
+        host: driver.status(),
+        visual: controller.effectMetadata(),
         diagnostics: lastDiagnostics,
       },
       null,
@@ -62,7 +64,9 @@ function draw(t = controller.runtime.evaluate().sessionUs) {
 }
 function stop() {
   playing = false;
+  playToken++;
   cancelAnimationFrame(raf);
+  driver?.stop();
 }
 const api = {
   async prepare(p: CompiledProject, packets: AssetPacket[]) {
@@ -107,17 +111,17 @@ const api = {
         code: "capture.failed",
         diagnostics: lastDiagnostics,
       });
-    const s = controller.runtime.snapshot().state;
+    const s = controller.runtime.status();
     return {
       png: target.toDataURL("image/png").split(",")[1] as string,
       metadata: {
         projectHash: project.hash,
         logicalHash: controller.runtime.stateHash(),
         seed: s.seed,
-        stateId: s.content.stateId,
-        visitUid: s.content.visitUid,
-        sessionUs: s.t,
-        contentUs: frame.contentUs,
+        stateId: s.stateId,
+        visitUid: s.visitUid,
+        sessionUs: s.sessionUs,
+        contentUs: s.contentUs,
         viewport: { width: options.width, height: options.height },
         dpr: options.dpr,
         fit: options.fit ?? "fit",
@@ -150,6 +154,7 @@ const api = {
     };
   },
   command(type: string, visual?: VisualSpec) {
+    if (["back", "pause-content", "emergency-stop"].includes(type)) stop();
     const r = controller.runtime,
       s = r.status();
     driver.dispatch({ type, payload: {}, timeUs: s.sessionUs, rootSeq: s.rootSeq + 1 }, visual);
@@ -161,6 +166,7 @@ const api = {
     return state;
   },
   pause(paused: boolean) {
+    if (paused) stop();
     const r = controller.runtime,
       s = r.status();
     driver.dispatch({
@@ -175,28 +181,41 @@ const api = {
     options = next;
     return draw();
   },
+  resumeClock() {
+    return driver.resume();
+  },
   play() {
     if (playing) return;
+    driver.resume();
     playing = true;
+    const token = ++playToken;
     baseT = controller.runtime.evaluate().sessionUs;
     baseClock = performance.now();
     const tick = () => {
-      if (!playing) return;
+      if (!playing || token !== playToken) return;
       try {
         driver.advanceTo(baseT + Math.floor((performance.now() - baseClock) * 1000));
         draw();
       } catch (e) {
-        stop();
+        playing = false;
+        playToken++;
+        cancelAnimationFrame(raf);
+        draw();
         const status = document.querySelector("#status");
         if (status) status.textContent = String(e);
       }
-      raf = requestAnimationFrame(tick);
+      if (playing && token === playToken) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
   },
-  stop,
+  stop() {
+    stop();
+    draw();
+    return driver.status();
+  },
   inspect() {
     return {
+      host: driver.status(),
       frame: controller.frame(),
       snapshot: controller.runtime.snapshot(),
       hash: controller.runtime.stateHash(),

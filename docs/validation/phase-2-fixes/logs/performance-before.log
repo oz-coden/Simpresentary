@@ -1,0 +1,18 @@
+Core advance 300 objects / 50 tracks 7.070 9.443
+numeric evaluation and composition 0.291 0.579
+graph and camera including numerical evaluation 0.853 1.595
+fixed composition 50 ordered contributions 0.013 0.041
+continuous Retarget 12.838 72.471
+Snapshot and Exact Restore 43.272 57.485
+24-hour logical infinite-loop jump 8.321 8.321
+500001 advancing-time Log + export 40296.267 40296.267
+asset/font prepare including page transport 234.507 234.507
+Browser numericMs 0.200 0.400
+Browser graphInclusiveMs 0.800 2.400
+Browser textMs 0.700 1.300
+Browser canvasInclusiveMs 1.900 3.500
+Browser pngMs 10.200 21.400
+Browser real rAF advance + resolve + Canvas 25.600 31.500
+Browser real rAF frame interval 33.300 33.400
+Browser consecutive Next/Back pairs 79.300 117.800
+cold headless launch + readiness + PNG capture 407.510 449.723

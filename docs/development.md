@@ -146,3 +146,16 @@ Node IOはLinux `/proc/self/fd`、`O_NOFOLLOW`、directory fdとinode/size/time�
 CIはクリーンnpm ci→check→browser/CLI→exampleを実行し、PNGをartifactに保存する。性能測定と実画像の目視はローカル記録。独立Phase 1 runnerの再実行は追加コマンドであり、Phase 2独立レビューとは呼ばない。
 
 [CLI手順](cli.md)・[サンプル](../examples/phase2/README.md)・[Phase 2検証](validation/phase-2-report.md)・[再利用と第三者条件](research/phase-2-reuse.md)を参照。現在のSnapshotは3、Logは3。以下のPhase 1記述にあるSnapshot 2は過去の保存形式で、暗黙変換しない。
+
+## Phase 2監査指摘への修正後
+
+停止・救済・保存入力・geometryの最新契約は[内部仕様](specs/phase-2-implementation.md)、実行結果と初回監査原本は[修正報告](validation/phase-2-fixes-report.md)を参照する。前述のbacklog中一律未受付というPhase 2初回挙動は、Back/pause/emergency-stopについてこの契約で置き換わる。
+
+LiveのStop clockはhost targetを取消し自動catch-upも止める。Playで明示再開し、Content pauseはResume contentで解除する。programmatic hostは`resumeClock()`後にadvanceToを呼ぶ。失敗後はinspect().hostのfailure/receipt/pendingAtCommittedを確認し、同条件で失敗する境界のretryを無限に繰り返さない。
+
+```bash
+npm run test:phase1-independent
+npm run test:phase2-independent
+```
+
+第2コマンドは監査ZIPを一時領域へ展開し、実IO rootと単一Core buildを使う。定数色の早期compile拒否とStop後の明示再開だけをadapterで変更し、from/to・hashを結果へ保存する。出力先は既定でdocs/validation/phase-2-fixes/independent、別出力先はscriptの第1引数で指定できる。原本PNGや過去生値を上書きしない。

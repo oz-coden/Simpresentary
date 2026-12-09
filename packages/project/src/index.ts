@@ -300,6 +300,23 @@ function validateSemantics(d: CoreProject): void {
           ref(objects.has(a.id), "object");
           if (type(a.value, eventType) !== PROPERTY_TYPES[a.property])
             fail("property.type", "Base property type mismatch");
+          if ("literal" in a.value) {
+            try {
+              validateProperty(a.property, a.value.literal);
+            } catch (error) {
+              fail(
+                error instanceof Error ? error.message : "property.constraint",
+                "Invalid constant base property",
+              );
+            }
+            if (a.property === "assetId") {
+              const literal = a.value.literal;
+              ref(
+                d.assets.some((x) => x.id === literal),
+                "base asset",
+              );
+            }
+          }
           break;
         case "notes":
           if (a.id !== null)

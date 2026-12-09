@@ -1,0 +1,970 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 check
+> npm run typecheck && npm run lint && npm run boundary && npm run schema:check && npm test && npm run fixture:check && npm run check:docs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 typecheck
+> tsc -b --pretty false && tsc -p tests/tsconfig.json
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 lint
+> biome check packages tests scripts examples package.json biome.json tsconfig.json
+
+packages/browser/src/canvas.ts:41:24 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    39 │   if (canvas.width !== backingWidth) canvas.width = backingWidth;
+    40 │   if (canvas.height !== backingHeight) canvas.height = backingHeight;
+  > 41 │   canvas.style.width = options.width + "px";
+       │                        ^^^^^^^^^^^^^^^^^^^^
+    42 │   canvas.style.height = options.height + "px";
+    43 │   const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     39  39 │     if (canvas.width !== backingWidth) canvas.width = backingWidth;
+     40  40 │     if (canvas.height !== backingHeight) canvas.height = backingHeight;
+     41     │ - ··canvas.style.width·=·options.width·+·"px";
+         41 │ + ··canvas.style.width·=·`${options.width}px`;
+     42  42 │     canvas.style.height = options.height + "px";
+     43  43 │     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  
+
+packages/browser/src/canvas.ts:42:25 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    40 │   if (canvas.height !== backingHeight) canvas.height = backingHeight;
+    41 │   canvas.style.width = options.width + "px";
+  > 42 │   canvas.style.height = options.height + "px";
+       │                         ^^^^^^^^^^^^^^^^^^^^^
+    43 │   const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    44 │   if (!ctx) throw Error("canvas.unavailable");
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     40  40 │     if (canvas.height !== backingHeight) canvas.height = backingHeight;
+     41  41 │     canvas.style.width = options.width + "px";
+     42     │ - ··canvas.style.height·=·options.height·+·"px";
+         42 │ + ··canvas.style.height·=·`${options.height}px`;
+     43  43 │     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+     44  44 │     if (!ctx) throw Error("canvas.unavailable");
+  
+
+packages/browser/src/canvas.ts:90:33 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    88 │         const id = String(p.assetId || n.definition.assetId || ""),
+    89 │           image = resources.images.get(id);
+  > 90 │         if (!image) throw Error("asset.not-ready:" + id);
+       │                                 ^^^^^^^^^^^^^^^^^^^^^^^
+    91 │         ctx.beginPath();
+    92 │         ctx.rect(0, 0, w, h);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     88  88 │           const id = String(p.assetId || n.definition.assetId || ""),
+     89  89 │             image = resources.images.get(id);
+     90     │ - ········if·(!image)·throw·Error("asset.not-ready:"·+·id);
+         90 │ + ········if·(!image)·throw·Error(`asset.not-ready:${id}`);
+     91  91 │           ctx.beginPath();
+     92  92 │           ctx.rect(0, 0, w, h);
+  
+
+packages/browser/src/controller.ts:387:27 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    385 │         },
+    386 │       );
+  > 387 │     if (rescue) this.stop("control." + event.type);
+        │                           ^^^^^^^^^^^^^^^^^^^^^^^
+    388 │     this.lastCommand.status = "accepted";
+    389 │     try {
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    385 385 │           },
+    386 386 │         );
+    387     │ - ····if·(rescue)·this.stop("control."·+·event.type);
+        387 │ + ····if·(rescue)·this.stop(`control.${event.type}`);
+    388 388 │       this.lastCommand.status = "accepted";
+    389 389 │       try {
+  
+
+packages/browser/src/resources.ts:54:24 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    52 │         if (!p.fontFamily || p.fontFamily !== a.fontFamily)
+    53 │           fail("font.descriptor", "Font family and cmap required");
+  > 54 │         const family = "Simpresentary_" + a.id;
+       │                        ^^^^^^^^^^^^^^^^^^^^^^^
+    55 │         const face = new FontFace(family, bytes);
+    56 │         await face.load();
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     52  52 │           if (!p.fontFamily || p.fontFamily !== a.fontFamily)
+     53  53 │             fail("font.descriptor", "Font family and cmap required");
+     54     │ - ········const·family·=·"Simpresentary_"·+·a.id;
+         54 │ + ········const·family·=·`Simpresentary_${a.id}`;
+     55  55 │           const face = new FontFace(family, bytes);
+     56  56 │           await face.load();
+  
+
+packages/browser/src/resources.ts:114:29 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    112 │   for (const [, font] of choices)
+    113 │     if (font && required.every((c) => font.glyphs.has(c))) return font.family;
+  > 114 │   return fail("font.glyph", "No explicitly prepared font covers this grapheme: " + text);
+        │                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    115 │ }
+    116 │ 
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    112 112 │     for (const [, font] of choices)
+    113 113 │       if (font && required.every((c) => font.glyphs.has(c))) return font.family;
+    114     │ - ··return·fail("font.glyph",·"No·explicitly·prepared·font·covers·this·grapheme:·"·+·text);
+        114 │ + ··return·fail("font.glyph",·`No·explicitly·prepared·font·covers·this·grapheme:·${text}`);
+    115 115 │   }
+    116 116 │   
+  
+
+packages/browser/src/svg.ts:24:27 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ );
+    23 │ const scalarNumber = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?";
+  > 24 │ const scalar = new RegExp("^" + scalarNumber + "$");
+       │                           ^^^^^^^^^^^^^^^^^^^^^^^^
+    25 │ function numeric(value: string, min = -1e9, max = 1e9): number {
+    26 │   if (!scalar.test(value)) fail("svg.geometry", "Unsupported SVG number or unit");
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     22  22 │   );
+     23  23 │   const scalarNumber = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?";
+     24     │ - const·scalar·=·new·RegExp("^"·+·scalarNumber·+·"$");
+         24 │ + const·scalar·=·new·RegExp(`^${scalarNumber}$`);
+     25  25 │   function numeric(value: string, min = -1e9, max = 1e9): number {
+     26  26 │     if (!scalar.test(value)) fail("svg.geometry", "Unsupported SVG number or unit");
+  
+
+packages/core/src/evaluation.ts:76:12 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    74 │         .padStart(2, "0"),
+    75 │     );
+  > 76 │     return "#" + channels.slice(0, ca[3] === 255 && cb[3] === 255 ? 3 : 4).join("");
+       │            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    77 │   }
+    78 │   return t < 1 ? a : b;
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     74  74 │           .padStart(2, "0"),
+     75  75 │       );
+     76     │ - ····return·"#"·+·channels.slice(0,·ca[3]·===·255·&&·cb[3]·===·255·?·3·:·4).join("");
+         76 │ + ····return·`#${channels.slice(0,·ca[3]·===·255·&&·cb[3]·===·255·?·3·:·4).join("")}`;
+     77  77 │     }
+     78  78 │     return t < 1 ? a : b;
+  
+
+packages/tools/src/cli.ts:147:25 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    145 │   let second: Awaited<ReturnType<typeof open>> | undefined;
+    146 │   try {
+  > 147 │     second = await open(path + ".json", "wx");
+        │                         ^^^^^^^^^^^^^^
+    148 │     await first.writeFile(png);
+    149 │     await second.writeFile(JSON.stringify(metadata, null, 2) + "\n");
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    145 145 │     let second: Awaited<ReturnType<typeof open>> | undefined;
+    146 146 │     try {
+    147     │ - ····second·=·await·open(path·+·".json",·"wx");
+        147 │ + ····second·=·await·open(`${path}.json`,·"wx");
+    148 148 │       await first.writeFile(png);
+    149 149 │       await second.writeFile(JSON.stringify(metadata, null, 2) + "\n");
+  
+
+packages/tools/src/cli.ts:149:28 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    147 │     second = await open(path + ".json", "wx");
+    148 │     await first.writeFile(png);
+  > 149 │     await second.writeFile(JSON.stringify(metadata, null, 2) + "\n");
+        │                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    150 │   } catch (error) {
+    151 │     await unlink(path);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    147 147 │       second = await open(path + ".json", "wx");
+    148 148 │       await first.writeFile(png);
+    149     │ - ····await·second.writeFile(JSON.stringify(metadata,·null,·2)·+·"\n");
+        149 │ + ····await·second.writeFile(`${JSON.stringify(metadata,·null,·2)}\n`);
+    150 150 │     } catch (error) {
+    151 151 │       await unlink(path);
+  
+
+packages/tools/src/cli.ts:152:30 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    150 │   } catch (error) {
+    151 │     await unlink(path);
+  > 152 │     if (second) await unlink(path + ".json");
+        │                              ^^^^^^^^^^^^^^
+    153 │     throw error;
+    154 │   } finally {
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    150 150 │     } catch (error) {
+    151 151 │       await unlink(path);
+    152     │ - ····if·(second)·await·unlink(path·+·".json");
+        152 │ + ····if·(second)·await·unlink(`${path}.json`);
+    153 153 │       throw error;
+    154 154 │     } finally {
+  
+
+packages/tools/src/render.ts:91:29 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    89 │     await page.route("**/*", (route) => {
+    90 │       const url = route.request().url();
+  > 91 │       return url.startsWith(server.url + "/") ? route.continue() : route.abort();
+       │                             ^^^^^^^^^^^^^^^^
+    92 │     });
+    93 │     await page.goto(server.url + "/?capture=1");
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     89  89 │       await page.route("**/*", (route) => {
+     90  90 │         const url = route.request().url();
+     91     │ - ······return·url.startsWith(server.url·+·"/")·?·route.continue()·:·route.abort();
+         91 │ + ······return·url.startsWith(`${server.url}/`)·?·route.continue()·:·route.abort();
+     92  92 │       });
+     93  93 │       await page.goto(server.url + "/?capture=1");
+  
+
+packages/tools/src/render.ts:93:21 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    91 │       return url.startsWith(server.url + "/") ? route.continue() : route.abort();
+    92 │     });
+  > 93 │     await page.goto(server.url + "/?capture=1");
+       │                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    94 │     await page.waitForFunction(() => Boolean(window.simpresentary));
+    95 │     const result = await page.evaluate(
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     91  91 │         return url.startsWith(server.url + "/") ? route.continue() : route.abort();
+     92  92 │       });
+     93     │ - ····await·page.goto(server.url·+·"/?capture=1");
+         93 │ + ····await·page.goto(`${server.url}/?capture=1`);
+     94  94 │       await page.waitForFunction(() => Boolean(window.simpresentary));
+     95  95 │       const result = await page.evaluate(
+  
+
+scripts/benchmark-phase1-log.mjs:8:34 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+     7 │ const root = resolve(process.env.TARGET_ROOT || fileURLToPath(new URL("..", import.meta.url))),
+   > 8 │   C = await import(pathToFileURL(root + "/packages/core/dist/index.js")),
+       │                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │   P = await import(pathToFileURL(root + "/packages/project/dist/index.js"));
+    10 │ const p = P.compileProject({
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     6  6 │   
+     7  7 │   const root = resolve(process.env.TARGET_ROOT || fileURLToPath(new URL("..", import.meta.url))),
+     8    │ - ··C·=·await·import(pathToFileURL(root·+·"/packages/core/dist/index.js")),
+        8 │ + ··C·=·await·import(pathToFileURL(`${root}/packages/core/dist/index.js`)),
+     9  9 │     P = await import(pathToFileURL(root + "/packages/project/dist/index.js"));
+    10 10 │   const p = P.compileProject({
+  
+
+scripts/benchmark-phase1-log.mjs:9:34 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+     7 │ const root = resolve(process.env.TARGET_ROOT || fileURLToPath(new URL("..", import.meta.url))),
+     8 │   C = await import(pathToFileURL(root + "/packages/core/dist/index.js")),
+   > 9 │   P = await import(pathToFileURL(root + "/packages/project/dist/index.js"));
+       │                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    10 │ const p = P.compileProject({
+    11 │   schemaVersion: 1,
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     7  7 │   const root = resolve(process.env.TARGET_ROOT || fileURLToPath(new URL("..", import.meta.url))),
+     8  8 │     C = await import(pathToFileURL(root + "/packages/core/dist/index.js")),
+     9    │ - ··P·=·await·import(pathToFileURL(root·+·"/packages/project/dist/index.js"));
+        9 │ + ··P·=·await·import(pathToFileURL(`${root}/packages/project/dist/index.js`));
+    10 10 │   const p = P.compileProject({
+    11 11 │     schemaVersion: 1,
+  
+
+scripts/benchmark-phase2-restore.mjs:32:11 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    30 │   for (let i = 0; i < count; i++)
+    31 │     raw.objects.push({
+  > 32 │       id: "stress" + i,
+       │           ^^^^^^^^^^^^
+    33 │       kind: i % 3 ? "shape" : "path",
+    34 │       order: 10,
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     30  30 │     for (let i = 0; i < count; i++)
+     31  31 │       raw.objects.push({
+     32     │ - ······id:·"stress"·+·i,
+         32 │ + ······id:·`stress${i}`,
+     33  33 │         kind: i % 3 ? "shape" : "path",
+     34  34 │         order: 10,
+  
+
+scripts/benchmark-phase2-restore.mjs:57:9 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    55 │     });
+    56 │   raw.animations = Array.from({ length: 50 }, (_, i) => ({
+  > 57 │     id: "stress-animation" + i,
+       │         ^^^^^^^^^^^^^^^^^^^^^^
+    58 │     targetId: "stress" + i,
+    59 │     scope: "Session",
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     55  55 │       });
+     56  56 │     raw.animations = Array.from({ length: 50 }, (_, i) => ({
+     57     │ - ····id:·"stress-animation"·+·i,
+         57 │ + ····id:·`stress-animation${i}`,
+     58  58 │       targetId: "stress" + i,
+     59  59 │       scope: "Session",
+  
+
+scripts/benchmark-phase2-restore.mjs:58:15 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    56 │   raw.animations = Array.from({ length: 50 }, (_, i) => ({
+    57 │     id: "stress-animation" + i,
+  > 58 │     targetId: "stress" + i,
+       │               ^^^^^^^^^^^^
+    59 │     scope: "Session",
+    60 │     durationUs: 1000000,
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+     56  56 │     raw.animations = Array.from({ length: 50 }, (_, i) => ({
+     57  57 │       id: "stress-animation" + i,
+     58     │ - ····targetId:·"stress"·+·i,
+         58 │ + ····targetId:·`stress${i}`,
+     59  59 │       scope: "Session",
+     60  60 │       durationUs: 1000000,
+  
+
+scripts/benchmark-phase2-restore.mjs:131:34 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    129 │   }),
+    130 │ };
+  > 131 │ await writeFile(process.argv[4], JSON.stringify(result, null, 2) + "\n");
+        │                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    132 │ console.log(
+    133 │   JSON.stringify(
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    129 129 │     }),
+    130 130 │   };
+    131     │ - await·writeFile(process.argv[4],·JSON.stringify(result,·null,·2)·+·"\n");
+        131 │ + await·writeFile(process.argv[4],·`${JSON.stringify(result,·null,·2)}\n`);
+    132 132 │   console.log(
+    133 133 │     JSON.stringify(
+  
+
+scripts/capture-phase2.mjs:29:27 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    27 │     options: { width: 1280, height: 720, dpr: 1 },
+    28 │   });
+  > 29 │   await writeFile(new URL(name + ".png", dir), out.png);
+       │                           ^^^^^^^^^^^^^
+    30 │   await writeFile(new URL(name + ".png.json", dir), JSON.stringify(out.metadata, null, 2) + "\n");
+    31 │   console.log(name, out.png.length, out.metadata.logicalHash);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    27 27 │       options: { width: 1280, height: 720, dpr: 1 },
+    28 28 │     });
+    29    │ - ··await·writeFile(new·URL(name·+·".png",·dir),·out.png);
+       29 │ + ··await·writeFile(new·URL(`${name}.png`,·dir),·out.png);
+    30 30 │     await writeFile(new URL(name + ".png.json", dir), JSON.stringify(out.metadata, null, 2) + "\n");
+    31 31 │     console.log(name, out.png.length, out.metadata.logicalHash);
+  
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 65.
+Checked 80 files in 71ms. No fixes applied.
+Found 85 infos.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 boundary
+> node scripts/check-boundaries.mjs
+
+Host/依存境界: AST検査成功 (Core外部importなし、禁止ambientなし)
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 schema:check
+> node scripts/schema.mjs --check
+
+TypeBox/schema: byte一致
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 test
+> npm run build && node --test tests/*.test.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 build
+> tsc -b && node scripts/build-browser.mjs
+
+✔ A02/A07 committed prefixes of failed same-time boundaries and failed roots replay exactly (124.033248ms)
+✔ A02 boundary budget never skips required time; successful prefix is retained and replayable (8.167442ms)
+✔ A02 declarative guards run after handlers; priority/ties, internal actions and self visits are deterministic (8.833414ms)
+✔ A03/A08 recomputed digests do not bypass structural, reservation or allocator validation (45.439731ms)
+✔ A08 per-macrostep resource/action limits and overflow leave all logical state unchanged (46.006055ms)
+✔ A01 pause/reanchor keeps Session monotonic and stops Content timers until resume (12.84706ms)
+✔ A02 hold deferred work is invalidated on manual state change (34.920227ms)
+✔ A09 canonicalization rejects accessors without invoking them; normalized project is serializable (5.321485ms)
+✔ A07 replay rejects incompatible and malformed records and divergent hash (5.74268ms)
+✔ A04 Back restores PRNG, objects, base and branches from actual departure content (5.145711ms)
+✔ A02 held automation selects first true guard and rechecks without duplicate handler effects (3.503227ms)
+✔ A08 simulation/property double writers and zero-delay dead owners reject (2.875941ms)
+✔ R01 zero-delay Object event must be invalidated when its owner is deleted (114.716055ms)
+✔ R02 zero-delay State event must not leak into the next visit (6.436565ms)
+✔ R03 saved terminal instance must restart on Back (36.518664ms)
+✔ R04 explicit stop must release a retained terminal record (5.64346ms)
+✔ R05 Snapshot without Gate release reservation must be rejected (2.988982ms)
+✔ R06 active finite instance already at lifespan with no completion must be rejected (3.449736ms)
+✔ R07 PRNG record represented by an Array must be rejected (2.334026ms)
+✔ R08 same UID with different definition across history must be rejected at import (6.402063ms)
+✔ R09 root-only pause rejects declarative schedule at compile (1.305306ms)
+✔ R10 root-only Back rejects zero-delay schedule at compile (0.975459ms)
+✔ R11 finite span must be exact when the final result is a safe integer (1.04208ms)
+✔ R12 unrepresentable future dueT must be rejected when reanchoring, without poisoning ordinary advances (3.163314ms)
+✔ R13 every accepted custom event ID must remain addressable by ID Patch (2.84826ms)
+✔ P01 30/60/144Hz and irregular advance partitioning preserve logical state (444.368462ms)
+✔ P02 observation frequency, reverse observation order and extra evaluate have no effect (21.571996ms)
+✔ P03 finite fractional-rate completion is rebuilt after pause, control and Back (22.832394ms)
+✔ P04 failed macrostep rolls back every persisted member and log (5.004742ms)
+✔ P05 successful boundary prefix survives failing later boundary and replays (8.162562ms)
+✔ P06 multiple instances of one definition have unique UID/startOrdinal and exact continuation (45.29871ms)
+✔ P07 Back restores pre-exit content and preserves session counters/high-water (2.929925ms)
+✔ P08 history cap, consecutive Back, new branch and empty history are atomic (10.388316ms)
+✔ P09 terminal ledger is released when last active historical reference is evicted (6.810294ms)
+✔ P10 boundary budget preserves backlog and no ticks are lost on resumed advances (7.578612ms)
+✔ P11 Gate uses Session time during Content pause; hold leaves clock running (6.286394ms)
+✔ P12 snapshot/project/evaluate/log returned data cannot alias Runtime (3.495317ms)
+✔ P13 inline, split, normalized JSON and no-op Patch have identical hash (3.704703ms)
+✔ P14 multi-operation failing Patch and dry-run preserve all inputs (2.463172ms)
+✔ P15 malformed project, duplicate ID/ref/cycle/unknown version/unsafe input reject (1.842417ms)
+✔ P16 path validation refuses traversal and URL input before resolver IO (2.493689ms)
+✔ P17 canonical serialization and SHA-256 agree with independent standard implementation (1.278853ms)
+✔ P18 malformed Snapshot/Log/version/token/finite time reject (14.104527ms)
+✔ P19 visual modes are logically equivalent and Custom target fallback is finite (12.410183ms)
+✔ P20 generated mixed sessions preserve partition determinism, Exact continuation and Replay (5077.595253ms)
+✔ P21 Runtime scope/default/override matrix applies selection to actual Back (61.671951ms)
+✔ P22 explicitly stopped current falls back to saved UID/time, with diagnostic (4.027229ms)
+✔ H01-extra cancel, mixed FIFO and reentry invalidate only reservation deliveries (4.51275ms)
+✔ H01-atomic same-ID regeneration is rejected and restores the complete transaction (2.041076ms)
+✔ H02-matrix saved terminal selects all policies and all persistent scopes in actual Back (60.228555ms)
+✔ H03-extra terminal stop releases only selected UID and rolls back on later failure (9.202797ms)
+✔ H04-shapes all Record containers, required/unknown fields and immutable bindings validate on import (19.650601ms)
+✔ H04-boundary same-time pending timer in a successful prefix is a valid import (4.162453ms)
+✔ M01-all root-only controls and Runtime completion cannot be synthesized by project actions (4.022391ms)
+✔ M03-combination far-future Content deadline does not block resume, cancel, Back or Restore (4.390495ms)
+✔ M05-edit dotted custom event add/set/remove, builtin restriction and Patch atomicity (3.872606ms)
+✔ M06-noop 500001 no-op advances remain compact, exportable and replayable (33.02949ms)
+✔ M06-growing 500001 progressing advances preserve watermark with bounded record count (51232.071042ms)
+✔ M06-segments mixed long sessions use bounded chunks and JSON Lines without losing Back or prefixes (11895.342162ms)
+✔ M06-immutability captured export lines and untrusted segmented inputs cannot alias or execute accessors (8.393095ms)
+✔ M04-sharing writes to existing objects, streams and animations cannot mutate history or escape rollback (21.639015ms)
+✔ M06-prefix segmented Replay preserves a successful boundary prefix after budget failure (1888.182363ms)
+✔ H04-own-records prototype-named IDs and streams use own entries, absent stop/remove reject (2.181724ms)
+✔ A11 Core compiles without host ambient; AST guard rejects imports, aliases and computed random access (311.160414ms)
+✔ fixture R01-session-default (3.305248ms)
+✔ fixture R02-state-default (0.379302ms)
+✔ fixture R03-object-default (0.374514ms)
+✔ fixture R04-manual-default (0.264118ms)
+✔ fixture R05-explicit-restore (0.267373ms)
+✔ fixture R06-override-state-continue (0.283076ms)
+✔ fixture R07-saved-only-continue (0.291579ms)
+✔ fixture R08-different-instance-same-definition (0.214073ms)
+✔ fixture R09-invalid-binding (0.769299ms)
+✔ fixture R10-target-absent (0.29229ms)
+✔ fixture R11-owner-absent (0.104808ms)
+✔ fixture R12-paused-continue (0.243947ms)
+✔ fixture R13-completed-continue (107.252573ms)
+✔ fixture R14-completed-restore (15.807269ms)
+✔ fixture R15-restore-active-from-completed (6.043073ms)
+✔ fixture R16-restart-completed (0.264508ms)
+✔ fixture R17-restart-preserves-pause (0.169315ms)
+✔ fixture R18-continue-speed-direction (0.675227ms)
+✔ fixture R19-restore-speed-direction (0.147753ms)
+✔ fixture R20-restart-definition-controls (0.141393ms)
+✔ fixture R21-continue-infinite (0.136366ms)
+✔ fixture R22-stopped-current-fallback (6.349804ms)
+✔ fixture R23-current-only-drop (0.154643ms)
+✔ fixture R24-logical-ordinal-saved (5.042465ms)
+✔ fixture P29-pause-resume temporal contract (1.311695ms)
+✔ fixture P30-paused-no-complete temporal contract (7.169229ms)
+✔ fixture P31-sign-retarget-continuity temporal contract (1.006436ms)
+✔ fixture P32-sign-retarget-next temporal contract (0.986636ms)
+✔ fixture P33-rational-deadline temporal contract (2.460666ms)
+✔ fixture P34-zero-deadline temporal contract (0.824612ms)
+✔ fixture P35-paused-deadline temporal contract (1.327309ms)
+✔ fixture P36-direction-change-continuity temporal contract (0.913596ms)
+✔ fixture P37-speed-change-anchor temporal contract (0.835749ms)
+✔ fixture C12-invalid-text validator (1.263243ms)
+✔ fixture C13-invalid-color validator (1.878259ms)
+✔ fixture E01-boundary-before-back runtime (8.510949ms)
+✔ fixture E02-root-order runtime (3.545009ms)
+✔ fixture E03-session-timer-rebase runtime (8.449446ms)
+✔ fixture E04-content-timer-restore runtime (8.479802ms)
+✔ fixture E05-old-epoch runtime (0.105509ms)
+✔ fixture E06-old-run runtime (0.057968ms)
+✔ fixture E07-current-run runtime (0.049134ms)
+✔ fixture E08-exact-not-back runtime (9.629503ms)
+✔ fixture V01-instant request contract (23.52314ms)
+✔ fixture V02-compatible-reverse request contract (16.175523ms)
+✔ fixture V03-no-trace request contract (14.192517ms)
+✔ fixture V04-infinite request contract (60.140233ms)
+✔ fixture V05-side-effects request contract (9.798668ms)
+✔ fixture V06-endpoints-continue-mismatch request contract (5.266793ms)
+✔ fixture V07-custom request contract (4.400868ms)
+✔ fixture V08-invalid-custom request contract (4.342731ms)
+✔ fixture V09-interrupt request contract (6.81188ms)
+✔ fixture V10-target-mismatch request contract (4.955094ms)
+✔ fixture V11-logical-complete-during-effect request contract (7.170771ms)
+✔ fixture V12-custom-target-unavailable request contract (14.434571ms)
+✔ fixture map covers exactly 104 cases / 190 fields; implemented entries execute product assertions (6.634984ms)
+✔ heap-linear-seed-1 (1903.335889ms)
+ℹ {"boundaries":76,"operations":320,"hashChecks":404}
+✔ heap-linear-seed-7 (1571.16475ms)
+ℹ {"boundaries":76,"operations":320,"hashChecks":404}
+✔ heap-linear-seed-73 (2475.784386ms)
+ℹ {"boundaries":81,"operations":320,"hashChecks":409}
+✔ heap-linear-seed-177 (1862.204547ms)
+ℹ {"boundaries":61,"operations":320,"hashChecks":389}
+✔ heap-linear-seed-65537 (801.365114ms)
+ℹ {"boundaries":77,"operations":320,"hashChecks":405}
+✔ partition-seeds (62.126636ms)
+✔ B01 exact keys, left easing, custom Bezier, sRGB and discrete steps (2.767639ms)
+✔ B01 malformed duplicate (82.422074ms)
+✔ B01 malformed nonfinite (0.326973ms)
+✔ B01 malformed bezier (0.720495ms)
+✔ B01 malformed dimension (1.090002ms)
+✔ B01 malformed color (0.83037ms)
+✔ B03 multi-property Retarget captures before all releases, retains partial tracks and finite reservations (86.326194ms)
+✔ B03 new Add slot uses neutral contribution (5.095335ms)
+✔ B03 new Multiply slot uses neutral contribution (4.756114ms)
+✔ B03 Retarget phase, reverse, paused source, slot cancellation and rollback (22.345046ms)
+✔ B03 Snapshot rejects forged slot captures (4.69392ms)
+✔ B03 Snapshot rejects forged slot released (4.437533ms)
+✔ B03 Snapshot rejects forged slot offset (4.521059ms)
+✔ B03 Snapshot rejects forged slot keys (4.145414ms)
+✔ B04/B05 graph hierarchy, group reference scaling, camera and Screen roots (3.071076ms)
+✔ B05 viewport roundtrip and letterbox independent of DPR 1 (0.265851ms)
+✔ B05 viewport roundtrip and letterbox independent of DPR 1.5 (0.16626ms)
+✔ B05 viewport roundtrip and letterbox independent of DPR 2 (0.102644ms)
+✔ B05 viewport roundtrip and letterbox independent of DPR 3 (0.05951ms)
+✔ B05 focus rotated region and singular diagnostics (1.16862ms)
+✔ B05 polyline uses normalized arc length and handles zero segments (0.237208ms)
+✔ B03 Snapshot 3 explicitly rejects Snapshot 2; Log 3 preserves the complete end contract (1.565157ms)
+✔ B03 explicit Add/Multiply Retarget rejects unrelated or released source slots atomically (23.114525ms)
+✔ B10 lightweight host status is pure and cannot mutate private history (2.217189ms)
+✔ B11 browser dependency boundary rejects Node and tools/project imports (443.626752ms)
+✔ B04/B07 Project rejects malformed/non-finite SVG path data and empty paint colors before Canvas (14.499092ms)
+✔ M05 real FIFO, directory, device, symlink and intermediate links reject with fd cleanup (1435.294319ms)
+✔ M06 CLI rejects malformed SVG geometry and leaves no PNG/metadata (872.311533ms)
+✔ H01 rehashed x range rejects Snapshot, complete Log and JSON Lines (118.162746ms)
+✔ H01 rehashed wrong offset rejects Snapshot, complete Log and JSON Lines (17.553869ms)
+✔ H01 rehashed capture false rejects Snapshot, complete Log and JSON Lines (19.243635ms)
+✔ H01 rehashed capture null rejects Snapshot, complete Log and JSON Lines (24.04071ms)
+✔ H01 rehashed capture record rejects Snapshot, complete Log and JSON Lines (17.473669ms)
+✔ H01 rehashed capture primitive rejects Snapshot, complete Log and JSON Lines (33.031617ms)
+✔ H01 rehashed capture unknown rejects Snapshot, complete Log and JSON Lines (6.522093ms)
+✔ H01 rehashed capture missing rejects Snapshot, complete Log and JSON Lines (7.590813ms)
+✔ H01 rehashed released false rejects Snapshot, complete Log and JSON Lines (27.805921ms)
+✔ H01 rehashed released null rejects Snapshot, complete Log and JSON Lines (8.967156ms)
+✔ H01 rehashed released object rejects Snapshot, complete Log and JSON Lines (12.961222ms)
+✔ H01 rehashed released negative rejects Snapshot, complete Log and JSON Lines (14.198005ms)
+✔ H01 rehashed released fractional rejects Snapshot, complete Log and JSON Lines (14.728855ms)
+✔ H01 rehashed released full rejects Snapshot, complete Log and JSON Lines (6.450826ms)
+✔ H01 rehashed target binding rejects Snapshot, complete Log and JSON Lines (6.880824ms)
+✔ H01 rehashed owner binding rejects Snapshot, complete Log and JSON Lines (7.086233ms)
+✔ H01 rehashed generation rejects Snapshot, complete Log and JSON Lines (9.185705ms)
+✔ H01 rehashed allocator rejects Snapshot, complete Log and JSON Lines (5.266002ms)
+✔ H01 capture width constraint in current and immutable history (10.636811ms)
+✔ H01 capture color constraint in current and immutable history (6.239949ms)
+✔ H01 valid intermediate width/Add Retarget survives Back, Exact and Replay (24.849087ms)
+✔ H01 valid intermediate zoom/Multiply Retarget survives Back, Exact and Replay (31.255447ms)
+✔ H01 valid intermediate opacity/Replace Retarget survives Back, Exact and Replay (18.653505ms)
+✔ H02 actions failure stops automatic frames and preserves prefix/rollback (6.941616ms)
+✔ H02 events failure stops automatic frames and preserves prefix/rollback (4.168278ms)
+✔ H02 assertion failure stops automatic frames and preserves prefix/rollback (11.719212ms)
+✔ H03 back at committed prefix cancels only host intent and resumes explicitly (36.480701ms)
+✔ H03 pause-content at committed prefix cancels only host intent and resumes explicitly (34.27632ms)
+✔ H03 emergency-stop at committed prefix cancels only host intent and resumes explicitly (36.588633ms)
+✔ H03 same-time successful prefix is rescued ahead of pending failure; no later boundary is skipped (4.735387ms)
+✔ H04 Reverse integer oracle 1000, endpoints, pause and interruption (128.171198ms)
+✔ H04 Reverse integer oracle 1009, endpoints, pause and interruption (152.951464ms)
+✔ H04 Reverse integer oracle 65537, endpoints, pause and interruption (98.97407ms)
+✔ H04 Reverse near maximum safe integer uses exact integer subtraction (9.221809ms)
+✔ M01 dynamic camera uniqueness and saved state reject, successful replacement/Back/Replay (8.965372ms)
+✔ M02 constants reject at compile; dynamic color rollback, alpha and interpolation (2.080446ms)
+✔ M04 independent bounds M60 30 L100 30 L100 60 L60 60 Z (0.974789ms)
+✔ M04 independent bounds M-30 -20h10v10h-10z (0.178319ms)
+✔ M04 independent bounds M0 0Q10 20 20 0 (0.108604ms)
+✔ M04 independent bounds M0 0C10 30 20 -10 30 0 (0.070937ms)
+✔ M04 arc conservative full ellipse covers hand-calculated semicircle (0.124948ms)
+✔ M06 semantic SVG rejects <path d="M0 0 L NaN 10"/> (1.676567ms)
+✔ M06 semantic SVG rejects <path d="M0 0L1"/> (0.256917ms)
+✔ M06 semantic SVG rejects <path d="M0 0A1 1 0 2 0 5 5"/> (0.750932ms)
+✔ M06 semantic SVG rejects <rect width="NaN"/> (0.403898ms)
+✔ M06 semantic SVG rejects <rect width="-1"/> (0.262185ms)
+✔ M06 semantic SVG rejects <svg viewBox="0 0 0 1"/> (0.255054ms)
+✔ M06 semantic SVG rejects <g transform="scale(1e999)"/> (0.375085ms)
+✔ M06 semantic SVG rejects <g transform="rotate(1 2)"/> (0.137628ms)
+✔ M06 semantic SVG rejects <rect fill="not-a-color"/> (0.375435ms)
+✔ M06 semantic SVG rejects <rect x="1em"/> (0.290268ms)
+✔ M06 semantic SVG rejects <polyline points="0 0 1"/> (0.091648ms)
+✔ M06 supported SVG numbers, curves, arc, transforms, local paint and bounded resources (6.017189ms)
+✔ H01 rehashed valid Add capture with invalid composed width rejects import (2.318754ms)
+✔ M06 composed SVG transforms cannot overflow through individually finite operands (0.209296ms)
+✔ Phase2 numerical fixture C01-base (3.653796ms)
+✔ Phase2 numerical fixture C02-replace (0.705623ms)
+✔ Phase2 numerical fixture C03-priority (0.619384ms)
+✔ Phase2 numerical fixture C04-start-order (0.261745ms)
+✔ Phase2 numerical fixture C05-add (0.312752ms)
+✔ Phase2 numerical fixture C06-multiply (0.191007ms)
+✔ Phase2 numerical fixture C07-full (0.264929ms)
+✔ Phase2 numerical fixture C08-stages (0.332351ms)
+✔ Phase2 numerical fixture C09-add-fold-order (0.417379ms)
+✔ Phase2 numerical fixture C10-mul-fold-order (0.647656ms)
+✔ Phase2 numerical fixture C11-opacity-clamp (0.381455ms)
+✔ Phase2 numerical fixture C12-invalid-text (0.60393ms)
+✔ Phase2 numerical fixture C13-invalid-color (0.171709ms)
+✔ Phase2 numerical fixture C14-invalid-zoom (0.13931ms)
+✔ Phase2 numerical fixture C15-overflow (0.123897ms)
+✔ Phase2 numerical fixture C16-retarget-replace (114.215695ms)
+✔ Phase2 numerical fixture C17-retarget-add (4.526852ms)
+✔ Phase2 numerical fixture C18-retarget-multiply (47.537203ms)
+✔ Phase2 numerical fixture C19-zero-factor-no-inversion (4.853304ms)
+✔ Phase2 numerical fixture C20-retarget-no-replace (5.002759ms)
+✔ Phase2 numerical fixture C21-fill-release (1.75849ms)
+✔ Phase2 numerical fixture C22-base-update-captured (0.081442ms)
+✔ Phase2 numerical fixture C23-clamp-after-fold (0.056966ms)
+✔ Phase2 direct-time fixture P01-origin (4.528835ms)
+✔ Phase2 direct-time fixture P02-quarter (2.853932ms)
+✔ Phase2 direct-time fixture P03-loop-boundary (4.182043ms)
+✔ Phase2 direct-time fixture P04-negative-phase (2.559808ms)
+✔ Phase2 direct-time fixture P05-phase (2.040896ms)
+✔ Phase2 direct-time fixture P06-reverse (3.774128ms)
+✔ Phase2 direct-time fixture P07-negative-rate (3.772185ms)
+✔ Phase2 direct-time fixture P08-double-reverse (2.159925ms)
+✔ Phase2 direct-time fixture P09-alternate-boundary (4.828367ms)
+✔ Phase2 direct-time fixture P10-alternate-return (3.560386ms)
+✔ Phase2 direct-time fixture P11-alternate-wrap (2.967152ms)
+✔ Phase2 direct-time fixture P12-alternate-negative-phase (2.968804ms)
+✔ Phase2 direct-time fixture P13-gap (6.646297ms)
+✔ Phase2 direct-time fixture P14-gap-wrap (4.594495ms)
+✔ Phase2 direct-time fixture P15-reverse-gap (4.299991ms)
+✔ Phase2 direct-time fixture P16-once-terminal (13.030358ms)
+✔ Phase2 direct-time fixture P17-once-held (4.786694ms)
+✔ Phase2 direct-time fixture P18-finite-repeat-terminal (6.491743ms)
+✔ Phase2 direct-time fixture P19-finite-alternate-terminal (7.209836ms)
+✔ Phase2 direct-time fixture P20-finite-gap-terminal (2.351914ms)
+✔ Phase2 direct-time fixture P21-finite-phase-terminal (2.175789ms)
+✔ Phase2 direct-time fixture P22-fill-restore (2.192645ms)
+✔ Phase2 direct-time fixture P23-speed (2.489342ms)
+✔ Phase2 direct-time fixture P24-speed-finish (2.474589ms)
+✔ Phase2 direct-time fixture P25-rate-zero (2.714411ms)
+✔ Phase2 direct-time fixture P26-delay-before (4.728576ms)
+✔ Phase2 direct-time fixture P27-delay-edge (1.708334ms)
+✔ Phase2 direct-time fixture P28-negative-alternate (1.443195ms)
+✔ Phase2 direct-time fixture P29-pause-resume (3.869391ms)
+✔ Phase2 direct-time fixture P30-paused-no-complete (4.952364ms)
+✔ Phase2 direct-time fixture P31-sign-retarget-continuity (6.068686ms)
+✔ Phase2 direct-time fixture P32-sign-retarget-next (4.158298ms)
+✔ Phase2 direct-time fixture P33-rational-deadline (0.103626ms)
+✔ Phase2 direct-time fixture P34-zero-deadline (0.04688ms)
+✔ Phase2 direct-time fixture P35-paused-deadline (0.042765ms)
+✔ Phase2 direct-time fixture P36-direction-change-continuity (4.159509ms)
+✔ Phase2 direct-time fixture P37-speed-change-anchor (3.6224ms)
+✔ Phase2 fixture numerical evidence is emitted from executed assertions (1.020042ms)
+✔ B07 RootReader rejects traversal, symlink components and hard links (137.121823ms)
+✔ B07 opened root capability survives path replacement without escaping (6.738977ms)
+✔ B07 descriptor-anchored child rejects symlink to outside root and byte overflow (12.641803ms)
+✔ B07 unsafe SVG 0 (2.088347ms)
+✔ B07 unsafe SVG 1 (0.265961ms)
+✔ B07 unsafe SVG 2 (0.184308ms)
+✔ B07 unsafe SVG 3 (0.376478ms)
+✔ B07 unsafe SVG 4 (0.434755ms)
+✔ B07 unsafe SVG 5 (0.193763ms)
+✔ B07 unsafe SVG 6 (0.493003ms)
+✔ B07 unsafe SVG 7 (0.406613ms)
+✔ B07 unsafe SVG 8 (0.146361ms)
+✔ B07 unsafe SVG 9 (0.137487ms)
+✔ B07 unsafe SVG 10 (0.808759ms)
+✔ B07 safe SVG gradients and local clips are allowed (1.018866ms)
+✔ B07 actual asset verification bytes (54.16335ms)
+✔ B07 actual asset verification hash (4.351167ms)
+✔ B07 actual asset verification mime (3.624844ms)
+✔ B07 actual asset verification corrupt-font (10.820377ms)
+✔ B07 split JSON uses the same Node capability and preserves hash (7.847647ms)
+✔ B07 missing resources are diagnosed before capture (9.361048ms)
+✔ B07 sample fonts and assets pass byte/cmap verification (60.792035ms)
+✔ L01 numeric layout "\n" preserves original UTF-16 span indices (2.785729ms)
+✔ L01 numeric layout "\r\n" preserves original UTF-16 span indices (10.499083ms)
+✔ L01 numeric layout "\r" preserves original UTF-16 span indices (0.439343ms)
+✔ L01 Japanese wrapping/kinsoku retains closing punctuation with previous line (0.287313ms)
+✔ Phase2 visual fixture V01-instant (102.144197ms)
+✔ Phase2 visual fixture V02-compatible-reverse (5.67341ms)
+✔ Phase2 visual fixture V03-no-trace (4.05403ms)
+✔ Phase2 visual fixture V04-infinite (3.779055ms)
+✔ Phase2 visual fixture V05-side-effects (3.945817ms)
+✔ Phase2 visual fixture V06-endpoints-continue-mismatch (4.101811ms)
+✔ Phase2 visual fixture V07-custom (5.493785ms)
+✔ Phase2 visual fixture V08-invalid-custom (8.411447ms)
+✔ Phase2 visual fixture V09-interrupt (10.291771ms)
+✔ Phase2 visual fixture V10-target-mismatch (24.070507ms)
+✔ Phase2 visual fixture V11-logical-complete-during-effect (16.260912ms)
+✔ Phase2 visual fixture V12-custom-target-unavailable (9.314187ms)
+✔ B06 Reverse samples a verified finite forward trace and never changes the logical hash (10.934269ms)
+✔ B06 Custom overlay progresses in Session time during Content pause and stale completion is inert (7.11961ms)
+✔ B06 Custom leaves unselected animated properties on the current logical pipeline (13.400477ms)
+✔ B06 natural logical transition and target disappearance cancel active overlays (12.582823ms)
+✔ B06 modes preserve the same logical Snapshot/hash under matched operations (14.089435ms)
+✔ B10 catch-up preserves every boundary across frame budgets and reports unaccepted commands (62.84237ms)
+✔ Phase2 visual fixture evidence saved (0.503559ms)
+✔ B06 rejected operation preserves the active display overlay and token (4.667504ms)
+✔ A09 inline/split files and definition ordering normalize to identical hashes (81.944149ms)
+✔ A09 schema rejects unknown fields, wrong versions, missing fields, arbitrary code and invalid numeric types (7.407108ms)
+✔ A09 IDs, references, parent cycles, self transitions, initial ownership and composition types validate (4.304087ms)
+✔ A09 reference/guard/action type validation is strict, including event payload expressions (7.514535ms)
+✔ A09 split resolver rejects traversal/absolute/URL/duplicate paths before calling IO (0.718002ms)
+✔ A09 stable-ID Patch is atomic, conflict checked, dry-run does not modify either input (10.733637ms)
+✔ A09 explicit v1 identity migration is pure; unsupported migrations reject (0.686475ms)
+✔ A08 malicious semantic values never execute code and schema types share Core action contract (1.65209ms)
+✔ A01 reused PRNG matches frozen vectors from Simpludify 805bfd1 original source (5.392378ms)
+✔ N01 State departure releases zero-delay name for new delay=0 (63.358959ms)
+✔ N01 State departure releases zero-delay name for new delay=7 (4.210396ms)
+✔ N01 Object removal releases name for another owner delay=0 (3.316368ms)
+✔ N01 Object removal releases name for another owner delay=7 (2.819539ms)
+✔ N01 reenter tombstone does not delete the new positive reservation (11.59866ms)
+✔ N01 valid duplicates reject; repeated cancel/rearm preserves FIFO and UID (3.762491ms)
+✔ N01 failed lifecycle/rearm rolls back names, heap, UID, history and PRNG (8.702846ms)
+✔ N02 root-only deferred back rejects Snapshot and Log (5.35471ms)
+✔ N02 root-only deferred pause-content rejects Snapshot and Log (4.836088ms)
+✔ N02 root-only deferred resume-content rejects Snapshot and Log (3.973639ms)
+✔ N02 root-only deferred emergency-stop rejects Snapshot and Log (3.776312ms)
+✔ N02 root-only deferred hold-progression rejects Snapshot and Log (4.559962ms)
+✔ N02 legitimate held completion imports after {} (15.391257ms)
+✔ N02 legitimate held completion imports after {"stop":true} (12.024242ms)
+✔ N02 legitimate held completion imports after {"remove":true} (10.379924ms)
+✔ N02 Back restart retains delivered old completion beside a new active run (12.908605ms)
+✔ N02 forged completion source rejects with correct independent hash (5.083191ms)
+✔ N02 forged completion visit rejects with correct independent hash (4.759713ms)
+✔ N02 forged completion UID rejects with correct independent hash (4.731831ms)
+✔ N02 forged completion definition rejects with correct independent hash (4.747615ms)
+✔ N02 forged completion generation rejects with correct independent hash (4.891442ms)
+✔ N02 forged completion owner rejects with correct independent hash (6.674249ms)
+✔ N02 forged completion target rejects with correct independent hash (6.411873ms)
+✔ N02 forged completion start rejects with correct independent hash (6.110229ms)
+✔ N02 forged completion unknown rejects with correct independent hash (5.665148ms)
+✔ N02 completion cannot be raised, scheduled, dispatched or forged for an active run (17.744297ms)
+✔ N02 ordinary reservation ID "bad timer id" rejects history=false (3.783482ms)
+✔ N02 ordinary reservation ID "with.dot" rejects history=false (2.952159ms)
+✔ N02 ordinary reservation ID "constructor" rejects history=false (1.817118ms)
+✔ N02 ordinary reservation ID "" rejects history=false (1.894966ms)
+✔ N02 ordinary reservation ID 123 rejects history=false (1.762346ms)
+✔ N02 ordinary reservation ID "bad timer id" rejects history=true (2.615623ms)
+✔ N02 ordinary reservation ID "with.dot" rejects history=true (2.498545ms)
+✔ N02 ordinary reservation ID "constructor" rejects history=true (2.38144ms)
+✔ N02 ordinary reservation ID "" rejects history=true (2.316742ms)
+✔ N02 ordinary reservation ID 123 rejects history=true (2.76075ms)
+✔ N02 duplicate visit history rejects equal binding (3.442468ms)
+✔ N02 duplicate visit current rejects equal binding (3.115725ms)
+✔ N02 legitimate revisits, capped history and Back branches have unique visits (15.103041ms)
+✔ N02 equal-time success prefix imports and continues under pause/hold (4.83715ms)
+✔ N03 4100 roots complete exports, captured view and continuation (1961.265968ms)
+✔ N03 object rejects last chunk (2268.041957ms)
+✔ N03 object rejects two tail chunks (468.646048ms)
+✔ N03 object rejects end missing (4.37351ms)
+✔ N03 object rejects chunk count (1031.454802ms)
+✔ N03 object rejects record count (901.076054ms)
+✔ N03 object rejects time (1201.462048ms)
+✔ N03 object rejects rootSeq (976.891501ms)
+✔ N03 object rejects hash (1158.922821ms)
+✔ N03 object rejects middle missing (423.03615ms)
+✔ N03 object rejects duplicate (457.57624ms)
+✔ N03 object rejects reordered (5.479637ms)
+✔ N03 object rejects end Array (2.523298ms)
+✔ N03 JSONL rejects last chunk and end (1055.457869ms)
+✔ N03 JSONL rejects end only (927.314967ms)
+✔ N03 JSONL rejects last chunk but end retained (969.718809ms)
+✔ N03 JSONL rejects several chunks without end (478.669895ms)
+✔ N03 JSONL rejects end truncated (869.597357ms)
+✔ N03 JSONL rejects chunk truncated (943.283395ms)
+✔ N03 JSONL rejects extra end (735.181452ms)
+✔ N03 JSONL rejects data after end (862.670443ms)
+✔ N03 empty/single/chunk-boundary count=0 (2.145648ms)
+✔ N03 empty/single/chunk-boundary count=1 (1.955812ms)
+✔ N03 empty/single/chunk-boundary count=4096 (2056.576102ms)
+✔ N03 empty/single/chunk-boundary count=4097 (1736.010243ms)
+✔ N03 byte boundary, oversize failure, success prefix and coalesced counts (198.595272ms)
+✔ N03 unsupported Log format 1 rejects explicitly (0.985965ms)
+✔ N03 unsupported Log format 2 rejects explicitly (0.803079ms)
+✔ N03 unsupported Log format 4 rejects explicitly (0.860466ms)
+✔ N03 restored checkpoint can start a complete empty Log at nonzero watermark (2.412955ms)
+✔ A01 canonical SHA-256 matches Node for Unicode and deterministic generated JSON (7.916842ms)
+✔ A09 strict JSON rejects duplicates, malformed Unicode, syntax, nonfinite and budgets (1.196383ms)
+✔ A01 observations at 30/60/144Hz and irregular/reverse samples do not mutate state (89.318153ms)
+✔ A01 fixed-step contract has no tick loss across different advance partitions (71.214588ms)
+✔ A02 timer at root time runs before manual operation; raise and zero timers are FIFO (5.091684ms)
+✔ A02 mid-macrostep failure rolls back variables, PRNG, objects, allocators and reservations (5.855405ms)
+✔ A02 event budget rejects raise cycles and completely rolls back (2.741191ms)
+✔ A03 exact snapshot, PRNG streams and checkpoint continuation round-trip (14.194202ms)
+✔ A03 snapshot corruption, unsupported versions and recomputed invalid ownership reject (4.578481ms)
+✔ A04 Back restores logical values/notes without rerunning entry or rewinding allocator (4.473942ms)
+✔ A05 Session continue and State restore coexist on Back (6.598855ms)
+✔ A05 same definition, different UID is never substituted; current-only is removed (5.352527ms)
+✔ A06 finite completion is rescheduled from continue position, not saved deadline (5.057147ms)
+✔ A05/A06 completed released Session record continues without a second completion (3.82208ms)
+✔ A06 pause/rate/direction preserve temporal position and rebuild generation (4.903781ms)
+✔ A06 general Session timers reanchor remaining delay; Content timers keep dueC (2.185143ms)
+✔ A07 exact restore does not apply continue policy a second time; Back replay is identical (8.758455ms)
+✔ A08 object ID cannot be reused after deletion or Back (1.814294ms)
+✔ A08 removing a group invalidates subtree animation and owner timers (2.09059ms)
+✔ A08 invalid time, seed, payload, root sequence and old epoch reject (2.129699ms)
+✔ A10 logical Back succeeds with Instant/Reverse fallback/Custom requests without renderer (4.889439ms)
+✔ A02 Gate is finite and never blocks Back, pause or emergency stop (3.277911ms)
+✔ A01 hold progression keeps animation clock alive and releases one deferred transition (2.206175ms)
+✔ A03 public observations, definitions, and snapshots do not alias runtime state (1.008269ms)
+✔ A09 generated state paths and PRNG inputs preserve replay invariants (493.249376ms)
+ℹ tests 420
+ℹ suites 0
+ℹ pass 420
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72266.649972
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 fixture:check
+> node scripts/phase2-fixtures.mjs --check
+
+104 cases / 190 expected fields: 123 preserved + 67 Phase 2 product assertions
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> simpresentary@0.1.0 check:docs
+> python3 tools/check_docs.py && python3 experiments/design-review/check_contracts.py
+
+{
+  "kind": "design-review-document-check",
+  "markdownFiles": 59,
+  "localLinksChecked": 320,
+  "requiredFiles": 31,
+  "acceptedADRs": 8,
+  "fixtureGroups": 5,
+  "fixtureCases": 104,
+  "historicalFilesExcludedFromCurrentPolicyScan": [
+    "docs/research/scenistry.md",
+    "docs/research/simpludify.md",
+    "docs/validation/phase-0-report-initial.md"
+  ],
+  "errors": []
+}
+{
+  "kind": "design-reference-fixture-check-not-product-tests",
+  "cases": 104,
+  "assertions": 190,
+  "groups": 5,
+  "errors": [],
+  "limitations": [
+    "Arithmetic and selection examples only",
+    "No product runtime, state machine, renderer, browser or LAN exercised"
+  ]
+}

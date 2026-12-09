@@ -1,0 +1,905 @@
+{
+  "baselineAuditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "target": "Phase 2 workspace",
+  "node": "v24.22.3",
+  "total": 137,
+  "passed": 137,
+  "failed": 0,
+  "results": [
+    {
+      "id": "N01-State-0-0",
+      "category": "N01",
+      "pass": true,
+      "ms": 71
+    },
+    {
+      "id": "N01-State-0-7",
+      "category": "N01",
+      "pass": true,
+      "ms": 30
+    },
+    {
+      "id": "N01-State-3-0",
+      "category": "N01",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "N01-State-3-7",
+      "category": "N01",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N01-Object-0-0",
+      "category": "N01",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "N01-Object-0-7",
+      "category": "N01",
+      "pass": true,
+      "ms": 10
+    },
+    {
+      "id": "N01-Object-3-0",
+      "category": "N01",
+      "pass": true,
+      "ms": 9
+    },
+    {
+      "id": "N01-Object-3-7",
+      "category": "N01",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N01-three-owners-one-FIFO",
+      "category": "N01/FIFO",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N01-valid-name-after-tombstone-rejects",
+      "category": "N01/rollback",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N01-failure-after-reused-zero-delivery",
+      "category": "N01/rollback",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N01-reenter-revisit-cancel-iterations",
+      "category": "N01/visit",
+      "pass": true,
+      "ms": 94
+    },
+    {
+      "id": "N02-origin-Session-none",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 23
+    },
+    {
+      "id": "N02-origin-Session-stop",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 14
+    },
+    {
+      "id": "N02-origin-Session-remove",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 16
+    },
+    {
+      "id": "N02-origin-State-none",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 16
+    },
+    {
+      "id": "N02-origin-State-stop",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 14
+    },
+    {
+      "id": "N02-origin-State-remove",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 14
+    },
+    {
+      "id": "N02-origin-Object-none",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 16
+    },
+    {
+      "id": "N02-origin-Object-stop",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 15
+    },
+    {
+      "id": "N02-origin-Object-remove",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 15
+    },
+    {
+      "id": "N02-origin-Manual-none",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 16
+    },
+    {
+      "id": "N02-origin-Manual-stop",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 17
+    },
+    {
+      "id": "N02-origin-Manual-remove",
+      "category": "N02/normal-origin",
+      "pass": true,
+      "ms": 14
+    },
+    {
+      "id": "N02-history-origin-continue",
+      "category": "N02/history",
+      "pass": true,
+      "ms": 41
+    },
+    {
+      "id": "N02-history-origin-restore",
+      "category": "N02/history",
+      "pass": true,
+      "ms": 36
+    },
+    {
+      "id": "N02-history-origin-restart",
+      "category": "N02/history",
+      "pass": true,
+      "ms": 36
+    },
+    {
+      "id": "N02-forge-root-back-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-root-back-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-root-pause-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N02-forge-root-pause-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-source-general-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N02-forge-source-general-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 9
+    },
+    {
+      "id": "N02-forge-visit-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "N02-forge-visit-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-UID-same-definition-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N02-forge-UID-same-definition-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 10
+    },
+    {
+      "id": "N02-forge-owner-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-owner-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-target-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N02-forge-target-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-ordinal-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N02-forge-ordinal-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 9
+    },
+    {
+      "id": "N02-forge-generation-high-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "N02-forge-generation-high-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-generation-zero-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-generation-zero-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-extra-payload-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-extra-payload-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-extra-source-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "N02-forge-extra-source-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-held-false-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "N02-forge-held-false-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N02-forge-active-current-origin-false",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N02-forge-active-current-origin-true",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 9
+    },
+    {
+      "id": "N02-reservation-ID-bad id-false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-bad id-true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-constructor-false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-constructor-true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N02-reservation-ID-__proto__-false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-__proto__-true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-x.y-false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-x.y-true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N02-reservation-ID--false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID--true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N02-reservation-ID-42-false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-reservation-ID-42-true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "N02-reservation-ID-xxxxxxxxxxxx-false",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N02-reservation-ID-xxxxxxxxxxxx-true",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "N02-generated-reservation-ID-namespace",
+      "category": "N02/ID",
+      "pass": true,
+      "ms": 12
+    },
+    {
+      "id": "N02-active-run-origin-isolated",
+      "category": "N02/forged-origin",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "N02-visit-duplicate-frame",
+      "category": "N02/visit",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-visit-current-visit",
+      "category": "N02/visit",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N02-visit-highwater",
+      "category": "N02/visit",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "N02-visit-zero-visit",
+      "category": "N02/visit",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N02-valid-visits-eviction-and-branch",
+      "category": "N02/visit-normal",
+      "pass": true,
+      "ms": 175
+    },
+    {
+      "id": "N03-count-0",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "count": 0,
+        "chunks": []
+      },
+      "ms": 6
+    },
+    {
+      "id": "N03-count-1",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "chunks": [
+          {
+            "bytes": 153,
+            "records": 1
+          }
+        ]
+      },
+      "ms": 6
+    },
+    {
+      "id": "N03-count-4095",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "count": 4095,
+        "chunks": [
+          {
+            "bytes": 633619,
+            "records": 4095
+          }
+        ]
+      },
+      "ms": 2935
+    },
+    {
+      "id": "N03-count-4096",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "count": 4096,
+        "chunks": [
+          {
+            "bytes": 633774,
+            "records": 4096
+          }
+        ]
+      },
+      "ms": 2635
+    },
+    {
+      "id": "N03-count-4097",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "count": 4097,
+        "chunks": [
+          {
+            "bytes": 633774,
+            "records": 4096
+          },
+          {
+            "bytes": 156,
+            "records": 1
+          }
+        ]
+      },
+      "ms": 2454
+    },
+    {
+      "id": "N03-count-8200",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "count": 8200,
+        "chunks": [
+          {
+            "bytes": 633774,
+            "records": 4096
+          },
+          {
+            "bytes": 634881,
+            "records": 4096
+          },
+          {
+            "bytes": 1241,
+            "records": 8
+          }
+        ]
+      },
+      "ms": 4229
+    },
+    {
+      "id": "N03-1MiB-multiple-chunks",
+      "category": "N03/normal",
+      "pass": true,
+      "detail": {
+        "bytes": [
+          1022838,
+          1022857,
+          361009
+        ],
+        "records": [
+          17,
+          17,
+          6
+        ]
+      },
+      "ms": 476
+    },
+    {
+      "id": "N03-corrupt-object-tail-one",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 118
+    },
+    {
+      "id": "N03-corrupt-JSONL-tail-one",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 142
+    },
+    {
+      "id": "N03-corrupt-object-tail-two",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 51
+    },
+    {
+      "id": "N03-corrupt-JSONL-tail-two",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 100
+    },
+    {
+      "id": "N03-corrupt-object-end-missing",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 12
+    },
+    {
+      "id": "N03-corrupt-JSONL-end-missing",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 218
+    },
+    {
+      "id": "N03-corrupt-object-end-and-tail",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "N03-corrupt-JSONL-end-and-tail",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 102
+    },
+    {
+      "id": "N03-corrupt-object-middle-missing",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 50
+    },
+    {
+      "id": "N03-corrupt-JSONL-middle-missing",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 53
+    },
+    {
+      "id": "N03-corrupt-object-duplicate",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 137
+    },
+    {
+      "id": "N03-corrupt-JSONL-duplicate",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 134
+    },
+    {
+      "id": "N03-corrupt-object-reorder",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N03-corrupt-JSONL-reorder",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N03-corrupt-object-chunk-count",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 120
+    },
+    {
+      "id": "N03-corrupt-JSONL-chunk-count",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 116
+    },
+    {
+      "id": "N03-corrupt-object-record-count",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 136
+    },
+    {
+      "id": "N03-corrupt-JSONL-record-count",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 120
+    },
+    {
+      "id": "N03-corrupt-object-time",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 120
+    },
+    {
+      "id": "N03-corrupt-JSONL-time",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 118
+    },
+    {
+      "id": "N03-corrupt-object-rootSeq",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 116
+    },
+    {
+      "id": "N03-corrupt-JSONL-rootSeq",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 114
+    },
+    {
+      "id": "N03-corrupt-object-hash",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 111
+    },
+    {
+      "id": "N03-corrupt-JSONL-hash",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 120
+    },
+    {
+      "id": "N03-corrupt-object-end-unknown",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-corrupt-JSONL-end-unknown",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 115
+    },
+    {
+      "id": "N03-corrupt-object-end-kind",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-corrupt-JSONL-end-kind",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 178
+    },
+    {
+      "id": "N03-corrupt-object-end-negative",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N03-corrupt-JSONL-end-negative",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 127
+    },
+    {
+      "id": "N03-corrupt-object-end-fraction",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-corrupt-JSONL-end-fraction",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 120
+    },
+    {
+      "id": "N03-corrupt-object-initial-invalid",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "N03-corrupt-JSONL-initial-invalid",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "N03-corrupt-object-old-log-1",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "N03-corrupt-JSONL-old-log-1",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "N03-corrupt-object-old-log-2",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-corrupt-JSONL-old-log-2",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "N03-corrupt-object-future-log",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-corrupt-JSONL-future-log",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N03-corrupt-object-old-snapshot",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "N03-corrupt-JSONL-old-snapshot",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N03-corrupt-object-truncated-record",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 138
+    },
+    {
+      "id": "N03-corrupt-JSONL-truncated-record",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 115
+    },
+    {
+      "id": "N03-corrupt-object-extra-data",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-corrupt-JSONL-extra-data",
+      "category": "N03/integrity",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "N03-after-end-array",
+      "category": "N03/JSONL",
+      "pass": true,
+      "ms": 122
+    },
+    {
+      "id": "N03-after-end-end",
+      "category": "N03/JSONL",
+      "pass": true,
+      "ms": 136
+    },
+    {
+      "id": "N03-after-end-garbage",
+      "category": "N03/JSONL",
+      "pass": true,
+      "ms": 117
+    },
+    {
+      "id": "N03-after-end-partial-end",
+      "category": "N03/JSONL",
+      "pass": true,
+      "ms": 117
+    },
+    {
+      "id": "N03-after-end-partial-chunk",
+      "category": "N03/JSONL",
+      "pass": true,
+      "ms": 107
+    },
+    {
+      "id": "N03-full-prefix-and-replay-continue",
+      "category": "N03/prefix",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "N03-Snapshot3-new-Log3",
+      "category": "N03/restore",
+      "pass": true,
+      "ms": 19
+    },
+    {
+      "id": "N03-export-view-coalesced-advance",
+      "category": "N03/immutability",
+      "pass": true,
+      "ms": 27
+    }
+  ]
+}

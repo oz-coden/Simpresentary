@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "stdout": "",
+  "stderr": "{\"valid\":false,\"code\":\"number.integer\",\"message\":\"Invalid integer\",\"diagnostics\":[{\"code\":\"number.integer\",\"path\":\"/\",\"message\":\"Invalid integer\"}]}\n"
+}

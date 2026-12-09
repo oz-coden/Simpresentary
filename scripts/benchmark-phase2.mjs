@@ -10,7 +10,8 @@ import {
   renderCapture,
 } from "../packages/tools/dist/index.js";
 
-const output = new URL("../docs/validation/performance/phase-2-raw.json", import.meta.url);
+const output =
+  process.argv[2] ?? new URL("../docs/validation/performance/phase-2-raw.json", import.meta.url);
 const report = {
   environment: {
     node: process.version,

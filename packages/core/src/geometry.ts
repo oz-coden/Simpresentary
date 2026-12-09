@@ -1,5 +1,6 @@
 import { resolveProperties } from "./evaluation.js";
 import type { CompiledProject, ObjectDefinition, RuntimeState } from "./model.js";
+import { type Bounds, pathBounds } from "./path.js";
 import type { Runtime } from "./runtime.js";
 import { fail, finite, type Scalar } from "./value.js";
 export type Matrix = [number, number, number, number, number, number];
@@ -275,15 +276,47 @@ export function pointerLogical(
   const q = point(viewportMatrix(frame, viewport, fit).inverse, p);
   return q.x < 0 || q.y < 0 || q.x > frame.width || q.y > frame.height ? null : q;
 }
-function contains(node: ResolvedNode, p: Point): boolean {
+/** Local geometry bounds. Curves/arcs are deliberately conservative; clipping is the explicit box. */
+export function geometryBounds(node: ResolvedNode): Bounds {
+  const w = num(node.properties, "width"),
+    h = num(node.properties, "height"),
+    paint = node.definition.paint;
+  let bounds: Bounds = { x: 0, y: 0, width: w, height: h };
+  if (node.kind === "path" && paint?.path) bounds = pathBounds(paint.path);
+  else if (paint?.points?.length) {
+    const xs = paint.points.map((p) => p.x),
+      ys = paint.points.map((p) => p.y);
+    const x = Math.min(...xs),
+      y = Math.min(...ys);
+    bounds = { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  } else if (paint?.shape === "line" || paint?.shape === "arrow")
+    bounds = { x: 0, y: h / 2, width: w, height: 0 };
+  // Canvas defaults: miter join, miterLimit=10. Expand conservatively for joins/caps.
+  const stroke = num(node.properties, "strokeWidth");
+  const pad = stroke > 0 ? stroke * (node.kind === "path" || paint?.points ? 5 : 0.5) : 0;
+  if (paint?.shape === "arrow") {
+    bounds = { x: Math.min(0, w - 12), y: h / 2 - 8, width: Math.max(w, 12), height: 16 };
+  }
+  return {
+    x: bounds.x - pad,
+    y: bounds.y - pad,
+    width: bounds.width + 2 * pad,
+    height: bounds.height + 2 * pad,
+  };
+}
+function contains(node: ResolvedNode, p: Point, clip = false): boolean {
   const inv = inverse(node.screen);
   if (!inv) return false;
   const q = point(inv, p),
     w = num(node.properties, "width"),
     h = num(node.properties, "height");
-  if (node.definition.paint?.shape === "ellipse")
-    return ((q.x - w / 2) / (w / 2)) ** 2 + ((q.y - h / 2) / (h / 2)) ** 2 <= 1;
-  return q.x >= 0 && q.y >= 0 && q.x <= w && q.y <= h;
+  if (clip) return q.x >= 0 && q.y >= 0 && q.x <= w && q.y <= h;
+  if (node.definition.paint?.shape === "ellipse") {
+    const pad = num(node.properties, "strokeWidth") / 2;
+    return ((q.x - w / 2) / (w / 2 + pad)) ** 2 + ((q.y - h / 2) / (h / 2 + pad)) ** 2 <= 1;
+  }
+  const b = geometryBounds(node);
+  return q.x >= b.x && q.y >= b.y && q.x <= b.x + b.width && q.y <= b.y + b.height;
 }
 export function hitTest(frame: ResolvedFrame, p: Point): string | null {
   const byId = new Map(frame.nodes.map((n) => [n.id, n]));
@@ -295,7 +328,7 @@ export function hitTest(frame: ResolvedFrame, p: Point): string | null {
       contains(n, p) &&
       n.clipAncestors.every((id) => {
         const a = byId.get(id);
-        return a ? contains(a, p) : false;
+        return a ? contains(a, p, true) : false;
       })
     )
       return n.id;

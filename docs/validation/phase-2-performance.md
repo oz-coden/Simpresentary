@@ -1,5 +1,7 @@
 # Phase 2 性能・資源測定
 
+現状の監査修正・再検証は[Phase 2初回監査対応報告](phase-2-fixes-report.md)を参照。以下は初回提出時の実装・測定記録として保持する。
+
 Status: Measured on one shared Linux headless host — 実機の達成判定ではない。
 
 ## 条件

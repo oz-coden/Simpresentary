@@ -1,0 +1,119 @@
+{
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "results": [
+    {
+      "id": "DRAW-01 literal Canvas oracle camera rotation parent scale HUD opacity DPR",
+      "pass": true,
+      "detail": {
+        "browser": "143.0.7499.0",
+        "logicalHash": "9d2c183accacbb79e42ee26515861161efe42350b9ea080ae876a097559450d4",
+        "rect": [
+          140,
+          90,
+          20,
+          20
+        ],
+        "hud": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "dpr": 2
+      }
+    },
+    {
+      "id": "DRAW-02 strokeWidth zero invisible line and polyline",
+      "pass": true,
+      "detail": {
+        "colored": 0
+      }
+    },
+    {
+      "id": "DRAW-03 actual path bounds hit accuracy",
+      "pass": true,
+      "detail": {
+        "visible": "path",
+        "empty": null
+      }
+    },
+    {
+      "id": "DRAW-04 CRLF explicit line break equals LF",
+      "pass": true,
+      "detail": {
+        "equal": true
+      }
+    },
+    {
+      "id": "DRAW-05 malformed SVG path rejected before normal capture",
+      "pass": true,
+      "detail": {
+        "rejected": "Invalid or non-finite SVG path data"
+      }
+    },
+    {
+      "id": "SAMPLE-project Live controls and headless",
+      "pass": true,
+      "detail": {
+        "pngEqual": true,
+        "states": [
+          "intro",
+          "intro"
+        ],
+        "hash": "df9d156182eca65d6d225d2f2ee06e4db923c47345cd1b82e5edb2b23a8f091d"
+      }
+    },
+    {
+      "id": "SAMPLE-reverse Live controls and headless",
+      "pass": true,
+      "detail": {
+        "pngEqual": true,
+        "states": [
+          "a",
+          "a"
+        ],
+        "hash": "6df5c1b7ad72e4d0cbdc9dfe568e9e6d849d490260f14b2ab2ce3ca6628c9acb"
+      }
+    },
+    {
+      "id": "SAMPLE-lifecycle Live controls and headless",
+      "pass": true,
+      "detail": {
+        "pngEqual": true,
+        "states": [
+          "a",
+          "a"
+        ],
+        "hash": "04b0c0e6f71b046fc2d386f8572924021029f1cfe723ddae0c686f2704534361"
+      }
+    },
+    {
+      "id": "VISUAL-01 Reverse actual midpoint image and logical noninterference",
+      "pass": true,
+      "detail": {
+        "x": 270,
+        "mode": {
+          "viewEffectId": 1,
+          "mode": "Reverse",
+          "sessionOffsetUs": 500000,
+          "durationUs": 1000000,
+          "traceSampleUs": 500000
+        },
+        "hash": "58ba54c1c722c644b78310f671f31af915e4ada1a35e90e689d13e7c4f9a3c5f"
+      }
+    },
+    {
+      "id": "VISUAL-02 Custom image logical noninterference",
+      "pass": true,
+      "detail": {
+        "viewEffectId": 1,
+        "mode": "Custom",
+        "sessionOffsetUs": 200000,
+        "durationUs": 500000,
+        "traceSampleUs": null
+      }
+    }
+  ]
+}

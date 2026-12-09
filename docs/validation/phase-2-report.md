@@ -1,5 +1,7 @@
 # Phase 2 実装・受け入れ検証
 
+現状の監査修正・再検証は[Phase 2初回監査対応報告](phase-2-fixes-report.md)を参照。以下は初回提出時の実装・測定記録として保持する。
+
 Status: Implemented / self-verified — 独立レビュー待ち。Phase 1受け入れ済み状態からの拡張であり、本報告は独立監査ではない。
 
 ## 基準と実装

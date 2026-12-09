@@ -1,4 +1,12 @@
-import { fail } from "@simpresentary/core";
+import {
+  fail,
+  type Matrix,
+  multiply,
+  rotation,
+  scaling,
+  translation,
+  validatePath,
+} from "@simpresentary/core";
 import { SaxesParser } from "saxes";
 
 // Adapted from Scenistry 59c3d3c, src/model/svg.ts. No dynamic/remote SVG content.
@@ -12,10 +20,162 @@ const attributes = new Set(
     " ",
   ),
 );
+const scalarNumber = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?";
+const scalar = new RegExp("^" + scalarNumber + "$");
+function numeric(value: string, min = -1e9, max = 1e9): number {
+  if (!scalar.test(value)) fail("svg.geometry", "Unsupported SVG number or unit");
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < min || n > max) fail("svg.geometry", "SVG number outside range");
+  return n;
+}
+function numbers(value: string): number[] {
+  const trimmed = value.trim();
+  if (!trimmed || /^,|,$|,\s*,/.test(trimmed)) fail("svg.geometry", "Malformed numeric list");
+  const parts = trimmed.split(/[\s,]+/);
+  if (parts.length > 20000) fail("svg.budget", "SVG numeric list too large");
+  return parts.map((v) => numeric(v));
+}
+function transform(value: string): void {
+  const re = /\s*(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^()]*)\)\s*/y;
+  let matrix: Matrix = [1, 0, 0, 1, 0, 0];
+  let cursor = 0,
+    count = 0;
+  if (!value.trim()) fail("svg.geometry", "Empty transform");
+  while (cursor < value.length) {
+    re.lastIndex = cursor;
+    const match = re.exec(value);
+    if (!match || ++count > 64) fail("svg.geometry", "Unsupported or excessive transform");
+    const args = numbers(match[2] as string),
+      name = match[1];
+    const lengths =
+      name === "matrix"
+        ? [6]
+        : name === "rotate"
+          ? [1, 3]
+          : name === "translate" || name === "scale"
+            ? [1, 2]
+            : [1];
+    if (!lengths.includes(args.length)) fail("svg.geometry", "Wrong transform arity");
+    let next: Matrix;
+    if (name === "matrix") next = args as Matrix;
+    else if (name === "translate") next = translation(args[0] as number, args[1] ?? 0);
+    else if (name === "scale") next = scaling(args[0] as number, args[1] ?? args[0]);
+    else if (name === "rotate")
+      next = multiply(
+        translation(args[1] ?? 0, args[2] ?? 0),
+        multiply(
+          rotation((args[0] as number) % 360),
+          translation(-(args[1] ?? 0), -(args[2] ?? 0)),
+        ),
+      );
+    else {
+      const tangent = Math.tan((((args[0] as number) % 360) * Math.PI) / 180);
+      next = name === "skewX" ? [1, 0, tangent, 1, 0, 0] : [1, tangent, 0, 1, 0, 0];
+    }
+    matrix = multiply(matrix, next);
+    if (matrix.some((n) => Math.abs(n) > 1e12))
+      fail("svg.budget", "Composed transform exceeds coordinate budget");
+    cursor = re.lastIndex;
+    if (value[cursor] === ",") {
+      cursor++;
+      if (!value.slice(cursor).trim()) fail("svg.geometry", "Trailing transform separator");
+    }
+  }
+}
+const lengths = new Set(
+  "width height x y x1 y1 x2 y2 cx cy r rx ry fx fy fr stroke-width stroke-dashoffset".split(" "),
+);
+const nonnegative = new Set("width height r rx ry fr stroke-width".split(" "));
+const fractions = new Set("fill-opacity stroke-opacity opacity stop-opacity".split(" "));
+const enums: Record<string, string[]> = {
+  "fill-rule": ["nonzero", "evenodd"],
+  "clip-rule": ["nonzero", "evenodd"],
+  "stroke-linecap": ["butt", "round", "square"],
+  "stroke-linejoin": ["miter", "round", "bevel"],
+  clipPathUnits: ["userSpaceOnUse", "objectBoundingBox"],
+  gradientUnits: ["userSpaceOnUse", "objectBoundingBox"],
+  spreadMethod: ["pad", "reflect", "repeat"],
+  "shape-rendering": ["auto", "optimizeSpeed", "crispEdges", "geometricPrecision"],
+};
+function paint(value: string): void {
+  // This is a deliberately small static subset, not a browser CSS parser.
+  if (
+    !/^(?:none|transparent|black|white|red|green|blue|yellow|gray|grey|orange|purple|#[a-f0-9]{3,4}|#[a-f0-9]{6}|#[a-f0-9]{8}|url\(#[A-Za-z_][\w.-]*\))$/i.test(
+      value,
+    )
+  )
+    fail("svg.geometry", "Unsupported SVG paint");
+}
+function semanticAttribute(key: string, value: string): void {
+  if (key === "d") {
+    validatePath(value);
+    return;
+  }
+  if (key === "points") {
+    const list = numbers(value);
+    if (list.length < 4 || list.length % 2) fail("svg.geometry", "Invalid points");
+    return;
+  }
+  if (key === "viewBox") {
+    const list = numbers(value);
+    if (list.length !== 4 || (list[2] as number) < 1e-6 || (list[3] as number) < 1e-6)
+      fail("svg.geometry", "Invalid viewBox");
+    return;
+  }
+  if (key === "transform" || key === "gradientTransform") {
+    transform(value);
+    return;
+  }
+  if (lengths.has(key)) {
+    numeric(value.endsWith("px") ? value.slice(0, -2) : value, nonnegative.has(key) ? 0 : -1e9);
+    return;
+  }
+  if (fractions.has(key)) {
+    numeric(value, 0, 1);
+    return;
+  }
+  if (key === "offset") {
+    numeric(value.endsWith("%") ? value.slice(0, -1) : value, 0, value.endsWith("%") ? 100 : 1);
+    return;
+  }
+  if (key === "stroke-miterlimit") {
+    numeric(value, 1, 1000);
+    return;
+  }
+  if (key === "stroke-dasharray") {
+    if (value === "none") return;
+    const n = numbers(value);
+    if (n.some((v) => v < 0) || n.every((v) => v === 0)) fail("svg.geometry", "Invalid dash array");
+    return;
+  }
+  if (["fill", "stroke", "stop-color"].includes(key)) {
+    paint(value);
+    return;
+  }
+  if (key === "clip-path") {
+    if (value !== "none" && !/^url\(#[A-Za-z_][\w.-]*\)$/.test(value))
+      fail("svg.geometry", "Invalid clip reference");
+    return;
+  }
+  if (key === "id") {
+    if (!/^[A-Za-z_][\w.-]{0,79}$/.test(value)) fail("svg.geometry", "Invalid SVG ID");
+    return;
+  }
+  if (key === "preserveAspectRatio") {
+    if (!/^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max)(?: (?:meet|slice))?)$/.test(value))
+      fail("svg.geometry", "Unsupported aspect ratio");
+    return;
+  }
+  if (!enums[key]?.includes(value)) fail("svg.geometry", "Unsupported SVG attribute value");
+}
+
 export function validateSvg(text: string): void {
   if (text.length > 4 * 1024 * 1024) fail("svg.budget", "SVG source too large");
   const parser = new SaxesParser();
   const stack: string[] = [];
+  const ids = new Set<string>();
+  const references: string[] = [];
+  let attributeBytes = 0;
   let count = 0,
     depth = 0;
   const reject = (message: string): never => fail("svg.unsafe", message);
@@ -36,6 +196,8 @@ export function validateSvg(text: string): void {
       reject("Unsupported SVG element");
     for (const [key, value] of Object.entries(tag.attributes)) {
       if (!attributes.has(key)) reject("Unsupported SVG attribute");
+      attributeBytes += value.length;
+      if (attributeBytes > 2 * 1024 * 1024) reject("SVG attribute budget exceeded");
       if (key === "xmlns") {
         if (depth !== 1 || value !== "http://www.w3.org/2000/svg") reject("Invalid namespace");
         continue;
@@ -47,6 +209,13 @@ export function validateSvg(text: string): void {
             !/^url\(#[A-Za-z_][\w.-]*\)$/.test(value)))
       )
         reject("External or encoded SVG references forbidden");
+      semanticAttribute(key, value);
+      if (key === "id") {
+        if (ids.has(value)) reject("Duplicate SVG ID");
+        ids.add(value);
+      }
+      const reference = /^url\(#([A-Za-z_][\w.-]*)\)$/.exec(value);
+      if (reference) references.push(reference[1] as string);
     }
     if (depth === 1 && tag.attributes.xmlns !== "http://www.w3.org/2000/svg")
       reject("SVG namespace required");
@@ -56,4 +225,5 @@ export function validateSvg(text: string): void {
     stack.pop();
   });
   parser.write(text).close();
+  if (references.some((id) => !ids.has(id))) reject("Missing local SVG reference");
 }
