@@ -1,0 +1,2758 @@
+{
+  "total": 365,
+  "passed": 365,
+  "failed": 0,
+  "assertions": 7341,
+  "results": [
+    {
+      "id": "NORMAL-Session-continue-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "c90bbbf08ced380c543412b81b6a93ae631aa2f0097ca3ae6158a517c6bcb11d",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "11d4e62f94be3b6dd0112d4359860329b0bfc7b4e040fed8e226e4f6988e07e3",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "e4a3ed2c3fe1fc4ea8d90c6cbcd7d15b7e9f445c53fc2d7beeaf13c44150c583",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "d999c7db287055ed7e1628bdf1ccf6fcf887d5fad96c86d620d3f1ff013044d6",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "0f41bbf64a38cd010ad2938d07902653397f4e42289d5ac89e75c3085a28d849",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "a24772f00f111b82700fecb8dac80eb8a556f98e7a60b5e87f6fdd107022ee94",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "08b7dc8923f2332c97d86727b7572eecb0ee72488adf115cf522653a76f20f6f",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "c3e0ec2b7bda6a43fd7fd9bcc403a6dc92828ddd5b4d1408a766a761df5ca7b4",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "51caf5a2fe4fff803a73831ad71921029c0e03c700b10c910845b08523f459d1",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "383b767bdbc6f9d69b5c54cf9b72df68d7515212a797da2790e0ec225c634f8e",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "8b6c3506eebb06baddc4b55e4922ee8d9d9c7d988bf16e39f11b2219bef8c683",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "264d212036b5730243be5bebdacc0b8c8d438f018cbff8b1734705707c8a0348",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "bed086c4bde34fe0ea8dab7cc21fcdd842509b5d3690ab0305042721b305b448",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "7b79378bc20b18f5f67ccc5030f34e14e885f5549abce2d663698bdd939ab883",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "2ba4abc597aaee0f4aae943b86c7addb77104af4ef748484dfab17bc1e506536",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "fc39d002c219b4fc16c5d4c64ce733183c11cef39378e7c43bdac344756a10e5",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "f142b7ebdc8ffae47aa340f90650fa5168e6d290125f358dd24733b255208519",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "fa1fc815cbfdba8e52122f919b1054062a4eef45412aa088dbb7739cbb46e237",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "2337883846e7e6a9a93878d8ba334bdd92664986fa4cfb50da9da216eb451d26",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "8e3bbc9db72ca3119740601500525723e165aa6e0c61bc0ee1be7c2a8557e371",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "e5b70f094eb6d90710eda3b7961f6556b7d65247acd024b7c94edb74cccd359b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "f98dd6aeb7c71a182186e1f85365fb48dee0ab45dd2553b936e732abb065e805",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "e731c2d49c83257012564ab4427443b5f387da928eda6abd7869143c022595f2",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-continue-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "1a8d5ca21324dfc7b82616e9738c88eb19237498e5558a51917abdec4e7f6074",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "27a3fa244b4f1368e109b15f885c255b19213ec1ff553862c2222e630ffcc987",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "dd48db3b78c78131650572e8ebdb2ef534720ddd12f3c73783e76cf2317dc235",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "d4b709d0b3c76433775924e9fdc66016c6709761a038a73cad795525f9a34ca0",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "8a75c3e2c6c75a0479ee79591008b55477bc6fa6904c662b8097d9b85f904bb5",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "48d1f9f042b1f419c2a98427100271e6632886fba794964f84cff8bf6e3a013a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "787da23815a96a1562b922acf7c827b3ec29358ab8b23d140691457c83f6c768",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "ebd0cd32c3832f19e594e7dd6816ab6740946ae057d9dbc53557248595cd253d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "56889c4bd8a8da53ac85aa1ec4349e0ee4912db6046757652e4d4e717bfb5a90",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "48250658561e9881ccb9f54360f4a772323a514af8b1efd8f8d9008750e79f66",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "207a9f8903ffe61ad7a1aa6025d43667cb3f7bb4e1f37d4d3b36c62019fa6e35",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "8f2ea033033b08e9350723b68653995bf7535a01d2a908a587481223b2cdfed3",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "2492c52d65e5ff39c489c379c125891eaa9090154bf135ba13dd401a246e3229",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "03088a21733d2ba9894b78b37d87547c388bf2d89f55e3b44ea15d5ee8ee30a6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "1abccd470f84d2ddbaca6422f5b3247c7fbf2dc39ae057b742603f54d52847a8",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "c2baef88a2a429a1ca4a614b26e7b760b59fd55174eaba42d57fdfb703083b7a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "d12d1c4ae2dafdb3c306726db91ef6edaf4032c9beff3ff2d7972e8ef26c899c",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "cce4dc0228db6bf0584d070580b13d509ff9b5625c90d10c554f2aa8840e0068",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "1f80a234f9ff0e935f720c67956957a3f0acd94dcbc8f44ba4f55fbb267a5872",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "29f835ff71458d0b09b933ba9edf89fd4686b03a7e549e825d23b783adcf4efe",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "fbf0d8c1709ad70f1b60c781eb78c56aed78ff0bbb04eb7cc8b614de408f5493",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "6094c8ad7c5746a4dd7344b54533416fe283fa8abfd3a6e0b52739f5d5f87585",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "066b36e6a9f1b51f863d64a8ac1ca6d0162e5b69e6f486f46048db7302573123",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "4ad2333331cc99e4b09e75866ccc35347005daef2853927835f21053ac519fe4",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restore-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "01eb37be14368cfd93c62ebfbeb7b932314b05cc9bb6a299c9fad180829719cf",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "05811bd0697ba47529f9de6e9b91351a314b9b85d8e21791f4cdd86253560213",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "db58b24109d494c9052e5302f22e230e2584a560813d48e48e32d8738120ac41",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "b5e5704ed009ee6d97aaba6d9694ba3744887c3fcee49cd82e850c4fc3bad317",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "ffedcc38ca6c84bfaff6bc924c7203c33f6f247caf0eefead79b9896e12f3987",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "a64fe3b6666694b9f9e23fc58b9d94cb089d0a92fed06cd2d0f426079b3352c6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "90c42080ba97d898a1277e0223bc6be410a4e7fc874977b53e1463f3b36c1fd1",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "00c329eb9e297c675bf49f6edec5791e1326dc380642c56436228ad9a951b821",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "04f2400c365f0a4911c4b333b971805545cabb577ffc3929f97af48b72bbd37b",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "bf1cb635331ace4a4a9c2075f56aa88426adb4826be7fe0c1a2f486f163f588d",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "e917e0194007e4bae8b1859e574b3957300108da9d339ca18f89b08adc2cd6b1",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "b142ab026f5dcdd27a84089ed1974c05408551e6f554b5c5fd280b7295ed49d7",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "80eab34b94502db0f8d34371307bd0f613a8b8c762d51de2934586c456afdc2e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "bf59d5fc56cdd05f2438d7d80e22081f7fbaa7aa9c32871c10d1f8a3999909a7",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "9cf8cb2a65a1f4e906f6d5d63c2418ea04887ae40967dde2ce91c2f809559fab",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "9ed1e5a8880618988e55b74e776b3c3901fcbc0cccd97fb4256ea8c239b9a313",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "a30c87be99eb02a380fbb5b080caf9a8b775165d08181dd34a5a0f6601aee2bc",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "f504259aa25810e8e26c18af51f8cbee3d49624a4ee2427e71bf28a6254c741a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "6b7cc3ed95d39a1275d7d71ecd2656fa7504d2eff18aaac58f5fda4754970594",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "6252831ee99d93dda00bb39928d8e89539444b05174cf020150a69a75f89a3f2",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "7e40f8e9e30ed4fa8d65e900b9bcd83ec00d4dd0b1a1c0977f22849ac264a545",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "653315a06f49391d1a7c4966cb2abf20de2689be169cbb9a9846974deba742d6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "d5ab1f221da0345334075afe0f434603f7891756cd9a27e73772990926e80c6d",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "dffa6c3819bd1894411d36cb6fd0c79ce71a2d3df9ff4c629b7f4e17a126c82a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Session-restart-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "e943171604abc97a0d177fb42c20cf8a2eedbc014881db4361568ea93f884b28",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "42e72c77d97231f38273a894aaedf5626fbdb865d3974a582386e14602ab02d4",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "e554d3e73435443ba856d6fb2493a04354fe6edc680969a40f3c102692c55b25",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "6e71d03cfb02f5574a9719764a419e5a278c058728ee17d4a547ae2f582a1b90",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "2c9258df494a5a56e58ec537edd6fe554ce871204480f3280af1553d301fb3eb",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "0ca967c6e035b09566a84750cbd543578b68bf60a3afb879a527227666b3be8b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "b68b794a481239a7cc229fee0a6d5976aa6412782653176b50e547b6bbec2451",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "43235b500e5d65a6a2f92db6909cdf293b3b58ef61d6ff3532995b20a1b60602",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "d6d9dc21f5249873f3d08ef33afabafc8c15348c485534a7b47f2def37243c36",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "881e6eee7d3f3fc7f221fc629e56c5b5b106391f7d020d6868b040a30db28463",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "ed0e5ff6e10ad76d33016f0636aca8388d734184206590871e2759c3ec439a57",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "7737625a70c9ea0a35c591ac470b82c97e346b1889565ea758ab0c96462e08e8",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "0593b039fb8d904f9b1267b7bd8534cce8a9eb626d13e6e9ad8905ef18a48146",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "2efece0f5389912835b4cdc1d1a865812e244fe185e733ccd8a40c978b0e22e3",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "e332d895a428e2398ee9a046ce991ccda6e9951031777f353bbf7145bc611b9a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "4b1d15ed9dae12a730c07edd13dcd37c4e6107cdf63dab1e2e19a11df3c26228",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "80e28c921b17caa3b0d336595ee611fdb2d2eecbc98e5c062085c3247db9da44",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "22a4bec7674f8e7bea5581bc98f32397dab1527151e42cd04a75188466f5d38b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "8d26b722ad75432ee709e8cb5f19408b92f5680226c76de4144b27f3c84e81b0",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "3681c1772839be205bdfe7e0591bfe98d029472a81c76c9b16b96a29d124c164",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "db3406659f3ec40a0e925c4fd9cc8a6d9c82cba613905faa6ede58234825e26e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "bd3ee149f7ef42a91914263d5977b8d70f27ed2000dde5c56ec17abf8d91c2fd",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "4b18f0824f0edef2638299401de6c806a72b106d3e5058467c8ff94494396562",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "9c4cd9fa733952386365100dc2781c499ad5c6335e48ce58cd51ffdf63c5ba9f",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-continue-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "087b004f6ba80699db0f3cbf1d7acd5047a7ee9636faf537074fffa7ae0ee41d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "97b8ee4496a965be43bdd9665dcd5fc1d6c8134ecefab942339bccb0095cc738",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "f401da7b38f50ef34b835c9e41fc4d16816c7bdfc031e9ae6f21dc4845450150",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "7e8d67e0ae1292ae400a7726b8ae7c9a552b058dc0ed1b220af868463b53cd05",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "86f17ecfade1246ed0822a023caefaff94945b75e79689e0b2ce03b6930b15e7",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "1152d270fe85031e637d84e5afe67f3e217173344bfcf368c677e55c52849698",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "6dccace2f36dcd11cb11c897ac0b029a5852514fc6457eaad3dddfecb4c61121",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "a46349143f38e18f6f7c2d07be0e3957d9ba98a910190e9ddaf86dcae6be6ea1",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "1d6bb1ad8c17b2fd9d76e07c866173687e147cc4b3b48216f8aafebbd78acd65",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "095f32c75a4ebb64f22eb126f35cbd45739508e70099619dc3b8ac5af46e290a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "4f0c7624a3a017ea2506a53c8977c7e9422fb0aee53927981e1336d15e30ae43",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "42497b33b39e1864dfe96ca903913699782f3e44f8c47ab813cd9405a0deb56c",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "4ff65db20df2770eb9bc89ed787351135055b66706688eac3f9c3ce9db1d6f9d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "4fe351ce13f5ff956c2267b282525d64985e5035cc9da3049871bc943b177f0d",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "d91f9674fd82a1d1248c0a66b3a9be3163c7e787d2149fe6b4bbb623e9798035",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "461924cc2e49e65437d4b1ac04d7fbe1d274f5b4b102cf4541b70c592a5cbb94",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "ed88e76f0f4955faf4aa6c5acdba9d0f03134f74451db80c941b690b5bd40131",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "090d97af8bf65431db1c3c11d592bca2bea526fce539429492b4d905744be1df",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "5d7c448b20ad36a1f76208ce977b00fff59a4e9a8e991be569053bc63192b385",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "1af5fbc43d9890d91d0e705fd969dfffc898f4bb6eec6b05c0fc4ff8f984e3ac",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "947c13423f46c23179cd4bd68e76042881ddfbfbd071faf222d7435840945e17",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "527ad47da8846088f41538bf66d5af03c123ec2c3a10e756be09f05fb72fe584",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "7ca5bf8ff7ea448ddbd42ef10ab92528010dcadaa301a985776ef6e6d491d6ed",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "f63607dd54378f8c88d49db8d8693f97780ff04a19e5489e51a430864cac99b8",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restore-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "d78bb60884f03a5ff13985b578823aab4eb441129f1d50fd17bbd25a364c80dc",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "92aa21277b205f4f68e61ef5066961ccbc7a8ef74725885c55ff6875f91f1a25",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "e37957e80efd7a625dc734c55bbcf95bc84c2d6ea96d4ad14d9dd4841b51578b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "1054e869f06ab24fc5217cc28c049a109758819bc14f4dfe53ec82a525aae2e1",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "1abeb0ed9adbb3196815e3cc24c19a21f2f6facf0197c977afb4b1e15e1bdf25",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "b3bd74bedd5124adf500b57e0a38e8c1da1cbd962b9b80d9a18e90752cdc88b0",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "690783ff0656a4845054b2ab319111277dcc24f3f8df557eff5dc2f9f74e1975",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "13fe4b78666cc96dc6964941c30adcfb3fcce6a9c9473178701d51dbbc2374a9",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "8314819e03b2584ea8e2bb31bcbb0a3dad566ffde0f471dab82a108d960ed63f",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "f486e74ae756c2a7b62dabf3b96eadcb91c8a302c8764d5ccbe6dcd700ffe4cd",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "9c30a10c0802f87ecd978c2017b5a04ab5220a2f0dd2ddd518fd15d174990651",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "460723a6c88f777d083cd1b63c6f775a1727348b3c430064fd7ec36911365d08",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "deb5aa6ea36636e90340d5ff36af908f9b49364ca2f2562933b3315f8a5f9179",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "24af6a812479eebcc5ed56303d94c0ce986dfc0943f791eb5e030efee1ca93c0",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "c59ca9a1bc993092ff851441d9f1ca60a0698a8ba1b8787ac37799a35c0e1833",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "32516281aa32f97d4ec69b6d622317e7e34070f5ca8d28c62379c57fd270a505",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "cf943562c1b54aa52ab3a5413adefed3f6e06d14037b41b0ce856bdafee4b63c",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "c3ab6d5d94cdf854019cf5ab5792e9eebbba86a3bc1ae964eac0112f399993da",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "0b9b81f868a755ba4e41e36b123e8c1da0f7db1974bd27791a2c44c8afe2d77c",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "9c5662710dfacf0fbc669bb1b2745d831202107784df284ce2653906ec1561f1",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "75806cfb20eb8cb979ec0d7ee071804406a65456660e504dc4cd38e1e4662874",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "65193be978018e86fefda757a89ffb90d621de3135fa84e51a00556ec540df71",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "6ed909b434e69b50b1f845949d2806942784f21fda50165664b8fbc262d2c08b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "c12ae7b8d95cd03640554df91158ad761e87a6a9885410ec3436d1ae206da8fc",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-State-restart-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "a982e4bf6de548d6ef4d80e86290a54ddeeb93afd9db74086259dbe3377aa168",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "37517e2d55ced8d83489510d3cb4bfdc685192d2d1e7785fd63886f9e6a8fa3b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "3b3a228fe431bc5e8ad22f8ff91d0605dc33373452fc19e407c2bc52201e95f4",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "ad6d0b2a3f27f3cbf9dfe53fa07541a5758145b8a26cd9096bad49a69bf2a968",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "2a4e54b6cfe39debf23645f627f9c152f6afbbc625e73772509fe16e5a41bc88",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "e35638ccb0270046dff09c7259fbbbd5cc76633becca1989d8b81bbc052c123f",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "de94daf99d5877a52063aac909c4c33868b8f4c356c4f6fe39175f46ee6d547b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "34e586683a8103fbd13ddb161fc6ef16806922c7155e3f01dcb1f7829cc83612",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "4a0202421097fbaec391cc8a255011244f6066017b6e6313ab91bcc40ca71280",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "5e95853081a750f6f43b8989f51dac149c5048f944cfa4fc6570dbfc1c62f585",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "64453b8731a25f0c02d25c0f1df80f688589cec6e13812a72c664a9900445032",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "ab5b916fdf0311f56de4d69a42d419a4dfb6373c9f50926be09374445e45c52e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "bcdd87ea3388f96c0eb5968e26020fc7221edb9b0c00160a9bcc80032dc7f98a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "521ffc0c43360225fa78c9b47308eeb9133a2f021a196d5d05d0b52cb93f4b91",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "16ca7d44c6820f7cc4f41d081886f0d999e08c4ce63041cf8f70ecfe93c8c1da",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "4aef320f13050f007cb64207dc66d0eb42ba9ff4d75c6c1beec2a5983eaca80a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "6bdf9ea8755f5d92655779dcbc203ba6958977981910eae2eb68544de1c83ca9",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "2eccd93debec412ac64744fd22882633e5a570192a55b23d8343ebdb12054932",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "cb168666247c34f703ab236388df010efa8d4c31364957f0d17b92d1a5551439",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "dad73e134217bc03dc08e146d349936b6fe397f9e5fae8d0dc59bbdb245d940d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "406dde2cea2c4f16714c38b0014bec9aeab9480eac748961c5fd8d46dc539613",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "d4b35d26f8afa1cdc7fb8baafcecf1ff2732a0dba4e7d778691133b1a68b9b9d",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "f8e02fe3dc1e867dc847e441e507849e61f4db4098f9821f11f1e5a5da68c16c",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "ce93cd5f8cc7f99e9b3ff8fb448d00402389258d6dcaaef1686bd528ee0b482d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-continue-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "51cd6f714a70a57d92d3f55993b8f2d1aa4efc0393e18c4439c446f97b78b588",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "10cf38c90dde167080f8579fc664cf05539700993a734dcd64a211182f6e2c0a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "9f056702aa602242243de44c78f7a2591a75e20adb08858812cf3e0a5b8d4c0c",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "b03c53a912b07c14457dcf315e26cd76015da77aee9abaaea25443a9bc7a152d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "84c0c26732eeb065247bde3a3158b37205f1c56170a0ee096150ac754d477962",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "1733360e234e78690693ce840a732e7f5a7794b346dd7c1d0b6354c800143e46",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "921dd8d8acb23b4db7cb701494152f95050690ec8729aad649f5272caef70eac",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "4316ee18dd31d47f2a6157ec1350700c513e605c0c97ee9d1ce36ad5c16d28f1",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "e67b1e6816200df405031aad2f3f18ada2bdc167e773680f9922510766a5a341",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "a3db01d5d3725fe10df5c24ea7eceb40ab508e25bc136b99bf11c8fb9d103cac",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "b92520db5d59ad0601fb01b6f329721efbcb1fd96c5cc3e8ed103f9532a90e28",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "ee1de80c40d25a10cd3f7ad80287fcfc8cdff45ca934c644a8b077c5be28eb99",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "90397a2d34c5aed3ba07d8056a6ea65ed37135371b487109996952c661ed44b0",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "c1a3ce6fba73da79e3f453630b12edbb5a2d9b4ac7357ce2442b20c268ab6c0f",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "5a8879b9e8088808b3d4959f9a64f055a8e256d4bcea8cfe1d0b46f38759feca",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "6cfe8bd8e49705e9aed47235d30ca4aba3103a44397cc4c6084f80a9325c6bff",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "759d03d7c8cdb30c9a9a484da52a799fcfb662ef2972fb8bab5bb12eec9f7fd4",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "9aa069d832435effd3bc2ff952b1df72faf040972ac567991d5f300ab2d3f895",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "03c5e142b10ae4b0efa3d300470c677f33ba5cc3178815fb8d7ab4c1a6b79965",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "2fa119e2b7ac0092c00cc7162e241a5104145b21cec2ecb85dabe26ae7dbe4d7",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "11aaef4686efe60385951d7372ce601bf66892d4a88ac1d572fe2202c90ed693",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "a22f08115e0f38ebf00021e188e1ee78eab507041b74b39b95cd7711999b3092",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "0dc93570575018ac9c54b8593078054762de8f2a1495b1a650f4d26a1d114091",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "51a45c75f494749528348a95cb25ab18826a79298762557c5c404ca44417f870",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restore-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "58aea47e368f7fc8b338e7e733e9c78ce16655af553484647b830d1501c4f16e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "ba0285ed1693129183d2be71c8d6568e70e9eacfd37174afe8f3e790b23d1a69",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "c2000502bb1bd9e68006db3dc7f068170aaa161f3e915aea4100d681dc9c197d",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "debc1566c1bb2e2c1fa39e0fb1446eab0ab841052532e1363b09dabc200af362",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "15dddcbc9acbb179672e469ecb4c465affaf9bf57e6d2a3b710d5e4dd6b6716e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "06af63203a5e1b804fadb808c2cd8b31b83984f65f6574ecd5303d9daaad7d88",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "39e663f64d3c5f764f490c68048c84d06b4009c196a4f87116df26c3fa95226c",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "c52c774a0b2f30207bd30032edd29d24edc3eb3a94fdbe3809c3abd03482f28e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "12087f77b538b5fee97fda4150e229ee52e3f0b44de956ab62584bef44f8e613",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "33ce3e604a4e63479aec88f9210dd974bda69eadfead1ca8b519cd0f16ec6cc0",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "0d3fbb02424d2d1b96eb6036faab6933cc4509bcd3d82b88cc911921738511b6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "70427de3ca428739aa2fc58e2454ca6342e83a626b1a6ab39ea83b23ff610243",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "9b64fd2c0a63fb1ec23357cc0e5ef93563fe6278d028983c71b83998c4888a3a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "7f5035b7006b600445025404adf0a35ed2c07ea373e79cd2f9996bcd3fd4a00c",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "2a75a79a1c27e60eeb9d54cd734193a90ac0aedb7be8ae05dc8dccba11fe7a95",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "a73b487fbd36785468dcc4695b6205239717cc04c7c38d4275080f3e84da0e93",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "6d1b8974dc3d70029b595eb50fc6db72d5fc04ae087c44155bcb4c336c1c6ec8",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "5053fb60c93e8f2e2d8ce00ba9ba6de4c3a2910d3770a534e7c7c048d97b592f",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "3a2540690f2a76ce335a6d8ce26e222473ca13795f7ecfab41dba988bfe885a4",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "37e7a25b148ac70973878a2d03a2fa92864c2f7bb88091e12a7ecabade0e0e67",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "71da0706fdd921d94f2312096e0225d4b17fc5eb606b6a29c9362aff03f24cac",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "c71033df3ad9960a24575a3345e879dc1e53fcadd2f8091b5a3ed011f7e969d7",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "2d9b3f35398f99a5fc1ca6fae5dd1b959706d6cacc23335b86b87bbabf3e01fb",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "7f6bf1199c3512c90966a7336775696d42598c10560b4ce0dead8c6f22672a17",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Object-restart-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "6d4a8cfb79e7c4a25fe8471bd31bd29db8735217b7890a034da283285a03dc7e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "d774d13894f651828246681a1e41f6ff90d48acabaaec611d5a25f97865e8bdd",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "c46fb2bb746efb225b72238923eecebdba1a7026fcbd7689d67eb5b4dd338899",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "0ba0adcd3acf930bad13548a099b9152398f9751d3da38cd73d28023eeb76794",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "81caf0c20420831214e2d850ab480785be04f7fc9ea6887f8133c1236930341d",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "b0e3c71919a1af25a317fd051af9eca47bf8554c2f99c2efe25ed2b9797c2acc",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "7ed93ffa4e867bf3256d7d8b70ec7e0569911a931d79e60411701e34bd59edac",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "9fd44814370bd3ca08128b5e07e8a9d190bc3dc8db81d584849d49e61e12c6a4",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "40e3518c048950559a56bd1df49e5fc129ad44afce033e64dd9f4fcc56484c0c",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "b80eca43fc077097ddac0a8ba9b976395b98a2d1dd055d130b30e6ce1e0e8a29",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "8a5df958bf7d98d9783f61bb61732215aefa145229f784d7c372c004b40c2d73",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "b5984d087593e54cabb72ebddcd3e14896241ee860c5316961f26a5d51f899e1",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "1e42c38e2ff839a50210fc2e001556d378eb5ccd6dd13bbc0407292ed9c810cc",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "3f41774c2ef4d13d1f50d33164ed8777f08379b3f719648b48a962ebcc28e2ee",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "46e33f5ebdd86c510107ee5c3dd10850c3a72a86a80e71d94b664a414bfa5d01",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "d151b61abbe0b562d7f25879660b2a63c720f374d93afc9b11dd10799b33b942",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "8762e7f2914a6bd8f81105f018991f18b14f8bf3aa616abb3a7cc61d30053a4a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "060e888ca865973206f775bcab41faeb235f42ce9615b385eb772df9a81a2fad",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "7d00a08c82462ec60575df472c4cb54d20088a5902dddc646d96e8bda3990ea5",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "a49f51fe2c30dbeb5a9631a60e325ab15925365b10e41481fa0b234658f4d229",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "ed9bbfa40796bcc9ea1d873e8e425c066372792b5960ed7b5bc9ab24c8164b27",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "8183aa52c1155128d97b8acbe5df5438b7a560692f7724d5cd8007c588816224",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "e1a47d4c5444e0629daccd46857b389dea4268b6c8ff5eb16ac479247c8b466f",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "7056c7621b6e64f42797df6fd35631f2299d27f6b97da9148da0ea63b34ffb2c",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-continue-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "c207a566dcb4a99a1496874bd76b8b7a9270e981a2c199f619761cffcf9fd765",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "9fb994e141008392e872a6d0fdb8467bb4993039b4477880484ad199a8f9c488",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "ebd59e2727225ce327166839caec0c1fba25833feae744315fcf63a67aa28cf7",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "e7d695514dfab026eeb7e8d2d6f07e30410ac33b3408f41405d884ca3aaccd5a",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "b2129be779a8f6c95e36302ee00628606a1c4ffaa64998c3204d548fed4c5b18",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "11e18dd54f8d157fc0343817060cd1bc4a08ca9507467e7b073e18fedfc28cc6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "7d816d3bf60989885088d85d4239240f668c877f14253887b8e80ba09fe47da6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "0ec5d8ef7338a3d13306d8e33c5b18116df1dea9bb18a70b20f47f65c8a2114e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "0896380ce0da9151dcd98920df7de19374c883e1872a99c025061aac2c99a2b9",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "4bf34e831b7b4ac39677649690135926d5e1b307ac2128186232d438c5159c76",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "0d61db761f58132c7f991435faa2cdc4a4ba3c7219d8244c4a73cb9f8d8dae8e",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "c66b79fbc528329021921f2a3f394d618b135e35daa822c2c82c4899a322b164",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "4d3a24632a5c8943cbee4ac2702f99103f483c35ea961e07fa06de8851540648",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "54918959cd186664c4d8b4e37d53c9091377b7a528a4e9e76475627594223ce0",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "9a4579b2035da267de188f0999dc9462796f9ce65923675b7b6951f646c74e19",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "12894e4c8c1707418a59423c9841d5527fbded6cf6357f8a88ab7aa0b2a9674f",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "e9e07a8d3b16acb43837930f78efbca6a8e8c202fe317defa5d06d95daa1dc2c",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "2112f1a75516d876a8df17f97dc1e7e17ada5de250f9f84f3f527504e7c2b6ce",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "8b944a550ed4e298a3fe3b8e412d731aa96e6d12ca932865fa645fb20a1a82c6",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "d7ea03e2cae8c33febcf1289be032954465c4283b0f38a073dd3a87caadf2bfd",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "e9fd1a80f08422566b5b7d910a5bd8e68d2b883810f4018c53b3b4ca55e77537",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "7f2d7fd506ef10591969139066a5603cb5c7645122bbd98221f1059113652c33",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "72f5cb36eba10f7c0f9e2bc1a8bf658362f7823c77adf97569353d8249fc2c3a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "9d22862bda02ad4c8bdd70192b64ae40a2e308f6c45d97862826273bcf9a78ce",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restore-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "82301fa685b713f7613293b64b96b0d8928c03db7101ba4c55262a15c862c6a1",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "2074f2e8fd81144c4b043b25b6618bb8fa5f452a81700c8a84aa5e8dba334c19",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "b7d15badbe031100b37a9f4321a089c3a580855bcf843ef27b3ff1fb1154f2cd",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "3a10d7066822e142774a4203a33034db96348c81448470a8a4045059f01a8658",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "2bda840bccd85eaaca0da0b46794a249367f0d5659f7f7b4785225c7e7ff2a3f",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "8aee906c068fe279fb773204db49bb74afaedc3004bddf6819899335f3ee529a",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "35d08f2b9f047f02133a712aed3750f6316640e5c5d6b14cc4d3e36888b7418b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "362e28a93d61b5820b037776263679c7f0df5ec36978f60bd99bb18c10453680",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "be6091473d1d730d44d7c700b2f1fb7fa21b6a8ac04c9d9cb3fbebf8ad78d9c7",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "f5ad4fea7bae684408abbbdf2b98f06f038635fff98e3a24a27bcf5caba61194",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "151ef69017d98ac6181596fae2e480829a512e84c749b48095e455be176b9272",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "8806eb4b2e5ad6897ba09cd848064aab4e5ff671a6a8c18b019a3e8bd2911008",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-hold-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "c01f838d9da853841c7cdf104f157e8d90e5027d53f272e5d5390c0e5ac1db08",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Replace-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "db4f9171e84f7930b0dc69c4e78f10a84ca0c7cfcde7834dd4ba1816924f8808",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Replace-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "1153864c4424c233bf4d8c37cac3246a89e2a2cacfe7e4c8a85e548fd0d686a1",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Replace-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "8eb29c18b8f01ce6318cf46d7acf0a1e347d859da21ae9991ad1d7187bf47455",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Replace-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "74e1e569b32cf89f23a91bc52d9184334df459de65aa0b7f96091bc42608502b",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Add-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "6db3c49f88ceb6207e3253f200574099ba4edf5f99f6295259158c13119f90d7",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Add-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "f56a037e0a8f938064b08d59374990d65cf92a3bcc9235cc87f1d27416a9114f",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Add-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "cf6886e453130a84a08af17b5100fdd01416cf7e25b56a676e99bb774dfac67e",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Add-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "3ec9a8be76d4848608614fd21f87545bf49f49c9b6a27f594dfeafa8bd8c0b14",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Multiply-false-false",
+      "pass": true,
+      "detail": {
+        "hash": "7956def8d261cd3c0c95a3088d7bb90a768221247f252df737ef568176834942",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Multiply-false-true",
+      "pass": true,
+      "detail": {
+        "hash": "1678af305dfbdd59b0db7734c213afdb07c87ce9ffcd3d27d851fc5bff17e93b",
+        "captures": 3
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Multiply-true-false",
+      "pass": true,
+      "detail": {
+        "hash": "fbcb3862ccf4a5ff562b1980f6a9ed5de823329ef56bab32800538857e427255",
+        "captures": 1
+      }
+    },
+    {
+      "id": "NORMAL-Manual-restart-restore-Multiply-true-true",
+      "pass": true,
+      "detail": {
+        "hash": "840e42c889191bbb87c93a165c741162b3d696cd622fd421607a153bfd10ffff",
+        "captures": 1
+      }
+    },
+    {
+      "id": "IMPORT-captures_false-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_false-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_null-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_null-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_record-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_record-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_array_record-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_array_record-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_primitive-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-captures_primitive-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-unknown-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-unknown-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-missing-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-missing-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-wrong_offset-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-wrong_offset-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-duplicate-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-duplicate-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-reversed-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-reversed-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-bad_type-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-bad_type-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-unknown_track-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-unknown_track-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-bad_tracks-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-bad_tracks-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_false-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_false-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_null-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_null-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_duplicate-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_duplicate-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_unknown-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_unknown-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_all-false",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "IMPORT-released_all-true",
+      "pass": true,
+      "detail": {
+        "rejected": 3
+      }
+    },
+    {
+      "id": "ROOT-invalid-next-false",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-false",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-false",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-false",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-next-null",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-null",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-null",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-null",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-next-0",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-0",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-0",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-0",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-next-1",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-1",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-1",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-1",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-next-\"true\"",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-\"true\"",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-\"true\"",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-\"true\"",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-next-{}",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-{}",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-{}",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-{}",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-next-[]",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-pause-content-[]",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-back-[]",
+      "pass": true
+    },
+    {
+      "id": "ROOT-invalid-emergency-stop-[]",
+      "pass": true
+    },
+    {
+      "id": "ROOT-forbidden-next",
+      "pass": true
+    },
+    {
+      "id": "ROOT-forbidden-go",
+      "pass": true
+    },
+    {
+      "id": "ROOT-forbidden-resume-content",
+      "pass": true
+    },
+    {
+      "id": "ROOT-forbidden-hold-progression",
+      "pass": true
+    },
+    {
+      "id": "ROOT-forbidden-animation.complete",
+      "pass": true
+    },
+    {
+      "id": "ORDER-back-session",
+      "pass": true,
+      "detail": {
+        "committed": 1,
+        "timers": 0,
+        "oldReaderRejected": true
+      }
+    },
+    {
+      "id": "ORDER-back-content",
+      "pass": true,
+      "detail": {
+        "committed": 1,
+        "timers": 0,
+        "oldReaderRejected": true
+      }
+    },
+    {
+      "id": "ORDER-pause-content-session",
+      "pass": true,
+      "detail": {
+        "committed": 1,
+        "timers": 1,
+        "oldReaderRejected": true
+      }
+    },
+    {
+      "id": "ORDER-pause-content-content",
+      "pass": true,
+      "detail": {
+        "committed": 1,
+        "timers": 1,
+        "oldReaderRejected": true
+      }
+    },
+    {
+      "id": "ORDER-emergency-stop-session",
+      "pass": true,
+      "detail": {
+        "committed": 1,
+        "timers": 1,
+        "oldReaderRejected": true
+      }
+    },
+    {
+      "id": "ORDER-emergency-stop-content",
+      "pass": true,
+      "detail": {
+        "committed": 1,
+        "timers": 1,
+        "oldReaderRejected": true
+      }
+    },
+    {
+      "id": "RESCUE-failure-rollback-and-receipt",
+      "pass": true
+    },
+    {
+      "id": "YIELD-same-time-prefix-normal-then-drain",
+      "pass": true
+    }
+  ]
+}

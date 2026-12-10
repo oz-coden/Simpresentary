@@ -1,0 +1,10 @@
+PASS DRAW-01 literal Canvas oracle camera rotation parent scale HUD opacity DPR
+PASS DRAW-02 strokeWidth zero invisible line and polyline
+PASS DRAW-03 actual path bounds hit accuracy
+PASS DRAW-04 CRLF explicit line break equals LF
+PASS DRAW-05 malformed SVG path rejected before normal capture
+PASS SAMPLE-project Live controls and headless
+PASS SAMPLE-reverse Live controls and headless
+PASS SAMPLE-lifecycle Live controls and headless
+PASS VISUAL-01 Reverse actual midpoint image and logical noninterference
+PASS VISUAL-02 Custom image logical noninterference

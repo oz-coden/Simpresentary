@@ -1,0 +1,196 @@
+{
+  "baselineAuditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "target": "Phase 2 workspace",
+  "node": "v24.22.3",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "results": [
+    {
+      "id": "log-500001-noop",
+      "category": "long-log",
+      "pass": true,
+      "detail": {
+        "elapsedMs": 21.198848999999996,
+        "records": 0,
+        "bytes": 1098,
+        "heapDelta": 24652432,
+        "rss": 125550592
+      },
+      "ms": 77
+    },
+    {
+      "id": "log-500001-progress",
+      "category": "long-log",
+      "pass": true,
+      "detail": {
+        "elapsedMs": 31575.205747999997,
+        "records": 1,
+        "bytes": 1211,
+        "heapDelta": 28936088,
+        "rss": 335077376
+      },
+      "ms": 31580
+    },
+    {
+      "id": "log-budget-split-and-prefix",
+      "category": "log/budget",
+      "pass": true,
+      "detail": {
+        "records": [
+          "boundary",
+          "boundary",
+          "boundary",
+          "boundary",
+          "boundary",
+          "boundary",
+          "boundary"
+        ]
+      },
+      "ms": 36
+    },
+    {
+      "id": "log-advance-coalescing-hash",
+      "category": "log/compression",
+      "pass": true,
+      "detail": {
+        "ops": 3,
+        "n": 1
+      },
+      "ms": 16
+    },
+    {
+      "id": "log-record-chunks-4095-4097",
+      "category": "log/chunk",
+      "pass": true,
+      "detail": {
+        "chunkBytes": [
+          633774,
+          621
+        ]
+      },
+      "ms": 3467
+    },
+    {
+      "id": "log-byte-chunks-and-max-record",
+      "category": "log/chunk",
+      "pass": true,
+      "detail": {
+        "largeRejected": "json.budget",
+        "chunkBytes": [
+          1022797,
+          180496
+        ]
+      },
+      "ms": 209
+    },
+    {
+      "id": "log-reject-version",
+      "category": "log/import",
+      "pass": true,
+      "ms": 0
+    },
+    {
+      "id": "log-reject-initial",
+      "category": "log/import",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "log-reject-unknown-op",
+      "category": "log/import",
+      "pass": true,
+      "ms": 20
+    },
+    {
+      "id": "log-reject-duplicate",
+      "category": "log/import",
+      "pass": true,
+      "ms": 313
+    },
+    {
+      "id": "log-reject-reorder",
+      "category": "log/import",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "log-reject-middle-missing",
+      "category": "log/import",
+      "pass": true,
+      "ms": 0
+    },
+    {
+      "id": "log-reject-oversize",
+      "category": "log/import",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "log-reject-too-many",
+      "category": "log/import",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "log-reject-time",
+      "category": "log/import",
+      "pass": true,
+      "ms": 20
+    },
+    {
+      "id": "log-reject-hash",
+      "category": "log/import",
+      "pass": true,
+      "ms": 20
+    },
+    {
+      "id": "log-reject-array-record",
+      "category": "log/import",
+      "pass": true,
+      "ms": 21
+    },
+    {
+      "id": "log-reject-runtime-generated-root",
+      "category": "log/import",
+      "pass": true,
+      "ms": 20
+    },
+    {
+      "id": "log-reject-extra-envelope",
+      "category": "log/import",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "log-lines-partial-line-reject",
+      "category": "log/import",
+      "pass": true,
+      "ms": 326
+    },
+    {
+      "id": "N03-log-tail-missing-v2",
+      "category": "log/integrity",
+      "pass": true,
+      "ms": 294
+    },
+    {
+      "id": "N03-log-tail-missing-lines",
+      "category": "log/integrity",
+      "pass": true,
+      "ms": 290
+    },
+    {
+      "id": "log-long-mixed-semantic",
+      "category": "log/mixed",
+      "pass": true,
+      "detail": {
+        "format": 3,
+        "records": 4107,
+        "bytes": 600848,
+        "history": 1
+      },
+      "ms": 1155
+    }
+  ]
+}

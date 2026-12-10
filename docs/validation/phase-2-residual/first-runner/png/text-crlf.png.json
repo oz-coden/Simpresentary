@@ -1,0 +1,75 @@
+{
+  "projectHash": "f84f095c3c5eacbd48d6272653df6ecba90bef9ae1844c19ad0bc0d08ccdc6d4",
+  "logicalHash": "bc22bde6f9b7f869c33181125b2d7385f3407ec5736786eb1fd5cebb92aa02e0",
+  "seed": 17,
+  "stateId": "a",
+  "visitUid": "v1",
+  "sessionUs": 0,
+  "contentUs": 0,
+  "viewport": {
+    "width": 320,
+    "height": 180
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#ffffff",
+  "logicalViewport": {
+    "width": 320,
+    "height": 180
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [
+    {
+      "id": "emoji",
+      "sha256": "dd8ccd4f4d3fadc1917f006c412e724e9b6d4c381fe0b373439822096f382490",
+      "mime": "font/woff2",
+      "bytes": 5596
+    },
+    {
+      "id": "jp",
+      "sha256": "be613093b629b3f678cf83e0fa8d8d3420dec847b331421b685ea2627555bccb",
+      "mime": "font/woff2",
+      "bytes": 101940
+    },
+    {
+      "id": "mark",
+      "sha256": "3f8ba6215d2bfd0ae41e4db694ed37d28e42dfb632c669899f6e82d22908c3f2",
+      "mime": "image/svg+xml",
+      "bytes": 234
+    },
+    {
+      "id": "raster",
+      "sha256": "51dfe7698020ce2f176d37cf118a7c8a5859e61f0df3aa8708f6144685f3fce2",
+      "mime": "image/png",
+      "bytes": 724
+    }
+  ],
+  "diagnostics": [],
+  "viewEffect": null,
+  "path": [],
+  "initial": {
+    "kind": "initial",
+    "seed": 17
+  },
+  "uninspected": [
+    "other paths and times",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ],
+  "browserVersion": "143.0.7499.0",
+  "browserPackage": "@sparticuz/chromium@143.0.4",
+  "platform": "linux",
+  "auditHead": "a7c232caff1307507fb521ad28a150ebfe808f00",
+  "input": {
+    "timeUs": 0,
+    "seed": 17,
+    "operations": [],
+    "options": {
+      "width": 320,
+      "height": 180,
+      "dpr": 1,
+      "background": "#ffffff"
+    }
+  }
+}

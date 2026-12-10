@@ -1,0 +1,32 @@
+[
+  {
+    "id": "SVG-wrongPaintTarget",
+    "beforePass": false,
+    "afterPass": true,
+    "evidence": "second-runner/results/second-browser.json"
+  },
+  {
+    "id": "SVG-wrongClipTarget",
+    "beforePass": false,
+    "afterPass": true,
+    "evidence": "second-runner/results/second-browser.json"
+  },
+  {
+    "id": "SVG-cyclicClip",
+    "beforePass": false,
+    "afterPass": true,
+    "evidence": "second-runner/results/second-browser.json"
+  },
+  {
+    "id": "PATH-isolated-move-M0 0 ",
+    "beforePass": false,
+    "afterPass": true,
+    "evidence": "second-runner/results/second-browser.json"
+  },
+  {
+    "id": "PATH-isolated-move-M-1000 -1000 ",
+    "beforePass": false,
+    "afterPass": true,
+    "evidence": "second-runner/results/second-browser.json"
+  }
+]

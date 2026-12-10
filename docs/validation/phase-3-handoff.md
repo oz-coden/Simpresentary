@@ -22,3 +22,9 @@ Status: Handoff — Phase 2は製品自己検証とPR独立レビューの対象
 救済rootのatCommitted:trueは同時刻pendingより前の明示位置であり、通常入力や未来入力に許可しない。authority停止はtarget取消、論理pause/Back/予約再構築は別macrostep。失敗停止の原因と確定状態をUIへ出し、復旧は明示的に行う。新Log fieldを理解しない旧readerへの暗黙fallbackは禁止。
 
 capture metadataのlogical Contentとvisual trace sampleを区別する。camera一意性・色constraint・capture/released・geometry検証を、新しいwriterとcheckpoint/reconnectにも適用する。物理端末性能、通信・認証・role投影は今回検証していない。独立再監査で受け入れられるまでPhase 3の実装開始条件を満たしたと扱わない。
+
+## 第2回監査残存指摘への対応
+
+救済位置の正式な根拠は[ADR-003追補](../decisions/committed-rescue.md)と[events](../specs/events.md)。authorityは通常境界優先と現在Tの限定救済を区別し、receipt/target取消/論理操作/Log保存を一元管理する。Coreの既存救済挙動は変更していない。
+
+pathのempty geometryをhit対象にせず、単独movetoと零長の実segmentを区別する。SVGは型付きlocal参照・包含を含む循環・有限依存予算をasset準備境界で検証する。固定Linux/Chromiumと実PC/phone、長期GPU/GC、異OS/browserの未検証範囲は引き続き分離する。最終独立差分再確認で承認されるまでPhase 2の確定・Phase 3着手済みとは扱わない。

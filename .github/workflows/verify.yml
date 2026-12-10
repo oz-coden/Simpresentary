@@ -29,3 +29,4 @@ jobs:
           path: |
             docs/validation/phase2-captures/
             docs/validation/phase-2-fixes/independent/
+            docs/validation/phase-2-residual/

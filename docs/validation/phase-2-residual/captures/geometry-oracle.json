@@ -1,0 +1,88 @@
+[
+  {
+    "name": "normal",
+    "count": 1200,
+    "native": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "bounds": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "phantomHit": false
+  },
+  {
+    "name": "origin",
+    "count": 1200,
+    "native": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "bounds": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "phantomHit": false
+  },
+  {
+    "name": "negative",
+    "count": 1200,
+    "native": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "bounds": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "phantomHit": false
+  },
+  {
+    "name": "trailing",
+    "count": 1200,
+    "native": {
+      "x": -1000,
+      "y": -1000,
+      "width": 1100,
+      "height": 1060
+    },
+    "bounds": {
+      "x": 60,
+      "y": 30,
+      "width": 40,
+      "height": 30
+    },
+    "phantomHit": false
+  },
+  {
+    "name": "empty",
+    "count": 0,
+    "native": {
+      "x": 60,
+      "y": 30,
+      "width": 0,
+      "height": 0
+    },
+    "bounds": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "empty": true
+    },
+    "phantomHit": false
+  }
+]

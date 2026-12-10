@@ -1,0 +1,171 @@
+{
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "id": "SVG-wrongPaintTarget",
+      "pass": true,
+      "accepted": false,
+      "detail": {
+        "code": "svg.reference",
+        "error": "SVG reference source or target type differs from subset"
+      }
+    },
+    {
+      "id": "SVG-wrongClipTarget",
+      "pass": true,
+      "accepted": false,
+      "detail": {
+        "code": "svg.reference",
+        "error": "SVG reference source or target type differs from subset"
+      }
+    },
+    {
+      "id": "SVG-cyclicClip",
+      "pass": true,
+      "accepted": false,
+      "detail": {
+        "code": "svg.reference",
+        "error": "Cyclic SVG containment/reference"
+      }
+    },
+    {
+      "id": "SVG-validPaint",
+      "pass": true,
+      "accepted": true,
+      "detail": {
+        "metadata": {
+          "projectHash": "eae1e512dbf597b294c547ce319eee9a1045a90079500122ebe78cab1bab1e67",
+          "logicalHash": "4cdfeb7df15bd30503608ce1479bc8eedca93e02d8b09309d5da03884f341982",
+          "seed": 17,
+          "stateId": "a",
+          "visitUid": "v1",
+          "sessionUs": 0,
+          "contentUs": 0,
+          "viewport": {
+            "width": 160,
+            "height": 100
+          },
+          "dpr": 1,
+          "fit": "fit",
+          "background": "#ffffff",
+          "logicalViewport": {
+            "width": 160,
+            "height": 100
+          },
+          "rendererVersion": "simpresentary-canvas-2",
+          "readiness": true,
+          "assets": [
+            {
+              "id": "s",
+              "sha256": "1c7a5897c1cb1186fe4564f5fa09d14b75d4701821bcd8bc969e999b26930418",
+              "mime": "image/svg+xml",
+              "bytes": 238
+            }
+          ],
+          "diagnostics": [],
+          "viewEffect": null,
+          "path": [],
+          "initial": {
+            "kind": "initial",
+            "seed": 17
+          },
+          "uninspected": [
+            "other paths and times",
+            "infinite loop coverage",
+            "other browsers and physical devices"
+          ]
+        },
+        "pixels": {
+          "count": 1600,
+          "minX": 0,
+          "minY": 0,
+          "maxX": 39,
+          "maxY": 39
+        }
+      }
+    },
+    {
+      "id": "PATH-isolated-move-M0 0 ",
+      "pass": true,
+      "detail": {
+        "image": {
+          "count": 1200,
+          "minX": 60,
+          "minY": 30,
+          "maxX": 99,
+          "maxY": 59
+        },
+        "native": {
+          "x": 60,
+          "y": 30,
+          "width": 40,
+          "height": 30
+        },
+        "bounds": {
+          "x": 60,
+          "y": 30,
+          "width": 40,
+          "height": 30
+        },
+        "originHit": null,
+        "actualHit": "p"
+      }
+    },
+    {
+      "id": "PATH-isolated-move-M-1000 -1000 ",
+      "pass": true,
+      "detail": {
+        "image": {
+          "count": 1200,
+          "minX": 60,
+          "minY": 30,
+          "maxX": 99,
+          "maxY": 59
+        },
+        "native": {
+          "x": 60,
+          "y": 30,
+          "width": 40,
+          "height": 30
+        },
+        "bounds": {
+          "x": 60,
+          "y": 30,
+          "width": 40,
+          "height": 30
+        },
+        "originHit": null,
+        "actualHit": "p"
+      }
+    },
+    {
+      "id": "PATH-isolated-move-none",
+      "pass": true,
+      "detail": {
+        "image": {
+          "count": 1200,
+          "minX": 60,
+          "minY": 30,
+          "maxX": 99,
+          "maxY": 59
+        },
+        "native": {
+          "x": 60,
+          "y": 30,
+          "width": 40,
+          "height": 30
+        },
+        "bounds": {
+          "x": 60,
+          "y": 30,
+          "width": 40,
+          "height": 30
+        },
+        "originHit": null,
+        "actualHit": "p"
+      }
+    }
+  ]
+}

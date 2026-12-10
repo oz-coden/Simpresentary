@@ -159,3 +159,9 @@ npm run test:phase2-independent
 ```
 
 第2コマンドは監査ZIPを一時領域へ展開し、実IO rootと単一Core buildを使う。定数色の早期compile拒否とStop後の明示再開だけをadapterで変更し、from/to・hashを結果へ保存する。出力先は既定でdocs/validation/phase-2-fixes/independent、別出力先はscriptの第1引数で指定できる。原本PNGや過去生値を上書きしない。
+
+## 第2回Phase 2監査の残存指摘回帰
+
+pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/browser/phase2-residual.test.mjsで検証する。第2回の非公開監査原本はローカルのZIP入力として使用する。`node scripts/regress-phase2-second.mjs /absolute/path/to/simpresentary-phase2-second-audit.zip /absolute/path/to/a7c232c-build`をrepo rootから実行する。legacy buildはa7c232caff1307507fb521ad28a150ebfe808f00のCore readerを使い、workspace linkを別checkoutへ誤解決させない。原本ZIPのSHA-256、adapter理由と前後hash、430件の結果を記録する。原本ZIPや元runnerをリポジトリへ複製する必要はない。
+
+代表性能は`node scripts/benchmark-phase2-residual.mjs /absolute/path/to/before-build /absolute/path/to/after-build /absolute/path/to/performance.json`。重いtest後に逐次実行し、同じpath/SVG・ABBA順・warm-up・全生値を保持する。Shared headlessと実PC/phoneの測定は区別する。詳しい手順と結果は[残存3指摘対応報告](validation/phase-2-residual-report.md)。

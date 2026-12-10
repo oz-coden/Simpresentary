@@ -169,12 +169,76 @@ function semanticAttribute(key: string, value: string): void {
   if (!enums[key]?.includes(value)) fail("svg.geometry", "Unsupported SVG attribute value");
 }
 
+interface SvgNode {
+  name: string;
+  children: number[];
+  references: { attribute: string; target: string }[];
+}
+// Bound the conceptual dependency expansion without copying shared subtrees.
+export const SVG_REFERENCE_LIMITS = { depth: 64, expandedNodes: 100000 } as const;
+const referenceSources = new Set(
+  "svg g defs clipPath path rect circle ellipse line polyline polygon".split(" "),
+);
+function validateReferences(nodes: SvgNode[], ids: Map<string, number>): void {
+  const edges = nodes.map((node) => [
+    ...node.children,
+    ...node.references.map(({ attribute, target }) => {
+      const index = ids.get(target);
+      if (index === undefined) fail("svg.reference", "Missing local SVG reference");
+      const kind = nodes[index]?.name;
+      if (
+        !referenceSources.has(node.name) ||
+        (attribute === "clip-path"
+          ? kind !== "clipPath"
+          : attribute !== "fill" && attribute !== "stroke") ||
+        (attribute !== "clip-path" && kind !== "linearGradient" && kind !== "radialGradient")
+      )
+        fail("svg.reference", "SVG reference source or target type differs from subset");
+      return index;
+    }),
+  ]);
+  const colors = new Uint8Array(nodes.length),
+    costs = new Uint32Array(nodes.length),
+    heights = new Uint32Array(nodes.length);
+  for (let root = 0; root < nodes.length; root++) {
+    if (colors[root]) continue;
+    const pending = [{ index: root, next: 0 }];
+    colors[root] = 1;
+    while (pending.length) {
+      const frame = pending[pending.length - 1] as { index: number; next: number },
+        children = edges[frame.index] as number[];
+      const child = children[frame.next++];
+      if (child !== undefined) {
+        if (colors[child] === 1) fail("svg.reference", "Cyclic SVG containment/reference");
+        if (colors[child] === 0) {
+          colors[child] = 1;
+          pending.push({ index: child, next: 0 });
+        }
+        continue;
+      }
+      let cost = 1,
+        height = 1;
+      for (const target of children) {
+        cost += costs[target] as number;
+        height = Math.max(height, 1 + (heights[target] as number));
+        if (cost > SVG_REFERENCE_LIMITS.expandedNodes || height > SVG_REFERENCE_LIMITS.depth)
+          fail("svg.budget", "SVG dependency expansion exceeds subset budget");
+      }
+      costs[frame.index] = cost;
+      heights[frame.index] = height;
+      colors[frame.index] = 2;
+      pending.pop();
+    }
+  }
+}
+
 export function validateSvg(text: string): void {
   if (text.length > 4 * 1024 * 1024) fail("svg.budget", "SVG source too large");
   const parser = new SaxesParser();
   const stack: string[] = [];
-  const ids = new Set<string>();
-  const references: string[] = [];
+  const nodeStack: number[] = [];
+  const nodes: SvgNode[] = [];
+  const ids = new Map<string, number>();
   let attributeBytes = 0;
   let count = 0,
     depth = 0;
@@ -188,6 +252,12 @@ export function validateSvg(text: string): void {
       reject("Only static geometry is supported");
   });
   parser.on("opentag", (tag) => {
+    const index = nodes.length,
+      node: SvgNode = { name: tag.name, children: [], references: [] },
+      parent = nodeStack.at(-1);
+    if (parent !== undefined) nodes[parent]?.children.push(index);
+    nodes.push(node);
+    nodeStack.push(index);
     stack.push(tag.name);
     count++;
     depth++;
@@ -212,10 +282,10 @@ export function validateSvg(text: string): void {
       semanticAttribute(key, value);
       if (key === "id") {
         if (ids.has(value)) reject("Duplicate SVG ID");
-        ids.add(value);
+        ids.set(value, index);
       }
       const reference = /^url\(#([A-Za-z_][\w.-]*)\)$/.exec(value);
-      if (reference) references.push(reference[1] as string);
+      if (reference) node.references.push({ attribute: key, target: reference[1] as string });
     }
     if (depth === 1 && tag.attributes.xmlns !== "http://www.w3.org/2000/svg")
       reject("SVG namespace required");
@@ -223,7 +293,8 @@ export function validateSvg(text: string): void {
   parser.on("closetag", () => {
     depth--;
     stack.pop();
+    nodeStack.pop();
   });
   parser.write(text).close();
-  if (references.some((id) => !ids.has(id))) reject("Missing local SVG reference");
+  validateReferences(nodes, ids);
 }

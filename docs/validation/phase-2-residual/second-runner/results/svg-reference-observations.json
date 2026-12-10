@@ -1,0 +1,21 @@
+{
+  "wrongPaintTarget": {
+    "accepted": false,
+    "code": "svg.reference",
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\"><defs><rect id=\"p\" width=\"40\" height=\"40\"/></defs><rect width=\"40\" height=\"40\" fill=\"url(#p)\"/></svg>"
+  },
+  "wrongClipTarget": {
+    "accepted": false,
+    "code": "svg.reference",
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\"><defs><linearGradient id=\"p\"/></defs><rect width=\"40\" height=\"40\" clip-path=\"url(#p)\"/></svg>"
+  },
+  "cyclicClip": {
+    "accepted": false,
+    "code": "svg.reference",
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\"><defs><clipPath id=\"p\" clip-path=\"url(#p)\"><rect width=\"40\" height=\"40\"/></clipPath></defs><rect width=\"40\" height=\"40\" clip-path=\"url(#p)\"/></svg>"
+  },
+  "validPaint": {
+    "accepted": true,
+    "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"40\" height=\"40\"><defs><linearGradient id=\"p\"><stop offset=\"0\" stop-color=\"red\"/><stop offset=\"1\" stop-color=\"blue\"/></linearGradient></defs><rect width=\"40\" height=\"40\" fill=\"url(#p)\"/></svg>"
+  }
+}

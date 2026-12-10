@@ -1,0 +1,102 @@
+[
+  {
+    "name": "check",
+    "command": [
+      "npm",
+      "run",
+      "check"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 84.60122013092041,
+    "log": "logs/check-final.log"
+  },
+  {
+    "name": "browser-cli",
+    "command": [
+      "npm",
+      "run",
+      "test:browser"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 15.583954095840454,
+    "log": "logs/browser-cli-final.log"
+  },
+  {
+    "name": "phase1-regression",
+    "command": [
+      "npm",
+      "run",
+      "test:phase1-independent"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 81.551265001297,
+    "log": "logs/phase1-regression-final.log"
+  },
+  {
+    "name": "first-regression",
+    "command": [
+      "node",
+      "scripts/regress-phase2-independent.mjs",
+      "docs/validation/phase-2-residual/first-runner"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 27.03927993774414,
+    "log": "logs/first-regression-final.log"
+  },
+  {
+    "name": "second-regression",
+    "command": [
+      "node",
+      "scripts/regress-phase2-second.mjs",
+      "../inputs/simpresentary-phase2-second-audit.zip",
+      "../baseline"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 28.14238142967224,
+    "log": "logs/second-regression-final.log"
+  },
+  {
+    "name": "example",
+    "command": [
+      "npm",
+      "run",
+      "example"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 0.9736833572387695,
+    "log": "logs/example-final.log"
+  },
+  {
+    "name": "docs",
+    "command": [
+      "python3",
+      "tools/check_docs.py"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 0.13419151306152344,
+    "log": "logs/docs-final.log"
+  },
+  {
+    "name": "contracts",
+    "command": [
+      "python3",
+      "experiments/design-review/check_contracts.py"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 0.027671337127685547,
+    "log": "logs/contracts-final.log"
+  },
+  {
+    "name": "performance",
+    "command": [
+      "node",
+      "scripts/benchmark-phase2-residual.mjs",
+      "../before",
+      ".",
+      "docs/validation/phase-2-residual/performance.json"
+    ],
+    "exitCode": 0,
+    "elapsedSeconds": 3.7389862537384033,
+    "log": "logs/performance-final.log"
+  }
+]

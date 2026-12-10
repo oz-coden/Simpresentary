@@ -1,0 +1,44 @@
+[
+  {
+    "path": "packages/core/src/path.ts",
+    "blobSha": "08096d84b07779e30c4ada5939a421cf37a7a461",
+    "sha256": "55648f3860d4b65300d25c7a6bc84593500476b9332e4563a7d800bea8578af9",
+    "bytes": 6915
+  },
+  {
+    "path": "packages/core/src/geometry.ts",
+    "blobSha": "dca83c319b82a96ed530c7267e12fbd2efc9a8f4",
+    "sha256": "5d76e21bc2a643cf5b84ab2c4c27de90e80ea77a81db2c74e6f4f521ecc4c0f9",
+    "bytes": 13918
+  },
+  {
+    "path": "packages/browser/src/svg.ts",
+    "blobSha": "56e0310f01e615f12e4de9c1447e054d5c766c6f",
+    "sha256": "062af1d38ad466d73689718a8ccddda5acb9b7f51dc188becfc17718802bf318",
+    "bytes": 11559
+  },
+  {
+    "path": "tests/phase2-residual.test.mjs",
+    "blobSha": "79033565d8a3b8abfbd7bdeb9ed5c6bef3ef4d0d",
+    "sha256": "ad8dc1b52b24d0d329123fc82ab6eaab095cbf28160488c3e4d37bfa82300c7e",
+    "bytes": 6188
+  },
+  {
+    "path": "tests/browser/phase2-residual.test.mjs",
+    "blobSha": "aaef3a6cd31a715f00230add23416cfad9b92075",
+    "sha256": "3daf2e7a77dc0c5e4528c755df9ded76650e8a7455fcf343baad87e45e8cc96d",
+    "bytes": 10435
+  },
+  {
+    "path": "scripts/regress-phase2-second.mjs",
+    "blobSha": "1745a3becec49d37282519cf5a515035a22d4a5e",
+    "sha256": "13e9d14bcbd8294275635e1b5589508c9abe18b932a86483f8a4aeea155c2b78",
+    "bytes": 4863
+  },
+  {
+    "path": "scripts/benchmark-phase2-residual.mjs",
+    "blobSha": "67d6a22c41496ba21424c4ff3437a5adb20457ef",
+    "sha256": "958b44331ad1d83659412eeaeb6d1ef36f0c6228f811fd94a129ef9bac937fb7",
+    "bytes": 6591
+  }
+]

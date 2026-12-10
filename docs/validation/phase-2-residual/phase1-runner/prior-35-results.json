@@ -1,0 +1,197 @@
+{
+  "head": "8c7551c13be29b94eefb95b6d49059fe1eb7c13a",
+  "node": "v24.22.3",
+  "total": 35,
+  "passed": 35,
+  "failed": 0,
+  "rows": [
+    {
+      "id": "R01",
+      "name": "zero-delay Object event must be invalidated when its owner is deleted",
+      "pass": true
+    },
+    {
+      "id": "R02",
+      "name": "zero-delay State event must not leak into the next visit",
+      "pass": true
+    },
+    {
+      "id": "R03",
+      "name": "saved terminal instance must restart on Back",
+      "pass": true
+    },
+    {
+      "id": "R04",
+      "name": "explicit stop must release a retained terminal record",
+      "pass": true
+    },
+    {
+      "id": "R05",
+      "name": "Snapshot without Gate release reservation must be rejected",
+      "pass": true
+    },
+    {
+      "id": "R06",
+      "name": "active finite instance already at lifespan with no completion must be rejected",
+      "pass": true
+    },
+    {
+      "id": "R07",
+      "name": "PRNG record represented by an Array must be rejected",
+      "pass": true
+    },
+    {
+      "id": "R08",
+      "name": "same UID with different definition across history must be rejected at import",
+      "pass": true
+    },
+    {
+      "id": "R09",
+      "name": "root-only pause is rejected at compile, preserving root semantics",
+      "pass": true
+    },
+    {
+      "id": "R10",
+      "name": "root-only Back is rejected at compile, preserving rootSeq/macrostep",
+      "pass": true
+    },
+    {
+      "id": "R11",
+      "name": "finite span must be exact when the final result is a safe integer",
+      "pass": true
+    },
+    {
+      "id": "R12",
+      "name": "unrepresentable future dueT must be rejected when reanchoring, without poisoning ordinary advances",
+      "pass": true
+    },
+    {
+      "id": "R13",
+      "name": "every accepted custom event ID must remain addressable by ID Patch",
+      "pass": true
+    },
+    {
+      "id": "P01",
+      "name": "30/60/144Hz and irregular advance partitioning preserve logical state",
+      "pass": true,
+      "detail": {
+        "variants": 5
+      }
+    },
+    {
+      "id": "P02",
+      "name": "observation frequency, reverse observation order and extra evaluate have no effect",
+      "pass": true
+    },
+    {
+      "id": "P03",
+      "name": "finite fractional-rate completion is rebuilt after pause, control and Back",
+      "pass": true
+    },
+    {
+      "id": "P04",
+      "name": "failed macrostep rolls back every persisted member and log",
+      "pass": true
+    },
+    {
+      "id": "P05",
+      "name": "successful boundary prefix survives failing later boundary and replays",
+      "pass": true
+    },
+    {
+      "id": "P06",
+      "name": "multiple instances of one definition have unique UID/startOrdinal and exact continuation",
+      "pass": true
+    },
+    {
+      "id": "P07",
+      "name": "Back restores pre-exit content and preserves session counters/high-water",
+      "pass": true
+    },
+    {
+      "id": "P08",
+      "name": "history cap, consecutive Back, new branch and empty history are atomic",
+      "pass": true
+    },
+    {
+      "id": "P09",
+      "name": "terminal ledger is released when last active historical reference is evicted",
+      "pass": true
+    },
+    {
+      "id": "P10",
+      "name": "boundary budget preserves backlog and no ticks are lost on resumed advances",
+      "pass": true
+    },
+    {
+      "id": "P11",
+      "name": "Gate uses Session time during Content pause; hold leaves clock running",
+      "pass": true
+    },
+    {
+      "id": "P12",
+      "name": "snapshot/project/evaluate/log returned data cannot alias Runtime",
+      "pass": true
+    },
+    {
+      "id": "P13",
+      "name": "inline, split, normalized JSON and no-op Patch have identical hash",
+      "pass": true
+    },
+    {
+      "id": "P14",
+      "name": "multi-operation failing Patch and dry-run preserve all inputs",
+      "pass": true
+    },
+    {
+      "id": "P15",
+      "name": "malformed project, duplicate ID/ref/cycle/unknown version/unsafe input reject",
+      "pass": true
+    },
+    {
+      "id": "P16",
+      "name": "path validation refuses traversal and URL input before resolver IO",
+      "pass": true
+    },
+    {
+      "id": "P17",
+      "name": "canonical serialization and SHA-256 agree with independent standard implementation",
+      "pass": true,
+      "detail": {
+        "vectors": 9
+      }
+    },
+    {
+      "id": "P18",
+      "name": "malformed Snapshot/Log/version/token/finite time reject",
+      "pass": true
+    },
+    {
+      "id": "P19",
+      "name": "visual modes are logically equivalent and Custom target fallback is finite",
+      "pass": true
+    },
+    {
+      "id": "P20",
+      "name": "generated mixed sessions preserve partition determinism, Exact continuation and Replay",
+      "pass": true,
+      "detail": {
+        "seeds": 10,
+        "operations": 400
+      }
+    },
+    {
+      "id": "P21",
+      "name": "Runtime scope/default/override matrix applies selection to actual Back",
+      "pass": true,
+      "detail": {
+        "combinations": 16
+      }
+    },
+    {
+      "id": "P22",
+      "name": "explicitly stopped current falls back to saved UID/time, with diagnostic",
+      "pass": true
+    }
+  ]
+}

@@ -291,6 +291,7 @@ export function geometryBounds(node: ResolvedNode): Bounds {
     bounds = { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
   } else if (paint?.shape === "line" || paint?.shape === "arrow")
     bounds = { x: 0, y: h / 2, width: w, height: 0 };
+  if (bounds.empty) return bounds;
   // Canvas defaults: miter join, miterLimit=10. Expand conservatively for joins/caps.
   const stroke = num(node.properties, "strokeWidth");
   const pad = stroke > 0 ? stroke * (node.kind === "path" || paint?.points ? 5 : 0.5) : 0;
@@ -311,11 +312,12 @@ function contains(node: ResolvedNode, p: Point, clip = false): boolean {
     w = num(node.properties, "width"),
     h = num(node.properties, "height");
   if (clip) return q.x >= 0 && q.y >= 0 && q.x <= w && q.y <= h;
+  const b = geometryBounds(node);
+  if (b.empty) return false;
   if (node.definition.paint?.shape === "ellipse") {
     const pad = num(node.properties, "strokeWidth") / 2;
     return ((q.x - w / 2) / (w / 2 + pad)) ** 2 + ((q.y - h / 2) / (h / 2 + pad)) ** 2 <= 1;
   }
-  const b = geometryBounds(node);
   return q.x >= b.x && q.y >= b.y && q.x <= b.x + b.width && q.y <= b.y + b.height;
 }
 export function hitTest(frame: ResolvedFrame, p: Point): string | null {

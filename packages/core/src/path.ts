@@ -4,6 +4,8 @@ export interface Bounds {
   y: number;
   width: number;
   height: number;
+  /** No drawable segment; distinct from a zero-length line or curve. */
+  empty?: true;
 }
 interface Segment {
   command: string;
@@ -87,14 +89,18 @@ export function pathBounds(source: string): Bounds {
     startY = 0;
   let cx = 0,
     cy = 0,
-    previous = "";
+    previous = "",
+    subpathDrawn = false;
   let loX = Infinity,
     loY = Infinity,
     hiX = -Infinity,
     hiY = -Infinity;
-  const include = (a: number, b: number) => {
+  const coordinate = (a: number, b: number) => {
     if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 1e12 || Math.abs(b) > 1e12)
       fail("path.budget", "Path coordinate budget exceeded");
+  };
+  const include = (a: number, b: number) => {
+    coordinate(a, b);
     loX = Math.min(loX, a);
     loY = Math.min(loY, b);
     hiX = Math.max(hiX, a);
@@ -108,6 +114,30 @@ export function pathBounds(source: string): Bounds {
       oy = relative ? y : 0;
     const px = (i: number) => (v[i] as number) + ox,
       py = (i: number) => (v[i] as number) + oy;
+    if (upper === "M") {
+      // A move changes the current point but contributes no geometry on its own.
+      x = px(0);
+      y = py(1);
+      startX = x;
+      startY = y;
+      subpathDrawn = false;
+      coordinate(x, y);
+      previous = upper;
+      continue;
+    }
+    if (upper === "Z" && !subpathDrawn) {
+      x = startX;
+      y = startY;
+      previous = upper;
+      continue;
+    }
+    if (upper === "A" && px(5) === x && py(6) === y) {
+      // SVG omits an arc whose endpoints coincide; it is not a zero-length line.
+      previous = upper;
+      continue;
+    }
+    include(x, y);
+    subpathDrawn = true;
     if (upper === "Z") {
       x = startX;
       y = startY;
@@ -171,13 +201,11 @@ export function pathBounds(source: string): Bounds {
     } else {
       x = px(0);
       y = py(1);
-      if (upper === "M") {
-        startX = x;
-        startY = y;
-      }
     }
     include(x, y);
     previous = upper;
   }
-  return { x: loX, y: loY, width: hiX - loX, height: hiY - loY };
+  return loX === Infinity
+    ? { x: 0, y: 0, width: 0, height: 0, empty: true }
+    : { x: loX, y: loY, width: hiX - loX, height: hiY - loY };
 }

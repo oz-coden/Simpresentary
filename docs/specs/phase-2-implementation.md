@@ -71,3 +71,13 @@ path boundsは描画座標のlocal boundsを使う。線分・polylineは点のm
 SVGは既存Saxes構造allowlistに加えてd/points、数値・単位・寸法/viewBox、transformのarityと合成、paint/enums/local参照を検証する。lengthはunitlessまたはpx、offsetはunitlessまたは%、他のCSS長さ/任意CSS色/未対応文法は拒否。paintはhex3/4/6/8桁、none/transparent、列挙した基本色、local url(#id)のみ。数値絶対値1e9、viewBoxの幅高さは1e-6以上、transformは最大64個/合成係数絶対値1e12、数値list最大20000個、属性合計2MiB、source4MiB/5000要素/深さ32。外部参照・style/script/event/foreignObject/DOCTYPE等は引き続き拒否する。正常geometryでも透明/clip/viewport外の意図的な空画像まではエラーとしない。
 
 Linux RootReaderは/から選択rootの各componentもdirectory fd/NOFOLLOWで開き、中間symlinkを拒否する。ファイルはO_RDONLY|O_NOFOLLOW|O_NONBLOCKで開き、fd自身のfstatでregular/nlink/byte予算を確定する。FIFO待機を防ぎ、事前statだけによるTOCTOU判定へ置換しない。失敗時も全fdを閉じる。未対応OSは明示拒否を維持する。
+
+## 第2回監査残存指摘の具体化
+
+救済の正式根拠は[ADR-003追補](../decisions/committed-rescue.md)、通常順序との関係は[events](events.md)を正本とする。既に適合したCore/hostの挙動を変更する追補ではない。
+
+path boundsは描画segmentの開始/終点・control hull・補正arcを含む。独立movetoは現在点だけを更新しboundsへ含めない。描画segmentのないpathは`{x:0,y:0,width:0,height:0,empty:true}`を返し、stroke拡張もhit対象にも含めない。長さ0の明示line/curveはemptyとせず、cap等の描画余地を保持する。現在のCanvasはbutt cap/miter joinで、精密stroke/alpha hitは保証しない。
+
+SVGのurl(#id)はfill/stroke→linearGradient/radialGradient、clip-path→clipPathだけ。参照元はsvg/g/defs/clipPathと列挙した描画geometry要素に限定し、stop-color URLやhref等の未対応方式は拒否する。前方参照を全parse後に解決し、ID重複・欠落・型不一致・包含と参照の合成グラフの循環を拒否する。共有非循環参照は許可する。
+
+既存のsource4MiB/5000要素/木深さ32/path/数値/属性予算を維持する。依存グラフは各nodeと包含edge・参照edgeを有限回処理し、subtreeを展開しない。依存高さ64以下、仮想展開node数100000以下を許可する。各nodeのcostは1+包含子cost総和+参照先cost総和（共有先もedgeごとに加算）、heightは1+子/参照先heightの最大。飽和前に上限を検査し、超過はsvg.budget、意味不正はsvg.reference等の構造化診断。これはSVG全仕様や任意CSSの対応ではない。

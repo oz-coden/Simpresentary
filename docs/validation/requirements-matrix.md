@@ -64,3 +64,7 @@ Phase 1のA01〜A11は第3回独立監査PASS・main受け入れ済み。[受け
 |B13|7/11/13、roadmap暫定frame目標|I02/I14/I18の計測部分|stage/実rAF/resource/保存/長時間相当の生値、実機未測定|
 
 [Phase 2報告](phase-2-report.md)、[全190対応](phase-2-fixture-map.json)、[統合候補の確認範囲](integration-scenarios.md)、[性能](phase-2-performance.md)を参照する。B01〜B12の製品自己検証、B13の計測と目標未達、独立レビュー未実施を区別する。
+
+## Phase 2第2回監査の残存経路
+
+N-M01/M04/B05は独立moveto・空geometry・零長segmentとbounds/hitの製品回帰、N-M02/M06/B07は型付きSVG参照・包含/参照循環・有限予算と実asset/CLI回帰に対応する。N-L01/H03/A02/B10は[ADR-003追補](../decisions/committed-rescue.md)と[events](../specs/events.md)で通常順序と限定救済を整合する。[残存3指摘対応報告](phase-2-residual-report.md)と機械可読結果を参照。既存104ケース/190項目の規範期待値・Phase 1対応表は変更しない。自己検証の回復と独立監査承認は別判定。
