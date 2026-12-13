@@ -85,8 +85,11 @@ function directory(path: string) {
 }
 export class WindowsReader {
   private root: Handle;
-  constructor(readonly path: string) {
-    this.root = directory(path);
+  constructor(
+    readonly path: string,
+    handle?: Handle,
+  ) {
+    this.root = handle ?? directory(path);
   }
   async read(path: string, max = 32 * 1024 * 1024) {
     const api = native(),
@@ -114,7 +117,7 @@ export class WindowsReader {
     } catch {
       h = api.privateDir(this.root, "assets");
     }
-    api.close(h);
+    return new WindowsReader(join(this.path, "assets"), h);
   }
   async close() {
     native().close(this.root);

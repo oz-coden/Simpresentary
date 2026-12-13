@@ -19,6 +19,7 @@ export const limits = {
   captures: 64,
   timeUs: 86400000000,
   observations: 258,
+  visits: 256,
   plans: 512,
 };
 function record(x: unknown, keys: string[]) {
@@ -81,6 +82,7 @@ export interface Sample {
   throughRoot?: number;
   expect?: CaptureInput["expect"];
   logicalOnly?: boolean;
+  maxVisits?: number;
 }
 export interface Plan {
   version: 1;
@@ -120,7 +122,16 @@ export function plan(
   }
   const seen = new Set<string>();
   const list = p.captures.map((c) => {
-    record(c, ["id", "timeUs", "pathId", "steps", "throughRoot", "expect", "logicalOnly"]);
+    record(c, [
+      "id",
+      "timeUs",
+      "pathId",
+      "steps",
+      "throughRoot",
+      "expect",
+      "logicalOnly",
+      "maxVisits",
+    ]);
     const id = component(identifier(c.id));
     if (seen.has(id.toLowerCase())) fail("plan.duplicate", "Duplicate capture ID: " + id);
     seen.add(id.toLowerCase());
@@ -131,10 +142,15 @@ export function plan(
     if (integer(c.timeUs) > limits.timeUs) fail("plan.time", "24 hour plan limit");
     if (c.pathId !== undefined && !Object.hasOwn(paths, identifier(c.pathId)))
       fail("plan.path", "Unknown path");
+    if (c.throughRoot !== undefined && (c.pathId !== undefined || (!base.log && !base.logLines)))
+      fail("capture.position", "Select a complete Log position without a continuation");
     const ops = c.pathId ? (paths[c.pathId] ?? []) : [];
     const steps = integer(c.steps === undefined ? ops.length : c.steps);
     if (steps > ops.length) fail("plan.steps", "Path prefix exceeds operation count");
+    const maxVisits = integer(c.maxVisits === undefined ? limits.visits : c.maxVisits, 1);
+    if (maxVisits > limits.visits) fail("plan.visits", "Maximum 256 visits per sample");
     const input: CaptureInput = {
+      maxVisits,
       ...base,
       timeUs: c.timeUs,
       operations: ops.slice(0, steps),
@@ -145,7 +161,12 @@ export function plan(
     };
     return { id, pathId: c.pathId ?? "origin", steps, input };
   });
-  return { items: list.slice(0, limit), omitted: list.slice(limit).map((c) => c.id) };
+  const items = list.slice(0, limit);
+  return {
+    items,
+    omitted: list.slice(limit).map((c) => c.id),
+    unusedPaths: Object.keys(paths).filter((id) => !items.some((c) => c.pathId === id)),
+  };
 }
 // Finite static DFS. This never executes guards or invents payloads.
 export function candidates(project: CompiledProject, depth = 6, budget = 64) {

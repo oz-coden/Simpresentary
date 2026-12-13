@@ -1,8 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CompiledProject, createRuntime, fail, type Json } from "@simpresentary/core";
-import { applyPatch, loadProject, projectJson, safeRelativePath } from "@simpresentary/project";
+import {
+  applyPatch,
+  compileProject,
+  loadProject,
+  projectJson,
+  safeRelativePath,
+} from "@simpresentary/project";
 import { japanese } from "./helper.js";
 import { bytesHash, loadAssets, loadDirectory, RootReader } from "./io.js";
 import { LinuxReader } from "./linux-reader.js";
@@ -94,8 +100,23 @@ export async function revision(
   dryRun: boolean,
   seed = 1,
 ) {
-  const result =
-    patch === undefined ? { project, changes: [], dryRun } : applyPatch(project, patch, { dryRun });
+  const result = (() => {
+    if (patch === undefined) return { project, changes: [], dryRun };
+    try {
+      return applyPatch(project, patch, { dryRun });
+    } catch (e) {
+      const targets = Array.isArray(patch?.operations)
+        ? patch.operations
+            .slice(0, 500)
+            .flatMap((op, i) =>
+              typeof op?.id === "string" && typeof op?.collection === "string"
+                ? [{ path: "/operations/" + i, collection: op.collection, entityId: op.id }]
+                : [],
+            )
+        : [];
+      throw Object.assign(e as Error, { targets });
+    }
+  })();
   const reader = await RootReader.create(root);
   try {
     const bundle = { project: result.project, packets: await loadAssets(result.project, reader) };
@@ -120,8 +141,44 @@ export async function revision(
   }
 }
 export const sampleRoot = fileURLToPath(new URL("../../../examples/phase4/", import.meta.url));
-export async function initialize(project: CompiledProject, seed: number) {
-  return revision(project, undefined, sampleRoot, false, seed);
+export async function initialize(project: CompiledProject, seed: number, fontPath?: string) {
+  if (fontPath === undefined) return revision(project, undefined, sampleRoot, false, seed);
+  const suffix = extname(fontPath).slice(1).toLowerCase();
+  if (!["otf", "ttf", "woff2"].includes(suffix))
+    fail("font.type", "Use a single OTF, TTF or WOFF2");
+  const bytes = await inputFile(fontPath, 32 * 1024 * 1024),
+    sha256 = bytesHash(bytes);
+  const doc = projectJson(project) as Record<string, Json>;
+  doc.assets = [
+    {
+      id: "jp",
+      path: "assets/" + sha256 + "." + suffix,
+      mime: "font/" + suffix,
+      fontFamily: "Author JP",
+      sha256,
+      bytes: bytes.length,
+    },
+  ];
+  const compiled = compileProject(doc);
+  const packets = await loadAssets(compiled, {
+    path: fontPath,
+    read: async () => bytes,
+    close: async () => {},
+  });
+  const bundle = { project: compiled, packets };
+  const { metadata } = await renderCapture(bundle, {
+    seed,
+    timeUs: 0,
+    options: { width: 960, height: 540, dpr: 1 },
+  });
+  return {
+    bundle,
+    report: {
+      afterHash: compiled.hash,
+      diagnostics: metadata.diagnostics,
+      uninspected: metadata.uninspected,
+    },
+  };
 }
 export async function serialize(project: CompiledProject, split: boolean) {
   const manifest = projectJson(project) as Record<string, Json>;
@@ -191,9 +248,18 @@ export async function saveProject(
     }
   }
   try {
+    // Avoid creating dependencies on a routine conflict. Exclusive publication
+    // below remains authoritative even if a competing writer wins later.
+    try {
+      await dir.read(name, 0);
+      fail("save.exists", "Choose a new manifest");
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code === "io.budget") fail("save.exists", "Choose a new manifest");
+      if (code !== "ENOENT" && code !== "io.open") throw e;
+    }
     if (bundle.packets.length) {
-      await dir.assets();
-      const assets = await directory(join(root, "assets"));
+      const assets = await dir.assets();
       try {
         for (const asset of bundle.project.definition.assets) {
           const packet = bundle.packets.find((p) => p.id === asset.id);

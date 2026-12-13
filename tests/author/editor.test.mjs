@@ -256,3 +256,46 @@ test("D11/D12 real batch, partial failure, review, bounded sheet and hashes", as
   assert.equal(clean.results[6].viewEffect.mode, "Custom");
   assert.equal(clean.results[6].epoch, 1);
 });
+test("D02/D07 font override and repeated split conflict", async (t) => {
+  const d = await dir(t),
+    file = join(d, "talk.json");
+  const font = example.project.definition.assets[0].path;
+  const args = [
+    "init",
+    "--split",
+    "--out",
+    file,
+    "--font",
+    join("examples/phase4", font),
+    "--title",
+    "日本語",
+  ];
+  assert.equal((await cli(...args)).valid, true);
+  const files = await readdir(d);
+  assert.equal((await cli(...args)).code, "save.exists");
+  assert.deepEqual(await readdir(d), files);
+});
+test("D09 CLI refuses contradictory origins, ambiguous state and incomplete runtime input", async (t) => {
+  const d = await dir(t),
+    bad = join(d, "bad.json");
+  await writeFile(bad, "null");
+  const args = ["inspect", "--project", "examples/phase2/reverse.json", "--kind", "runtime"];
+  assert.equal((await cli(...args, "--state", "b")).code, "capture.ambiguous");
+  assert.equal((await cli(...args, "--seed", "0", "--log", bad)).code, "capture.ambiguous");
+  assert.equal((await cli(...args, "--snapshot", bad)).code, "capture.origin");
+  assert.equal((await cli(...args, "--log", bad)).code, "capture.origin");
+});
+test("D15 shared Phase 3 invocation accepts --out for read-only commands without writing", async (t) => {
+  const d = await dir(t);
+  for (const op of ["validate", "inspect"]) {
+    const res = await cli(
+      op,
+      "--project",
+      "examples/phase3/project.json",
+      "--out",
+      join(d, "結果 1.png"),
+    );
+    assert.equal(res.valid, true);
+  }
+  assert.deepEqual(await readdir(d), []);
+});

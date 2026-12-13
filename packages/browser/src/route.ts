@@ -18,6 +18,10 @@ function start(project: CompiledProject, input: CaptureInput): Runtime {
   const { snapshot, log, logLines, throughRoot } = input;
   if ([snapshot, log, logLines].filter((x) => x !== undefined).length > 1)
     fail("capture.ambiguous", "Select one origin");
+  if ([snapshot, log, logLines].some((x) => x !== undefined && (!x || typeof x !== "object")))
+    fail("capture.origin", "Invalid saved input");
+  if (throughRoot !== undefined && input.operations?.length)
+    fail("capture.position", "Cannot continue a historical log position");
   if (!log && !logLines) {
     if (throughRoot !== undefined) fail("capture.position", "Root position requires complete log");
     return snapshot ? restore(project, snapshot) : createRuntime(project, { seed: input.seed });
@@ -76,12 +80,23 @@ export function runRoute(project: CompiledProject, input: CaptureInput) {
     };
   };
   const observations = [stamp()];
+  // Count allocations too, including automatic transitions between visible roots.
+  const initialVisit = input.maxVisits === undefined ? 0 : r.snapshot().state.allocator.visit;
+  function checkVisits() {
+    if (
+      input.maxVisits !== undefined &&
+      1 + r.snapshot().state.allocator.visit - initialVisit > input.maxVisits
+    )
+      fail("capture.visits", "Visit allocation budget exceeded");
+  }
   for (const op of input.operations ?? []) {
     if ("advanceUs" in op) controller.advanceTo(integer(op.advanceUs));
     else controller.dispatch(op.event, op.visual);
+    checkVisits();
     observations.push(stamp());
   }
   controller.advanceTo(integer(input.timeUs));
+  checkVisits();
   const end = stamp();
   observations.push(end);
   const expected = input.expect ?? {};

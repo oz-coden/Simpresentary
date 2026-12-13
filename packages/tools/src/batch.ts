@@ -31,6 +31,7 @@ export function diagnostic(error: unknown) {
     message?: string;
     diagnostics?: Record<string, unknown>[];
     outputs?: string[];
+    targets?: unknown[];
   };
   const code = e?.code ?? "cli.failed",
     message = e?.message ?? "Request failed";
@@ -39,6 +40,7 @@ export function diagnostic(error: unknown) {
     code,
     message,
     outputs: e?.outputs ?? [],
+    targets: e?.targets ?? [],
     diagnostics: (e?.diagnostics?.length ? e.diagnostics : [{ code, message }]).map((d) => ({
       severity: "error",
       path: "/",
@@ -62,6 +64,7 @@ export async function batch(
   planned: ReturnType<typeof plan>,
   out?: string,
 ) {
+  if (planned.items.length > limits.captures) fail("plan.budget", "Too many captures");
   const first = planned.items[0] ?? fail("plan.empty", "No captures");
   const renderer = await openRenderer(bundle, first.input.options);
   const results = [],
@@ -148,6 +151,7 @@ export async function batch(
     tiles,
     diagnostics,
     omitted: planned.omitted,
+    unusedPaths: planned.unusedPaths,
     uninspected: [
       "other routes, guards, automatic visits and times",
       "loop coverage",

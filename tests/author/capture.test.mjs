@@ -160,3 +160,35 @@ test("D09 complete log, same-time root position, Snapshot, truncation and seed",
   }
   await assert.rejects(r.capture({ ...base, logLines: logLines.slice(0, -1), throughRoot: 1 }));
 });
+test("D10 visit budget includes automatic transitions and advance watermarks", async () => {
+  const compiled = compileProject({
+    schemaVersion: 1,
+    projectId: "watermark",
+    entryStateId: "wait",
+    events: [{ id: "go", fields: {} }],
+    states: [
+      {
+        id: "wait",
+        entry: [
+          {
+            op: "schedule",
+            id: "alarm",
+            event: { type: "go", payload: {} },
+            scope: "State",
+            domain: "session",
+            delayUs: 100,
+          },
+        ],
+        transitions: [{ id: "fire", event: "go", target: "done" }],
+      },
+      { id: "done" },
+    ],
+  });
+  const bundle = { project: compiled, packets: [] },
+    input = { ...base, timeUs: 101, operations: [{ advanceUs: 100 }] };
+  await assert.rejects(renderCapture(bundle, { ...input, maxVisits: 1 }), {
+    code: "capture.visits",
+  });
+  const result = await renderCapture(bundle, { ...input, maxVisits: 2 });
+  assert.equal(result.metadata.observations[1].stateId, "done");
+});

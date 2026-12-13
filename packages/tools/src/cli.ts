@@ -13,10 +13,10 @@ import { localPath } from "./windows.js";
 const source = "project seed snapshot log width height fit dpr";
 const capture = source + " time-us path state visit epoch content-us through-root logical";
 const usage: Record<string, string> = {
-  init: "out id title width height seed entry background script split",
+  init: "out id title width height seed entry background script split font",
   presets: "",
-  validate: capture,
-  inspect: capture + " kind id depth limit",
+  validate: capture + " out",
+  inspect: capture + " kind id depth limit out",
   patch: "project patch dry-run out split seed",
   convert: "project out split seed",
   render: capture + " out",
@@ -126,7 +126,7 @@ export async function cli(args = process.argv.slice(2)) {
       background: v.background ?? "#f6f4ed",
       script: v.script ?? "はじめに",
     });
-    const { bundle, report } = await initialize(compileProject(doc), seed);
+    const { bundle, report } = await initialize(compileProject(doc), seed, v.font);
     return emit({
       ...report,
       projectHash: bundle.project.hash,
@@ -165,6 +165,7 @@ export async function cli(args = process.argv.slice(2)) {
         (k) =>
           ![
             "project",
+            "out",
             "json",
             "kind",
             "id",
@@ -181,6 +182,11 @@ export async function cli(args = process.argv.slice(2)) {
       });
     return emit(inspect(project, seed, v.kind, v.id));
   }
+  if (
+    command === "inspect" &&
+    (v.id !== undefined || v.depth !== undefined || v.limit !== undefined)
+  )
+    fail("inspect.scope", "Runtime selection uses route assertions");
   const optionsView = {
     width: num(v.width, 960),
     height: num(v.height, 540),

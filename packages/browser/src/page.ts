@@ -19,6 +19,7 @@ export interface CaptureInput {
   operations?: ({ event: RootEvent; visual?: VisualSpec } | { advanceUs: number })[];
   expect?: Record<string, string | number>;
   throughRoot?: number;
+  maxVisits?: number;
   review?: boolean;
   originHash?: string;
   logicalOnly?: boolean;
@@ -88,8 +89,6 @@ const api = {
     stop();
     options = input.options;
     if (!resources?.ready) throw Error("asset.not-ready");
-    if ([input.snapshot, input.log, input.logLines].filter(Boolean).length > 1)
-      throw Error("capture.ambiguous");
     controller.dispose();
     const route = runRoute(project, input);
     controller = route.controller;

@@ -96,6 +96,11 @@ export class LinuxReader {
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
     }
+    const dir = await open(
+      this.child("assets"),
+      constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW,
+    );
+    return new LinuxReader(dir, resolve(this.path, "assets"));
   }
   async publish(name: string, data: Buffer) {
     const tmp = this.child(randomUUID() + ".tmp"),
