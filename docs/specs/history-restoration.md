@@ -4,7 +4,7 @@ Status: Accepted — ADR-002/004。規範fixture: [時間復元](../validation/f
 
 ## A. 論理状態を先に復元する
 
-Back rootは通常どおり現在Tまで予定境界を処理した後に実行する。forward離脱直前snapshot Sと、Back直前のcurrent Kを確保する。一transactionでSの変数/PRNG/object生存/base/notes/visit/一般予約/simulationを復元し、Cを保存Cへ戻して現在Tへreanchor、epochを増やす。T/rootSeq/CommitSeq、instance採番high-water mark、権限/接続は戻さない。entry/exit/外部effectを再実行しない。新forwardは新履歴枝、futureを破棄する。
+通常Back root（`atCommitted`未指定）は現在Tまで予定境界を処理した後に実行する。限定救済Backは[events](events.md)と[ADR-003追補](../decisions/committed-rescue.md)に従い、現在確定Tのmacrostep間・同時刻pending前で実行する。forward離脱直前snapshot Sと、Back直前のcurrent Kを確保する。一transactionでSの変数/PRNG/object生存/base/notes/visit/一般予約/simulationを復元し、Cを保存Cへ戻して現在Tへreanchor、epochを増やす。T/rootSeq/CommitSeq、instance採番high-water mark、権限/接続は戻さない。entry/exit/外部effectを再実行しない。新forwardは新履歴枝、futureを破棄する。
 
 **存続集合はSが決める。** KだけにあるinstanceはSession/continueであっても残さない。Sにあるinstanceも復元後target/owner/refが成立しなければ残さず、失効診断と関連予約取消を行う。壊れた保存snapshot自体はimport時に拒否する。Back処理で任意の欠損を生成してよいという意味ではない。
 
@@ -41,7 +41,7 @@ Sの一般予約は所有者を検証して復元する。C domainは保存dueC�
 
 **animation完了予約はS/Kのqueueからそのままコピーしない。** 選択した時間情報から再構築する。activeで非pause、有限かつremaining>0なら現在C+ceil(remaining/abs(rate))。paused/rate0/infinite/completedには完了予約なし。完了印も含めて元の予約を取消してから、(epoch,instanceUid,deliveryGeneration)付きで登録する。これによりcontinueと古い保存deadlineの二重適用を防ぐ。
 
-復元macrostepは時間を進めずcompleteを新たに発行しない。Tまでのadvanceでちょうど同時刻のcompleteが既に発火したなら、その結果をKとして選択する。選択記録がterminalならそのstatusを保存するだけ。Back中の視覚演出の完了は論理eventへ変換しない。復元commit後に進む論理animationが演出表示中に自然完了した場合は通常scheduler順で一回処理し、そこで新遷移が起きればoverlayを取消す。「視覚effect完了は無害」と「論理animation完了を抑止」は区別する。古いnetwork callback/完了通知はepoch/generationで拒否する。
+復元macrostepは時間を進めずcompleteを新たに発行しない。通常BackのTまでのadvanceでちょうど同時刻のcompleteが既に発火したなら、その結果をKとして選択する。選択記録がterminalならそのstatusを保存するだけ。Back中の視覚演出の完了は論理eventへ変換しない。復元commit後に進む論理animationが演出表示中に自然完了した場合は通常scheduler順で一回処理し、そこで新遷移が起きればoverlayを取消す。「視覚effect完了は無害」と「論理animation完了を抑止」は区別する。古いnetwork callback/完了通知はepoch/generationで拒否する。
 
 checkpoint/replay/reconnectのexact restoreは記録時点の全状態を復元するもので、**Back用policy選択を再実行しない**。replayはBack rootを再実行するときだけ同じK/Sからpolicy選択する。replicaへは選択後の確定anchor/statusを送る。
 
@@ -70,3 +70,9 @@ S/Kの存在・同一性・pause/terminal/rate変更の全行、Session既定con
 Sの候補はliveとterminalの両mapから列挙する。選択したcompleted+fill=restoreはterminal、activeまたはfill=holdの完了寄与はliveへ分類する。restartでactiveとなった保存terminalは同UID/startOrdinalのまま新generationを得て、選択済みlife/rateから完了予約を再構築する。明示stopはlive/terminal双方を消去する。
 
 候補列挙・分類・予約のRuntime統合をhelper選択と別に検証する。R16/R22の対応testは[fixture対応表](../validation/phase-1-fixture-map.json)に記録する。描画実装の延期を理由に、terminal選択や明示stopを後続phaseへ延期しない。
+
+## Phase 2の製品対応
+
+[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。
+
+限定救済BackのKは成功prefix直後の確定状態であり、未配送の同時刻completeを先に発火させない。Sの選択・生存/owner・時間policy・予約再構築・epoch/generation・rollbackの規則自体は通常Backと同じ。host target取消による予約の無断破棄と、復元に伴う正規失効を混同しない。配送位置はLogへ保存しReplayで維持する。

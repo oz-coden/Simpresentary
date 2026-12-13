@@ -67,3 +67,7 @@ Patchは内部APIの`baseHash/operations`で具体化し、operationはcollectio
 custom event IDは`[A-Za-z0-9][A-Za-z0-9_.-]{0,79}`とし、compileとID Patchで共通に検証する。prototype/constructor等の禁止名は拒否する。他collectionの既存ID文法は変えない。組み込みeventのschemaは固定し、Patchでadd/removeできない。同一schemaのsetは許容し、変更したschemaはevent.reservedで拒否する。
 
 内部配送の可否は[events](events.md)の分類に従い、compileで検証する。型が一致するだけでroot専用操作を内部配送可能とは扱わない。
+
+## Phase 2の製品対応
+
+[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。

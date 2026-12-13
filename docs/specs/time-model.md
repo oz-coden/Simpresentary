@@ -54,3 +54,7 @@ simulationは整数stepUsと宣言actionsとして実装し、予約の成功pre
 有限寿命`count*(durationUs+gapUs)-gapUs`は共通BigInt演算から最終safe整数へ変換する。unsafeなNumber中間積を使わない。rate/remaining/ceilも整数対/BigIntを維持する。
 
 C予約のSession到達時刻はscheduler内で正確なBigIntとして比較し、要求されたsafe整数終点に到達する場合だけNumberへ変換する。pause/resume/Backの再アンカーで到達時刻がsafe範囲外になっても、遠未来予約が近傍のadvance/取消を妨げない。保存するT/C/dueCとcounterは引き続きsafe整数で、JSONへBigIntを出さない。
+
+## 確定Tと救済位置
+
+[ADR-003追補](../decisions/committed-rescue.md)と[events](events.md)の限定救済は現在の確定Tだけを使う。未確定host targetを取消してもT/成功prefix/予定境界は巻き戻さず破棄しない。同時刻pendingを残したmacrostep間でback/pause-content/emergency-stopを実行できる。通常rootとadvanceToの時刻・ordinal順は変えず、過去境界を飛び越える入口にはしない。Content pauseによる予約保留とhost clock停止を分離し、復旧は明示的に行う。

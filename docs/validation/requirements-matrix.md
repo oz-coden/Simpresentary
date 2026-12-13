@@ -41,4 +41,30 @@
 
 根拠の詳細は[Phase 1報告](phase-1-report.md)にまとめる。
 
-監査対応後のA01〜A11は実装担当の自己検証であり、独立再監査とマージ判断は未完了。[現行報告](phase-1-report.md)参照。
+Phase 1のA01〜A11は第3回独立監査PASS・main受け入れ済み。[受け入れ記録](phase-1-report.md)と、当時の自己検証報告を保全した原本を区別する。
+
+## Phase 2実装要求の対応
+
+以下はPhase 2の自己検証と既存要求・統合候補のcrosswalk。I01〜I22全体の完了を意味せず、phone/通信等の後続条件は維持する。
+
+|条件|既存要求・仕様|統合候補|製品証拠|
+|---|---|---|---|
+|B01|6.3、animation/time-model|I02/I03/I20の時間部分|phase2-fixtures/core、実Runtime sample|
+|B02|6.1、animation合成|I19|compose fixed fold、数値fixture、base不変|
+|B03|5/6.1、Retarget|I05/I19/I20|Core transaction/slot、保存・Replay・rollback test|
+|B04|7、scene-graph/renderer|I01/I05|resolveFrame、Canvas oracle、path/clip、生存/Back browser test|
+|B05|7、camera/scene-graph|I04|matrix/inverse/hit/focus、World/Screen、viewport/DPR browser test|
+|B06|4、history-restoration|I21|全visual fixture、実Reverse/Custom、割込/pause/token/hash test|
+|B07|7/8、security/project-format/renderer|I18のIO・resource部分|RootReader/bytes/hash/MIME、SVG/font/image readiness test|
+|B08|7、renderer|I14|Live/headless byte一致、別Canvas literal pixel oracle|
+|B09|8/11、authoring/project-format|I14/I18|実CLI subprocess、保存来歴、Log/JSONL end、出力保全|
+|B10|3、time-model/runtime|I02/I15/I18の進行部分|rAF/catch-up/成功prefix、1000 ticks、backlog診断|
+|B11|3〜8、Phase 1 A01〜A11|I01/I05/I07/I08/I15/I18/I20の既存部分|230既存testと独立335scenarioの回帰|
+|B12|6.1〜6.3/13、5規範fixture群|I19/I20/I21|全190項目対応表、旧123+Phase2描画67|
+|B13|7/11/13、roadmap暫定frame目標|I02/I14/I18の計測部分|stage/実rAF/resource/保存/長時間相当の生値、実機未測定|
+
+[Phase 2報告](phase-2-report.md)、[全190対応](phase-2-fixture-map.json)、[統合候補の確認範囲](integration-scenarios.md)、[性能](phase-2-performance.md)を参照する。B01〜B12の製品自己検証、B13の計測と目標未達、独立レビュー未実施を区別する。
+
+## Phase 2第2回監査の残存経路
+
+N-M01/M04/B05は独立moveto・空geometry・零長segmentとbounds/hitの製品回帰、N-M02/M06/B07は型付きSVG参照・包含/参照循環・有限予算と実asset/CLI回帰に対応する。N-L01/H03/A02/B10は[ADR-003追補](../decisions/committed-rescue.md)と[events](../specs/events.md)で通常順序と限定救済を整合する。[残存3指摘対応報告](phase-2-residual-report.md)と機械可読結果を参照。既存104ケース/190項目の規範期待値・Phase 1対応表は変更しない。自己検証の回復と独立監査承認は別判定。

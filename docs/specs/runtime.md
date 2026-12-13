@@ -62,3 +62,9 @@ formatVersion=2はdeferredのvisit/source provenanceを含む。一般event sour
 一般予約IDはProjectと同じidentifierで検証し、履歴の別bindingが偶然拒否することに依存しない。currentと保持historyのvisit UIDは互いに一意で、各UIDはallocator high-water以下。savedTの順序、state/clock/owner等の既存検証を維持する。正規の同state再訪/Back分岐/最古frame除去は別visitとして成立する。横断visit検査はprivate trusted frameの内容を再検証しない場合にも行う。
 
 旧format 1は拒否する。Log初期状態にも同じ完全Snapshot検証を適用する。入力構造・意味整合性の検証であり、任意の保存状態が全過去操作から到達したことを形式的に証明するものではない。
+
+## Phase 2の救済・停止・記録
+
+[ADR-003追補](../decisions/committed-rescue.md)で承認した限定救済は[events](events.md)を正本とする。通常dispatchは境界優先を維持し、atCommitted:trueの3救済だけ現在Tの成功prefix直後・同時刻pending前で原子的に実行する。失敗はcandidateを完全rollbackする。正常BoundaryYieldだけをcatch-up継続とし、transaction失敗はhostへ伝播して自動retryを停止する。
+
+Snapshot 3/Log 3を維持する。Logは救済のatCommittedをdispatch入力に保持し、Replayは同じ順序と必須endを検証する。未知fieldを理解しないreaderへ無言でfallbackしない。hostの確定T/target/backlog/stopped/failure/receiptは区別し、target取消は論理予約を削除しない。将来の単一authorityが受付とこの境界を一元管理する。

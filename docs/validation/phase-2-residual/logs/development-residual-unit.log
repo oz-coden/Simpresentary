@@ -1,0 +1,46 @@
+✔ N-M01 drawable bounds and phantom hit: M60 30 L100 30 L100 60 L60 60 Z (68.942173ms)
+✔ N-M01 drawable bounds and phantom hit: M0 0 M60 30 L100 30 L100 60 L60 60 Z (2.623915ms)
+✔ N-M01 drawable bounds and phantom hit: M-1000 -1000 M60 30 L100 30 L100 60 L60 60 Z (2.081998ms)
+✔ N-M01 drawable bounds and phantom hit: M-7 8 M900 900 M60 30 L100 30 L100 60 L60 60 Z (1.80492ms)
+✔ N-M01 drawable bounds and phantom hit: M60 30 L100 30 L100 60 L60 60 Z M-999 -999 (2.578136ms)
+✔ N-M01 drawable bounds and phantom hit: m60 30 40 0 0 30 -40 0z (1.304056ms)
+✔ N-M01 empty geometry stays distinct from zero-length segments: M0 0 (1.095722ms)
+✔ N-M01 empty geometry stays distinct from zero-length segments: M10 10 M20 20 (0.847878ms)
+✔ N-M01 empty geometry stays distinct from zero-length segments: M10 10Z (1.123794ms)
+✔ N-M01 empty geometry stays distinct from zero-length segments: M20 20 A10 10 0 0 1 20 20 (1.276804ms)
+✔ N-M01 explicit degenerate segment retains geometry: M20 30 L20 30 (0.263818ms)
+✔ N-M01 explicit degenerate segment retains geometry: M20 30 Q20 30 20 30 (0.157688ms)
+✔ N-M01 explicit degenerate segment retains geometry: M20 30 C20 30 20 30 20 30 (0.11284ms)
+✔ N-M01 explicit degenerate segment retains geometry: M20 30 A0 0 0 0 1 20 31 (0.113231ms)
+✔ N-M01 subpaths, control hull and corrected arc: M-20 -10L-10 -20 M60 30L100 60 (0.144257ms)
+✔ N-M01 subpaths, control hull and corrected arc: M0 0 M10 10C20 40 30 -10 40 10 (0.103926ms)
+✔ N-M01 subpaths, control hull and corrected arc: M-999 -999 M0 0A10 10 0 0 1 20 0 (0.07932ms)
+✔ N-M02 invalid SVG paintType (3.17797ms)
+✔ N-M02 invalid SVG clipType (0.498832ms)
+✔ N-M02 invalid SVG self (0.305911ms)
+✔ N-M02 invalid SVG indirect (0.194603ms)
+✔ N-M02 invalid SVG containment (0.263096ms)
+✔ N-M02 invalid SVG nestedReference (0.314995ms)
+✔ N-M02 invalid SVG missing (0.288404ms)
+✔ N-M02 invalid SVG duplicate (0.167172ms)
+✔ N-M02 invalid SVG unsupportedSource (0.313723ms)
+✔ N-M02 invalid SVG external (0.209505ms)
+✔ N-M02 invalid SVG script (0.108133ms)
+✔ N-M02 invalid SVG handler (0.105179ms)
+✔ N-M02 invalid SVG foreign (0.11953ms)
+✔ N-M02 invalid SVG css (0.161563ms)
+✔ N-M02 invalid SVG nan (0.193011ms)
+✔ N-M02 valid forward/shared typed reference <rect fill="url(#p)"/><defs><linearGradient id="p"><stop offset="0" stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient></defs> (0.318049ms)
+✔ N-M02 valid forward/shared typed reference <defs><radialGradient id="p"><stop offset="0" stop-color="red"/></radialGradient></defs><g fill="url(#p)"><rect/><circle r="5" stroke="url(#p)"/></g> (0.32507ms)
+✔ N-M02 valid forward/shared typed reference <defs><clipPath id="p"><rect width="40" height="40"/></clipPath></defs><rect clip-path="url(#p)"/><g clip-path="url(#p)"><rect width="40" height="40"/></g> (0.28498ms)
+✔ N-M02 dependency depth boundary 64/65 (5.996589ms)
+✔ N-M02 conceptual expansion budget exactly 100000, then 100001 (2.157332ms)
+✔ N-M02 shared DAG grows exponentially in meaning but is checked without expansion (1.140139ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 685.736886

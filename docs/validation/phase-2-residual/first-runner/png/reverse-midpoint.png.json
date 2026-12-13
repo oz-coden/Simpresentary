@@ -1,0 +1,95 @@
+{
+  "projectHash": "6f1e0824d174f6b63dda689da31fa232c109ec7d05a1ad9b17f9afad1b3cd026",
+  "logicalHash": "58ba54c1c722c644b78310f671f31af915e4ada1a35e90e689d13e7c4f9a3c5f",
+  "seed": 17,
+  "stateId": "a",
+  "visitUid": "v1",
+  "sessionUs": 1500000,
+  "contentUs": 500000,
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#f4f3ef",
+  "logicalViewport": {
+    "width": 640,
+    "height": 360
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [],
+  "diagnostics": [],
+  "viewEffect": {
+    "viewEffectId": 1,
+    "mode": "Reverse",
+    "sessionOffsetUs": 500000,
+    "durationUs": 1000000,
+    "traceSampleUs": 500000
+  },
+  "path": [
+    {
+      "event": {
+        "type": "next",
+        "payload": {},
+        "timeUs": 0,
+        "rootSeq": 1
+      }
+    },
+    {
+      "event": {
+        "type": "back",
+        "payload": {},
+        "timeUs": 1000000,
+        "rootSeq": 2
+      },
+      "visual": {
+        "mode": "Reverse"
+      }
+    }
+  ],
+  "initial": {
+    "kind": "initial",
+    "seed": 17
+  },
+  "uninspected": [
+    "other paths and times",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ],
+  "browserVersion": "143.0.7499.0",
+  "browserPackage": "@sparticuz/chromium@143.0.4",
+  "platform": "linux",
+  "auditHead": "a7c232caff1307507fb521ad28a150ebfe808f00",
+  "input": {
+    "timeUs": 1500000,
+    "seed": 17,
+    "operations": [
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 0,
+          "rootSeq": 1
+        }
+      },
+      {
+        "event": {
+          "type": "back",
+          "payload": {},
+          "timeUs": 1000000,
+          "rootSeq": 2
+        },
+        "visual": {
+          "mode": "Reverse"
+        }
+      }
+    ],
+    "options": {
+      "width": 960,
+      "height": 540,
+      "dpr": 1
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "total": 31,
+  "passed": 31,
+  "failed": 0,
+  "results": [
+    {
+      "id": "LOG-invalid-atCommitted-false-object",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-false-jsonl",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-null-object",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-null-jsonl",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-0-object",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-0-jsonl",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-\"true\"-object",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-\"true\"-jsonl",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-{}-object",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-{}-jsonl",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-[]-object",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-invalid-atCommitted-[]-jsonl",
+      "pass": true,
+      "detail": {
+        "code": "event.boundary"
+      }
+    },
+    {
+      "id": "LOG-end-missing-object",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-missing-jsonl",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-count-object",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-count-jsonl",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-hash-object",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-hash-jsonl",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-watermark-object",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-watermark-jsonl",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-rootSeq-object",
+      "pass": true
+    },
+    {
+      "id": "LOG-end-rootSeq-jsonl",
+      "pass": true
+    },
+    {
+      "id": "LOG-old-reader-new-optional-rejects",
+      "pass": true,
+      "detail": {
+        "code": "event.shape"
+      }
+    },
+    {
+      "id": "LOG-old-reader-old-normal-accepts",
+      "pass": true
+    },
+    {
+      "id": "LOG-atCommitted-forbidden-next",
+      "pass": true
+    },
+    {
+      "id": "LOG-atCommitted-forbidden-resume-content",
+      "pass": true
+    },
+    {
+      "id": "LOG-atCommitted-forbidden-animation.complete",
+      "pass": true
+    },
+    {
+      "id": "ROOT-atCommitted-future-pause-content-1",
+      "pass": true
+    },
+    {
+      "id": "ROOT-atCommitted-future-pause-content-2",
+      "pass": true
+    },
+    {
+      "id": "ROOT-atCommitted-future-emergency-stop-1",
+      "pass": true
+    },
+    {
+      "id": "ROOT-atCommitted-future-emergency-stop-2",
+      "pass": true
+    }
+  ]
+}

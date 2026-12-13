@@ -1,4 +1,5 @@
 import { animationDelay, temporalAt, validateRate, validScope } from "./animation.js";
+import { capturedTracks, resolveProperties } from "./evaluation.js";
 import type { CompiledProject, Content, RuntimeState } from "./model.js";
 import {
   LOG_FORMAT_VERSION,
@@ -239,6 +240,8 @@ export function validateState(
           parent = c.objects[parent]?.parentId ?? null;
         }
       }
+      if (Object.values(c.objects).filter((o) => o.kind === "camera").length > 1)
+        fail("camera.multiple", "Only one camera may be alive");
       const animUids = new Set<string>();
       for (const group of [c.animations, c.terminal])
         for (const [uid, a] of Object.entries(group)) {
@@ -253,6 +256,8 @@ export function validateState(
             "generation",
             "temporal",
             "tracks",
+            ...(Object.hasOwn(a, "captures") ? ["captures"] : []),
+            ...(Object.hasOwn(a, "released") ? ["released"] : []),
           ]);
           exactKeys(a.owner, ["scope", "uid"]);
           const ad = index.animations.get(a.definitionId);
@@ -302,9 +307,32 @@ export function validateState(
             fail("snapshot.counter", "Animation counter invalid");
           if (
             canonical(a.tracks, 64 * 1024 * 1024, trusted?.canonical) !==
-            index.tracks.get(a.definitionId)
+            (Object.hasOwn(a, "captures")
+              ? canonical(capturedTracks(ad, a.captures as NonNullable<typeof a.captures>))
+              : index.tracks.get(a.definitionId))
           )
             fail("snapshot.tracks", "Captured tracks differ from explicit Phase 1 keys");
+          if (
+            Object.hasOwn(a, "captures") &&
+            (!Array.isArray(a.captures) || a.captures.length > ad.tracks.length)
+          )
+            fail("snapshot.capture", "Invalid captures");
+          for (const capture of a.captures ?? [])
+            exactKeys(capture, ["trackIndex", "offsetUs", "value"]);
+          if (
+            Object.hasOwn(a, "released") &&
+            (!Array.isArray(a.released) ||
+              new Set(a.released).size !== a.released.length ||
+              a.released.some(
+                (i, n) =>
+                  !Number.isSafeInteger(i) ||
+                  i < 0 ||
+                  i >= a.tracks.length ||
+                  (n > 0 && i <= (a.released?.[n - 1] ?? -1)),
+              ) ||
+              a.released.length === a.tracks.length)
+          )
+            fail("snapshot.slot", "Invalid released slots");
           const s = a.temporal;
           exactKeys(s, [
             "anchorC",
@@ -619,6 +647,18 @@ export function validateState(
         c.timers.length > def.budget.timers
       )
         fail("runtime.budget", "State resource budget exceeded");
+      // External imports must satisfy the same resolved constraints as Runtime commits,
+      // including valid offset/factor captures whose combined result may be invalid.
+      if (!trusted && Object.keys(c.animations).length) {
+        const instances = Object.fromEntries(
+          Object.entries(c.animations).map(([uid, a]) => {
+            const ad = index.animations.get(a.definitionId);
+            if (!ad) fail("snapshot.animation", "Missing animation definition");
+            return [uid, { ...a, temporal: temporalAt(a.temporal, ad, now) }];
+          }),
+        );
+        resolveProperties(def, c.objects, instances);
+      }
     };
     content(d.content, d.t, true);
     if (

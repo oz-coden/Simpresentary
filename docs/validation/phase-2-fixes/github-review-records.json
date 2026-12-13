@@ -1,0 +1,622 @@
+{
+  "phase1": [
+    {
+      "id": 6167498838,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#pullrequestreview-6167498838",
+      "body": "# Simpresentary Phase 1 独立コードレビュー・仕様適合性監査\n\n監査日: 2026-12-03。Repository: oz-coden/Simpresentary、PR #1、branch `codex/phase-1-core`。\n\n**総合判定: FAIL。現HEADのmainへのマージ、および受け入れ済みPhase 1を前提としたPhase 2移行は不可。** 通常の製品APIから予約ownerの失効漏れ、Backのterminal選択漏れ、terminal stop失敗を再現した。整合hashを付けた不正Snapshotも受け入れる。既存103テストとCIは成功しているが、これらの契約を保証していない。\n\n|区分|件数|\n|---|---:|\n|Critical|0|\n|High|4|\n|Medium|6|\n|Low|1|\n|Advisory|1|\n\nこれは12件の指摘であり、13件の独立した不適合再現ケースと、性能・長期Log・ASTの追加検証をまとめた件数である。一般の決定性そのものが根本的に破壊されているとは判定しない。\n\n## 1. 対象の固定と資料\n\n- 監査対象HEAD: `8c7551c13be29b94eefb95b6d49059fe1eb7c13a`。\n- 設計確定コミット、PR base、確認時のmain: いずれも `51d413fa30b4431439493b3fb3d63f84c6e5a462`。\n- PRはopen、未マージ。GitHub APIのmergeable=trueは仕様適合性の根拠に用いていない。\n- 認証済みGit cloneをこの環境から利用できなかったため、GitHub connectorからHEADを明示して製品・テスト・仕様・実験checker等96ファイルを再構成した。各取得ファイルのGit blob SHA-1を内容から再計算して照合した。Git checkoutそのものと同一とは表現しない。\n- 52変更パスの全リストとPR差分、変更された既存文書の基準コミット版を照合した。ADR 8本と規範fixture JSON 5本はbase/HEADのblob SHAが一致した。期待値が実装に合わせて変更された証拠はない。\n- 終了前のローカルblob再照合も96/96一致。製品ソース、既存テスト、規範fixtureを変更していない。\n\n確認資料はREADME、AGENTS、architecture、roadmap、ADR-001〜008、仕様のruntime/determinism/time-model/state-machine/events/history-restoration/animation/project-format/scene-graph/camera/renderer/security/session/speaker-notes、Phase 1 handoff/report/fixture-map、Phase 2 handoff、development、要求対応表・統合シナリオ、5群の規範fixture。製品Core全8ソース、Project全2ソース、全製品テスト・型検査・AST検査・schema生成・CI設定・lockfileを確認した。具体的パスとblobは `source-evidence.json` に収録。\n\n## 2. 実行環境と基準検証\n\nLinux x64、Node v24.22.3、npm 11.19.1、Python 3.12.16。CPUはAMD EPYC 9V74、プロセスから利用可能なCPU数9、OSから見えるメモリ約10.45GB。ホスト共有環境での壁時計測定であり専用機の性能保証ではない。\n\n|コマンド・確認|結果|\n|---|---|\n|`npm ci --ignore-scripts`|成功、lockに従い11 package導入|\n|`npm run check`|成功。型、Biome、AST、schema一致、node:test 103成功/失敗0/skip0、文書・設計checker成功|\n|`npm run example`|成功。next/Back/Replay、Session life=800000、hash一致|\n|`python3 tools/check_docs.py`|成功、errors=[]|\n|`python3 experiments/design-review/check_contracts.py`|成功、104ケース/190項目/5群、errors=[]。製品テストと別集計|\n|PR CI run `47053811158`|completed/success。job `144072073791` のnpm ci/check両stepもsuccess|\n|push CI run `47053720973`|completed/success|\n|`node audit-artifacts/independent.mjs`|35シナリオ中22適合、13不適合再現。失敗期待を記録する監査runnerであり終了code 0を製品PASSと解釈しない|\n|`node --expose-gc audit-artifacts/bench.mjs`|17測定シナリオを完了|\n|`node --expose-gc audit-artifacts/history-probe.mjs`|履歴0/20/50で通常rootを各3回測定|\n|`node --expose-gc audit-artifacts/resource-probes.mjs`|500001回のadvance後、exportLogがjson.budgetで失敗|\n|`tsc -p audit-artifacts/tsconfig.json` とAST probe|型検査成功、禁止依存checkerを迂回する式にerrors=[]|\n\n再構成中、最初のcheckは未取得の文書リンク先が原因で文書段階で失敗した。リンク先を取得した完成状態で再実行して成功した。これは対象ブランチの不具合に数えていない。ローカル取得・検査条件と、GitHub clean checkoutのCI成功を区別している。\n\n## 3. A01〜A11の独立判定\n\n|ID|判定|確認できた事実と残る不適合|\n|---|---|---|\n|A01 決定性・時間|CONDITIONAL PASS|観測頻度とadvance分割を別々に検証。30/60/144Hz、不規則分割、逆順・余分なevaluate、固定tickのhash一致。整数境界にM02/M03|\n|A02 イベント・原子性|FAIL|boundary→root、FIFO、guard/handler、reenter、成功prefixとmacrostep rollbackは確認。0-delayのowner消失を無視するH01、builtin配送のM01|\n|A03 Snapshot/Exact|FAIL|正規SnapshotのExact継続一致、外部変更によるaliasなし。一方、不正な再hash Snapshotを受け入れるH04|\n|A04 Back|FAIL|離脱直前vars/PRNG/object/base/notes、非巻戻しcounter、履歴cap/連続Back/分岐は確認。terminalを含むBackでH02|\n|A05 animation選択|FAIL|実Runtimeのscope 4種×policy 4通り=16組、paused/rate/同定義複数UID等は確認。保存terminal restart H02、terminal明示stop H03|\n|A06 予約再構築|FAIL|通常のremaining/rate ceil、pause/control後の再予約、T/C一般予約、旧世代判定は確認。H01/H02で予約失効・再構築の統合契約に欠落|\n|A07 Log/Replay|CONDITIONAL PASS|Back・復元・分岐・境界失敗prefix・予算超過のReplayは一致。commitSeq除外は妥当。長期Logのexport不能M06|\n|A08 生存・資源・予算|FAIL|UID/high-water非巻戻し、対象削除、ledger GC、境界予算backlogを確認。H01/H03/H04、コピー・検証コストM04、Log資源M06|\n|A09 Project/Patch|CONDITIONAL PASS|inline/split/正規形hash、strict型/ref/cycle、Patch原子性・dry-run・不変性、入力安全性は確認。数値M02とevent ID/Patch不整合M05|\n|A10 視覚要求の分離|PASS（Phase 1契約のみ）|Instant/Reverse fallback/Custom、有限要求・token、視覚mode間logical hash一致。実演出、Reverse適合trace、overlay描画は未評価|\n|A11 Host境界|PASS（現ソース）|Core外部依存なし、Project→Core、ambientなしstrict tsc、headless実行。ASTの検出限界はAD01。現製品に禁止依存を発見したという指摘ではない|\n\n実装担当の全項目PASSとの差は、単体helperの選択成功とRuntimeの全経路が同じ契約を実行することを分けて評価した点にある。特にH02は規範R16に近い条件でも、helperだけが通りRuntime Backが通らない。\n\n## 4. 再現済み指摘\n\n各パス・行番号は対象HEADに対するもの。`independent.mjs` のR番号は本報告の指摘IDと別の再現ケース識別子である。\n\n### H01 — High — 0-delay予約がowner/visitの失効情報を失う\n\n- 対象: `packages/core/src/runtime.ts:376–391`（特に380）、同342、465以降のqueue drain。\n- 関連: eventsの0-delay FIFOとowner取消、scene-graphのremove後予約不発火、A02/A06/A08。\n- 発生条件/再現: R01はgo handlerでObject scopeの0-delay tickを予約した直後にowner objをremove。R02はnext handlerでState scopeの0-delay tickを予約し、そのnextでbへ離脱。b側にもtick handlerを用意する。\n- 期待: FIFO順を保ちつつ、dispatch時にowner/visitを再確認して失効予約を適用しない。n=0。\n- 実際: `queue.push(copy(a.event))`でevent本体しか残らず、Object/Stateのowner、予約ID、世代が消える。R01/R02ともtraceにtickが出てn=1。旧visitの処理が新visitへ流入する。\n- 影響: 宣言された予約イベントの所有権保証、削除安全性、状態整合性。通常APIで再現し不正Snapshotは不要。\n- 推奨: 内部queueに配送envelopeを保持し、予約由来eventを実行前にowner/epoch/visit/取消状態で検証する。raiseと予約の責務を混同しない。キャンセルとの組合せも回帰検証する。\n\n### H02 — High — 保存terminalにはBackのhistoryTimePolicyが適用されない\n\n- 対象: `packages/core/src/runtime.ts:628–649`。\n- 関連: history-restorationの「S completed + restart→新run」「同UID選択」「全生存候補の時間選択」、R16、A04/A05/A06。\n- 再現R03: Session/finite/count=1/fill=restore/historyTimePolicy=restartのfをa entryでstart。next(T=200)→advance(1000)でa1をledgerに保持→next(1100)でterminal a1を含むbの離脱frameを保存→Back(1200)。\n- 期待: 保存terminal a1を同UID・同startOrdinalでactive/life=0へrestartし、新generationの完了予約を登録する。\n- 実際: K側はanimationsとterminalの両方をmaterializeするが、S側の選択loopは`d.content.animations`だけ。a1はcompleted terminalのまま、live a1なし、予約なし、generationも保存値のまま。\n- 影響: 完了済み・release済みインスタンスが含まれる履歴でrestart契約が失われ、後続完了・描画の前提を壊す。\n- 推奨: 保存live/terminalを統一した候補集合で選択し、選択後status/fillに応じlive/terminalへ再分類して予約を再構築する。helper testに加え実Backで検証する。\n\n### H03 — High — 明示stopがterminal ledgerのインスタンスを停止できない\n\n- 対象: `packages/core/src/runtime.ts:441–445`。\n- 関連: history-restorationの「明示stopしたK記録はcontinue元にしない」、R22、animationのstop release、A05/A08。\n- 再現R04: Session finite/fill=restoreをaで開始→next(200)→complete(1000)で履歴参照によりterminal a1が残る→bのstop handlerから`{op:'stop',uid:'a1'}`。\n- 期待: terminal a1を削除し、次のcontinueは保存Sへのfallbackとなる。停止済み記録を現在のcontinue元として復活させない。\n- 実際: live mapにないという理由で`reference.animation`を投げる。直後の`delete terminal[a.uid]`まで到達しない。stopを含むmacrostep全体が失敗する。\n- 影響: 有限完了後の明示停止とcleanup、Back continueの制御。通常操作で再現。\n- 推奨: liveとterminalの両方を解決対象にして明示stopの存在条件を定義する。terminal停止→Backでfallback、無関係ledger保持、原子性を検証する。\n\n### H04 — High — Snapshotのshape/意味整合性検証に複数の抜けがある\n\n- 対象: `packages/core/src/snapshot.ts:20–23,104–114,220–228,284–339,355–365`。\n- 関連: runtime完全Snapshot、historyの破損import拒否、A03/A08。いずれも`logicalHash`を再計算してからrestoreした。\n\n|再現|変更した入力|実際の結果|必要な拒否/整合性|\n|---|---|---|---|\n|R05|gate有効のSnapshotからgate予約だけを削除|restore成功。advanceTo(101)がsnapshot.gateで失敗|gateと対応予約の一対一・owner・期限整合|\n|R06|有限a1をactiveのままlife=[1000,1]にし完了予約を削除|restore成功。advanceTo(2000)でもtrace=[]、status=active|active/寿命終端/完了latch/予約の組合せを検証|\n|R07|`content.random={}`を`[]`へ変更|restore成功。次のrandom actionがjson.valueで失敗|RecordをArrayとして受理しないcontainer検証|\n|R08|history内a1だけを別definition g（実在）のID/hashへ変更|restore成功。Backでsnapshot.identity|同一UIDの不変bindingをcurrent/history間で照合|\n\n- 原因: exactKeysはキー集合だけで非ArrayのRecordを保証しない。完了予約検査はanimationDelay=nullを広く許す。gateには予約の存在照合がない。historyは局所検証され、同UIDの横断的不変条件が検査されない。\n- 影響: 整合hashはデータ正当性の証明にならず、import時に受理した状態が次の正規操作で停止したりcompleteを失う。\n- 推奨: 厳密なcontainer/field schemaに加え、clock/owner/ledger/予約/UIDの意味整合性を検証する。currentとhistoryを区別しつつ不変bindingは横断検証する。正常な境界Snapshot（同時刻pending等）を誤拒否しない回帰も必要。\n\n### M01 — Medium — 宣言的raise/scheduleが受理したbuiltin操作を実行しない\n\n- 対象: `packages/core/src/runtime.ts:465–474,713–734`、`packages/project/src/index.ts:270–281`。\n- 関連: typed event/action契約、pause/Backの意味、A02/A09。\n- 再現R09: a entryでpause-contentをContent delay=10にschedule→advanceTo(20)。R10: bでgo handlerから0-delay backをschedule。\n- 期待: builtinを内部配送可能にするなら同じ意味を実行する。root専用ならcompile時に構造化エラーとして拒否し、契約を明示する。\n- 実際: コンパイル成功。pauseはContentを止めずC=20。backはtraceに記録されるだけでbのまま。builtin処理がdispatchにしかない。\n- 影響: 受理したprojectの宣言と実行結果の不一致。任意の同名user eventを推測して補うべきではない。\n- 推奨: 内部配送の許可集合を確定し、共通の意味処理または明示拒否を実装する。rootSeqやBackのmacrostep境界を崩して共通化しない。\n\n### M02 — Medium — 有限寿命計算でunsafeな中間積の丸めを見逃す\n\n- 対象: `packages/core/src/animation.ts:28–31`、`packages/project/src/index.ts:356–359`、Snapshotの同式。\n- 関連: 整数時間/overflow拒否、A01/A09。\n- 再現R11: durationUs=1、gapUs=4000000000000000、count=3。\n- 期待: 正確なL=8000000000000003（safe整数）を得るか、unsafe中間演算として拒否する。\n- 実際: compileが成功しspan=8000000000000004。`3*(4000000000000000+1)`の時点で丸められ、最後のNumber.isSafeInteger検査は通る。\n- 影響: 非常に大きな指定値という限定条件で完了境界が1μsずれる。同一入力の実行間不一致ではなく整数仕様違反。\n- 推奨: BigIntで式全体を計算して最終safe範囲へ変換するか、全中間演算を検査する。compile/runtime/snapshotで重複した式を一致させる。\n\n### M03 — Medium — 再アンカーが将来dueTをoverflowさせる状態をcommitする\n\n- 対象: `packages/core/src/runtime.ts:523–528,721–722`、Snapshotのclock/timer検証。\n- 関連: Content pause/resume、整数境界、最後の正常状態維持、A01/A08。\n- 再現R12: dueC=MAX_SAFE_INTEGERのContent予約を初期化→pause-content(T=1)→resume-content(T=2)→advanceTo(3)。\n- 期待: 再開時に不表現のdueTを検知して原子拒否するか、遠未来予約により近傍時刻へのadvanceを妨げない表現を使う。\n- 実際: resume成功後、due走査がMAX_SAFE+1を計算しnumber.integerで失敗。以後のdispatchもまず同じadvance経路を通るため通常操作による取消・pauseも届かない。\n- 影響: 極端な時刻入力で、受理済み状態が継続不能になる。保存Snapshotを編集せず再現可能。\n- 推奨: mapping変更時の導出値も検証するか、BigInt比較で要求終点より先の不表現deadlineを安全に扱う。失敗時は再開前の状態を維持する。\n\n### M04 — Medium — 全履歴copy/再検証と予約全走査が同期処理を大きく増大させる\n\n- 対象: `packages/core/src/runtime.ts:167–175,535–585,697–700`、`packages/core/src/snapshot.ts:25,349–365`、`packages/core/src/value.ts:67–115`。\n- 関連: A08、資源管理、Phase 2共有Coreの実用性。計測済み問題であり厳格なFPS合否閾値は置いていない。\n- 再現: `bench.mjs` と `history-probe.mjs`。1000予約の消化=27.49秒、100オブジェクトで50回遷移=11.28秒。Snapshotは約413KBに留まる。\n- 原因: 一境界/一rootごとにcurrentと全historyをcanonicalize→parseしてコピー。validateStateが全stateを再serializeし、各historyも再copy/全検証。logicalHashもcopyと再serializeを行い、dispatchは複数回hashする。予約ごとに全pendingをmap/filter/sort。definitionやownerの線形findも繰り返す。\n- 影響: 許可予算の一部でもUI/authorityを長時間同期的に塞ぎ得る。低FPSで描画するだけでは境界消化の費用を解消しない。\n- 推奨: 不変historyを共有・検証済み情報を再利用するcandidate設計、索引、予約priority queue、serialize/hashの重複排除を検討する。所有権検証・rollback・順序を弱めず、現実的入力規模を測定して設定予算との関係を明記する。\n\n### M05 — Medium — compileが許可するevent IDをID Patchが指定できない\n\n- 対象: `packages/project/src/schema.ts:239–242`（eventDefinition）、`packages/project/src/index.ts:195–201,461–463`。\n- 関連: 共通project/ID Patch、A09。\n- 再現R13: custom event `custom.event` を定義してcompile後、そのIDをcollection=eventsのsetで置換する。\n- 期待: compileが許す編集対象IDを同じIDでset/removeできるか、禁止IDならcompile時に一貫して拒否する。\n- 実際: compile成功、Patchはidentifier.invalid。eventはbuiltinのanimation.completeを扱うため広いString型で、意味検証のidentifier対象から除外される。一方Patchは全collectionへ同一identifier制約をかける。\n- 影響: 一部の正規projectを共通編集APIで編集できない。原データ破壊はない。\n- 推奨: eventのカスタムIDと予約builtinの規則を共有し、compile/Patchを一致させる。builtin schemaの改変禁止は維持する。\n\n### M06 — Medium — 有効な操作の蓄積後にLogをexportできなくなる\n\n- 対象: `packages/core/src/runtime.ts:741–744,802–808,831–835`、`packages/core/src/value.ts:67–71,110–115`。\n- 関連: Log/Replay/予算・資源管理、A07/A08。\n- 再現: 最小1状態projectで`advanceTo(0)`を500001回呼び、`exportLog()`。`resource-probes.mjs`参照。\n- 期待: 保存可能な範囲で操作数/byte/nodeを制限・診断するか、checkpoint/chunkへ取り出せる。受理操作だけを蓄積したLogが後で初めてexport不能になる契約は避ける。\n- 実際: 全操作は成功、export時のcopyで`json.budget: JSON structure budget exceeded`。replay側の1000000操作許可より手前の500001件で発生。advanceには蓄積予算がない。Snapshot/exportによるruntime state破損は観測していない。\n- 測定: 500001操作+失敗exportは31.34秒、プロセス最大RSS約360.4MiB。別試行333334件のexportは成功するが、export後heap約1.38GB、最大RSS約1.53GiB（GC後の生存量ではない）。\n- 影響: 長期Logの完全保存・Replay可能性、メモリ圧力。144Hzで毎回advance記録するhostなら500001回は約57.9分相当という換算であり、57.9分の実時間運転を行ったわけではない。\n- 推奨: logの成長予算・checkpoint/chunk/切り出し契約を揃える。no-op advanceの記録圧縮も候補。成功prefixを失わないこと、host観測とadvanceを区別することを維持する。\n\n### L01 — Low — fixture対応表の「製品API照合」を一部過大に表現している\n\n- 対象: `tests/fixtures.test.mjs:94,203–209,258`、`docs/validation/phase-1-report.md`、fixture-map。\n- 関連: 104ケース/190項目・Phase 1の123項目照合という根拠の正確性。\n- 事実: RのemitComplete=false、E02のlabels、VのlogicalCommit='immediate'などは製品API出力を直接観測した値でなくテスト内の定数。R adapterはsaved/currentをhelperへ直接渡し、Runtimeがその候補を列挙するかは保証しない。H02はこの区別の具体例。\n- 期待/実際: assertion呼出が実行されたことと、そのexpectedが製品経路で観測されたことを区別すべきだが、対応表は前者も一律に123項目の製品照合として扱う。\n- 推奨: helper contract、Runtime統合、renderer延期、定数による記述を区別し、関連項目に実経路の期待値を追加する。103テストという実行件数自体が架空という指摘ではない。\n\n### AD01 — Advisory — AST/ambient検査には既知の迂回がある\n\n- 対象: `scripts/check-boundaries.mjs:55–77`。\n- 再現: 同梱`ast-probe.ts`の `({}).constructor.constructor` を型assert経由で呼ぶ式はES2022/types=[]/strict tscに通り、checkerもerrors=[]。文字列内のDate.nowを動的構築できる。\n- 評価: 現在の製品Coreにこの依存を見つけたものではない。developmentもsandboxではなく回帰防止と明記しており、A11現ソースのPASSを取り消す理由にはしない。\n- 提案: checkerを完全な禁止依存証明と表現せず、人手レビューを併用する。将来必要ならconstructor chain・動的code生成の検査を追加する。\n\n## 5. 独立検証の内容\n\n監査コードは既存helpers/fixture adapterをimportせず、Project compileと製品Coreの公開された内部APIを利用する。結果は `independent-results.json` に全35件記録。\n\n- P01はadvance分割そのものを1回/30/60/144/不規則で変更し、固定100tickと有限完了を消化して最終hashを比較。P02は同じcommit後にevaluateだけを30/60/144回・逆順・追加で呼び不変性を比較。この二つを混同しない。\n- P03は有理数速度、pause/resume、方向変更、Back、予約再構築、Exact継続とReplayを結合する。lifeの独立期待値は `[2050,3]`。\n- P04は遷移中に変数・PRNG・object生成・animation生成・timer・history/allocator変更後にassert失敗し、全SnapshotとLogを比較する。P05は同時刻の成功予約と失敗予約を分け、成功prefixだけのReplayを比較する。\n- P06は同定義から8UIDを作り、開始順、全完了、Exact継続とledger解放を検査。P07〜P12はBack/履歴cap/新枝、terminal GC、予算backlog、Gate/hold/pause、外部aliasを確認。\n- P13〜P19はinline/split/JSON/Patch、異常入力、path resolver呼出前拒否、SHA、版/token、不正Log、視覚mode契約を検査。\n- P20は10seed×40操作=400操作。next/Back/乱数/新規animation/Content pause/resume/holdを混ぜ、追加の中間advanceを挟む別Runtimeと各操作後hashを比較。各段階でExact Snapshot一致、最後にReplay一致。\n- P21は実Back経路でSession/State/Object/Manual×default/continue/restore/restartの16組を検査。P22は明示stop後のcontinue fallbackを確認。\n\n正常経路22件が通ることは、13件の不適合ケースを打ち消さない。全入力空間の形式検証、網羅的モデル検査、異なるJSエンジン間の検証ではない。\n\n## 6. 性能・資源測定\n\n`performance.now()`でcompile/init/操作を分離し、各規模を単一プロセスで逐次測定。scenario前に`global.gc()`、メモリはprocess.memoryUsageのheap/RSSを採取。process.resourceUsage.maxRSSはプロセス累積high-waterでありscenario単独peakとは呼ばない。短い3反復からp95を作らず、表は平均または一括処理実測値を示す。`bench-results.json`に全17シナリオと生値、`history-results.json`に履歴固定後の3反復を保存。\n\n|入力/操作|規模/回数|実測時間|Snapshot bytes|\n|---|---|---:|---:|\n|通常root、objectのみ|100 objects、3回|平均11.97ms|11455|\n|同上|1000 objects、3回|平均122.24ms|114058|\n|同上|10000 objects、3回|平均1554.75ms|1194061|\n|無期限animationのadvance|100 instances、3回|平均22.65ms|54957|\n|同上|500 instances、3回|平均105.44ms|273757|\n|pending消化、各別macrostep|100 timers、1回|247.29ms|717（消化後）|\n|同上|500 timers、1回|6338.58ms|717（消化後）|\n|同上|1000 timers、1回|27490.18ms|720（消化後）|\n|100 objectsの通常遷移|5 visits、1batch|182.30ms|49990|\n|同上|20 visits、1batch|1860.60ms|171030|\n|同上|50 visits、1batch|11280.97ms|413131|\n|100 objects、20 historyのSnapshot/Restore|準備後5反復×2batch|653.97/624.95ms|171009|\n|100 objectsでnext/Back|20往復=40 roots|350.82ms|9663|\n|無期限animation、1時間の論理jump|1 instance、1回|0.52ms|1338|\n|action予算ちょうど10000|increment×10000、3回|平均1.37ms|715|\n\nSnapshot/Restoreの最初のbatchは20遷移の準備を含み1799.77msなので、準備抜き反復との平均には使わない。object rootは先頭以外が時刻advanceも伴うため単一transactionの費用と呼ばない。\n\n履歴を固定して同じT=0に通常ping rootだけを3回実行した追加測定では、100 objects・履歴0で平均6.68ms、履歴20で114.45ms、履歴50で276.37ms。描画も新しい履歴追加もないrootで履歴量への依存を確認した。各規模のGC後heapは約13.6/15.5/15.9MBで、Snapshotの指数増大や永続heap漏れをこの測定から主張しない。\n\nhistoryはHistoryFrame.contentだけを保存し、HistoryFrame内にhistoryを含めない。5→20→50で約50KB→171KB→413KB、線形増加を確認し、指数的/再帰的な肥大化は発見していない。ただし1rootが全履歴をcopy/check/hashするので1操作は履歴量に比例し、履歴を積む一連の遷移は概ね二次の累積費用になる。100→500→1000 timersも全コピー/再走査により概ね二次の伸びを示す。\n\n10000 objectケースの累積最大RSSは約391.7MiB。333334 Log export試行の約1.53GiBは一時allocationを含み、生存メモリ漏れの証明ではない。ledgerはP09で最後のactive履歴参照消失時に解放され、P06で履歴参照なしの8完了が蓄積しないことを確認した。長時間無期限の1jumpはloopごとに予約/ledgerを増やさないが、長時間の実ブラウザ常駐・GC推移を保証しない。\n\n## 7. fixture・仕様差分・hash・引継ぎ評価\n\n### fixtureとテスト\n\n104ケース/190項目という索引は整合し、Phase 1の123/Phase 2の67という対応表も全expectedキーと一致した。103テストの成功と設計checkerの190assertは別の証拠。参照checkerを製品テスト数に加えた証拠、規範expectedの変更、skip/TODOでの未実行は見つけていない。\n\nR helper選択、deadline算術、delivery token判定は有効な単体証拠だがRuntime全経路の保証ではない。E02、R emitComplete、V logicalCommit等にはL01の限界。Reverseの互換traceによる実描画、composition数値、Retarget、sample値の67項目延期はPhase 2の範囲と整合する。H02/H03/H04を描画の未実装として延期することはできない。\n\n### Phase 0からの変更\n\n8 ADRと5規範JSONは不変。描画延期、最小schemaの内部名称・既定値、seed必須、Project→Core、ID Patchのentity置換、初期変数のproject定義化はPhase 1の内部具体化として扱う。公開SDKの互換性やDeferred機能を追加条件にしていない。設計の主要挙動を明示的に別仕様へ置換したという証拠はないが、実装上はH01〜H04がAccepted契約に未適合。\n\n### commitSeqをlogical hashから除く判断\n\n妥当。state.commitSeqをcopy内だけ0へ正規化し、その他のT/rootSeq/epoch/allocator/reservation ordinal/history/PRNG/時間状態はhashに残る。ソース上、commitSeqは加算と保存以外でguard/選択/予約の意味を変えない。実際にadvance分割を変えるとSnapshotのcommit数は変わり得るがlogical hashは一致した。\n\n- これはlogical hashを完全Snapshotのbyte同一性・改変検出と同義にしないという判断である。commitSeqだけの相違は同hashになる。\n- Replayは論理状態の分岐を検出し、完全commit回数の一致はそのhashだけでは検出しない。通常の同一Logを再生する限り予約境界順の検査は維持される。\n- Exact RestoreはSnapshotのcommitSeqをそのまま保存・復元し、除外正規化を実状態へ書き込まない。正規Snapshotの継続一致を確認した。\n- Phase 3のwire seq/欠番/再接続はauthority envelopeのseqを別途検証すべきで、同logical hashを同配信cursorと見なせない。現時点の除外を設計の無断緩和とは判定しない。\n- カウンタがsafe integer上限に達する例外まで全分割の挙動同値を保証するものではない。実用上の除外判断と巨大counterのoverflow契約を分けて扱う。\n\n### アーキテクチャとPRNG\n\n現在CoreはES2022標準のみ、外部packageなし。DOM/Node/ネットワーク/実時計/暗黙乱数を実ソースに見つけていない。ProjectはCoreとTypeBox/Ajvへ依存し逆依存なし。同期transactionと例外code、private runtime状態のcopy返却は概ね明確。大量の不必要workspaceや公開互換層も追加されていない。\n\nSimpludify固定SHAのrandom.ts原資産を取得して照合し、FNV-1aのseed LE4byte・UTF-16LE2byteとLCG32更新の一致、明示seed化・manager/lifecycle/自動乱数の除去を確認。元SHA・変更点・固定vectorの出典管理は適切。lockfileの固定版と整合した導入・型検査を実行した。第三者依存の網羅的な脆弱性監査や法的評価は行っていない。\n\n### Phase 2契約\n\nevaluateのbase/object、UID、target/owner、startOrdinal、tracks/composition/priority、Temporalのlife/sample/rate/direction/paused/status、project定義のphase/count/gap/alternate/fillは読み取りcopyから取得できる。camera propertyも同じmetadataに載る。rendererがCoreのPRNG/時計やbaseを直接変更せず実装できる境界はある。\n\nRetargetの動的capture・slot単位置換は現Phase 1 schema/APIに未実装であり、Phase 2で共通command/APIとcapture境界を追加する必要がある。rendererが既存のprivate stateを直接編集する実装へ逃がすべきではない。Replace→Add→Multiplyと変更前全captureの規則は仕様に残る。\n\nInstant/Customの有限要求、Reverse全体fallback、取消tokenとlogical hash分離は利用可能。現在はverified forward traceがないためReverseは常にInstantで、これは明示されたPhase 1境界。通常の新transitionでResult.visual=nullのときのoverlay取消もPhase 2側でcommand/commitと結び付けて確認する。現在tokenが変わることだけに依存してはいけない。\n\nH02/H03のterminal不整合を解決し、H01/H04を残さず、M04/M06の処理・保存規模を測定してからPhase 2の受け入れを開始する。pure viewという構造があることと、現実装を信頼できる基盤として承認することは別の判断。\n\n## 8. マージ前の必須対応と再監査\n\n1. H01〜H04を修正し、同梱R01〜R08を正規の製品統合テストへ接続する。単体helperだけで解消扱いにしない。\n2. M01のbuiltin配送契約、M02/M03の整数・再アンカー、M05のID整合性、M06のLog成長/保存契約を修正・検証する。\n3. M04は実測規模で同期処理の重大な遅延を解消するか、検証済みの実用範囲・予算・backlog処理を具体化し再測定する。決定性やrollbackを弱めない。根拠のない新FPS閾値は設けない。\n4. L01の検証根拠を修正し、R16等をRuntime Back/terminal/予約まで追う。Phase 2へ延期してよい数値描画とPhase 1時間管理を分ける。\n5. 新HEADでnpm ci/check/example、両Python checker、全追加再現、400操作生成、履歴/予約/Logの測定を再実施する。\n\n修正自体の実装可否を否定していないが、現HEADの主要復元契約にHighが複数存在するためCONDITIONAL PASSではなくFAILとした。修正後の新HEADに再判定が必要。\n\n## 9. 制約・未検証\n\n- 実Git cloneではなく固定refのblob取得による再構成。取得96ファイルはhash照合したが、repository全treeをローカルmirrorしたわけではない。対象製品・テスト・要求文書と必要checkerを網羅した。\n- 一つのNode/Linux環境のみ。Chromium/Firefox/Safari・実PC/phone間の論理再現やpixel、実ファイルIO/realpath/link、通信/TLS/Audience投影は本Phaseの実装外として実行していない。\n- 10000 objects、10000 actionsは測定したが、10000 animations・10000 pendingの完全消化、全予算の同時最大、全history 64MiB、プロセスOOM限界までは負荷試験していない。\n- 1時間の無期限animationは論理jumpであり1時間の常駐試験ではない。メモリ値はsamplingとプロセスpeakで、全allocationの時系列profileではない。\n- 35シナリオ・400生成操作・16policy組合せは網羅証明ではない。仕様や内部APIの外部SDK互換性、OSS配布工程は監査条件に加えていない。\n\nPRレビューのURLと投稿結果は `review-receipt.json` に収録する。\n\n\n## 付録: High 4件の最小再現\n\n対象repoでnpm ci/build後、次のコードを一時的なhigh-repro.mjsに保存し、`TARGET_ROOT=/absolute/path/to/Simpresentary node high-repro.mjs`で実行できる。製品ソースの編集は不要。\n\n<details>\n<summary>high-repro.mjs（製品compile/Runtime APIを使用）</summary>\n\n```js\nimport {resolve} from 'node:path';\nimport {pathToFileURL} from 'node:url';\nconst root=resolve(process.env.TARGET_ROOT||'.');\nconst {createRuntime,restore,logicalHash}=await import(pathToFileURL(root+'/packages/core/dist/index.js'));\nconst {compileProject}=await import(pathToFileURL(root+'/packages/project/dist/index.js'));\nconst doc=()=>({schemaVersion:1,projectId:'repro',entryStateId:'a',variables:[{id:'n',type:'number',initial:0}],events:['go','tick','stop'].map(id=>({id,fields:{}})),objects:[{id:'obj',kind:'shape'}],states:[{id:'a',transitions:[{id:'ab',event:'next',target:'b'}]},{id:'b',transitions:[{id:'ba',event:'next',target:'a'}]}]});\nconst finite=()=>({id:'f',targetId:'obj',scope:'Session',durationUs:1000,count:1,fill:'restore',tracks:[{property:'x',keys:[{offsetUs:0,value:0},{offsetUs:1000,value:10}]}]});\nconst setup=edit=>{const d=doc();edit(d);const project=compileProject(d);return {project,r:createRuntime(project,{seed:1})}};\nconst send=(r,type,timeUs=0)=>r.dispatch({type,timeUs,rootSeq:r.snapshot().state.rootSeq+1,payload:{}});\nconst show=(id,fn)=>{try{console.log(id,JSON.stringify(fn()))}catch(e){console.log(id,JSON.stringify({error:e.code,message:e.message}))}};\nshow('H01 Object zero-delay',()=>{\n const {r}=setup(d=>d.states[0].on=[{event:'go',actions:[{op:'schedule',id:'z',delayUs:0,domain:'content',scope:'Object',objectId:'obj',event:{type:'tick',payload:{}}},{op:'remove',id:'obj'}]},{event:'tick',actions:[{op:'increment',variable:'n',by:1}]}]);\n return {trace:send(r,'go').trace,n:r.snapshot().state.content.variables.n,expectedN:0};\n});\nshow('H02 terminal restart',()=>{\n const {r}=setup(d=>{d.animations=[{...finite(),historyTimePolicy:'restart'}];d.states[0].entry=[{op:'start',id:'f'}]});\n send(r,'next',200);r.advanceTo(1000);send(r,'next',1100);send(r,'back',1200);\n const c=r.snapshot().state.content;return{expected:'active a1 at life=0 with one completion timer',live:c.animations,terminal:c.terminal,timers:c.timers};\n});\nshow('H03 terminal stop',()=>{\n const {r}=setup(d=>{d.animations=[finite()];d.states[0].entry=[{op:'start',id:'f'}];d.states[1].on=[{event:'stop',actions:[{op:'stop',uid:'a1'}]}]});\n send(r,'next',200);r.advanceTo(1000);send(r,'stop',1100);return{terminal:r.snapshot().state.content.terminal,expected:'a1 absent'};\n});\nshow('H04 missing Gate timer',()=>{\n const {project,r}=setup(d=>d.states[0].entry=[{op:'gate',events:['next'],durationUs:100}]);\n const s=r.snapshot();s.state.content.timers=[];s.stateHash=logicalHash(s.state);\n const b=restore(project,s);let laterError;try{b.advanceTo(101)}catch(e){laterError=e.code}\n return{accepted:true,laterError,expected:'reject during restore'};\n});\n```\n\n</details>\n",
+      "path": null,
+      "line": null,
+      "review": "COMMENTED"
+    },
+    {
+      "id": 4782944350,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4782944350",
+      "body": "**H01 / High: 0-delay予約のowner/visitが失われます。** Object scopeでtickを0-delay予約した直後にownerをremoveすると、そのtickが実行されます。State scopeでnext handlerから予約した場合も、離脱後の次visitへ流入します。queueへevent本体しか入れていないため失効検査ができません。内部queueに予約配送のowner/epoch/visit/取消情報を保持し、実行前に検証してください。詳細と最小再現はレビュー本文H01。",
+      "path": "packages/core/src/runtime.ts",
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 4782944369,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4782944369",
+      "body": "**H02 / High: 保存terminalにはBack policy選択が適用されません。** Session finite/fill=restore/historyTimePolicy=restartをaで開始→next(200)→complete(1000)→next(1100)→Back(1200)で、保存terminal a1はcompletedのまま、完了予約も再作成されません。Kの両mapを処理する一方、Sの候補はlive animationsだけです。保存terminalも時間選択し、選択後のstatus/fillに応じて再分類・予約再構築する必要があります。規範R16と履歴復元契約に対応。",
+      "path": "packages/core/src/runtime.ts",
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 4782944389,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4782944389",
+      "body": "**H03 / High: terminal ledgerの明示stopが到達不能です。** 履歴参照があるSession finite/fill=restoreの完了後、stop(uid=a1)がreference.animationで失敗します。この存在検査がterminalを除外するため、下のdelete terminalに到達しません。明示stopしたK記録をcontinue元にしない契約に合わせ、live/terminalの存在判定と解放を統合してください。",
+      "path": "packages/core/src/runtime.ts",
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 4782944406,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4782944406",
+      "body": "**H04 / High: 整合hashを付けた不正Snapshotが受理されます。** gateを残してgate予約のみ除去しlogicalHashを再計算するとrestore成功、その後advanceTo(101)がsnapshot.gateで失敗します。ほかにrandom=[]の受理→次randomがjson.value、active life=有限寿命・予約なしの受理→complete消失、current/history同UIDの別definition受理→Backがsnapshot.identityを再現しました。shapeだけでなくcontainer型と予約/時間/不変bindingの横断整合性をimport時に検証してください。",
+      "path": "packages/core/src/snapshot.ts",
+      "line": 601,
+      "review": null
+    },
+    {
+      "id": 4782944422,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4782944422",
+      "body": "**M02 / Medium: unsafeな中間積が丸められた後でsafe整数検査を通ります。** durationUs=1, gapUs=4000000000000000, count=3をcompileすると、spanは8000000000000004になります。正確な値は8000000000000003です。式全体をBigIntで計算して範囲検査するか、全中間演算のoverflowを拒否してください。ProjectとSnapshotにも同式があります。",
+      "path": "packages/core/src/animation.ts",
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 4782944437,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4782944437",
+      "body": "**M06 / Medium: 操作蓄積によりLogを取り出せなくなります。** 最小projectでadvanceTo(0)を500001回実行すると全操作成功後、exportLogがcopy内の2000000-node予算でjson.budgetになります。replay側の1000000件制限より手前です。操作の蓄積予算・保存可能量・checkpoint/chunk契約を一致させ、受理済み成功prefixの記録を保存できるようにしてください。333334件のexportでも別試行の最大RSSは約1.53GiBでした。",
+      "path": "packages/core/src/runtime.ts",
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 7376264881,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#issuecomment-7376264881",
+      "body": "## Phase 1監査指摘対応 — 修正後の再監査用報告\n\n修正後HEAD: [`2835c8004381da2ab1bb283b95e7a0e9f42d9ea8`](https://github.com/oz-coden/Simpresentary/commit/2835c8004381da2ab1bb283b95e7a0e9f42d9ea8)。監査対象HEAD `8c7551c13be29b94eefb95b6d49059fe1eb7c13a` を親とする追加commitを既存branchへ反映しました。再監査待ちであり、元のFAILやレビューthreadを自己判断で完了・解決扱いにしていません。\n\n### 最終検証\n\n- `npm ci --ignore-scripts`、`npm run check`、`npm run example`、`python3 tools/check_docs.py`、`python3 experiments/design-review/check_contracts.py`: 全成功。\n- 製品154件成功 / 失敗0 / skip0。監査の不適合13シナリオはすべて製品回帰で期待結果を確認。R09/R10はroot専用契約に基づくcompile時 `event.internal` 拒否を検証しました。\n- 正常22シナリオ、400混合操作、16 scope/policyを維持。長期検証では500001 no-op、500001時刻進行、予約を繰り返す15000 next/back/go、chunk跨ぎの成功prefixを検証。\n- [PR CI](https://github.com/oz-coden/Simpresentary/actions/runs/47092164169): success（jobのnpm ci/checkも成功）。[push CI](https://github.com/oz-coden/Simpresentary/actions/runs/47092156405): success。\n- 反映した36ファイルのGit blobを検証済みローカル内容と照合し36/36一致。mainは設計確定SHAのまま。\n\n### 同条件の性能比較\n\nNode v24.22.3 / Linux x64、同一harness。warm-up・反復・平均/中央値・heap/RSS・生値は[性能報告](https://github.com/oz-coden/Simpresentary/blob/2835c8004381da2ab1bb283b95e7a0e9f42d9ea8/docs/validation/phase-1-performance.md)に記録しました。\n\n|シナリオ|修正前 平均|修正後 平均|\n|---|---:|---:|\n|100 objects / 履歴50件の通常root|329.47ms|18.56ms|\n|1000 timers消化|26772.97ms|3933.10ms|\n|100 objects / 50遷移|13796.48ms|938.09ms|\n|100無期限animationのadvance|20.25ms|3.48ms|\n|10000 objectsの通常root|1430.53ms|85.29ms|\n|500001 no-op + Log export|31367ms、export失敗|23.11ms、export成功|\n\n全意味stateのcanonical hash、現在の予約整合性検査、timer配列の編集は残ります。1000境界を同期的に一括消化する約3.93秒の負荷は依然あり、live側のboundary予算とcatch-up設計、実描画を加えた実用性は引き続き確認が必要です。測定環境は単一Node/Linuxで、全予算の同時最大や実ブラウザの長時間GCは未検証です。\n\n以下に指摘ごとの原因・実装・回帰、A01〜A11、Log/仕様/引継ぎを記録します。\n\n---\n\n# Phase 1 実装・受け入れ検証報告\n\nStatus: Independent re-audit pending。Phase 1の監査指摘対応を実装した状態であり、独立監査のFAILを自己評価で解除しない。描画/UI/通信は未実装。\n\n基準main/設計確定: `51d413fa30b4431439493b3fb3d63f84c6e5a462`。監査対象: `8c7551c13be29b94eefb95b6d49059fe1eb7c13a`。[独立レビュー](https://github.com/oz-coden/Simpresentary/pull/1#pullrequestreview-6167498838)のHigh 4、Medium 6、Low 1、Advisory 1に対応した。修正前の実装担当報告は[履歴資料](https://github.com/oz-coden/Simpresentary/blob/2835c8004381da2ab1bb283b95e7a0e9f42d9ea8/docs/validation/phase-1-report-before-audit-fixes.md)として保存する。\n\n## 指摘別の対応\n\n|ID|原因|実装と回帰根拠|\n|---|---|---|\n|H01|0-delayをevent本体だけでFIFOへ格納|予約UID/ordinal/epoch/owner/domain/generationと取消状態を保持。直前にowner/visitを照合。raiseと予約envelopeを分離。R01/R02、取消・再訪・混在FIFO・同ID再生成拒否/rollback|\n|H02|Back選択候補がliveのみ|保存live/terminalを統一して選択、選択後status/fillで再分類。UID/startOrdinalを保存しgeneration/完了予約を新設。R03、scope/policy組合せ、位相100のterminal restart|\n|H03|stopの存在確認がliveのみ|live/terminal共通のinstance解決。停止後のcontinue fallback、別UID非干渉、無関係ledger保持、失敗rollback。R04、P22、H03-extra|\n|H04|キー照合だけでcontainer型や横断bindingを検証しない|Record/配列/必須/未知field、Gate予約、active寿命/完了印、UID/ordinal/generation/予約の不変binding、history順・owner・時計・予算を完全検証。R05〜R08と横断破損/正常pending|\n|M01|root専用処理を内部配送でも受理|Back/pause/resume/emergency/holdはroot専用、animation.completeはRuntime生成専用としてraise/scheduleをcompile時に拒否。next/customは一般配送可能。R09/R10は適切なevent.internal拒否を検証|\n|M02|Number中間積が丸められた後に整数検査|共通finiteSpanでBigInt計算後に最終safe範囲検査。compile/Core/Snapshotで共有。R11の寿命8000000000000003を正確に取得|\n|M03|映射後の遠未来dueTをNumberへ早期変換|scheduler内の比較をBigInt化。要求終点以内の境界だけsafe整数へ変換。R12、pause/resume/Back/取消/Restoreの組合せ|\n|M04|全state JSONコピー・履歴再検証・全予約sort・重複hash|明示的copy-on-write、private immutable履歴共有、検証済みframe/予約の再利用、定義索引、二つのheap、commit hash再利用、UTF-8 allocation削減。測定は[性能報告](https://github.com/oz-coden/Simpresentary/blob/2835c8004381da2ab1bb283b95e7a0e9f42d9ea8/docs/validation/phase-1-performance.md)|\n|M05|eventだけcompile/PatchのID文法が異なる|ドットを許す共通event ID検証。builtin schemaを固定しadd/removeを拒否。R13とcustomのadd/set/remove/dry-run/参照切れ・失敗不変|\n|M06|無制限の平坦操作配列を後で一括copy|no-op/連続advance圧縮、1MiB/4096記録のcanonical chunk、format 2とJSON Lines。全意味記録と初期完全Snapshotを保持し順次Replay。500001回、15000混合roots、成功prefix|\n|L01|定数assertとhelper成功を一律Runtime証拠と表現|31 Runtime/90 helper/2 schema/67 Phase 2へ分類。R emitCompleteを実Back trace、E02を区別可能なイベントtrace、V logicalCommitを同期結果/state観測へ変更。R16/R22のRuntime統合追加|\n|AD01|constructor chainを検出しない|静的/computed constructor accessを検出し注入test追加。完全sandboxではなく回帰防止という限界を維持|\n\n## 不変性と検証境界\n\n内部candidateはContentのmap/配列/clock/simulationを複製し、object/animation/streamの変更時にはrecordを置換する。予約recordとcommit済み履歴は不変。Backの編集候補は保存contentから独立に構築する。元stateと履歴は失敗transactionで変更されない。\n\n完全な外部Snapshot/Log検証は常に行う。private Runtime内だけのWeakMap/WeakSetは、不変オブジェクトのcanonical表現・構造予算・自己検証とcommit済み履歴の検証を再利用する。現在時刻、owner、epoch、pending整合性、現stateの資源制限は引き続き確認する。外部入力にこれらの信頼cacheを与えない。\n\nhashは従来どおり全意味stateのJCS互換正規形/SHA-256、除外はcommitSeqのみ。履歴や予約をhashから省略していない。混合操作の各段階でcache経由hashと完全Snapshotから再計算したhashも比較する。描画頻度の観測とadvance分割を別々に検証する。\n\n## A01〜A11 修正後の自己評価\n\n|ID|自己評価|根拠|\n|---|---|---|\n|A01|適合を確認|30/60/144Hz観測と別のadvance分割、不規則・逆順、固定tick、整数寿命/遠未来時計|\n|A02|適合を確認|境界→root、FIFO/envelope失効、handler/guard/reenter、macrostep rollback/成功prefix|\n|A03|適合を確認|完全Snapshot/Exact続行、再hash破損拒否、所有権/binding/shape、正常同時刻pending|\n|A04|適合を確認|Backの離脱直前集合、非巻戻しcounter、連続Back/新枝、immutable履歴の書換え防止|\n|A05|適合を確認|16 scope/policy組合せ、terminal各policy、同UID/別UID、stop/fallback、rate/方向/pause|\n|A06|適合を確認|選択済み時間による新完了予約、一般T/C再アンカー、旧epoch/generation・owner失効|\n|A07|適合を確認|Exact/Back分離、Replay、失敗prefix、圧縮/分割LogとJSON Linesの同値性|\n|A08|適合を確認|UID/high-water、削除、GC、予算、rollback、不変データ共有と資源計測|\n|A09|適合を確認|schema/ID/ref/cycle、単一/分割、Patch/dry-run/不変性、builtin配送・ID整合|\n|A10|適合を確認（Phase 1契約）|有限視覚要求、fallback/token、同期論理commit、mode間logical hash一致|\n|A11|適合を確認（現ソース）|ES2022/types空、AST禁止例/constructor、Core外部依存なし、headless|\n\n独立監査の最終判定ではない。実装担当以外による修正後HEADの再監査でマージ可否を決める。\n\n## 検証範囲と実行\n\n製品testは154件を実行する。監査の35シナリオ（正常22・不適合13）を回帰testへ統合し、R09/R10のみ承認されたroot専用契約に従うcompile拒否を期待する。原規範JSONの104ケース・190項目は不変。\n\n400混合操作の決定性/Exact/Replay、16 scope/policy、500001 no-op、500001進行advance、5000組のnext/back/go=15000 roots、既存の成功prefix・予算超過を検証する。生成testと固定fixtureの期待値を同じ実装ロジックで算出しない。\n\n最終検証コマンド:\n\n```bash\nnpm ci --ignore-scripts\nnpm run check\nnpm run example\npython3 tools/check_docs.py\npython3 experiments/design-review/check_contracts.py\n```\n\n性能測定はcheckと分け、[手順と生値](https://github.com/oz-coden/Simpresentary/blob/2835c8004381da2ab1bb283b95e7a0e9f42d9ea8/docs/validation/phase-1-performance.md)を参照する。テスト結果とCIの最終HEAD/件数はPRの対応コメントにも記録する。\n\n## 維持した範囲・残存制約\n\n- ADR-001〜008と5群の規範fixtureを変更していない。M01の配送分類・event ID文法・Log format 2・内部不変性は、既存原則に基づく明示的な具体化。\n- Phase 2の描画算術、Retarget capture、camera行列、Reverse/Custom overlay、PNG/CLI/実IOは追加していない。未評価の描画をPASSと表現しない。\n- flat state全量のcanonical hashと現在の生存/予約チェックは残る。多数の境界の一括消化と最大規模の同期処理には依然費用がある。実測値・実用範囲を性能報告に記録する。\n- Logの意味記録量は実操作に比例する。自動checkpointで過去を捨てず、保存はJSON Linesを推奨する。プロセスの有限メモリ/ディスクという物理制約まで無限には保証しない。\n- 単一Node/Linux環境での検証。実ブラウザ/phone/通信/TLS/画素の評価は後続phase。\n- 旧不具合経路によるLogは新しい意味状態とhashが異なりReplayがdivergedとなり得る。外部SDK互換性や無言の旧データ書換えは提供しない。\n\nPRNGの出典、固定vector、第三者依存版は[修正前の再利用記録](https://github.com/oz-coden/Simpresentary/blob/2835c8004381da2ab1bb283b95e7a0e9f42d9ea8/docs/validation/phase-1-report-before-audit-fixes.md)から変更していない。\n",
+      "path": null,
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 4784650947,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4784650947",
+      "body": "**N01 / High — 失効0-delayが予約名を解放しません。** Aのnext handlerでState scope/id=sameの0-delayを予約し、遷移先Bのentryで同IDを予約すると、旧ownerは失効しているのにpending.hasがtrueでtimer.duplicateとなり、正当なroot全体がrollbackします。Object owner削除→別の宣言済object生成→同名Object予約でも再現。正delayのState予約や明示cancel→再予約では成功します。lifecycle取消とpending名索引を整合させ、旧queue entryは失効tombstoneのままFIFOを維持してください。最小再現と期待/実結果は第2回レビュー本文N01。",
+      "path": "packages/core/src/runtime.ts",
+      "line": 480,
+      "review": null
+    },
+    {
+      "id": 4784650965,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4784650965",
+      "body": "**N02 / High — deferredの完全検証でroot-only分類を迂回できます。** 正規SnapshotへprogressionHeld=true、deferred={type:'back',payload:{}}を入れ整合hashを再計算するとrestore成功。hold解除時のdrainはdedicated Backを通らず、back宣言edgeで履歴が空でもforward遷移します。Log initialからも受理します。生成可能なdeferred配送分類を検証してください。ただし正規の保留animation.completeは許容が必要です。関連して一般予約の空白入りID、同bindingの重複visit frameもimportで受理し、後者はBack列v2,v1,v1を作れます。詳細/再現はレビュー本文N02。",
+      "path": "packages/core/src/snapshot.ts",
+      "line": 502,
+      "review": null
+    },
+    {
+      "id": 4784650977,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#discussion_r4784650977",
+      "body": "**N03 / Medium — 完全Logの末尾チャンク欠落を検出できません。** increment roots 4100件のJSONLはheader+4096件+4件になります。最後の完全な行を除去するとreplayLogLinesは成功しn=4096で終了。format2 chunks.pop()も同じです。途中行切断や中間欠落は拒否できていますが、終端/範囲の宣言がなくcomplete exportとvalid prefixを区別できません。終端manifest/footerまたは明示prefix契約と外部期待終端照合を提供してください。旧M06の保存不能解消とは別の指摘です。",
+      "path": "packages/core/src/runtime.ts",
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 6169791972,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#pullrequestreview-6169791972",
+      "body": "# Phase 1 第2回独立再監査 — FAIL\n\n対象HEAD: **2835c8004381da2ab1bb283b95b6d49059fe1eb7c13a**。前回: `8c7551c13be29b94eefb95b6d49059fe1eb7c13a`。設計確定/main: `51d413fa30b4431439493b3fb3d63f84c6e5a462`。\n\n前回の13不適合再現は、今回の契約に基づく再実行で全て適合した。性能改善も独立に確認した。一方、新しい組合せで **High 2 / Medium 1** を再現したため、現HEADのmainマージとPhase 2移行は不可と判定する。Critical 0 / Low 0 / 新規Advisory 0。製品コード・規範fixture・既存テスト・Accepted仕様は変更していない。\n\n## 取得・検証\n\n- 現PR/main ref、両commit差分、第1回レビュー本文と全6 inline thread、修正報告を取得。対象107/107 blob、旧98/98 blobをGit blob SHAで照合。\n- 設計から2 commits/63 paths、前回から1 commit/36 paths。ADR-001〜008と5規範JSON（104 cases/190項目）は不変。\n- `npm ci --ignore-scripts` / `npm run check` / `npm run example` / 両Python checkerは成功。**154 tests: 154 pass / 0 fail / 0 skip**。\n- 対象SHAの[PR CI](https://github.com/oz-coden/Simpresentary/actions/runs/47092164169)・[push CI](https://github.com/oz-coden/Simpresentary/actions/runs/47092156405)はsuccess。\n- 独立検証 **161シナリオ: 151適合 / 10不適合**。10件は以下3指摘の複数再現。製品154件や参照checker190項目を独立件数へ足していない。\n- 原ZIPの35シナリオrunnerはbyte同一で保持・実行（33適合、R09/R10は新契約のcompile拒否）。R09/R10のみevent.internal拒否を期待する版で35/35適合。他33の入力・期待値は不変。400混合操作と16 scope/policyを維持。\n- heapをpublic Snapshotのpending配列からBigInt線形走査＋明示sortする参照処理と比較。5 seeds/1,600操作/371境界で一致。独立canonical＋Node標準SHA-256で少なくとも2,011回hash一致。\n- 500001 no-op、500001実時刻進行、1200混合roots、4096記録/1MiB境界、成功prefix、byte破損・並替え等を確認。保存terminalの18通り、連続Backでcurrentがliveになる3経路、fill=holdの12通りもRuntimeで適合。\n\n## 前回12指摘\n\n|ID|判定|根拠|\n|---|---|---|\n|H01|Partially Resolved|旧owner失効/FIFO/取消は適合。失効envelopeの名前が残るN01。|\n|H02|Resolved|保存terminalへのpolicy・再分類・新generation/完了予約・続行に適合。|\n|H03|Resolved|terminal stop・別UID非干渉・rollback・continue fallbackに適合。|\n|H04|Partially Resolved|旧R05〜08は拒否。deferred/予約ID/重複visitの検証漏れN02。|\n|M01|Partially Resolved|compile/raise/timerは分類どおり。Snapshot/Logのdeferredで迂回N02。|\n|M02|Resolved|寿命8000000000000003。共通finiteSpanのBigInt演算/範囲検査。|\n|M03|Resolved|遠未来Content deadlineで近傍を阻害せず、pause/resume/取消/Restoreに適合。Session Back再base overflowは原子的拒否して取消・続行可能。|\n|M04|Resolved|COW/履歴共有/cache/heapによる実測改善。残存同期負荷は下記の限界。|\n|M05|Resolved|ドットcustomのadd/set/remove/dry-run、builtin保護・参照に適合。|\n|M06|Resolved|旧保存不能を解消。末尾完全性は別の新規N03。|\n|L01|Resolved|Runtime31/helper90/schema2/Phase2 67と実コードが一致。emitComplete/E02/V、R16/R22の実経路を確認。|\n|AD01|Accepted Limitation|旧constructor chainとliteral computed accessを検出。文字列構築の迂回は残るがsandboxを主張せず、現Coreに禁止依存なし。|\n\n## N01 / High — 失効0-delay予約の名前を解放しない\n\n対象: `packages/core/src/runtime.ts:459,586,611`。Accepted eventsのowner/state離脱時取消とState cleanup順、A02/A08に不適合。\n\nAのnext handlerでState scope・id=visitTimerの0-delay予約→A離脱→B entryで同ID予約すると、古い予約が失効しているのに`pending.has(id)`がtrueで **timer.duplicate**。正当な遷移全体がrollbackしAに残る。Object owner削除→別の宣言済object生成→同名Object予約でも再現。明示cancel→同名再予約や、正のdelayのState離脱では成功する。\n\n期待: 失効した予約の名前を解放し、新予約だけをFIFO順に配送する。修正: lifecycle取消時にpending名索引も更新するか、生存/epoch/取消を判定して重複検査する。旧queue entryはtombstoneで順序を維持し、新予約UIDと混同しない。\n\n## N02 / High — Snapshot deferredからroot専用操作を一般edgeへ配送できる\n\n対象: `packages/core/src/snapshot.ts:495`、`runtime.ts:859`。eventsのroot専用分類、time-modelの保留自動遷移、完全Snapshot入力検証、A03/H04/M01に不適合。\n\n正規Snapshotへ`progressionHeld=true`、`deferred={type:'back',payload:{}}`を設定し、整合hashを再計算するとrestore成功。hold解除でdedicated Backではなく一般edgeとしてbackをdrainする。back eventのedgeを持つprojectでは、履歴が空でもBへforward遷移しhistoryを作る。Log initialでも受理する。監査では製品cacheに依存しないSHAでも同じ結果を得た。\n\n関連する完全検証の漏れも確認した。\n\n- 履歴のないSnapshotの一般予約IDを`bad timer id`へ変更して再hashすると受理する。compileで許さないIDである。履歴ありの場合はbinding照合が偶然拒否する場合があり、isolated入力も検証する必要がある（snapshot.ts:362）。\n- 同一history frameを複製して再hashすると受理。Back3回のvisit列がv2,v1,v1となる。visits Mapはbinding不一致しか拒否せず、等しい重複を許す（snapshot.ts:174）。\n\n期待/修正: deferredの生成可能な配送分類を検証しroot-onlyを拒否、一般予約IDとcurrent/historyのvisit一意性も共通検証する。**正規の保留animation.completeを一般raiseと同じ禁止にしてはならない**。その正常Snapshotと同時刻pending/成功prefixは今回適合しており維持する必要がある。\n\n## N03 / Medium — Log末尾の完全チャンク欠落を検出できない\n\n対象: `runtime.ts:950,1036,1072`。今回監査9.3/9.4のchunk欠落・途中切断、および最終watermark/保存範囲の確認。\n\n4100 increment rootsのformat2は4096+4の2chunks。最後のchunk、またはJSONLの最後の完全な行だけを落とすと、replay/replayLogLinesは成功しn=4096で終了する。全Logのn=4100との差を検出しない。途中行切断・中間欠落・重複・順序変更は拒否できた。\n\nheaderに総範囲/終端がなく、valid prefixと不完全なcomplete exportを区別できない。完全保存を検証する終端manifest/footer（記録/チャンク数・最終watermark/hash等）、または明示prefix importと外部期待終端照合を提供する必要がある。正当なprefix再生や改ざん認証自体を禁止/追加要求する指摘ではない。旧M06の保存不能解消は認める。\n\n## 最小再現（製品内部公開APIのみ）\n\nrepository rootに一時mjsとして置き、npm run build後に実行できる。監査用の独立SHA・追加変種・正常境界・全生値は監査成果物に保持している。\n\n```js\nimport {compileProject} from './packages/project/dist/index.js';\nimport {createRuntime, restore, logicalHash, replayLogLines}\n  from './packages/core/dist/index.js';\nconst base=()=>({schemaVersion:1,projectId:'reaudit',entryStateId:'a',\n  variables:[{id:'n',type:'number',initial:0}],\n  events:[{id:'tick',fields:{}},{id:'go',fields:{}}],\n  states:[{id:'a',transitions:[{id:'ab',event:'next',target:'b'}]},{id:'b'}]});\nconst send=(r,type,payload={})=>r.dispatch({type,payload,timeUs:0,\n  rootSeq:r.snapshot().state.rootSeq+1});\nconst schedule=()=>({op:'schedule',id:'same',delayUs:0,\n  domain:'content',scope:'State',event:{type:'tick',payload:{}}});\n// N01: expected B/tick; actual timer.duplicate, still A.\n{\n const d=base();d.states[0].on=[{event:'next',actions:[schedule()]}];\n d.states[1].entry=[schedule()];const r=createRuntime(compileProject(d),{seed:1});\n try {send(r,'next')} catch(e) {console.log('N01',e.code,r.evaluate().stateId)}\n}\n// N02: expected import rejection; actual forward edge on deferred Back.\n{\n const d=base();d.states[0].transitions.push({id:'not-back',event:'back',target:'b'});\n const p=compileProject(d),r=createRuntime(p,{seed:1}),s=r.snapshot();\n s.state.content.progressionHeld=true;s.state.content.deferred={type:'back',payload:{}};\n s.stateHash=logicalHash(s.state);const q=restore(p,s);\n send(q,'hold-progression',{held:false});\n console.log('N02',q.evaluate().stateId,q.snapshot().state.history.length); // b,1\n}\n// N03: complete vs trailing-chunk loss.\n{\n const d=base();d.states[0].on=[{event:'go',actions:[{op:'increment',variable:'n',by:1}]}];\n const p=compileProject(d),r=createRuntime(p,{seed:1});\n for(let i=0;i<4100;i++)send(r,'go');const lines=[...r.exportLogLines()];\n const q=replayLogLines(p,lines.slice(0,-1));\n console.log('N03',q.snapshot().state.content.variables.n); // 4096, no rejection\n}\n```\n\n## 性能と最適化の評価\n\n同一Node v24.22.3/Linux x64/AMD EPYC 9V74/CPU9のhost。旧→新の別process、逐次実行。原harnessも両HEADで再実行した。下表は内容確認したcontrolled harnessの独立再測定（root warm-up3後7試行、timer/transition各3batch、global20 roots）。共有hostのため厳密な保証値ではない。\n\n|scenario|旧 平均ms|新 平均ms|\n|---|---:|---:|\n|100 objects・history0 root|5.576|0.622|\n|100 objects・history20 root|145.548|7.135|\n|100 objects・history50 root|333.536|16.972|\n|10000 objects root|1468.908|75.285|\n|100/500/1000 timers|246.550 / 6674.640 / 26769.392|42.583 / 885.548 / 3758.110|\n|100 objects・50 transitions|13584.217|932.126|\n|20 Next/Back|471.858|79.257|\n|100 infinite animations advance|19.294|3.362|\n|5 Snapshot/Restore|866.496|323.653|\n|500001 no-op+export（1試行）|32723.727・json.budget|25.601・成功|\n\nSnapshot bytesはhistory0/20/50で11,457/208,809/504,849、旧新同一で線形。全controlled scenario累積maxRSSは445.05→439.67MiB（単独peakやGC後heapではない）。100取消/再予約rootは13.576→3.781ms、失敗transactionは7.342→1.052ms。\n\nCOW writerはrecord置換、cacheはRuntime-privateで外部importは完全検証、heap journalはcommit後だけ反映する。完全Snapshot/Log/履歴/PRNGのrollback、外部alias耐性、独立hash照合では不整合を見つけなかった。N02はcache省略ではなく完全検証自体の漏れ。\n\n全意味state bytesのSHA・現在state検査・配列更新は残るため、timer-drainはO(N log N)とは言えず1000件は約3.76秒。履歴0→50のroot費用も増える。Phase 2は成功prefix/境界budgetによるcatch-upを実測すべきで、hashから意味状態を除く最適化は不要。\n\nLogは1MiB/4096記録ごとに確定文字列を保持し、全実操作に比例して増える。JSONLは一文字列結合を避けるが全chunk参照を保持し、Replayの返却RuntimeもLogを再生成する。定メモリ処理とは評価しない。4000/8000/16000意味rootsは約0.620/1.240/2.486MB、1/2/4chunksでexport/Replay可能だった。\n\n## A01〜A11と引継ぎ\n\n|ID|判定|\n|---|---|\n|A01|PASS（論理決定性・観測/advance分割を独立に確認）|\n|A02|FAIL（N01）|\n|A03|FAIL（N02）|\n|A04|PASS（正規Runtime履歴。import破損はA03）|\n|A05|PASS（Phase1時間/選択契約）|\n|A06|PASS（正規状態の予約再構築。N01はA02/A08）|\n|A07|CONDITIONAL（通常Replay/Exactは適合、終端確認N03）|\n|A08|FAIL（N01のowner lifetime解放）|\n|A09|PASS（Project/Patch境界。復元配送はA03）|\n|A10|PASS（Phase1要求/論理commit分離のみ）|\n|A11|PASS（現Coreソースのhost境界）|\n\n描画側はpure viewのbase/temporal/tracks/composition/priority/startOrdinal/UIDを使える。Replace/Add/Multiply、Retarget capture、camera算術、Reverse/Custom overlayはPhase 2へ正当に引き継がれ、未実装自体は不備としない。最大負荷時catch-up・新writerのCOW/cache規律・Log終端を引継ぎ事項として明示する。\n\n単一Node/headless環境、実browser/phone、実IO/asset/TLS、全予算同時最大、10000予約消化、実時間長時間常駐/OOMは未検証。CPU sampling profilerは採っておらず、費用の説明はソース経路とscenario比較による。\n\n**マージ前必須: N01/N02の修正と正常境界を含む回帰、N03のcomplete/prefix範囲契約と切断検証、修正HEADでの独立再確認。現時点ではマージ・Phase 2移行不可。**\n",
+      "path": null,
+      "line": null,
+      "review": "COMMENTED"
+    },
+    {
+      "id": 7387695600,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#issuecomment-7387695600",
+      "body": "## 第2回独立監査 N01〜N03 対応結果\n\n修正HEAD: **`f998cc54f898b4e39644ecf9a1cce5a19f8a2c07`**。第2回監査HEAD `2835c8004381da2ab1bb283b95e7a0e9f42d9ea8` を親とする追加commit。[変更内容](https://github.com/oz-coden/Simpresentary/commit/f998cc54f898b4e39644ecf9a1cce5a19f8a2c07)。既存ブランチへexpected SHA付き・force=falseで反映し、全118 blobsがローカル検証済み内容と一致することを照合した。mainは`51d413fa30b4431439493b3fb3d63f84c6e5a462`のまま。\n\n本コメントは実装担当の対応・自己検証報告であり、独立監査のFAILやレビューthreadを解除するものではない。マージやPhase 2実装は行っていない。\n\n### 指摘別の原因と修正\n\n|指摘|原因|実装と回帰根拠|\n|---|---|---|\n|N01 / H01残存|失効0-delay envelopeをpending名Mapが有効と扱っていた|同名登録時に取消/epoch/ownerの生存を確認し、失効時だけ旧bindingを解放。旧FIFO entryはtombstoneとし、pointer/UID照合で同名新予約に干渉しない。State/Object失効後の0/正delay、再訪、cancel/rearm反復、有効duplicate拒否、UID/heap/PRNG/history/Logのrollbackを製品Runtimeで確認。|\n|N02 / H04・M01残存|deferredに配送元/visitがなく、生成契約とimport検証が不一致。一般予約IDとvisit重複の直接検証も不足|deferredにvisitUid/sourceを追加し、一般eventと有限completionのgeneration/targetUid/owner/startOrdinalを区別。compile/Runtime/import/hold解除/Log initialで配送分類を整合。root-only、未完了runの偽装、不正ID、重複visitを再hash入力でも拒否する。正規completionのstop/remove/Back restartは受理する。|\n|N03|期待終端がなく完全Logと欠落prefixを区別できなかった|Log format3に必須end（chunkCount/recordCount/timeUs/rootSeq/hash）。object/JSONLで件数・最終状態を照合し、終端なし・欠落/重複/並替え・途中切断・end後余剰を拒否。1MiB/4096件の単位予算と圧縮を維持し、一括Log copyを導入しない。|\n\n### 形式・保存契約\n\n- **Snapshot format 2 / Log format 3 / runtimeVersion 1**。旧Snapshot1とLog1・2は明示拒否し、暗黙変換しない。主要Acceptedの決定性・時間policy・Back・所有権を緩和した変更ではなく、初期内部保存形式の版更新。\n- deferredは既に配送した自動eventのoriginを保持する。root専用操作は保留不可。一般event/Runtime completionを区別し、payload/visit/hold/edge/allocation/bindingを検証する。stop/remove後の不在やBack restart後の新runは、配送済みoriginと区別する。同generationのactive偽装は拒否する。\n- currentと保持historyのvisit UIDは相互に一意。同stateの正当な再訪、Back分岐、最古frame除去、allocator/savedT順は維持する。trusted frame共有時も横断visit検査を省かない。\n- Log3のendは圧縮後の記録数/保存配列数/最終T/rootSeq/hashを検証する。JSONLはheader→data配列→end、end後の余剰も拒否する。export時点のviewは後続操作で変わらない。\n- 通常Replayは完全範囲だけを受理し、任意prefix読込APIは提供しない。失敗後の成功prefixは、その確定stateを終端とする完全Logとして保存可能。明示checkpointをrestoreすればその開始stateから新Logを作れる。署名・真正性認証は追加していない。\n\n### 検証\n\n**製品230件: 成功230 / 失敗0 / skip0**。既存154シナリオを維持し、新規76（[指摘回帰70](https://github.com/oz-coden/Simpresentary/blob/f998cc54f898b4e39644ecf9a1cce5a19f8a2c07/tests/reaudit-regressions.test.mjs)、[heap/分割参照6](https://github.com/oz-coden/Simpresentary/blob/f998cc54f898b4e39644ecf9a1cce5a19f8a2c07/tests/heap-reference.test.mjs)）。旧テストの変更は形式依存assertと手製Logのversion/end対応で、規範expectedは不変。\n\n|実行|結果|\n|---|---|\n|npm ci --ignore-scripts|成功|\n|npm run check|成功（型/境界/schema/lint/230 tests/文書・fixture）|\n|npm run example|成功|\n|python3 tools/check_docs.py|成功|\n|python3 experiments/design-review/check_contracts.py|104 cases / 190 assertions、errors 0|\n|第1回35シナリオ（400混合操作/16 scope-policy含む）|35/35適合|\n|第2回runner再実行（35+77+6+5+15+23）|161/161適合、旧10不適合を全て確認|\n|heapの単純線形参照+明示sort|5 seeds / 1600操作 / 371境界で一致|\n|独立canonical+Node標準SHA-256|少なくとも2011回一致|\n\n第2回の10不適合case→製品testの対応、各runnerの機械可読結果は[検証記録](https://github.com/oz-coden/Simpresentary/blob/f998cc54f898b4e39644ecf9a1cce5a19f8a2c07/docs/validation/phase-1-second-fixes-validation.json)に記録した。再実行は実装担当によるもので、新しい独立監査とは扱わない。\n\n原監査コード/過去結果は変更していない。再実行版は対象/出力先、Log3の判別/footer位置、重複visitのimport時拒否期待、不正initialを正規Log3へ入れるadapterに限定して変更した。元の改変入力・最終状態・欠落データ境界を緩和していない。新しいmetadataを持つroot-only偽装も製品testで直接拒否確認した。\n\n正常な同時刻pending/成功prefix、pause/hold/保留completion、Exact続行/Back/Replay/外部alias/完全rollback、保存terminalとfill/scope/policyを確認。COW/不変history/weak cache/heap journalの構造は維持した。\n\n### 性能・資源\n\n同一host、Node v24.22.3/Linux x64/AMD EPYC 9V74/CPU9。前後を別processで逐次測定。controlled harnessはglobal20 roots、通常warm-up3後7試行、timer/遷移各3batch。全samples/中央値/heap/RSSと方法は[性能報告](https://github.com/oz-coden/Simpresentary/blob/f998cc54f898b4e39644ecf9a1cce5a19f8a2c07/docs/validation/phase-1-performance.md)と追加JSONに保存した。\n\n|代表操作|修正前平均|修正後平均|\n|---|---:|---:|\n|100 objects・履歴50のroot|21.846ms|17.469ms|\n|1000 timers消化|3904.769ms|3936.058ms|\n|100 objects・50遷移|994.542ms|1039.052ms|\n|500001 no-op+export（1試行）|24.212ms|26.952ms|\n|500001実時刻進行（1試行）|29169.458ms|29382.895ms|\n|8200意味roots（1試行）|637.316ms|594.070ms|\n\n500予約の主groupは898.857→1008.539msだったため5試行で再確認した。追加平均1043.870→996.430ms、中央値953.007→989.947ms。主groupを捨てず両方を記録し、共有hostの小標本から厳密な性能保証を作らない。\n\n長期Logは前後とも保存・Replay成功。bytesは進行965→1119、8200 rootsで1,434,757→1,434,912と終端等の固定費が増えた。chunk化/圧縮を維持し、過大な一括allocationや旧構造予算超過を再導入していない。全意味stateのhash/現在state検査と実記録量に比例する保持は残る。1000境界約3.9秒の同期負荷はPhase2のbudget/成功prefix/catch-up検証へ引き継ぐ。\n\n### A01〜A11・仕様・残存制約\n\nA01〜A11は実装担当の再検証で適合を確認（A10はPhase1要求契約、A11は現ソース）。個別根拠は[受け入れ報告](https://github.com/oz-coden/Simpresentary/blob/f998cc54f898b4e39644ecf9a1cce5a19f8a2c07/docs/validation/phase-1-report.md)。独立判定の代替ではない。\n\nADR8本・規範5JSON/104case/190expected・fixture対応表はbyte不変。Runtime31/helper90/schema2/Phase2 67の分類を維持する。第1回/第2回の過去結果は書換えず、直前の実装報告も保存版として保持した。\n\n実browser/phone、画素/asset/実IO/TLS、全予算同時最大、10000予約全消化、実時間長期常駐/OOMは未検証。AST/ambient検査のcomputed-name constructor迂回等の既知限界を維持し、完全sandboxと主張しない。Phase2には新形式の完全性検証、deferred originと現在runの区別、COW writer規律、catch-up負荷を引き継ぐ。\n\n**修正HEADを独立再監査へ提出できる状態。独立監査FAIL・既存review threadは未解除のまま。**\n\n### 対象HEADのCI\n\n|実行|結果|\n|---|---|\n|[PR run 47169556924](https://github.com/oz-coden/Simpresentary/actions/runs/47169556924)|completed / success|\n|[push run 47169545331](https://github.com/oz-coden/Simpresentary/actions/runs/47169545331)|completed / success|\n\n両runのhead_shaが修正HEADに一致すること、verify jobのnpm ci/check成功を確認。両jobのログでも230 tests / 230 pass / 0 fail / 0 skipを照合した。\n",
+      "path": null,
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 6185715729,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#pullrequestreview-6185715729",
+      "body": "# Simpresentary Phase 1 第3回独立監査・最終受け入れ判定\n\n**総合判定: PASS。対象HEADをmainへマージし、Phase 2へ移行可能。マージ前の追加修正要求はない。**\n\n対象HEAD: `f998cc54f898b4e39644ecf9a1cce5a19f8a2c07`。第2回監査HEAD: `2835c8004381da2ab1bb283b95e7a0e9f42d9ea8`。main/設計確定: `51d413fa30b4431439493b3fb3d63f84c6e5a462`。監査日: 2026-12-04 JST。Repository: [oz-coden/Simpresentary](https://github.com/oz-coden/Simpresentary)、[PR #1](https://github.com/oz-coden/Simpresentary/pull/1)、branch `codex/phase-1-core`。\n\nN01〜N03と残存H01/H04/M01は全てResolved。前回Resolvedだった指摘に回帰を認めず、新規指摘はCritical 0 / High 0 / Medium 0 / Low 0 / Advisory 0。AD01は既知の非阻害制約として維持する。実装担当の自己検証やCI成功をそのまま受け入れた結論ではなく、旧161シナリオの独立再実行、今回新規174シナリオ、再hash不正入力、正常なRuntime生成状態、前後性能を併せた判定である。\n\n## 1. 対象・差分・証拠の固定\n\nPR HEADは指定SHAと一致、main/PR baseは設計確定SHAのまま、PRはopen/未マージ。第2回から1 commit・27変更パス。製品変更はCoreのlog/model/runtime/snapshot/valueの5ファイルで、Project製品コードは不変。変更された仕様3本、architecture/development/roadmap、受け入れ・性能・引継ぎ、製品追加テストと形式対応差分を確認した。\n\nADR-001〜008、5群の規範JSON、fixture対応表のblobは第2回と同一。索引を含む照合15ファイルは全件一致。104ケース/190項目を変更せず、Runtime31/helper90/schema2/Phase2 67の分類も維持する。保存形式の更新は初期内部形式の具体化で、旧形式互換性を必須に追加せず、Acceptedの所有権・原子性・Back・時間方針を緩和した変更と評価しない。\n\ngit cloneは認証経路を利用できず、認証済みGitHub connectorでtree/blobを取得・再構成した。対象118/118、比較用旧ソース107/107をGit blob SHA-1で照合し、対象は監査末にも118/118一致。`final-source-verification.json` にはSHA-256/bytesも保持する。これはgit checkoutそのものとの表現を避けた取得同一性の証拠である。製品コード・既存テスト・fixture・仕様は変更していない。\n\n第1回・第2回原ZIPと過去結果はbyte同一で保存。今回のadapterは `runner-adapter.patch` と `harness-notes.md`。Log3形状/footer位置、重複visitの早期拒否、正規Logに不正initialを入れる経路を更新し、再現の意味条件を弱めていない。過去の件数や結果を今回実行分へ水増ししていない。過去REPORTのSHA表記誤記は原本を保持して対象manifest/GitHubで解決した。\n\n## 2. 基準検証とCI\n\n|検証|今回の結果|\n|---|---|\n|`npm ci --ignore-scripts`|成功、lockに従い11 package導入|\n|`npm run check`|成功。型/境界/schema/lint、230 tests / 230 pass / 0 fail / 0 skip、文書/設計checker|\n|`npm run example`|成功、headless next/Back/Replay|\n|`python3 tools/check_docs.py`|成功、50 Markdown/228 local links、errors=[]|\n|`python3 experiments/design-review/check_contracts.py`|成功、104 cases/190 assertions/5 groups、errors=[]|\n|[PR CI run 47169556924](https://github.com/oz-coden/Simpresentary/actions/runs/47169556924)|completed/success、対象head_sha一致|\n|[push CI run 47169545331](https://github.com/oz-coden/Simpresentary/actions/runs/47169545331)|completed/success、対象head_sha一致|\n\n両verify jobのnpm ci/check step成功、jobログの230 tests/230 pass/0 fail/0 skipも取得して照合した。CIが監査用runnerを実行したとは主張しない。node:test、参照checker、独立シナリオは別集計とする。\n\n## 3. 独立検証の実行結果\n\n|suite|件数|適合|不適合|\n|---|---:|---:|---:|\n|前回35|35|35|0|\n|前回追加|77|77|0|\n|heap参照・分割|6|6|0|\n|前回正常境界|5|5|0|\n|前回animation境界|15|15|0|\n|前回Log|23|23|0|\n|今回追加|137|137|0|\n|今回最終境界|37|37|0|\n|合計|335|335|0|\n\n前回分161件、今回新規174件。第1回35に含まれる400混合操作・16 scope/policyを維持。heap参照は5 seeds/1,600操作/371境界で一致し、少なくとも2,011回、製品canonical/hashキャッシュに依存しない辞書sort+Node標準SHA-256で照合。追加の再hash不正入力も同じ独立計算を用いる。\n\n各runnerは不適合を結果へ記録する方式であり、exit codeだけで合格とせず、全335行のpassと期待件数を確認した。3つのAD01構文probeと性能測定は335件へ加算していない。監査初稿での名前重複期待・self-transition projectの誤りは監査harnessの修正として原ログを保存し、製品不具合に数えない。\n\n## 4. N01 — Resolved / H01 — Resolved\n\nState離脱・Object削除で失効した同名0-delayは新登録を拒否しない。有効な同名予約はtimer.duplicateで拒否。旧FIFO envelopeをtombstoneとして残しても、pending Mapのentry identity照合により新予約の名前bindingを削除しない。UID/ordinalは新規登録ごとに進み、State visit/Object UIDの有効性を実行直前にも検証する。\n\n旧再現に加え、旧delay 0/正×新delay 0/正×State/Object、3 owner連続交換、通常raise混在、自己遷移・再訪、cancel/rearm反復、新予約後の有効duplicate、再配送後にPRNG/object/actionが失敗するケースを検証した。FIFO trace、残存timer UID、Snapshot/Exact/Replay、heapの次境界、全Snapshot/Log rollbackに適合。名前索引はprivate派生状態であり、外部Snapshotと継続動作で整合を確認した。\n\n## 5. N02 — Resolved / H04 — Resolved / M01 — Resolved\n\n### 配送分類と信頼境界\n\nroot専用5種類は新しいvisitUid/sourceを備えた不正deferredでも拒否し、current/history、Snapshot import、Log initial、JSONL headerで確認した。一般event sourceとanimation.complete sourceを混同しない。payload/visit/hold/遷移edge、source shape、completion UID/definition/targetUid/owner/startOrdinal/generation/high-waterを検証する。正しい整合hashを再計算しても意味不正は受理されない。Project compile・Runtime生成経路・import・hold解除の分類が一致する。\n\n### 配送済みoriginと現在run\n\n全4 scopeで正規保留completion、配送後の明示stop・target削除を保存・復元・hold解除できた。instanceが現在存在しないことだけで不正扱いしない。absent originを含む保存historyでもBack/解除が成立した。同一定義のa1/a2は区別し、Back restartによる新generationと配送済み旧originの併存は正常。continue/restore/restartの履歴分岐、terminal/fill=holdも受理する。\n\n同generation未完了activeへの偽originは、他の構造・予約・high-waterを正常に保つ孤立入力でもsnapshot.eventとして拒否。不正owner/target/start/generation、同定義別UID、一般sourceへの偽装、未知fieldをcurrent/history双方で拒否する。originは過去の配送を示し、今後の予定予約として再生成しない。\n\n### 予約IDとvisit\n\ncompileで禁止される一般予約IDをhistory有無に依存せず拒否し、内部生成予約をkind/bindingで区別する。history frame複製、current/history同visit、high-water超過・v0を拒否。同stateの正規複数訪問、Back後の分岐、履歴上限による除去、allocator非巻戻しは成立する。trusted frame共有時もvisit横断一意性チェックを省略しない。\n\n同時刻pending、boundary budget成功prefix、pause/hold、正規保留completion、terminal、Back直後、Exact Restore続行で過剰拒否を認めなかった。整合状態の検査であり、任意入力の全過去操作からの到達可能性や真正性を形式証明したという結論ではない。\n\n## 6. N03 — Resolved / Log format 3の完全性\n\nobjectのflat/segmented、JSON Linesのheader→data arrays→endを検証。endのchunkCount/recordCountは実際の圧縮後保存配列・記録数と一致し、timeUs/rootSeq/hashは最終確定state/独立hashと一致する。空Log、単一/複数chunk、4095/4096/4097/8200 roots、1MiB境界、chunk境界を跨ぐ連続advanceの圧縮に適合。\n\n500001回no-opと500001回実時刻進行はobject/JSONLで保存・Replay可能。前者は0記録、後者は1記録へ圧縮されるが最終時刻を失わない。失敗macrostep/予算停止後の成功prefixは、その確定stateを終端とする完全Logとして保存でき、同時刻pendingの残りをReplay/Exact双方で続行できる。\n\nobject/JSONL双方で末尾完全chunkの1個・複数欠落、endだけの欠落、endと末尾同時欠落、中間欠落、重複、並替え、不正件数/T/rootSeq/hash、不正initial/versionを拒否。最終data/footer行の途中切断、end後のarray/end/garbageも拒否した。完全保存を単なるprefixとして黙認しない。一方、endを含め意図的に整合編集した別Logの真正性認証は要求外であり不適合としない。\n\n複数export・export後の操作で既存object/遅延JSONL iteratorのheader/chunks/endは変化しない。Replay後の続行、Snapshot2から開始する新規Log3も正常。旧Snapshot1とLog1/2は明示拒否する。bounded chunk、advance圧縮、順次Replayを維持し、全Logの一括copyや旧M06の保存不能を再導入していない。定メモリ・無制限保存を保証するものではない。\n\n## 7. 過去指摘の最終状態\n\n|ID|最終状態|今回の独立根拠|\n|---|---|---|\n|H01|Resolved|旧R01/R02・N01と追加lifecycle/FIFO/rollback、UID/name/heap/Restore/Replayに適合。|\n|H02|Resolved|保存live/terminal、restart generation/予約、18経路と追加15境界の回帰なし。|\n|H03|Resolved|live/terminal stop・別UID・保存fallback・rollbackの回帰なし。|\n|H04|Resolved|旧構造破損とN02のdeferred/visit/IDを独立再hash入力で拒否。正規境界は受理。|\n|M01|Resolved|compile/dispatch/内部配送/import/hold解除でroot専用・一般・completion分類を維持。|\n|M02|Resolved|BigInt有限寿命、旧R11と整数極値に回帰なし。|\n|M03|Resolved|遠未来予約・pause/resume・Back overflow原子性に回帰なし。|\n|M04|Resolved|COW/不変履歴/heap/cacheを維持。代表性能に顕著な退行なし。多数境界同期費用は既知制約。|\n|M05|Resolved|custom event ID/Patch/乾式検証・失敗不変に回帰なし。|\n|M06|Resolved|500001 no-op/実時刻進行を保存・Replay可能。単位chunk予算を維持。|\n|L01|Resolved|104case/190expected不変。Runtime31/helper90/schema2/Phase2 67の区別を維持。|\n|AD01|Accepted Limitation|computed-name constructor迂回は残る。静的checkerを完全sandboxと扱わず、現製品の禁止依存は0。|\n\n過去11不適合は全件Resolved、AD01はAccepted Limitation。N01〜N03もResolved。旧Resolvedの回帰は0。過去の監査FAIL記録自体を書き換えず、この対象HEADの新しい最終判定と区別する。\n\n## 8. A01〜A11の独立判定\n\n|ID|判定|根拠・適用範囲|\n|---|---|---|\n|A01|PASS|観測頻度とadvance分割を分離。400混合操作、独立hash、整数境界に適合。|\n|A02|PASS|同時刻境界→root、FIFO、N01、完全rollbackと成功prefixを確認。|\n|A03|PASS|Snapshot2/Exact続行、再hash不正deferred・ID・visit拒否、正規origin/正常境界を確認。|\n|A04|PASS|離脱直前content、非巻戻しseq/high-water、再訪・連続Back・分岐・frame上限に適合。|\n|A05|PASS|16 scope/policy・保存terminal・paused/restart/stop・同定義別UIDとoriginに適合。描画値は対象外。|\n|A06|PASS|remaining/rate ceil、一般予約rebase、世代・owner取消、heap線形参照371境界に一致。|\n|A07|PASS|ExactとBackを区別し、Log3完全終端・圧縮・失敗prefix・Replay続行に適合。|\n|A08|PASS|有効予約だけの名前占有、UID/high-water、ledger/予算、COW/rollback・資源契約に適合。|\n|A09|PASS|Project/schema/単一・分割/Patch/参照・ID・入力境界の回帰なし。|\n|A10|PASS（Phase 1契約）|純粋view、有限visual要求・取消token、同期logical復元に適合。描画/overlay/Retarget実値はPhase2。|\n|A11|PASS（現ソース）|ES2022/types空・Core禁止依存なし・Project→Core・headless。AD01限界を維持。|\n\nA10は未実装の描画結果を合格とする判定ではなく、Phase 1の視覚要求契約に限定する。A11は現ソースの境界と静的検査であり、任意の悪意あるコードに対するsandbox証明ではない。\n\n## 9. 性能・資源管理\n\nNode v24.22.3、Linux x64、AMD EPYC 9V74、利用可能CPU9、OS可視メモリ10,451,402,752 bytes。同host・同harness、before/afterはそれぞれのsourceからbuildした別processで逐次測定。通常rootはglobal20 warm-up + 各3 warm-up後7 samples、timer/50遷移は各3 batch。長期Logは各1試行、無指定warm-up、compile/initをoperation時間から除外。全samples/中央値/heap/RSS/maxRSSをJSONへ保存する。\n\n|代表操作|前HEAD平均 ms|対象HEAD平均 ms|変化|\n|---|---:|---:|---:|\n|100 objects・history50通常root|18.675|18.218|-2.4%|\n|1000予約消化|4132.056|3837.215|-7.1%|\n|100 objects・50遷移|1122.069|957.904|-14.6%|\n|500001 no-op+export|27.580|24.880|-9.8%|\n|progress-500001|28460.315|27896.155|-2.0%|\n|meaningful-8200|543.238|560.870|+3.2%|\n\n主要な100 objects/history50、1000予約、50遷移に顕著な性能退行を認めない。1000境界には依然約3.8秒の同期負荷があり、Phase2でboundary budget/成功prefix/catch-upと実描画負荷を検証する。Phase1の追加最適化をマージ条件にしない。\n\n初回の補助10000 objects測定は70.624→126.158msと遅い値だったため、共有host・早期groupの重なりを明示したうえで、同process内で前後の順序を交互にし各5組を再測定した。初回値は削除していない。\n\n- 100 objects: 平均 0.834→0.865ms、中央値 0.736→0.743ms（各35 samples、5組）。\n- 10,000 objects: 平均 77.182→75.319ms、中央値 76.427→75.033ms（各35 samples、5組）。\n\n再測定を含む判定根拠は `performance-summary.json`。小標本の壁時計値からp95や厳密な性能保証を作らない。長期実進行は965→1119 bytes、8200意味rootsは1,434,757→1,434,912 bytesで、増加は固定終端等の小さな費用。保存・Replay成功、実記録量に比例するchunk保持、単位1MiB/4096記録、COW/immutable frame/cacheの規律を維持する。全意味state hashと現在state検証の費用は残る。\n\n## 10. 残存制約・未検証事項\n\n- AD01: computed-name constructor迂回は検出外。元のconstructor chainとliteral accessは拒否され、現Core/Projectに禁止Host依存はない。\n- 多数境界の同期消化、全意味hash、履歴/実記録量に比例する保持は既知制約。catch-up設計と実描画の併走負荷はPhase2。\n- 実browser/phone、Canvas/pixel/asset/font/実IO/TLS、残る描画67項目は今回未検証。Phase2以降の要求を今回の不適合へ追加しない。\n- 全資源予算の同時最大、10000予約の全消化、実時間の長期常駐/OOM限界、全状態空間の形式証明は実施していない。\n- 過去に確認済みの変更なし領域は、過去監査の根拠と今回の回帰・blob不変を組み合わせた判断。今回全面再監査したとは表現しない。\n\n## 11. Phase 2への引継ぎ\n\n1. Coreのevaluateは純粋観測。renderer/captureはPRNG/clock/guard/完了を進めず、必要な未来観測はcloneをadvanceする。\n2. life/sample、rate/pause/phase/gap/count/fill、scopeとhistory policyの契約を維持。base→Replace→Add→Multiply→constraint、RetargetはReplace capture段階を用いAdd/Multiplyを二重適用しない。\n3. Backの論理復元と視覚Reverse/Customを分離し、同期logical commitを演出終了待ちにしない。有限要求・取消token・fallbackを維持。\n4. deferred originは配送済みrun、現在animationは現run。stop/remove/Back restartで異なり得るため同一視せず、保存/解除でoriginと現在runの意味を維持。\n5. Snapshot2/Log3、end必須、旧形式拒否、完全範囲確認、成功prefixの完全保存、Replay後続行をCLI/captureでも維持。\n6. private COW record/不変history/cache規律を新writerにも適用。外部入力にtrusted cacheを持ち込まず、現在owner/clock/予約・visit横断検証を省かない。\n7. boundary budget・成功prefix・backlogを失わないcatch-up設計と、実描画を加えた同期負荷を測定する。\n8. 元104ケース/190項目を維持し、残る67描画項目を実製品評価へ接続。既存123項目のRuntime/helper/schemaの証拠区分も保持する。\n\n## 12. 最終受け入れ\n\nマージ前に必要な追加コード修正: **なし**。対象HEADのmainへのマージ: **可能**。Phase2移行: **可能**。本監査では製品変更・fixture/既存テスト変更・PRマージ・Phase2実装を行っていない。\n\nGitHubのレビュー本文にも対象HEADとこのPASSを明記する。レビューは監査判定の記録であり、過去レビュー削除や他のレビュー者の承認を代替するものではない。\n",
+      "path": null,
+      "line": null,
+      "review": "COMMENTED"
+    },
+    {
+      "id": 7407381921,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/1#issuecomment-7407381921",
+      "body": "## Phase 1 完了・main反映確認\n\n承認対象HEAD `f998cc54f898b4e39644ecf9a1cce5a19f8a2c07` と最新PR HEADの一致、[第3回独立監査PASS](https://github.com/oz-coden/Simpresentary/pull/1#pullrequestreview-6185715729)、対象HEADのPR/push CI成功を確認し、expected head SHAを指定してmainへマージした。\n\n- マージコミット・確認時のmain HEAD: `15bad25116b50b799228b9f1a3a3184c5fda364a`\n- main tree: `006b703c9fd335c33aeb8c42b5e5833666c36eb0`。承認対象HEADと同一で、内容差分は0件。\n- PR状態: merged / closed。\n- 最終監査でResolvedとなったinline review thread 9件（H01/H02/H03/H04/M02/M06/N01/N02/N03）を解決済み。再取得で未解決0件を確認。\n- マージ後mainの[push CI run 47306531920](https://github.com/oz-coden/Simpresentary/actions/runs/47306531920)もcompleted / success。対象SHAは上記main HEADと一致。\n\n**Phase 1の受け入れ・マージは完了。Phase 2へ移行可能な状態。**\n\n[既存引継ぎ](https://github.com/oz-coden/Simpresentary/blob/15bad25116b50b799228b9f1a3a3184c5fda364a/docs/validation/phase-2-handoff.md)を保持する。特にCoreの純粋観測、animation時間・合成・Retarget、Backと視覚演出、deferred originと現在run、Snapshot2/Log3、COWとcache不変性、boundary budget/成功prefix/catch-upを継続する。AD01の静的検査限界、多数境界の同期負荷、残る描画67項目、実描画・実端末・asset/font/実IO/TLS・全資源上限同時最大・長期常駐/OOM等の未検証事項も引き継ぐ。Phase 2の実装は未開始。\n",
+      "path": null,
+      "line": null,
+      "review": null
+    }
+  ],
+  "phase2": [
+    {
+      "id": 7411987647,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7411987647",
+      "body": "## Phase 2 実装・検証の完了記録\n\n独立レビュー待ち。最終HEAD `a7c232caff1307507fb521ad28a150ebfe808f00`、tree `61c7de2373a1233a6bf9abbe7140afef2b86115e`。GitHub上のtreeと検証済み作業copyのtreeが一致。基準mainは `15bad25116b50b799228b9f1a3a3184c5fda364a`、本PRはOpen / Ready for reviewです。\n\n- push CI: [47337327117](https://github.com/oz-coden/Simpresentary/actions/runs/47337327117) — success。\n- PR CI: [47337333121](https://github.com/oz-coden/Simpresentary/actions/runs/47337333121) — success。\n- 両jobログ: 製品359/359、browser・CLI18/18、fail/skip 0。clean install、check、example、PNG artifact保存も成功。\n- 旧独立Phase 1 runner: ローカル再実行335/335。独立Phase 2監査やCI実行件数と混同しません。\n- 規範: 104 cases / 190 expected（旧123 + Phase 2製品67）、未対応0。ADR・規範fixture・旧対応表は変更なし。\n- B01〜B12は実装担当の自己検証で適合。B13は測定済みで、共有headlessの300 objects / 50 tracks実rAF処理p95 33.7ms、frame間隔p95 50.0ms。暫定PC16.7ms目標は未達。物理PC/phone、異OS/browser、長期GPU/GC、全経路・全loopは未検証です。\n- 保存形式: Retarget継続状態のためSnapshot 3、Log 3。旧Snapshot 2は明示拒否し、完全Log end照合を維持。\n\n[検証報告](https://github.com/oz-coden/Simpresentary/blob/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/phase-2-report.md) / [機械可読結果](https://github.com/oz-coden/Simpresentary/blob/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/phase-2-execution.json) / [要求・統合対応](https://github.com/oz-coden/Simpresentary/blob/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/requirements-matrix.md) / [fixture対応](https://github.com/oz-coden/Simpresentary/blob/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/phase-2-fixture-map.json) / [性能・生値](https://github.com/oz-coden/Simpresentary/blob/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/phase-2-performance.md) / [PNG・metadata](https://github.com/oz-coden/Simpresentary/tree/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/phase2-captures) / [Phase 3引継ぎ](https://github.com/oz-coden/Simpresentary/blob/a7c232caff1307507fb521ad28a150ebfe808f00/docs/validation/phase-3-handoff.md)\n\nReverseの保守的fallback、Linux IO、明示font subset、bounds hit test、AD01、deferred origin、COW/cache不変性規律、成功prefix/catch-upの引継ぎを保持します。",
+      "path": null,
+      "line": null,
+      "review": null
+    },
+    {
+      "id": 4808400530,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400530",
+      "body": "**H01 / High — Snapshot 3のcaptured keys / released slotsの意味・型検証が不完全（再現済み）**\n\n対象: `packages/core/src/snapshot.ts:318`。関連仕様: animation.md: captured keys / property constraint; security.md; history-restoration.md: 壊れた保存Snapshotはimport拒否。\n\n再現: Runtime生成Snapshotのa1へ、x=100001またはwidth=-1のcaptureと対応tracksを挿入、またはcolor=\"not-a-color\"、released=false/null、初期phaseに合わないoffsetUs=50を挿入する。独立canonical serializer + Node SHA-256でstateHashを再計算してrestoreする。\n\n期待: 不正型・不正property値・不正capture位置を外部importで拒否。正常Retargetの完全SnapshotはExact/Replayできる。\n\n実際: 6種類すべてrestoreが成功。released=falseはresolveFrameのincludes呼出でTypeError、x/widthは描画合成でconstraintエラー。released=falseを含むinitialと正しいendを持つ完全Log 3もReplayを通過。\n\n影響: 検証済みとして復元した状態が観測・advance不能になり、Phase 3のcheckpoint/reconnect・保存入力信頼境界を破る。旧形式拒否の是非ではない。\n\n修正方向: hasOwnでoptional fieldの存在を判定し、truthinessに依存せず配列/要素を検証。captureをproperty/modeごとのkey条件と初期sample位置で検査し、current/history・Log initialにも適用。Replaceのopacity/pathProgressはpre-constraint captureを許容し、Add/Multiplyを絶対属性制約で過剰拒否しない。",
+      "path": "packages/core/src/snapshot.ts",
+      "line": 318,
+      "review": null
+    },
+    {
+      "id": 4808400538,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400538",
+      "body": "**H02 / High — CatchUpDriverがtransaction予算エラーをyieldとして握りつぶす（再現済み）**\n\n対象: `packages/browser/src/controller.ts:315`。関連仕様: time-model.md: 成功prefixとbacklog; runtime.md: transaction失敗; phase-2-implementation.md。\n\n再現: budget.actions=1、simulation.stepUs=1、tick actionにincrementを2個設定。CatchUpDriver.advanceTo(10)を3回呼ぶ。\n\n期待: 32境界のhost yieldだけをbacklogとして継続。action/event/resource制限などの通常transactionエラーは原因付きで表出する。\n\n実際: 3回とも{committedUs:0,targetUs:10,backlog:true}。tickは一度もcommitされず、同じ失敗を永久再試行する。\n\n影響: Liveは障害をcatch-up中と誤表示して回復せず、新操作もH03により遮断される。\n\n修正方向: host境界yield専用の結果/識別子を導入し、Coreの通常予算エラーと分離する。失敗transactionと既成功prefixの保存・Replayを維持する。",
+      "path": "packages/browser/src/controller.ts",
+      "line": 315,
+      "review": null
+    },
+    {
+      "id": 4808400546,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400546",
+      "body": "**H03 / High — Back/pause/緊急停止がbacklog中に一律拒否される（再現済み）**\n\n対象: `packages/browser/src/controller.ts:326`。関連仕様: ADR-003; events.md / history-restoration.md: 即時入力、Back/pause/emergency-stopの保護; time-model.md: 明示pause。\n\n再現: 正常なsimulation stepUs=1のprojectをnext後、driver.advanceTo(10000)で32境界まで進める。確定時刻でpause-content/back/emergency-stopをdispatchする。\n\n期待: 時刻順序と成功prefixを守った明示的なauthority停止/取消経路を持ち、backlog中も操作不能から回復できる。未受付の通常操作を後から実行しない。\n\n実際: 3種類ともruntime.catch-upで拒否。Play中は新しいtargetが増え続け、Stop clockはrAFを止めるだけなので残backlogを解消せず、pause/Backを再び受け付けない。\n\n影響: hiddenからの大jump・高密度tickで発表者が長時間操作不能となる。Gateでない処理上のbacklogでも救済手段が欠ける。\n\n修正方向: authorityの壁時計target凍結と最後のcommit時刻への整合した停止/Backを明示契約化する。未処理境界を捨てる、過去rootを挿入する、待機操作queueを追加する修正にはしない。",
+      "path": "packages/browser/src/controller.ts",
+      "line": 326,
+      "review": null
+    },
+    {
+      "id": 4808400551,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400551",
+      "body": "**H04 / High — Reverseの浮動小数点offsetが整数時刻契約に違反し通常描画が失敗（再現済み）**\n\n対象: `packages/browser/src/controller.ts:227`。関連仕様: animation.md / time-model.md: 整数μs; history-restoration.md: 対応traceのReverse sample; renderer.md。\n\n再現: duration=1000の純粋State ReplaceをNext、T=1000でBack Reverse。frame(1059)を呼ぶ。通常reverse.jsonでもNext@0、Back Reverse@1000000後、CLI render --time-us 1059000。\n\n期待: 任意の整数Session時刻において有限Reverseを連続sampleし、PNGを生成する。\n\n実際: 1000*(1-59/1000)=941.0000000000001がtemporalAtへ渡りnumber.integer。1000個の整数観測時刻の402個が失敗。実CLIもexit 1、number.integer、PNGなし。ちょうど中点のPNGは成功する。\n\n影響: 通常のrAF時刻で演出・Liveが停止し、正常なReverse途中captureも不能。中点だけのテストでは検出できない。論理hash自体は破壊されない。\n\n修正方向: duration=cursorの現在契約ではcursorUs-elapsedの整数差で計算する。一般化する場合は明示した整数/有理数sample規約を使い、丸めを偶然のfloatに任せない。多数の非四分点をCore/controller/Canvas/CLIで検証。",
+      "path": "packages/browser/src/controller.ts",
+      "line": 227,
+      "review": null
+    },
+    {
+      "id": 4808400554,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400554",
+      "body": "**M01 / Medium — 2台目cameraの動的生成がcommitされ描画不能状態になる（再現済み）**\n\n対象: `packages/core/src/runtime.ts:266`。関連仕様: camera.md: 一つの安定camera; phase-2-implementation.md; Runtime transaction原子性。\n\n再現: initial camera c1とinitial:false camera c2を定義し、go handlerでcreate c2する。compileは成功する。\n\n期待: 複数active cameraを生むtransaction/importをcommit前に拒否し、元Snapshotを保持する。\n\n実際: dispatchは成功しc2が生存。次のresolveFrameだけがcamera.multipleで失敗。初期の複数cameraはcompilerが拒否するが動的経路は同じ条件を検査しない。\n\n影響: 限定的なcreate/remove構成で、論理状態は成功扱いなのにLive/captureが停止する。\n\n修正方向: active camera数の不変条件をcurrent/historyの状態検証に追加し、create/remove/Back/外部Snapshotで同じ基準を使う。",
+      "path": "packages/core/src/runtime.ts",
+      "line": 266,
+      "review": null
+    },
+    {
+      "id": 4808400559,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400559",
+      "body": "**M02 / Medium — set-objectのcolor writerが色形式検証を迂回する（再現済み）**\n\n対象: `packages/core/src/runtime.ts:643`。関連仕様: animation.md: property固有constraint; renderer.md / phase-2-implementation.md: #RRGGBB(A)検証。\n\n再現: go handlerでset-object o.color = \"not-a-color\"を実行する。\n\n期待: compile時に定数を、Runtimeで全値をproperty metadataに従い検証し、不正色はrollbackする。\n\n実際: compile/dispatchとも成功。validatePropertyはstring型だけを検査し、compilerのbase/keyにあるcolorChannels検査がwriterとSnapshot baseにない。\n\n影響: Canvasの不正fillStyle代入が黙って無視され、logical値と視覚値が乖離する。色trackの後続補間ではcolor.invalidにもなり得る。Canvasでの値無視を受理根拠にできない。\n\n修正方向: colorの共通property検証をwriter/importへ適用する。literalとpayload/variable経路のvalidation差をなくし、正常色のCOW/rollbackを維持する。",
+      "path": "packages/core/src/runtime.ts",
+      "line": 266,
+      "review": null
+    },
+    {
+      "id": 6199699856,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#pullrequestreview-6199699856",
+      "body": "# Phase 2 第1回独立コードレビュー・仕様適合性監査\n\n**判定：FAIL。現HEADのmainマージ・Phase 3正式移行は不可。High 4件とMedium 6件を修正して再監査してください。**\n\n対象HEAD: `a7c232caff1307507fb521ad28a150ebfe808f00`。PR base/main: `15bad25116b50b799228b9f1a3a3184c5fda364a`。監査日: 2026-12-05 JST。製品コード・既存テスト・Accepted仕様・規範fixtureは変更していません。\n\n## 主要結果\n\n- Critical 0 / **High 4 / Medium 6 / Low 1**。全11件は再現済み。静的懸念だけを不具合件数へ含めていません。\n- 新規独立646シナリオ: **629適合 / 17不適合**。複数の失敗行を原因ごとに11指摘へ統合。別集計のReverse整数時刻1000 samplesは598成功 / **402 error**。\n- 既存製品359 / browser・CLI18 / 旧独立335は全件成功。初回browserはcold Chromium展開のspawn ETXTBSY、展開後の全18再実行は成功。原ログを保存。\n- 104ケース / 190 expectedの集合は完全一致（旧123＋Phase2 67）。ADR-001〜008、規範5JSON、Phase1対応表は不変。過去335 runnerは原本とadapter差分を確認し、出力先/ラベル/形式versionの確認以外の意味条件を緩和していません。\n- remote treeとのGit blob照合はHEAD206/206、基準118/118。117変更パス。テスト生成のreport JSONは別保全後に原blobへ戻し、監査末も206/206一致。\n- push CI 47337327117 / PR CI 47337333121は指定head_shaでsuccess。両jobログの359/18 pass・fail/skip0を独立に照合しました。\n\n## Highの再現\n\n1. **H01 Snapshot3**: capturesのx=100001/width=-1/不正color、released=false/null、初期phaseに合わないoffsetを挿入し、独立canonical/Node SHA-256で整合hashを作るとrestoreが通過。不正released=falseのinitialを含む完全Log3もReplayが通過し、描画時にTypeError。\n2. **H02 yield識別**: actions予算1、tick内increment2個で毎回transaction失敗するprojectをCatchUpDriverへ渡すと、エラーをbacklogへ変換しcommittedUs=0のまま無限再試行。\n3. **H03 救済入力**: 正常backlog中でもpause-content/back/emergency-stopをすべてruntime.catch-upで拒否。Stop clockはrAFを止めるだけで残backlogを解消しません。時刻順序・prefixを守るauthority停止/取消経路が必要です。\n4. **H04 Reverse**: duration1000、Back@1000後のframe(1059)で941.0000000000001を整数時計へ渡しnumber.integer。通常reverse.jsonでもNext@0→Back Reverse@1000000→CLI render@1059000がexit1。中点PNGの成功だけでは検出できません。\n\n## 指摘一覧\n\n|ID|重大度|再現済み問題|\n|---|---|---|\n|H01|High|Snapshot 3のcaptured keys / released slotsの意味・型検証が不完全|\n|H02|High|CatchUpDriverがtransaction予算エラーをyieldとして握りつぶす|\n|H03|High|Back/pause/緊急停止がbacklog中に一律拒否される|\n|H04|High|Reverseの浮動小数点offsetが整数時刻契約に違反し通常描画が失敗|\n|M01|Medium|2台目cameraの動的生成がcommitされ描画不能状態になる|\n|M02|Medium|set-objectのcolor writerが色形式検証を迂回する|\n|M03|Medium|line/polylineのstrokeWidth=0が1px線として描かれる|\n|M04|Medium|pathの描画geometryとbounds hit testの矩形が一致しない|\n|M05|Medium|非regular fileのFIFOをopenする段階で安全IOが無期限待機|\n|M06|Medium|SVG allowlistがpath/数値の意味不正を正常captureとして受理|\n|L01|Low|CRLFが明示改行としてlayoutされない|\n\n全指摘にインラインで関連仕様・再現・期待・実際・修正方向を記録します。H01〜H04とM01〜M06はマージ前必須、L01は局所品質改善。M04は精密path/alpha hitの追加要求ではなく、現boundsが描画geometryを囲まない問題です。M06ではscript/外部通信突破は確認しておらず、不正geometryを正常capture扱いする入力検証の欠陥です。\n\n## B01〜B13\n\n|ID|判定|根拠|\n|---|---|---|\n|B01|PASS|576設定×9時刻=5,184観測、独立期待値・hash一致。制御/境界と旧規範も適合。|\n|B02|FAIL|固定fold、Retarget段階、base不変は適合。色writerの制約迂回M02。|\n|B03|FAIL|正常Retarget/部分slot/Back/Exact/Replay/rollbackは適合。不正Snapshot/Log initial受理H01。|\n|B04|FAIL|独立transform/pixel oracleとlifecycleは適合。動的camera M01、線幅0 M03、CRLF L01。|\n|B05|FAIL|camera式・HUD・DPR・roundtripは適合。path bounds M04。|\n|B06|FAIL|対応Reverse/Custom中点とlogical分離は適合。非四分点でReverseが失敗H04。|\n|B07|FAIL|hash・glyph・readiness・link拒否は適合。FIFO M05、SVG geometry検証M06。|\n|B08|PASS（固定環境）|独立3サンプルでLive/headless PNG byte一致。別Canvas literal oracleも一致。|\n|B09|FAIL|Snapshot/JSONL・来歴・prefix拒否・cleanupは適合。正常Reverse captureがexit1 H04。|\n|B10|FAIL|1000tickの32境界prefix処理と一括hashは一致。transactionエラー誤分類H02・救済入力拒否H03。|\n|B11|FAIL（拡張境界）|旧335件は全適合。新Snapshot 3の入力検証でA03/A07が後退H01。|\n|B12|PASS（fixture範囲）|全190キー一致、旧123＋新67の実行assertion確認。全画像・任意時刻保証とは区別。|\n|B13|PASS（計測範囲）|同harness・通常規模・CPU profile・20prepare/disposeを測定。実端末/長期GPUは未判定。|\n\n## Phase1のA01〜A11\n\n|ID|回帰評価|\n|---|---|\n|A01|PASS：旧400混合操作と追加直接時間評価/独立hashが適合。|\n|A02|PASS（Core）：既存FIFO/同時刻/prefix/rollbackを維持。host側のH02/H03はB10でFAIL。|\n|A03|FAIL（Snapshot 3拡張）：旧形状の防御は維持。captures/releasedにH01。|\n|A04|PASS：旧訪問/分岐/allocator/上限と新Retarget Backが適合。|\n|A05|PASS（正常状態）：16組合せ/terminal/同UID・別UIDとRetargetの正常保存が適合。|\n|A06|PASS：旧heap線形oracleと新有理数ceil・旧完了取消を維持。|\n|A07|FAIL（初期Snapshot拡張）：完全end/欠落拒否は適合。H01の不正initialを完全Logでも受理。|\n|A08|PASS（既存契約）：旧保護・新Retarget失敗rollbackに回帰なし。描画不変条件の不足M01はB04へ分離。|\n|A09|PASS（既存Project）：既存単一/分割・Patchは適合。Phase 2色/描画の意味検証不足はB02/B04/B07。|\n|A10|PASS（Phase 1要求境界）：論理即時復元/token/要求の既存契約を維持。実ReverseのH04はB06。|\n|A11|PASS（現ソース）：CoreのDOM/Node/IO/clock非依存、Project→Coreを維持。既知AD01は残る。|\n\n## 実画像・性能・制約\n\n独立した576設定×9時刻の直接時間評価は全5184点で一致。手計算のcamera回転・group scale・opacity・Screen HUD・DPR2を別Canvasへliteral描画したoracleと製品PNGがbyte一致。3サンプルのLive/headless一致、Play/Next/Back/Branch/Retarget/camera/lifecycleを製品経路で操作。Reverse/Custom中点と同時刻Instantのlogical hash一致も確認しました。未収録glyphと改竄bytesは正常captureを拒否。\n\n同harness・同shared Linux/Node24.22.3/Chromium143.0.7499.0で再測定。300objects/50tracksのCore p95 **18.473ms**、数値0.315ms、graph inclusive1.280ms、browser Canvas inclusive3.000ms、実rAF全処理29.6ms・frame間隔33.4ms。inclusiveを加算していません。通常サンプル全処理p95は7.2ms。CPU1ms samplerではadvance自己sampleの76.1%がvalue/hash/canonical/copy、8.9%がsnapshot検証、9.4%がGC。全意味hash・原子性・外部検証を削らず、重複copy/評価の改善を検討できます。\n\n連続Retarget p95 18.836ms、Snapshot/Restore47.758ms、Next/Back pair98.4ms。20prepare/dispose後のimage/font/effect/trace/document.fonts参照は0。短時間JS参照計測からGPU/C++長期リーク不存在は保証しません。物理PC/phone・異OS/browser・全Unicode/全経路・資源同時最大・長期GPUは未検証。暫定16.7/33.3ms目標の共有headless未達だけをFAIL根拠にしていません。\n\nAudience/Presenter/Remote、WS/QR/role/LAN/TLS、authoring reparent/reorder、精密path/alpha hitの未実装を今回の不備に追加していません。Phase3へ引き継ぐ前に、Snapshot trust、Reverse整数時刻、yield区別、整合した停止/Back境界を確立する必要があります。\n\nGitHub上ではこの監査をCOMMENTレビューとして記録します。監査のFAIL判定は変更しません。\n",
+      "path": null,
+      "line": null,
+      "review": "COMMENTED"
+    },
+    {
+      "id": 4808400566,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400566",
+      "body": "**M03 / Medium — line/polylineのstrokeWidth=0が1px線として描かれる（再現済み）**\n\n対象: `packages/browser/src/canvas.ts:125`。関連仕様: scene-graph.md: primitive; phase-2-implementation.md: 明示strokeWidthとCanvas状態隔離。\n\n再現: shape lineおよびpaint.points polylineにstrokeWidth=0を指定し、白背景へ実Canvas描画する。\n\n期待: stroke幅0ではstrokeしない。arrow headの独立したfillが必要ならその条件を別定義する。\n\n実際: lineWidthに1を代入後、shape/points条件でctx.stroke()するため赤/青の線が表示。独立pixel検査で非白pixel=400。文字列path側のstrokeWidth>0条件とは挙動が異なる。\n\n影響: 非表示にした線が残り、線幅アニメーションの終端表示も一致しない。\n\n修正方向: 全primitiveのstroke呼出を正のstrokeWidthで統一する。line/arrow/polylineと文字列pathを同じ0幅規約で検証。",
+      "path": "packages/browser/src/canvas.ts",
+      "line": 125,
+      "review": null
+    },
+    {
+      "id": 4808400570,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400570",
+      "body": "**M04 / Medium — pathの描画geometryとbounds hit testの矩形が一致しない（再現済み）**\n\n対象: `packages/core/src/geometry.ts:286`。関連仕様: camera.md / phase-2-implementation.md: bounds hit test; 本監査B05のbounds契約。\n\n再現: width=height=10、path=M60 30 L100 30 L100 60 L60 60 Z、fill赤のpathを描く。\n\n期待: 精密な塗り/alpha hitは不要だが、実geometryを囲むboundsへhitする。空の原点付近を無関係なboundsとして扱わない。\n\n実際: 画像の赤矩形は(60,30)..(100,60)。hitTest(80,40)=null、描画のない(5,5)=path。containsは常に[0,width]×[0,height]だけを用いる。\n\n影響: 見えるpathを選べず、別位置へ誤hitする。path/alpha精密判定を後続へ送ることでは説明できない。\n\n修正方向: 描画に対応するlocal geometry boundsを共有するか、明示boxに収める変換/検証を導入する。strokeを含む扱いも定義し、精密hitの追加とは分ける。",
+      "path": "packages/core/src/geometry.ts",
+      "line": 286,
+      "review": null
+    },
+    {
+      "id": 4808400578,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400578",
+      "body": "**M05 / Medium — 非regular fileのFIFOをopenする段階で安全IOが無期限待機（再現済み）**\n\n対象: `packages/tools/src/io.ts:44`。関連仕様: security.md: local IOの非regular拒否・資源上限; phase-2-implementation.md: Linux安全IO。\n\n再現: 選択root内でmkfifo fifoを作成し、writerを接続せずRootReader.read(\"fifo\")を実subprocessから呼ぶ。\n\n期待: ファイル種別不正を速やかに拒否し、CLI/preview準備を無期限停止させない。\n\n実際: O_RDONLY|O_NOFOLLOWのopenがfstat前にブロック。1500msのsubprocess timeout後SIGKILLし、ETIMEDOUTを記録。\n\n影響: 不正project/assetが含むFIFOでvalidate/preview/captureが終了しない。symlink/realpathの対策だけでは防げない。\n\n修正方向: O_NONBLOCK等で非regular openをブロックさせず、fdのfstatでregular/nlink/sizeを確定する。lstatだけの事前検査へ後退してraceを作らない。",
+      "path": "packages/tools/src/io.ts",
+      "line": 44,
+      "review": null
+    },
+    {
+      "id": 4808400583,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400583",
+      "body": "**M06 / Medium — SVG allowlistがpath/数値の意味不正を正常captureとして受理（再現済み）**\n\n対象: `packages/browser/src/svg.ts:37`。関連仕様: security.md: SVG allowlist; project-format/renderer: 不正path・非有限値の拒否; 本監査B07。\n\n再現: allowlist要素pathにd=\"M0 0 L NaN 10\"を指定し、正しいasset bytes/hash/MIMEのSVGとしてprepare/captureする。\n\n期待: 不正path/数値を診断し、正常なasset/captureとして成功させない。\n\n実際: Saxesの構造・属性名・URL検査は通過し、Chromiumが壊れたpathを無視。PNGは空白、readiness=true、error診断なしでcapture成功。\n\n影響: 安全な構造解析は存在するがgeometry値の意味検証が欠け、破損素材を成功扱いする。script実行や外部通信の突破は確認していない。\n\n修正方向: 構造allowlistを維持したまま、d/points/数値/transform/paintの文法・有限性検査を共有する。Canvas/Chromiumの黙示無視を検証の代替にしない。",
+      "path": "packages/browser/src/svg.ts",
+      "line": 37,
+      "review": null
+    },
+    {
+      "id": 4808400590,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808400590",
+      "body": "**L01 / Low — CRLFが明示改行としてlayoutされない（再現済み）**\n\n対象: `packages/browser/src/text.ts:58`。関連仕様: renderer.md / scene-graph.md: 明示改行・文字layout。\n\n再現: 同梱fontが持つ「構造\\n時間」と「構造\\r\\n時間」を同条件captureする。\n\n期待: CRLFを一改行として扱うか、対応外と明示して診断する。\n\n実際: Intl.Segmenterは\\r\\nを一graphemeにし、segment===\"\\n\"の条件に入らない。LFは2行、CRLFは横並び「構造 時間」。\n\n影響: Windows等で生成した改行を持つ文字列の見た目が崩れる。LF通常入力には影響しない。\n\n修正方向: CRLF/CRの改行正規化またはgrapheme判定を導入する。rich spanのUTF-16 index対応を壊さない。",
+      "path": "packages/browser/src/text.ts",
+      "line": 58,
+      "review": null
+    },
+    {
+      "id": 4808420820,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#discussion_r4808420820",
+      "body": "**M07 / Medium — Reverse capture metadataのContent Cが論理時刻でない（再現済み）**\n\n通常reverse.jsonでNext@0、Back Reverse@1000000、CLI render --time-us 1250000 --seed 17。PNG生成は成功しますが`metadata.contentUs=750000`です。論理RuntimeはBackでC=0へ戻り、その後250000進むので、正しい論理Cは250000です。\n\nここで`frame`はReverseの`traceFrame`（旧forward視覚状態）なので、logicalHash/stateIdをSnapshotから取得しながらContentだけtrace時刻を記録しています。中点では偶然同じになるため既存midpoint検証で見えません。\n\n`contentUs`はRuntimeのlogical viewから採り、視覚traceのCは必要なら別の表示来歴fieldへ分離してください。Content pause・Back continue・Snapshot/Logを含め、非中点captureのmetadataを論理state/hashと照合する必要があります。",
+      "path": "packages/browser/src/page.ts",
+      "line": 120,
+      "review": null
+    },
+    {
+      "id": 6199723092,
+      "url": "https://github.com/oz-coden/Simpresentary/pull/2#pullrequestreview-6199723092",
+      "body": "## 第1回独立監査の追加確認：M07（Capture metadata）\n\n[本レビュー](https://github.com/oz-coden/Simpresentary/pull/2#pullrequestreview-6199699856)の最終来歴照合でMediumを1件追加します。**最終判定はFAIL、Critical 0 / High 4 / Medium 7 / Low 1 / Advisory 0（全12件）**です。新規独立シナリオは647件、629適合 / 18不適合。Reverse密時刻1000 sampleは別集計のままです。\n\n通常reverse.jsonのNext@0→Back Reverse@1000000→CLI render@1250000（seed17）はPNG生成に成功しますが、metadata.contentUsが750000になります。実際の復元後Runtimeはstate=a、Session T=1250000、論理Content C=250000です。metadataのlogicalHash/stateIdは復元後Runtime、contentUsだけ視覚trace側から採っており、来歴が自己不整合です。中点では両値が偶然一致するため見逃されます。\n\nM07もマージ前必須修正とします。contentUsを論理viewから採り、視覚trace時刻が必要なら別fieldで保存してください。metadata-independent.mjs、実CLIのPNG/metadata・期待値/実測値を追加保存しました。最終報告書・機械可読結果・成果物一式もこの12件に更新します。",
+      "path": null,
+      "line": null,
+      "review": "COMMENTED"
+    }
+  ],
+  "reviewThreads": {
+    "review_threads": [
+      {
+        "id": "PRRT_kwDOWEMMg86__7OC",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/core/src/snapshot.ts",
+        "line": 318,
+        "diff_side": "RIGHT",
+        "start_line": 318,
+        "start_diff_side": null,
+        "original_line": 318,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppekg",
+            "database_id": 4808400530,
+            "body": "**H01 / High — Snapshot 3のcaptured keys / released slotsの意味・型検証が不完全（再現済み）**\n\n対象: `packages/core/src/snapshot.ts:318`。関連仕様: animation.md: captured keys / property constraint; security.md; history-restoration.md: 壊れた保存Snapshotはimport拒否。\n\n再現: Runtime生成Snapshotのa1へ、x=100001またはwidth=-1のcaptureと対応tracksを挿入、またはcolor=\"not-a-color\"、released=false/null、初期phaseに合わないoffsetUs=50を挿入する。独立canonical serializer + Node SHA-256でstateHashを再計算してrestoreする。\n\n期待: 不正型・不正property値・不正capture位置を外部importで拒否。正常Retargetの完全SnapshotはExact/Replayできる。\n\n実際: 6種類すべてrestoreが成功。released=falseはresolveFrameのincludes呼出でTypeError、x/widthは描画合成でconstraintエラー。released=falseを含むinitialと正しいendを持つ完全Log 3もReplayを通過。\n\n影響: 検証済みとして復元した状態が観測・advance不能になり、Phase 3のcheckpoint/reconnect・保存入力信頼境界を破る。旧形式拒否の是非ではない。\n\n修正方向: hasOwnでoptional fieldの存在を判定し、truthinessに依存せず配列/要素を検証。captureをproperty/modeごとのkey条件と初期sample位置で検査し、current/history・Log initialにも適用。Replaceのopacity/pathProgressはpre-constraint captureを許容し、Add/Multiplyを絶対属性制約で過剰拒否しない。",
+            "created_at": "2026-12-05T02:09:06Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7OG",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/controller.ts",
+        "line": 315,
+        "diff_side": "RIGHT",
+        "start_line": 315,
+        "start_diff_side": null,
+        "original_line": 315,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppemg",
+            "database_id": 4808400538,
+            "body": "**H02 / High — CatchUpDriverがtransaction予算エラーをyieldとして握りつぶす（再現済み）**\n\n対象: `packages/browser/src/controller.ts:315`。関連仕様: time-model.md: 成功prefixとbacklog; runtime.md: transaction失敗; phase-2-implementation.md。\n\n再現: budget.actions=1、simulation.stepUs=1、tick actionにincrementを2個設定。CatchUpDriver.advanceTo(10)を3回呼ぶ。\n\n期待: 32境界のhost yieldだけをbacklogとして継続。action/event/resource制限などの通常transactionエラーは原因付きで表出する。\n\n実際: 3回とも{committedUs:0,targetUs:10,backlog:true}。tickは一度もcommitされず、同じ失敗を永久再試行する。\n\n影響: Liveは障害をcatch-up中と誤表示して回復せず、新操作もH03により遮断される。\n\n修正方向: host境界yield専用の結果/識別子を導入し、Coreの通常予算エラーと分離する。失敗transactionと既成功prefixの保存・Replayを維持する。",
+            "created_at": "2026-12-05T02:09:06Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7OL",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/controller.ts",
+        "line": 326,
+        "diff_side": "RIGHT",
+        "start_line": 326,
+        "start_diff_side": null,
+        "original_line": 326,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppeog",
+            "database_id": 4808400546,
+            "body": "**H03 / High — Back/pause/緊急停止がbacklog中に一律拒否される（再現済み）**\n\n対象: `packages/browser/src/controller.ts:326`。関連仕様: ADR-003; events.md / history-restoration.md: 即時入力、Back/pause/emergency-stopの保護; time-model.md: 明示pause。\n\n再現: 正常なsimulation stepUs=1のprojectをnext後、driver.advanceTo(10000)で32境界まで進める。確定時刻でpause-content/back/emergency-stopをdispatchする。\n\n期待: 時刻順序と成功prefixを守った明示的なauthority停止/取消経路を持ち、backlog中も操作不能から回復できる。未受付の通常操作を後から実行しない。\n\n実際: 3種類ともruntime.catch-upで拒否。Play中は新しいtargetが増え続け、Stop clockはrAFを止めるだけなので残backlogを解消せず、pause/Backを再び受け付けない。\n\n影響: hiddenからの大jump・高密度tickで発表者が長時間操作不能となる。Gateでない処理上のbacklogでも救済手段が欠ける。\n\n修正方向: authorityの壁時計target凍結と最後のcommit時刻への整合した停止/Backを明示契約化する。未処理境界を捨てる、過去rootを挿入する、待機操作queueを追加する修正にはしない。",
+            "created_at": "2026-12-05T02:09:06Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7OP",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/controller.ts",
+        "line": 227,
+        "diff_side": "RIGHT",
+        "start_line": 227,
+        "start_diff_side": null,
+        "original_line": 227,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppepw",
+            "database_id": 4808400551,
+            "body": "**H04 / High — Reverseの浮動小数点offsetが整数時刻契約に違反し通常描画が失敗（再現済み）**\n\n対象: `packages/browser/src/controller.ts:227`。関連仕様: animation.md / time-model.md: 整数μs; history-restoration.md: 対応traceのReverse sample; renderer.md。\n\n再現: duration=1000の純粋State ReplaceをNext、T=1000でBack Reverse。frame(1059)を呼ぶ。通常reverse.jsonでもNext@0、Back Reverse@1000000後、CLI render --time-us 1059000。\n\n期待: 任意の整数Session時刻において有限Reverseを連続sampleし、PNGを生成する。\n\n実際: 1000*(1-59/1000)=941.0000000000001がtemporalAtへ渡りnumber.integer。1000個の整数観測時刻の402個が失敗。実CLIもexit 1、number.integer、PNGなし。ちょうど中点のPNGは成功する。\n\n影響: 通常のrAF時刻で演出・Liveが停止し、正常なReverse途中captureも不能。中点だけのテストでは検出できない。論理hash自体は破壊されない。\n\n修正方向: duration=cursorの現在契約ではcursorUs-elapsedの整数差で計算する。一般化する場合は明示した整数/有理数sample規約を使い、丸めを偶然のfloatに任せない。多数の非四分点をCore/controller/Canvas/CLIで検証。",
+            "created_at": "2026-12-05T02:09:06Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7OR",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/core/src/runtime.ts",
+        "line": 266,
+        "diff_side": "RIGHT",
+        "start_line": 266,
+        "start_diff_side": null,
+        "original_line": 266,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppeqg",
+            "database_id": 4808400554,
+            "body": "**M01 / Medium — 2台目cameraの動的生成がcommitされ描画不能状態になる（再現済み）**\n\n対象: `packages/core/src/runtime.ts:266`。関連仕様: camera.md: 一つの安定camera; phase-2-implementation.md; Runtime transaction原子性。\n\n再現: initial camera c1とinitial:false camera c2を定義し、go handlerでcreate c2する。compileは成功する。\n\n期待: 複数active cameraを生むtransaction/importをcommit前に拒否し、元Snapshotを保持する。\n\n実際: dispatchは成功しc2が生存。次のresolveFrameだけがcamera.multipleで失敗。初期の複数cameraはcompilerが拒否するが動的経路は同じ条件を検査しない。\n\n影響: 限定的なcreate/remove構成で、論理状態は成功扱いなのにLive/captureが停止する。\n\n修正方向: active camera数の不変条件をcurrent/historyの状態検証に追加し、create/remove/Back/外部Snapshotで同じ基準を使う。",
+            "created_at": "2026-12-05T02:09:06Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7OU",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/core/src/runtime.ts",
+        "line": 266,
+        "diff_side": "RIGHT",
+        "start_line": 266,
+        "start_diff_side": null,
+        "original_line": 266,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHpperw",
+            "database_id": 4808400559,
+            "body": "**M02 / Medium — set-objectのcolor writerが色形式検証を迂回する（再現済み）**\n\n対象: `packages/core/src/runtime.ts:643`。関連仕様: animation.md: property固有constraint; renderer.md / phase-2-implementation.md: #RRGGBB(A)検証。\n\n再現: go handlerでset-object o.color = \"not-a-color\"を実行する。\n\n期待: compile時に定数を、Runtimeで全値をproperty metadataに従い検証し、不正色はrollbackする。\n\n実際: compile/dispatchとも成功。validatePropertyはstring型だけを検査し、compilerのbase/keyにあるcolorChannels検査がwriterとSnapshot baseにない。\n\n影響: Canvasの不正fillStyle代入が黙って無視され、logical値と視覚値が乖離する。色trackの後続補間ではcolor.invalidにもなり得る。Canvasでの値無視を受理根拠にできない。\n\n修正方向: colorの共通property検証をwriter/importへ適用する。literalとpayload/variable経路のvalidation差をなくし、正常色のCOW/rollbackを維持する。",
+            "created_at": "2026-12-05T02:09:06Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7OY",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/canvas.ts",
+        "line": 125,
+        "diff_side": "RIGHT",
+        "start_line": 125,
+        "start_diff_side": null,
+        "original_line": 125,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppetg",
+            "database_id": 4808400566,
+            "body": "**M03 / Medium — line/polylineのstrokeWidth=0が1px線として描かれる（再現済み）**\n\n対象: `packages/browser/src/canvas.ts:125`。関連仕様: scene-graph.md: primitive; phase-2-implementation.md: 明示strokeWidthとCanvas状態隔離。\n\n再現: shape lineおよびpaint.points polylineにstrokeWidth=0を指定し、白背景へ実Canvas描画する。\n\n期待: stroke幅0ではstrokeしない。arrow headの独立したfillが必要ならその条件を別定義する。\n\n実際: lineWidthに1を代入後、shape/points条件でctx.stroke()するため赤/青の線が表示。独立pixel検査で非白pixel=400。文字列path側のstrokeWidth>0条件とは挙動が異なる。\n\n影響: 非表示にした線が残り、線幅アニメーションの終端表示も一致しない。\n\n修正方向: 全primitiveのstroke呼出を正のstrokeWidthで統一する。line/arrow/polylineと文字列pathを同じ0幅規約で検証。",
+            "created_at": "2026-12-05T02:09:07Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7Ob",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/core/src/geometry.ts",
+        "line": 286,
+        "diff_side": "RIGHT",
+        "start_line": 286,
+        "start_diff_side": null,
+        "original_line": 286,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppeug",
+            "database_id": 4808400570,
+            "body": "**M04 / Medium — pathの描画geometryとbounds hit testの矩形が一致しない（再現済み）**\n\n対象: `packages/core/src/geometry.ts:286`。関連仕様: camera.md / phase-2-implementation.md: bounds hit test; 本監査B05のbounds契約。\n\n再現: width=height=10、path=M60 30 L100 30 L100 60 L60 60 Z、fill赤のpathを描く。\n\n期待: 精密な塗り/alpha hitは不要だが、実geometryを囲むboundsへhitする。空の原点付近を無関係なboundsとして扱わない。\n\n実際: 画像の赤矩形は(60,30)..(100,60)。hitTest(80,40)=null、描画のない(5,5)=path。containsは常に[0,width]×[0,height]だけを用いる。\n\n影響: 見えるpathを選べず、別位置へ誤hitする。path/alpha精密判定を後続へ送ることでは説明できない。\n\n修正方向: 描画に対応するlocal geometry boundsを共有するか、明示boxに収める変換/検証を導入する。strokeを含む扱いも定義し、精密hitの追加とは分ける。",
+            "created_at": "2026-12-05T02:09:07Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7Of",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/tools/src/io.ts",
+        "line": 44,
+        "diff_side": "RIGHT",
+        "start_line": 44,
+        "start_diff_side": null,
+        "original_line": 44,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppewg",
+            "database_id": 4808400578,
+            "body": "**M05 / Medium — 非regular fileのFIFOをopenする段階で安全IOが無期限待機（再現済み）**\n\n対象: `packages/tools/src/io.ts:44`。関連仕様: security.md: local IOの非regular拒否・資源上限; phase-2-implementation.md: Linux安全IO。\n\n再現: 選択root内でmkfifo fifoを作成し、writerを接続せずRootReader.read(\"fifo\")を実subprocessから呼ぶ。\n\n期待: ファイル種別不正を速やかに拒否し、CLI/preview準備を無期限停止させない。\n\n実際: O_RDONLY|O_NOFOLLOWのopenがfstat前にブロック。1500msのsubprocess timeout後SIGKILLし、ETIMEDOUTを記録。\n\n影響: 不正project/assetが含むFIFOでvalidate/preview/captureが終了しない。symlink/realpathの対策だけでは防げない。\n\n修正方向: O_NONBLOCK等で非regular openをブロックさせず、fdのfstatでregular/nlink/sizeを確定する。lstatだけの事前検査へ後退してraceを作らない。",
+            "created_at": "2026-12-05T02:09:07Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7Oj",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/svg.ts",
+        "line": 37,
+        "diff_side": "RIGHT",
+        "start_line": 37,
+        "start_diff_side": null,
+        "original_line": 37,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppexw",
+            "database_id": 4808400583,
+            "body": "**M06 / Medium — SVG allowlistがpath/数値の意味不正を正常captureとして受理（再現済み）**\n\n対象: `packages/browser/src/svg.ts:37`。関連仕様: security.md: SVG allowlist; project-format/renderer: 不正path・非有限値の拒否; 本監査B07。\n\n再現: allowlist要素pathにd=\"M0 0 L NaN 10\"を指定し、正しいasset bytes/hash/MIMEのSVGとしてprepare/captureする。\n\n期待: 不正path/数値を診断し、正常なasset/captureとして成功させない。\n\n実際: Saxesの構造・属性名・URL検査は通過し、Chromiumが壊れたpathを無視。PNGは空白、readiness=true、error診断なしでcapture成功。\n\n影響: 安全な構造解析は存在するがgeometry値の意味検証が欠け、破損素材を成功扱いする。script実行や外部通信の突破は確認していない。\n\n修正方向: 構造allowlistを維持したまま、d/points/数値/transform/paintの文法・有限性検査を共有する。Canvas/Chromiumの黙示無視を検証の代替にしない。",
+            "created_at": "2026-12-05T02:09:07Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__7On",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/text.ts",
+        "line": 58,
+        "diff_side": "RIGHT",
+        "start_line": 58,
+        "start_diff_side": null,
+        "original_line": 58,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHppezg",
+            "database_id": 4808400590,
+            "body": "**L01 / Low — CRLFが明示改行としてlayoutされない（再現済み）**\n\n対象: `packages/browser/src/text.ts:58`。関連仕様: renderer.md / scene-graph.md: 明示改行・文字layout。\n\n再現: 同梱fontが持つ「構造\\n時間」と「構造\\r\\n時間」を同条件captureする。\n\n期待: CRLFを一改行として扱うか、対応外と明示して診断する。\n\n実際: Intl.Segmenterは\\r\\nを一graphemeにし、segment===\"\\n\"の条件に入らない。LFは2行、CRLFは横並び「構造 時間」。\n\n影響: Windows等で生成した改行を持つ文字列の見た目が崩れる。LF通常入力には影響しない。\n\n修正方向: CRLF/CRの改行正規化またはgrapheme判定を導入する。rich spanのUTF-16 index対応を壊さない。",
+            "created_at": "2026-12-05T02:09:07Z",
+            "updated_at": "2026-12-05T02:09:07Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOWEMMg86__915",
+        "is_resolved": false,
+        "is_outdated": false,
+        "head_sha": "a7c232caff1307507fb521ad28a150ebfe808f00",
+        "path": "packages/browser/src/page.ts",
+        "line": 120,
+        "diff_side": "RIGHT",
+        "start_line": 120,
+        "start_diff_side": null,
+        "original_line": 120,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOWEMMg88AAAABHpqt1A",
+            "database_id": 4808420820,
+            "body": "**M07 / Medium — Reverse capture metadataのContent Cが論理時刻でない（再現済み）**\n\n通常reverse.jsonでNext@0、Back Reverse@1000000、CLI render --time-us 1250000 --seed 17。PNG生成は成功しますが`metadata.contentUs=750000`です。論理RuntimeはBackでC=0へ戻り、その後250000進むので、正しい論理Cは250000です。\n\nここで`frame`はReverseの`traceFrame`（旧forward視覚状態）なので、logicalHash/stateIdをSnapshotから取得しながらContentだけtrace時刻を記録しています。中点では偶然同じになるため既存midpoint検証で見えません。\n\n`contentUs`はRuntimeのlogical viewから採り、視覚traceのCは必要なら別の表示来歴fieldへ分離してください。Content pause・Back continue・Snapshot/Logを含め、非中点captureのmetadataを論理state/hashと照合する必要があります。",
+            "created_at": "2026-12-05T02:12:00Z",
+            "updated_at": "2026-12-05T02:12:00Z",
+            "author": {
+              "login": "oz-coden",
+              "name": "oz-coden",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/163804408?u=1f7f9cb01ee6a65abfdb68dfe77cc21e4446e7dc&v=4",
+              "id": null
+            },
+            "viewer_did_author": true
+          }
+        ]
+      }
+    ]
+  }
+}

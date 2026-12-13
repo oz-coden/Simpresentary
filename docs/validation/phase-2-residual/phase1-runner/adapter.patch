@@ -1,0 +1,73 @@
+--- audit3/runners/common.mjs
++++ tests/phase1-independent/runners/common.mjs
+@@ -18,4 +18,4 @@
+ export const checkHash=r=>assert.equal(r.stateHash(),independentHash(r.snapshot().state));
+ export const results=[];
+ export async function test(id,category,fn){const started=Date.now();try{const detail=await fn();results.push({id,category,pass:true,detail,ms:Date.now()-started});console.log('PASS',id)}catch(e){results.push({id,category,pass:false,error:e.message,code:e.code,ms:Date.now()-started});console.log('FAIL',id,e.code,e.message)}}
+-export function finish(path='audit3/results/new-results.json'){const out={head:'f998cc54f898b4e39644ecf9a1cce5a19f8a2c07',node:process.version,total:results.length,passed:results.filter(x=>x.pass).length,failed:results.filter(x=>!x.pass).length,results};writeFileSync(path,JSON.stringify(out,null,2));console.log(JSON.stringify({total:out.total,passed:out.passed,failed:out.failed}));return out}
++export function finish(path='docs/validation/phase2-independent/new-results.json'){const out={baselineAuditHead:'f998cc54f898b4e39644ecf9a1cce5a19f8a2c07',target:'Phase 2 workspace',node:process.version,total:results.length,passed:results.filter(x=>x.pass).length,failed:results.filter(x=>!x.pass).length,results};writeFileSync(path,JSON.stringify(out,null,2));console.log(JSON.stringify({total:out.total,passed:out.passed,failed:out.failed}));return out}
+--- audit3/runners/prior-35-classified.mjs
++++ tests/phase1-independent/runners/prior-35-classified.mjs
+@@ -55,5 +55,5 @@
+ test('P21','Runtime scope/default/override matrix applies selection to actual Back',()=>{let combinations=0;for(const scope of ['Session','State','Object','Manual'])for(const policy of [null,'continue','restore','restart']){const {r}=setup(x=>{x.animations=[anim('f',{scope,...(policy?{historyTimePolicy:policy}:{})})];x.states[0].entry=[{op:'start',id:'f'}]});send(r,'next',200);send(r,'back',800);const expected=policy==='restart'?0:(policy==='continue'||(!policy&&scope==='Session'))&&scope!=='State'?800:200;assert.deepEqual(r.evaluate().animations.a1.temporal.life,[expected,1],scope+'/'+policy);assert.equal(r.evaluate().animations.a1.uid,'a1');combinations++}return{combinations}});
+ test('P22','explicitly stopped current falls back to saved UID/time, with diagnostic',()=>{const {r}=setup(x=>{x.animations=[anim('f')];x.states[0].entry=[{op:'start',id:'f'}];x.states[1].entry=[{op:'stop',uid:'a1'}]});send(r,'next',200);const result=send(r,'back',800);assert.deepEqual(r.evaluate().animations.a1.temporal.life,[200,1]);assert.ok(result.diagnostics.some(d=>d.code==='animation.continue-fallback'))});
+ const summary={head:'8c7551c13be29b94eefb95b6d49059fe1eb7c13a',node:process.version,total:rows.length,passed:rows.filter(r=>r.pass).length,failed:rows.filter(r=>!r.pass).length,rows};
+-writeFileSync(process.env.AUDIT_RESULT||'audit-artifacts/independent-results.json',JSON.stringify(summary,null,2));console.log(JSON.stringify({total:summary.total,passed:summary.passed,failed:summary.failed}));
++writeFileSync(process.env.AUDIT_RESULT||'docs/validation/phase2-independent/prior-35-results.json',JSON.stringify(summary,null,2));console.log(JSON.stringify({total:summary.total,passed:summary.passed,failed:summary.failed}));
+ // Deliberately do not use the baseline's test suite or fixture adapters. Failed audit expectations are retained as findings.
+--- audit3/runners/scheduler-reference.mjs
++++ tests/phase1-independent/runners/scheduler-reference.mjs
+@@ -9,4 +9,4 @@
+  const snap=r.snapshot(),replayed=C.replay(project,r.exportLog());assert.equal(replayed.stateHash(),r.stateHash());checkHash(replayed);const copy=C.restore(project,snap);send(copy,'go');send(r,'go');assert.deepEqual(copy.snapshot(),r.snapshot());return{operations:320,finalTime:r.snapshot().state.t};
+ });
+ await test('partition-seeds','determinism',()=>{for(const seed of[1,17,73,101]){const edit=d=>{d.animations=[anim('loop')];d.states[0].entry=[{op:'start',id:'loop'},sch('t','hit',77)];d.states[0].on=[{event:'hit',actions:[{op:'random',variable:'r',stream:'named'},inc()]}];d.simulation={stepUs:19,actions:[inc()]}};const a=setup(edit,seed),b=setup(edit,seed);a.r.advanceTo(250);for(const t of[0,7,19,34,77,78,101,150,249,250]){b.r.advanceTo(t);b.r.evaluate(t);b.r.evaluate(0);checkHash(b.r)}assert.equal(a.r.stateHash(),b.r.stateHash());assert.notEqual(a.r.snapshot().state.commitSeq,b.r.snapshot().state.commitSeq);checkHash(a.r)}});
+-console.log(JSON.stringify({boundaries,operations,hashChecks}));finish('audit3/results/scheduler-results.json');
++console.log(JSON.stringify({boundaries,operations,hashChecks}));finish('docs/validation/phase2-independent/scheduler-results.json');
+--- audit3/runners/normal-boundaries.mjs
++++ tests/phase1-independent/runners/normal-boundaries.mjs
+@@ -4,4 +4,4 @@
+ await test('N02-invalid-timer-ID-isolated','Snapshot/import',()=>{const{r,project}=setup(d=>d.states[0].entry=[sch('valid','hit',10)]);const s=r.snapshot();s.state.content.timers[0].id='bad timer id';s.stateHash=independentHash(s.state);assert.throws(()=>C.restore(project,s))});
+ await test('N02-duplicate-visit-back','Snapshot/import',()=>{const{r,project}=setup();send(r,'next',10);send(r,'next',20);const s=r.snapshot();s.state.history.splice(1,0,structuredClone(s.state.history[0]));s.stateHash=independentHash(s.state);assert.throws(()=>C.restore(project,s));return{rejectedAtImport:true}});
+ await test('N02-deferred-through-Log-header','Snapshot/Log',()=>{const{r,project}=setup(d=>d.states[0].transitions.push({id:'not-back',event:'back',target:'b'}));const s=r.snapshot();s.state.content.progressionHeld=true;s.state.content.deferred=ev('back');s.stateHash=independentHash(s.state);const log=r.exportLog();log.initial=s;assert.throws(()=>C.replay(project,log))});
+-finish('audit3/results/normal-boundary-results.json');
++finish('docs/validation/phase2-independent/normal-boundary-results.json');
+--- audit3/runners/animation-boundaries.mjs
++++ tests/phase1-independent/runners/animation-boundaries.mjs
+@@ -1,4 +1,4 @@
+ import{assert,C,setup,send,anim,checkHash,test,finish}from'./common.mjs';
+ for(const scope of['Session','Object','Manual'])await test('terminal-current-live-'+scope,'animation/restart',()=>{const{r,project}=setup(d=>{d.animations=[anim('f',{scope,count:1,fill:'restore',historyTimePolicy:'restart'})];d.states[0].entry=[{op:'start',id:'f'}]});send(r,'next',20);r.advanceTo(100);send(r,'next',120);send(r,'next',130);send(r,'back',140);const first=r.evaluate().animations.a1;assert.ok(first);send(r,'back',150);const a=r.evaluate().animations.a1;assert.equal(a.uid,first.uid);assert.equal(a.startOrdinal,first.startOrdinal);assert.ok(a.generation>first.generation);assert.deepEqual(a.temporal.life,[0,1]);assert.equal(Object.keys(r.evaluate().animations).length,1);const q=C.restore(project,r.snapshot());assert.deepEqual(r.advanceTo(249).trace,[]);assert.deepEqual(r.advanceTo(250).trace,['animation.complete']);q.advanceTo(249);q.advanceTo(250);assert.deepEqual(q.snapshot(),r.snapshot());checkHash(r)});
+ for(const scope of['Session','State','Object','Manual'])for(const policy of['continue','restore','restart'])await test('completed-live-hold-'+scope+'-'+policy,'animation/fill',()=>{const{r}=setup(d=>{d.animations=[anim('f',{scope,count:1,fill:'hold',phaseUs:13,historyTimePolicy:policy})];d.states[0].entry=[{op:'start',id:'f'}]});r.advanceTo(100);assert.equal(r.evaluate().animations.a1.temporal.completed,true);send(r,'next',120);send(r,'back',140);const a=r.evaluate().animations.a1;assert.ok(a);assert.equal(a.uid,'a1');assert.equal(a.startOrdinal,1);assert.equal(Object.keys(r.snapshot().state.content.terminal).length,0);if(policy==='restart'){assert.deepEqual(a.temporal.life,[0,1]);assert.deepEqual(a.temporal.sample,[13,1]);assert.equal(a.temporal.completed,false);assert.equal(r.snapshot().state.content.timers.filter(x=>x.animationUid==='a1').length,1);assert.deepEqual(r.advanceTo(240).trace,['animation.complete'])}else{assert.equal(a.temporal.completed,true);assert.equal(r.snapshot().state.content.timers.filter(x=>x.animationUid==='a1').length,0);assert.deepEqual(r.advanceTo(240).trace,[])}checkHash(r)});
+-finish('audit3/results/animation-boundary-results.json');
++finish('docs/validation/phase2-independent/animation-boundary-results.json');
+--- audit3/runners/log-scenarios.mjs
++++ tests/phase1-independent/runners/log-scenarios.mjs
+@@ -14,4 +14,4 @@
+ await test('N03-log-tail-missing-v2','log/integrity',()=>{const x=structuredClone(exported);x.chunks.pop();assert.throws(()=>C.replay(project,x))});
+ await test('N03-log-tail-missing-lines','log/integrity',()=>{assert.throws(()=>C.replayLogLines(project,[...lines.slice(0,-2),lines.at(-1)]))});
+ await test('log-long-mixed-semantic','log/mixed',()=>{const{r,project}=setup(d=>{d.simulation={stepUs:11,actions:[inc()]};for(const s of d.states)s.on=[{event:'go',actions:[{op:'random',variable:'r',stream:'packets'},sch('timer','hit',7)]},{event:'hit',actions:[inc('n',2)]}]});for(let i=0;i<1200;i++){r.advanceTo(i*13);if(i%3===0)send(r,'next');else if(i%3===1)send(r,'go');else send(r,'back');if(i%100===0){checkHash(r);assert.equal(C.restore(project,r.snapshot()).stateHash(),r.stateHash())}}const log=r.exportLog(),q=C.replayLogLines(project,r.exportLogLines());assert.equal(q.stateHash(),r.stateHash());send(q,'next');send(r,'next');assert.deepEqual(q.snapshot(),r.snapshot());return{format:log.formatVersion,records:readLog(r).length,bytes:Buffer.byteLength(JSON.stringify(log)),history:r.snapshot().state.history.length}});
+-finish('audit3/results/log-results.json');
++finish('docs/validation/phase2-independent/log-results.json');
+--- audit3/additional.mjs
++++ tests/phase1-independent/additional.mjs
+@@ -127,10 +127,10 @@
+  const {r,project}=setup(d=>{d.budget={boundaries:1};d.states[0].entry=[sch('a','one',10),sch('b','two',10),sch('c','three',10)];d.states[0].on=[{event:'one',actions:[inc()]},{event:'two',actions:[inc('n',2)]},{event:'three',actions:[inc('n',4)]}]});
+  assert.throws(()=>r.advanceTo(30),e=>e.code==='runtime.budget');const l=r.exportLog();endCheck(r,l);const q=C.replay(project,l),b=C.restore(project,r.snapshot());assert.equal(q.snapshot().state.content.variables.n,1);assert.throws(()=>q.advanceTo(30));assert.throws(()=>r.advanceTo(30));assert.throws(()=>b.advanceTo(30));r.advanceTo(30);q.advanceTo(30);b.advanceTo(30);assert.deepEqual(q.snapshot(),r.snapshot());assert.deepEqual(b.snapshot(),r.snapshot());verify(r,project)
+ });
+-await test('N03-Snapshot2-new-Log3','N03/restore',()=>{
+- const {r,project}=held({fill:'hold'});send(r,'next',110);const s=r.snapshot();assert.equal(s.formatVersion,2);const q=C.restore(project,s),l=q.exportLog();assert.equal(l.end.recordCount,0);assert.equal(l.end.chunkCount,0);assert.equal(l.end.timeUs,110);assert.equal(l.end.rootSeq,s.state.rootSeq);endCheck(q,l);verify(q,project);send(q,'back',120);send(q,'hold-progression',120,{held:false});verify(q,project)
++await test('N03-Snapshot3-new-Log3','N03/restore',()=>{
++ const {r,project}=held({fill:'hold'});send(r,'next',110);const s=r.snapshot();assert.equal(s.formatVersion,3);const q=C.restore(project,s),l=q.exportLog();assert.equal(l.end.recordCount,0);assert.equal(l.end.chunkCount,0);assert.equal(l.end.timeUs,110);assert.equal(l.end.rootSeq,s.state.rootSeq);endCheck(q,l);verify(q,project);send(q,'back',120);send(q,'hold-progression',120,{held:false});verify(q,project)
+ });
+ await test('N03-export-view-coalesced-advance','N03/immutability',()=>{
+  const {r,project}=setup();r.advanceTo(1);const log=r.exportLog(),lines=r.exportLogLines(),saved=clone(log);for(let i=2;i<300;i++)r.advanceTo(i);assert.deepEqual(log,saved);assert.equal(C.replay(project,log).snapshot().state.t,1);assert.equal(C.replayLogLines(project,lines).snapshot().state.t,1);endCheck(r,r.exportLog());verify(r,project)
+ });
+-finish('audit3/results/additional-results.json');
++finish('docs/validation/phase2-independent/additional-results.json');
+--- audit3/final-boundaries.mjs
++++ tests/phase1-independent/final-boundaries.mjs
+@@ -23,4 +23,4 @@
+ for(const n of [4096,4097])await test('record-boundary-coalesced-advance-'+n,'N03/count',()=>{
+  const {r,project}=setup(d=>d.states[0].on=[{event:'go',actions:[inc()]}]);for(let i=0;i<n;i++)send(r,'go');r.advanceTo(1);const l=r.exportLog(),lines=r.exportLogLines();r.advanceTo(2);r.advanceTo(3);assert.equal(C.replay(project,l).snapshot().state.t,1);assert.equal(C.replayLogLines(project,lines).snapshot().state.t,1);const q=C.replay(project,r.exportLog());assert.equal(q.stateHash(),r.stateHash());assert.equal(r.exportLog().end.recordCount,n+1)
+ });
+-finish('audit3/results/final-boundaries-results.json');
++finish('docs/validation/phase2-independent/final-boundaries-results.json');

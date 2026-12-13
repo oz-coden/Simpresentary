@@ -22,7 +22,8 @@
       "tsconfig.json",
       "!**/dist",
       "!**/*.tsbuildinfo",
-      "examples/**"
+      "examples/**",
+      "!tests/phase1-independent"
     ]
   }
 }

@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 1のcore/projectを実装済み。後続workspaceは提案段階で、外部SDK契約ではない。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 1受け入れ済み。Phase 2ではcore/project/browser/toolsを実装済み。session/studioは後続提案で、外部SDK契約ではない。
 
 ## 実行構成
 
@@ -12,7 +12,7 @@ flowchart TD
   Browser["browser: assets / Canvas / input"] --> Core
   Session["session: authority / protocol / projection"] --> Core
   Tools["tools: CLI / IO / render / review"] --> Project
-  Tools --> Session
+  Tools --> Browser
   UI["studio: player / notes / editor"] --> Browser
   UI --> Session
 ```
@@ -79,3 +79,11 @@ logical hashは全意味stateを維持し、commit時に一回算出して観測
 deferredは配送済みeventのvisit/sourceを保存するSnapshot format 2の意味状態。一般eventとcompletionのoriginを区別し、外部importとhold解除の双方でroot-only迂回を防ぐ。visitのcurrent/history横断一意性はtrusted frameの共有時にも検査する。
 
 Log format 3の終端manifestは保存範囲の完全性を確認する。Snapshot2/Log3の初期内部形式更新に旧形式の互換層は追加しない。COW/weak cache/heap構造は保ち、全履歴の再コピー・再検証や全Logの一括copyを復活させない。
+
+## Phase 2の実装境界
+
+Coreの`evaluate` → 純粋な`resolveProperties`（sample/合成）→ `resolveFrame`（graph/camera）を共有する。`browser`はasset/font準備、文字layout、Canvas、表示専用ViewController、catch-upを所有する。`tools`はNode IO、CLI、loopback Preview server、Playwright captureを所有する。Canvas/FontFace/imageはSnapshotに入らない。
+
+RetargetはCore transactionの共通actionで、開始値・解放trackをSnapshot 3へ保存する。数値評価は実時計/DOM/IOを参照しない。ViewControllerのReverse/CustomはSession Tに対する表示overlayで、論理hash/予約/Logへeffect状態を書き込まない。capture来歴にeffect token/offsetを別記する。
+
+Liveとheadlessは同じbundle、`capture`、`drawFrame`を使用する。固定Chromium/font/viewport/DPRの比較と独立したliteral Canvas oracleを実行する。[Phase 2内部契約](specs/phase-2-implementation.md)を参照。

@@ -6,7 +6,7 @@ Status: Accepted — ADR-001/003。
 
 Hostのキー/クリック/WS要求を `next`, `back`, `jump`, `activate`, `set-variable`, `hold-progression`, `pause-content` 等へ正規化する。任意payloadの評価やDOM eventそのものはCoreへ渡さない。authorityのみが検証後にsessionTimeUsと単調rootSeqを付ける。clientTimeは参考値であり順序の根拠にしない。過去へ遡る受理は行わない。
 
-各受理rootの処理は次の順序。
+各通常root（`atCommitted`未指定）の処理は次の順序。確定時刻での限定救済は後述の例外に従う。
 
 1. 直前commitからrootの時刻tまでadvance。途中のtimer・simulation・有限animation完了等を予定時刻順に処理する。同じ時刻tの予定境界もrootより先。
 2. 各予定境界は(time, insertionOrdinal)順。boundaryの因果的な派生eventはFIFOでdrainし、一つのmacrostepを完了してから次の境界へ。
@@ -37,7 +37,7 @@ state遷移はexit actions→state scope cleanup→transition actions→新state
 
 ## 演出待ちとの区別
 
-内部FIFOは受理済みrootと派生処理を安定境界まで整列する機構。Gateや視覚effect終了まで利用者操作を保存するqueueは設けない。短い同期macrostepへの配送bufferは演出待ちqueueではない。Backはtまで既存境界を処理した後に選択するので、tと同時刻の旧completeは先に発火し得る。復元macrostep自身はcompleteを新規発行しない。Reverse/Custom完了は論理イベントではない。
+内部FIFOは受理済みrootと派生処理を安定境界まで整列する機構。Gateや視覚effect終了まで利用者操作を保存するqueueは設けない。短い同期macrostepへの配送bufferは演出待ちqueueではない。通常Back（`atCommitted`未指定）はtまで既存境界を処理した後に選択するので、tと同時刻の旧completeは先に発火し得る。復元macrostep自身はcompleteを新規発行しない。Reverse/Custom完了は論理イベントではない。
 
 ## Phase 1で具体化した配送分類
 
@@ -56,3 +56,20 @@ BackのrootSeq/transaction境界を内部raiseへ持ち込まないための分�
 予約IDは現在有効な予約を名前で解決するためのキー、UID/ordinalは個々の登録・配送identity。owner消失/visit離脱/明示取消で失効した0-delayは同名登録を妨げない。旧FIFO entryをtombstoneとして残しても、旧entryの処理で同名の新予約を消さず、登録順・有効重複拒否・transaction rollbackを維持する。
 
 holdのdeferredは配送済み自動event一件を現在visitに結び付ける。一般eventとRuntime生成の有限animation.completeをsourceで区別する。Back/pause/resume/emergency/holdはroot専用のまま。解除時も分類/visitを照合し、handlerを二重実行せずguardだけを再評価する。completionは配送したgeneration/targetUid/owner/startOrdinalを保持し、stop/removeやBack restart後の現recordとは区別する。保存入力にも同じ配送分類を検証する。
+
+## 確定時刻での限定救済（Phase 2正式契約）
+
+[ADR-003追補](../decisions/committed-rescue.md)により、通常順序を維持したまま次の例外を定義する。
+
+|入力|配送位置|
+|---|---|
+|通常root（fieldなし）|従来どおりtまでの予定境界、同時刻境界、rootの順|
+|atCommitted:trueのback/pause-content/emergency-stop|現在確定Tの成功prefix直後、同時刻pending境界の前|
+
+救済は現在確定Tと一致するtimeUsだけを許可する。false/null/不正型、他のroot、内部event、未来/過去時刻には適用しない。rootSeq/expectedEpoch/expectedVisitとpayloadの検証を省略しない。一つのmacrostepを完了してから次のmacrostepとして原子的に実行し、進行中の処理へ割り込まない。Tより過去の未処理境界を飛び越えず、成功済みmacrostepを巻き戻さない。
+
+host target取消は未確定の進行要求だけを消す。予定eventは無断破棄しない。Backのowner/visit/epochによる再構築・失効、pause後のContent予約保留、緊急停止のGate解除は正規の論理操作として区別する。救済が失敗した場合はPRNG/allocator/history/予約を含め完全rollbackし、receiptはfailed。host停止と論理rollbackは別の責務である。
+
+Log 3のdispatch入力へatCommitted:trueを記録し、Replayでも同じ位置で実行する。完全Logの必須end検証は維持し、未対応readerは未知fieldを明示拒否する。Snapshot 3は同時刻pendingを保持し、Exact Restore後も同じ条件で救済または通常順序の進行が可能。fieldを削除して旧readerへ順序を暗黙変換しない。
+
+将来の単一Session authorityが確定T・未確定target・seq/epoch/visit・受付receiptを管理する。未受付の通常操作は蓄積・暗黙再実行しない。正当な同時刻pendingを残す停止、救済失敗rollback、救済後の複数export/Exact/Replay、新旧readerの拒否/受理を受け入れ回帰とする。

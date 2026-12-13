@@ -33,3 +33,7 @@ CoreのResolvedFrameは解決済み属性/graph order/cameraと意味情報を�
 同じ固定browser/font/viewportでliveとheadless画像一致、キー文字・日本語・emoji/結合文字・rich spanを検査。geometryは数値許容差、pixelは固定環境golden。大量object/pathと日本語長文でframe時間/メモリを測り、目標を満たさない場合にPixi等を再検討。現時点で実測FPSを保証しない。
 
 合成のconstraint後にgraph/cameraを描画する。BackのInstant/Reverse/Customは表示専用でありlogical commitやcompleteを生成しない。[履歴復元](history-restoration.md)の適用/fallback/割込条件をPhase 2で検証する。
+
+## Phase 2の製品対応
+
+[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。

@@ -1,0 +1,42 @@
+{
+  "projectHash": "7ffaf1f81dce551266979ef6a87127b9fd5f81f24281cfcf7912998050ffdb35",
+  "logicalHash": "4cdfeb7df15bd30503608ce1479bc8eedca93e02d8b09309d5da03884f341982",
+  "seed": 17,
+  "stateId": "a",
+  "visitUid": "v1",
+  "sessionUs": 0,
+  "contentUs": 0,
+  "viewport": {
+    "width": 160,
+    "height": 100
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#ffffff",
+  "logicalViewport": {
+    "width": 160,
+    "height": 100
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [
+    {
+      "id": "s",
+      "sha256": "20976be93f11a9014ca3992b0e76e7e293dc7d336e31185e7418e879358e9f07",
+      "mime": "image/svg+xml",
+      "bytes": 296
+    }
+  ],
+  "diagnostics": [],
+  "viewEffect": null,
+  "path": [],
+  "initial": {
+    "kind": "initial",
+    "seed": 17
+  },
+  "uninspected": [
+    "other paths and times",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ]
+}

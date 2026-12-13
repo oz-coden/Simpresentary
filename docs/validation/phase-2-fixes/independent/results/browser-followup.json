@@ -1,0 +1,79 @@
+{
+  "total": 5,
+  "passed": 5,
+  "failed": 0,
+  "results": [
+    {
+      "id": "LIVE-UI-Play-Stop-Retarget-Branch-camera",
+      "pass": true,
+      "detail": {
+        "retargetHash": "0d4b2ff061e8c69b48d5a97db82a82eb2f51521cd86648590bf53fca000732af",
+        "cameraHash": "d9bed9a3b90e5f5bc182654d894aaf9c82fc85fb350e33337060f464b402ce56",
+        "camera": {
+          "id": "camera",
+          "centerX": 673.3333333333334,
+          "centerY": 360,
+          "zoom": 1.0666666666666667,
+          "rotationDeg": -1.3333333333333333,
+          "matrix": [
+            1.0663778572580924,
+            0.024820220132326737,
+            -0.024820220132326737,
+            1.0663778572580924,
+            -69.09247797281137,
+            -40.60831016867991
+          ]
+        }
+      }
+    },
+    {
+      "id": "LIVE-no-unexpected-network",
+      "pass": true,
+      "detail": {
+        "requests": [
+          "http://127.0.0.1:33331/",
+          "http://127.0.0.1:33331/bundle.js",
+          "http://127.0.0.1:33331/project",
+          "blob:http://127.0.0.1:33331/8d6d656b-3c7d-4d2e-8546-6d964e3f3d0d",
+          "blob:http://127.0.0.1:33331/930c922d-ba54-4a43-a814-801f2307d4c1"
+        ],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "LIVE-DPR-resize-pure-logical-observation",
+      "pass": true,
+      "detail": {
+        "hash": "46d033ac10c24267fec50d14b94ab18ffdcd5b869b189216bd49fed396ef3cc9",
+        "backing": [
+          1280,
+          1600
+        ]
+      }
+    },
+    {
+      "id": "READINESS-missing-glyph-rejects-capture",
+      "pass": true,
+      "detail": {
+        "accepted": false,
+        "code": "capture.failed",
+        "diagnostics": [
+          {
+            "code": "font.glyph",
+            "objectId": "heading",
+            "severity": "error",
+            "message": "No explicitly prepared font covers this grapheme: 𰻞"
+          }
+        ]
+      }
+    },
+    {
+      "id": "READINESS-tampered-bytes-reject-prepare",
+      "pass": true,
+      "detail": {
+        "accepted": false,
+        "code": "asset.bytes"
+      }
+    }
+  ]
+}

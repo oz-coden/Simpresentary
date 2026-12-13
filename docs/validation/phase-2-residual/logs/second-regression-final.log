@@ -1,0 +1,46 @@
+{
+  "purpose": "Implementation regression of the preserved second independent audit; not a new independent review",
+  "archiveSha256": "70f1a59772365d87a7f4eb9efcb840c7fb0886ce104e10a84662a95f0d3cf494",
+  "legacyReaderHead": "a7c232caff1307507fb521ad28a150ebfe808f00",
+  "adapter": {
+    "file": "second-io.mjs",
+    "originalSha256": "0a59d7431dfa52f8017752a1d86cc9af697c721379021271b0f512e67f893ec3",
+    "adaptedSha256": "19120aea6db9847c3f34451df795350bd64fe22d8e3d2d81cd557b74b3d0caf7",
+    "reason": "Three CLI observations of diagnostic-free invalid-SVG acceptance now require exit1/svg.reference; conformance expectations are unchanged"
+  },
+  "suites": [
+    {
+      "name": "core",
+      "total": 365,
+      "passed": 365,
+      "failed": 0
+    },
+    {
+      "name": "log",
+      "total": 31,
+      "passed": 31,
+      "failed": 0
+    },
+    {
+      "name": "terminal",
+      "total": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "name": "browser",
+      "total": 7,
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "name": "io",
+      "total": 9,
+      "passed": 9,
+      "failed": 0
+    }
+  ],
+  "total": 430,
+  "passed": 430,
+  "failed": 0
+}

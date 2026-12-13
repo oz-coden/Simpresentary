@@ -42,3 +42,7 @@ Phase 1を妨げる重大な仕様未決はない。TLS等の運用はPhase 3、
 ## Phase 1実装との対応
 
 ADR-001/002/003/004/006/008のPhase 1部分を実装し、全8 ADRのAccepted状態を維持した。ADR-005の描画はPhase 2、ADR-007の通信・RemoteはPhase 3。実装裁量（内部schema/API/hashメタデータ等）と検証根拠は[Phase 1報告](../validation/phase-1-report.md)に記録する。
+
+## Phase 2後続決定
+
+[ADR-003追補: 確定時刻での限定救済](committed-rescue.md)は2026-12-10 Accepted。ADR-001/003/007の通常規則を維持し、現在T・3救済root・macrostep間・Log記録という限定例外を正式化する。ADR-001〜008の原本は保全する。

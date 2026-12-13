@@ -1,0 +1,47 @@
+[
+  {
+    "path": "runners/common.mjs",
+    "originalSha256": "a2d66e4484c6de2303ff7501db1825f3de5c6d634ffc95343f1df68129805fe1",
+    "adapterSha256": "9d56eddbe0816d5ca0aa4987aff7303c92de724023d196abe02a721281a49904"
+  },
+  {
+    "path": "runners/prior-35-classified.mjs",
+    "originalSha256": "46f7f71c2be1d70e2601e137e81f357e0b0f8c0b6caea0a430b5b5aa41245b50",
+    "adapterSha256": "212f138743d4a6519a2fe3b83ef252574ed4bfd09f01d239304704002f6e16ff"
+  },
+  {
+    "path": "runners/new-scenarios.mjs",
+    "originalSha256": "3f8c863b8741efebd89e7527d49f1e955ad17ed09822c70d83adb57950f968d5",
+    "adapterSha256": "3f8c863b8741efebd89e7527d49f1e955ad17ed09822c70d83adb57950f968d5"
+  },
+  {
+    "path": "runners/scheduler-reference.mjs",
+    "originalSha256": "b379e323f7c8c05ab8ff3ca60a7b0c84ba59c6ea074ed24d0aad12d94c2fe307",
+    "adapterSha256": "845497931c55aa1a362e745dc3a904893e6757f47618a64f021d991c78017bfe"
+  },
+  {
+    "path": "runners/normal-boundaries.mjs",
+    "originalSha256": "f217155612142e6078b15a82fae3563191c1473e667a53033d90875f871c06b2",
+    "adapterSha256": "895a97e290d9db20baba270eb8b60e62a1709030be01bdc7cc832301e767a890"
+  },
+  {
+    "path": "runners/animation-boundaries.mjs",
+    "originalSha256": "d045d481142b87d82f0dfd42e71c77367e188d53a8189c588afe138e415068ea",
+    "adapterSha256": "6e5e79314aadad627af4bacca9ccfa61c6e6cefcb6ad18dc5657743326a9cdee"
+  },
+  {
+    "path": "runners/log-scenarios.mjs",
+    "originalSha256": "4d529078db008ced37ecba4a939b4f1b238a61ec2caf4187446cf8f7b1dc083e",
+    "adapterSha256": "42f58a47ffea9c47c3c389e47894a7cd0a5b301154cca4b459714a9e98558a7b"
+  },
+  {
+    "path": "additional.mjs",
+    "originalSha256": "af473bddeb996a22eeb150e107e3a3825a97006525799499c8b5dd4d9d46accb",
+    "adapterSha256": "1565e5827f785429653f14466ef119b36d643a35e953d8a1539ba3f650b92fc9"
+  },
+  {
+    "path": "final-boundaries.mjs",
+    "originalSha256": "f72b2cc28a9a9fcaccd610b8791ea159d908987629799a86f0703ecc4b8abec9",
+    "adapterSha256": "7eb222c275ed933247f0172f6f7a6a7b6183be9cd73f395b41f0fe918b675d16"
+  }
+]

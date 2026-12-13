@@ -1,0 +1,44 @@
+[
+  {
+    "index": 0,
+    "command": "validate",
+    "exit": 1,
+    "code": "svg.reference",
+    "pngCreated": false
+  },
+  {
+    "index": 0,
+    "command": "render",
+    "exit": 1,
+    "code": "svg.reference",
+    "pngCreated": false
+  },
+  {
+    "index": 1,
+    "command": "validate",
+    "exit": 1,
+    "code": "svg.reference",
+    "pngCreated": false
+  },
+  {
+    "index": 1,
+    "command": "render",
+    "exit": 1,
+    "code": "svg.reference",
+    "pngCreated": false
+  },
+  {
+    "index": 2,
+    "command": "validate",
+    "exit": 1,
+    "code": "svg.reference",
+    "pngCreated": false
+  },
+  {
+    "index": 2,
+    "command": "render",
+    "exit": 1,
+    "code": "svg.reference",
+    "pngCreated": false
+  }
+]

@@ -22,6 +22,19 @@ export const rate = Type.Tuple([
   signed,
   Type.Integer({ minimum: 1, maximum: Number.MAX_SAFE_INTEGER }),
 ]);
+export const easing = Type.Union([
+  ...(["linear", "hold", "ease-in", "ease-out", "ease-in-out"] as const).map((x) =>
+    Type.Literal(x),
+  ),
+  Type.Tuple(
+    Array.from({ length: 4 }, () => Type.Number({ minimum: 0, maximum: 1 })) as [
+      ReturnType<typeof Type.Number>,
+      ReturnType<typeof Type.Number>,
+      ReturnType<typeof Type.Number>,
+      ReturnType<typeof Type.Number>,
+    ],
+  ),
+]);
 export const scope = Type.Union(
   (["Session", "State", "Object", "Manual"] as const).map((x) => Type.Literal(x)),
 );
@@ -91,6 +104,17 @@ export const action = Type.Union([
   Type.Object({ op: Type.Literal("start"), id }, strict),
   Type.Object(
     {
+      op: Type.Literal("retarget"),
+      id,
+      sourceUid: Type.Optional(id),
+      properties: Type.Optional(Type.Array(id, { minItems: 1, maxItems: 100, uniqueItems: true })),
+      paused: Type.Optional(Type.Boolean()),
+    },
+    strict,
+  ),
+  Type.Object({ op: Type.Literal("release-slot"), uid: id, property: id }, strict),
+  Type.Object(
+    {
       op: Type.Literal("control"),
       uid: id,
       paused: Type.Optional(Type.Boolean()),
@@ -158,6 +182,76 @@ export const object = Type.Object(
     parentId: Type.Optional(id),
     space: Type.Optional(Type.Union([Type.Literal("world"), Type.Literal("screen")])),
     assetId: Type.Optional(id),
+    order: Type.Optional(Type.Integer({ minimum: 0, maximum: 100000 })),
+    anchor: Type.Optional(
+      Type.Object(
+        { x: Type.Number({ minimum: 0, maximum: 1 }), y: Type.Number({ minimum: 0, maximum: 1 }) },
+        strict,
+      ),
+    ),
+    referenceSize: Type.Optional(
+      Type.Object(
+        {
+          width: Type.Number({ exclusiveMinimum: 0, maximum: 100000 }),
+          height: Type.Number({ exclusiveMinimum: 0, maximum: 100000 }),
+        },
+        strict,
+      ),
+    ),
+    semantic: Type.Optional(
+      Type.Object(
+        {
+          role: Type.String({ maxLength: 80 }),
+          label: Type.String({ maxLength: 10000 }),
+          order: Type.Integer({ minimum: 0, maximum: 100000 }),
+        },
+        strict,
+      ),
+    ),
+    paint: Type.Optional(
+      Type.Object(
+        {
+          shape: Type.Optional(
+            Type.Union((["rect", "ellipse", "line", "arrow"] as const).map((x) => Type.Literal(x))),
+          ),
+          fill: Type.Optional(Type.String({ maxLength: 9 })),
+          stroke: Type.Optional(Type.String({ maxLength: 9 })),
+          path: Type.Optional(Type.String({ maxLength: 100000 })),
+          points: Type.Optional(
+            Type.Array(Type.Object({ x: Type.Number(), y: Type.Number() }, strict), {
+              minItems: 2,
+              maxItems: 10000,
+            }),
+          ),
+          fit: Type.Optional(
+            Type.Union((["contain", "cover", "stretch"] as const).map((x) => Type.Literal(x))),
+          ),
+          clip: Type.Optional(Type.Boolean()),
+          fontId: Type.Optional(id),
+          fontWeight: Type.Optional(Type.Integer({ minimum: 100, maximum: 900 })),
+          align: Type.Optional(
+            Type.Union((["left", "center", "right"] as const).map((x) => Type.Literal(x))),
+          ),
+          spans: Type.Optional(
+            Type.Array(
+              Type.Object(
+                {
+                  start: us,
+                  end: us,
+                  color: Type.Optional(Type.String({ maxLength: 9 })),
+                  weight: Type.Optional(Type.Integer({ minimum: 100, maximum: 900 })),
+                  size: Type.Optional(Type.Number({ exclusiveMinimum: 0, maximum: 10000 })),
+                },
+                strict,
+              ),
+              { maxItems: 1000 },
+            ),
+          ),
+        },
+        strict,
+      ),
+    ),
+    pathBinding: Type.Optional(Type.Object({ pathId: id, rotate: Type.Boolean() }, strict)),
   },
   strict,
 );
@@ -188,13 +282,7 @@ export const animation = Type.Object(
               {
                 offsetUs: us,
                 value: scalar,
-                easing: Type.Optional(
-                  Type.Union(
-                    (["linear", "hold", "ease-in", "ease-out", "ease-in-out"] as const).map((x) =>
-                      Type.Literal(x),
-                    ),
-                  ),
-                ),
+                easing: Type.Optional(easing),
               },
               strict,
             ),
@@ -224,6 +312,10 @@ export const asset = Type.Object(
     sha256: Type.String({ pattern: "^[a-f0-9]{64}$" }),
     bytes: Type.Integer({ minimum: 1, maximum: 32 * 1024 * 1024 }),
     mime: Type.String({ maxLength: 100 }),
+    fontFamily: Type.Optional(
+      Type.String({ minLength: 1, maxLength: 80, pattern: "^[A-Za-z0-9 _-]+$" }),
+    ),
+    license: Type.Optional(Type.String({ maxLength: 500 })),
   },
   strict,
 );
@@ -232,6 +324,7 @@ export const visual = Type.Object(
     id,
     durationUs: Type.Integer({ minimum: 1, maximum: 60000000 }),
     targets: Type.Array(id, { maxItems: 10000, uniqueItems: true }),
+    easing: Type.Optional(easing),
   },
   strict,
 );

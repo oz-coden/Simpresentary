@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 0完了、Phase 1実装・製品検証済みで独立レビュー待ち。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 2026-12-03レビュー反映。Phase 0/1完了、Phase 2実装・製品検証後の独立レビュー待ち。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
 
 ## Phase 0: 調査・設計・仕様確定
 
@@ -16,7 +16,7 @@ Status: Accepted — 2026-12-03レビュー反映。Phase 0完了、Phase 1実�
 - 検証: node:test/テーブルfixture、30/60/144Hz相当の観測、同時刻順、checkpoint/replay、rollback、型/import ambient境界、単一/分割project一致。ライブラリ互換版とlockを内部利用範囲で固定する。
 - リスク: snapshot漏れ、UID/定義ID混同、continueと保存deadlineの不整合、演出待ちqueue混入。fixtureを製品テストに移す。公開SDK/ライセンス決定は着手条件でない。
 
-Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-report.md)。独立再監査待ち。規範190項目中123をRuntime/helper/schemaの証拠へ分類、67をPhase 2へ明示引継ぎ。[性能測定](validation/phase-1-performance.md)を追加した。
+Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-report.md)。独立監査PASS・mainへの受け入れ済み。規範190項目中123をRuntime/helper/schemaの証拠へ分類、67をPhase 2へ明示引継ぎ。[性能測定](validation/phase-1-performance.md)を追加した。
 
 ## Phase 2: 描画・アニメーション・仮想カメラ・最小CLI
 
@@ -24,6 +24,8 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 依存: Phase 1と[animation](specs/animation.md)/[history](specs/history-restoration.md)のfixture。受け入れ: 合成固定順/型エラー/二重寄与なし、直接sample非依存、復元modeによるlogical差なし、Reverse fallback/割込、camera/HUD、live/headless同capture。
 - 検証: 数値期待値全件、Playwright固定font/browser/DPR画像、readiness失敗、座標roundtrip、Retarget/削除/取消。300object/50tracksでPC16.7ms/phone33.3ms p95は暫定計測目標。
 - リスク: float/fold、文字/Intl/OS差、overlayとlogical stateの混同、Canvas性能。過剰な交換frameworkは作らず実測で見直す。
+
+[Phase 2実装・検証](validation/phase-2-report.md)と[Phase 3引継ぎ](validation/phase-3-handoff.md)を参照する。Phase 2の独立受け入れは未実施。
 
 ## Phase 3: 発表環境・原稿付きRemote・端末同期
 

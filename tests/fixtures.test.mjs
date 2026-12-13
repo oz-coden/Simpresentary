@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   animationDelay,
@@ -357,6 +357,10 @@ test("fixture map covers exactly 104 cases / 190 fields; implemented entries exe
       assert.ok(v.reason.length > 10);
     }
   }
+  writeFileSync(
+    new URL("../docs/validation/phase-2-phase1-fixture-results.json", import.meta.url),
+    JSON.stringify(Object.fromEntries(checked), null, 2) + "\n",
+  );
   assert.equal(
     [...checked.keys()].some((k) => map.fields[k]?.phase !== 1),
     false,

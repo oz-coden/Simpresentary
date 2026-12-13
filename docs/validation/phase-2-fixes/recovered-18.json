@@ -1,0 +1,110 @@
+[
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-reject-x-range",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-reject-width-negative",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-reject-bad-color",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-reject-released-false",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-reject-released-null",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-reject-wrong-offset",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "CORE-dynamic-second-camera-rollback",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "CORE-set-object-invalid-color-reject",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "CATCHUP-transaction-error-must-propagate",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "CATCHUP-emergency-controls-must-remain-available",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "core-independent",
+    "id": "SNAPSHOT-invalid-slot-must-not-enter-complete-Log",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "browser-independent",
+    "id": "DRAW-02 strokeWidth zero invisible line and polyline",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "browser-independent",
+    "id": "DRAW-03 actual path bounds hit accuracy",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "browser-independent",
+    "id": "DRAW-04 CRLF explicit line break equals LF",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "browser-independent",
+    "id": "DRAW-05 malformed SVG path rejected before normal capture",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "io-independent",
+    "id": "IO-FIFO-rejected-without-block",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "cli-independent",
+    "id": "CLI-reverse-nonmidpoint-must-render",
+    "before": false,
+    "after": true
+  },
+  {
+    "suite": "metadata-independent",
+    "id": "CLI-Reverse-metadata-logical-C",
+    "before": false,
+    "after": true
+  }
+]

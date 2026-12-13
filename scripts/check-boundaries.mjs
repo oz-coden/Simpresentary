@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { isBuiltin } from "node:module";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -50,6 +51,7 @@ export function boundaryErrors(source, file = "packages/core/src/probe.ts") {
       errors.push(`${file}: Math alias/computed access`);
     if (
       ts.isIdentifier(node) &&
+      !file.startsWith("packages/browser/") &&
       prohibited.has(node.text) &&
       !(
         node.parent.name === node &&
@@ -83,7 +85,18 @@ export function boundaryErrors(source, file = "packages/core/src/probe.ts") {
           const resolved = relative(root, resolve(root, dirname(file), target));
           if (file.startsWith("packages/core/") && !resolved.startsWith("packages/core/src/"))
             errors.push(`${file}: core escape ${target}`);
+          if (
+            file.startsWith("packages/browser/") &&
+            !resolved.startsWith("packages/browser/src/") &&
+            !resolved.startsWith("packages/core/src/")
+          )
+            errors.push(`${file}: browser relative dependency escape ${target}`);
         }
+        if (
+          file.startsWith("packages/browser/") &&
+          (isBuiltin(target) || ["@simpresentary/tools", "@simpresentary/project"].includes(target))
+        )
+          errors.push(`${file}: browser host/dependency escape ${target}`);
         if (
           file.startsWith("packages/project/") &&
           target.startsWith("@simpresentary/") &&
@@ -120,7 +133,7 @@ function walk(path) {
   );
 }
 export function check() {
-  const files = ["packages/core/src", "packages/project/src"]
+  const files = ["packages/core/src", "packages/project/src", "packages/browser/src"]
     .flatMap(walk)
     .filter((x) => x.endsWith(".ts"));
   return files.flatMap((file) => boundaryErrors(readFileSync(resolve(root, file), "utf8"), file));

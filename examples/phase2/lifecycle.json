@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "projectId": "phase2-lifecycle",
+  "entryStateId": "a",
+  "logicalViewport": {
+    "width": 640,
+    "height": 360
+  },
+  "objects": [
+    {
+      "id": "template",
+      "kind": "shape",
+      "base": {
+        "x": 80,
+        "y": 130,
+        "width": 100,
+        "height": 100,
+        "color": "#458773"
+      }
+    },
+    {
+      "id": "created",
+      "kind": "shape",
+      "base": {
+        "x": 300,
+        "y": 130,
+        "width": 100,
+        "height": 100,
+        "color": "#458773"
+      },
+      "initial": false
+    }
+  ],
+  "states": [
+    {
+      "id": "a",
+      "transitions": [
+        {
+          "id": "ab",
+          "event": "next",
+          "target": "b"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "entry": [
+        {
+          "op": "create",
+          "id": "created",
+          "templateId": "template"
+        },
+        {
+          "op": "set-object",
+          "id": "created",
+          "property": "x",
+          "value": {
+            "literal": 300
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "bc",
+          "event": "next",
+          "target": "c"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "entry": [
+        {
+          "op": "remove",
+          "id": "created"
+        }
+      ]
+    }
+  ]
+}

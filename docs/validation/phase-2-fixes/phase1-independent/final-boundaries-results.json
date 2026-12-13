@@ -1,0 +1,232 @@
+{
+  "baselineAuditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "target": "Phase 2 workspace",
+  "node": "v24.22.3",
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "id": "root-only-full-metadata-back-false",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 53
+    },
+    {
+      "id": "root-only-full-metadata-back-true",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "root-only-full-metadata-pause-content-false",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "root-only-full-metadata-pause-content-true",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 4
+    },
+    {
+      "id": "root-only-full-metadata-resume-content-false",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 3
+    },
+    {
+      "id": "root-only-full-metadata-resume-content-true",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "root-only-full-metadata-emergency-stop-false",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "root-only-full-metadata-emergency-stop-true",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "root-only-full-metadata-hold-progression-false",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 5
+    },
+    {
+      "id": "root-only-full-metadata-hold-progression-true",
+      "category": "N02/root-only",
+      "pass": true,
+      "ms": 6
+    },
+    {
+      "id": "history-completion-absent-Session-stop",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 18
+    },
+    {
+      "id": "history-completion-absent-Session-remove",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 8
+    },
+    {
+      "id": "history-completion-absent-State-stop",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 10
+    },
+    {
+      "id": "history-completion-absent-State-remove",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 10
+    },
+    {
+      "id": "history-completion-absent-Object-stop",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 11
+    },
+    {
+      "id": "history-completion-absent-Object-remove",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 11
+    },
+    {
+      "id": "history-completion-absent-Manual-stop",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 10
+    },
+    {
+      "id": "history-completion-absent-Manual-remove",
+      "category": "N02/valid-history-origin",
+      "pass": true,
+      "ms": 7
+    },
+    {
+      "id": "general-deferred-source-animation",
+      "category": "N02/general",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "general-deferred-missing-edge",
+      "category": "N02/general",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "general-deferred-payload-type",
+      "category": "N02/general",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "general-deferred-source-array",
+      "category": "N02/general",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "general-deferred-visit-current",
+      "category": "N02/general",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "Log3-empty-missing-end",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "Log3-empty-tail-missing",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 0
+    },
+    {
+      "id": "Log3-empty-count",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "Log3-empty-time",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "Log3-empty-rootSeq",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "Log3-empty-hash",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "Log3-flat-missing-end",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "Log3-flat-tail-missing",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "Log3-flat-count",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "Log3-flat-time",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "Log3-flat-rootSeq",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 2
+    },
+    {
+      "id": "Log3-flat-hash",
+      "category": "N03/flat",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "record-boundary-coalesced-advance-4096",
+      "category": "N03/count",
+      "pass": true,
+      "ms": 2022
+    },
+    {
+      "id": "record-boundary-coalesced-advance-4097",
+      "category": "N03/count",
+      "pass": true,
+      "ms": 1547
+    }
+  ]
+}

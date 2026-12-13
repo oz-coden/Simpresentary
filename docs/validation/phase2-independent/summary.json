@@ -1,0 +1,49 @@
+{
+  "baselineAuditHead": "f998cc54f898b4e39644ecf9a1cce5a19f8a2c07",
+  "purpose": "Regression rerun of preserved independent Phase 1 scenarios; not an independent Phase 2 review",
+  "total": 335,
+  "passed": 335,
+  "failed": 0,
+  "suites": [
+    [
+      "runners/prior-35-classified",
+      "prior-35-results",
+      35
+    ],
+    [
+      "runners/new-scenarios",
+      "new-results",
+      77
+    ],
+    [
+      "runners/scheduler-reference",
+      "scheduler-results",
+      6
+    ],
+    [
+      "runners/normal-boundaries",
+      "normal-boundary-results",
+      5
+    ],
+    [
+      "runners/animation-boundaries",
+      "animation-boundary-results",
+      15
+    ],
+    [
+      "runners/log-scenarios",
+      "log-results",
+      23
+    ],
+    [
+      "additional",
+      "additional-results",
+      137
+    ],
+    [
+      "final-boundaries",
+      "final-boundaries-results",
+      37
+    ]
+  ]
+}
