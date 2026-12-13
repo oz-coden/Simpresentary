@@ -8,7 +8,7 @@ import { Authority } from "../../packages/session/authority.mjs";
 import { displayAt } from "../../packages/session/projection.mjs";
 import { Replica } from "../../packages/session/protocol.mjs";
 import { receiveFrame } from "../../packages/session/receive.mjs";
-import { mediaProject, reverseProject } from "./media.mjs";
+import { fadeProject, mediaProject, reverseProject } from "./media.mjs";
 
 const sample = (name) => JSON.parse(readFileSync("examples/" + name + ".json", "utf8"));
 const session = "S".repeat(43),
@@ -732,4 +732,74 @@ test("N07 correlated mutations cannot remove a node, substitute a trace or chang
       Object.entries(mutations).map(([k, f]) => [k, (s) => f(s.effect, s.effect.trace.view)]),
     ),
   );
+});
+
+test("N08 validate the actual Reverse sample before adopting a snapshot or update", () => {
+  for (const kind of ["image", "svg"])
+    for (const parent of [false, true]) {
+      const { send, tick, scene, inspect } = setup(fadeProject(kind, parent));
+      send("start");
+      send("next");
+      tick(1000000);
+      send("back", "Reverse");
+      let last = 0;
+      for (const elapsed of [0, 1, 499999, 500000, 999999]) {
+        tick(elapsed - last);
+        last = elapsed;
+        if (elapsed === 500000) send("stop");
+        const s = inspect();
+        assert.equal(s.effect.mode, "Reverse");
+        const box = displayAt({ definition: scene }, s, 0).nodes.find((n) => n.id === "box");
+        assert.equal(box.opacity > 0, elapsed > 0);
+        const missing = structuredClone(s);
+        delete missing.view.objects.box.base.assetId;
+        delete missing.effect.trace.view.objects.box.base.assetId;
+        const replica = new Replica();
+        assert.equal(replica.accept(frame(s, scene)), "applied");
+        const before = replica.state;
+        if (!elapsed)
+          assert.equal(replica.accept(frame(missing, scene, "update", "presenter", 2)), "applied");
+        else
+          for (const type of ["snapshot", "update"]) {
+            assert.throws(() => replica.accept(frame(missing, scene, type, "presenter", 2)));
+            assert.equal(replica.state, before);
+            assert.equal(replica.seq, 1);
+          }
+        if (elapsed === 500000) {
+          rejectMutations(s, scene, {
+            destination: (x) => delete x.view.objects.box.base.assetId,
+            trace: (x) => delete x.effect.trace.view.objects.box.base.assetId,
+            unknown: (x) => {
+              for (const v of [x.view, x.effect.trace.view]) v.objects.box.base.assetId = "unknown";
+            },
+          });
+          send("start");
+        }
+      }
+      tick(1);
+      assert.ok(!inspect().effect);
+    }
+});
+
+test("N08 preserve definition fallback and inherited invisibility during Reverse", () => {
+  for (const kind of ["image", "svg"])
+    for (const hidden of [false, true]) {
+      const doc = fadeProject(kind, true, "definition");
+      if (hidden) doc.objects[1].base.visible = false;
+      const { send, tick, inspect, scene } = setup(doc);
+      send("start");
+      send("next");
+      tick(1000000);
+      send("back", "Reverse");
+      tick(500000);
+      const s = inspect();
+      const node = displayAt({ definition: scene }, s, 0).nodes.find((n) => n.id === "box");
+      assert.equal(node.visible, !hidden);
+      assert.equal(effectiveImageId(node), doc.objects[0].assetId);
+      if (hidden) {
+        const def = structuredClone(scene);
+        delete def.objects.find((o) => o.id === "box").assetId;
+        frame(s, welcome(def));
+      }
+    }
 });

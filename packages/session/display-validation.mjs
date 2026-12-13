@@ -332,10 +332,15 @@ function tracks(a, def, idx) {
   }
   if (def) check(fixedKeys(a.tracks, def.captureUs) === def.fixedKeys);
 }
-function drawable(frame, idx) {
+// A predicted display sample may reveal a different set of images than the
+// publication. Both checks use the actual resolved nodes, including ancestors.
+export function checkFrameImages(frame, requireImage) {
   for (const n of frame.nodes)
     if ((n.kind === "image" || n.kind === "svg") && n.visible && n.opacity !== 0)
-      assetRef(effectiveImageId(n), idx);
+      requireImage(effectiveImageId(n));
+}
+function drawable(frame, idx) {
+  checkFrameImages(frame, (key) => assetRef(key, idx));
   return frame;
 }
 function view(v, idx) {
@@ -542,8 +547,13 @@ function effect(e, s, { uids, frame }, idx) {
       );
     }
     check(!remaining.size);
-    if (idx) endpoints(e, frame, initial.frame, idx);
-    return trace.view.contentUs + (e.cursorUs - elapsed);
+    const offsetUs = e.cursorUs - elapsed;
+    if (idx) {
+      endpoints(e, frame, initial.frame, idx);
+      // At elapsed zero, endpoints already checked this exact sample.
+      if (elapsed > 0) drawable(traceFrame(idx, trace, offsetUs), idx);
+    }
+    return trace.view.contentUs + offsetUs;
   }
   check(!e.trace && !e.cursorUs && !e.source.forward);
   for (const n of e.source.nodes) {

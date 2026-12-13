@@ -5,11 +5,11 @@ import { hash } from "@simpresentary/core";
 import { compileProject } from "@simpresentary/project";
 import { launchBrowser, loadDirectory } from "../../packages/tools/dist/index.js";
 import { serve } from "../../packages/tools/present/server.mjs";
-import { mediaProject, reverseProject } from "./media.mjs";
+import { fadeProject, mediaProject, reverseProject } from "./media.mjs";
 import { tls } from "./tls.mjs";
 
 // Intercept only events inside each isolated test page. Never forward synthetic ACKs.
-function monitor() {
+function monitor(arrivalClock = false) {
   const Socket = window.WebSocket;
   window.WebSocket = class extends Socket {
     constructor(url) {
@@ -24,6 +24,11 @@ function monitor() {
         if (m.type === "welcome") window.audienceUrl = m.audience;
         if (m.type === "invite") window.inviteUrl = m.url;
         if (m.state) window.latest = m;
+        // Keep the prediction test independent of network RTT and hold resync for substitution.
+        if (arrivalClock && (m.type === "pong" || (m.type === "snapshot" && window.hold))) {
+          e.stopImmediatePropagation();
+          if (m.type === "snapshot") window.held = m;
+        }
       });
     }
     send(bytes) {
@@ -129,7 +134,7 @@ test("N01/N02 actual clients reject corrupt replacement before UI and ACK, reloa
   }
 });
 
-test("N05–N07 real presenter and audience: draw, validate atomically, recover", {
+test("N05–N08 real presenter and audience: draw, validate atomically, recover", {
   timeout: 90000,
 }, async (t) => {
   const browser = await launchBrowser();
@@ -155,12 +160,14 @@ test("N05–N07 real presenter and audience: draw, validate atomically, recover"
     await ready(p, "v1");
     return p;
   };
-  for (const scenario of ["capture", "missing", "trace"]) {
+  for (const scenario of ["capture", "missing", "trace", "fade"]) {
     let now = 0;
     const doc =
-      scenario === "trace"
-        ? reverseProject()
-        : mediaProject("image", scenario === "missing" ? "base" : "definition");
+      scenario === "fade"
+        ? fadeProject("image", false)
+        : scenario === "trace"
+          ? reverseProject()
+          : mediaProject("image", scenario === "missing" ? "base" : "definition");
     const app = await serve({ ...bundle, project: compileProject(doc) }, { now: () => now });
     try {
       const presenter = await page(app.presenter);
@@ -171,11 +178,12 @@ test("N05–N07 real presenter and audience: draw, validate atomically, recover"
         await presenter.click("#start");
         await presenter.click("#next");
         for (const p of pages) await ready(p, "v2");
-        if (scenario === "trace") {
-          now = 400000;
+        if (scenario === "trace" || scenario === "fade") {
+          now = scenario === "fade" ? 1000000 : 400000;
           await presenter.selectOption("#mode", "Reverse");
           await presenter.click("#back");
           await presenter.waitForFunction(() => window.latest.state.effect?.mode === "Reverse");
+          if (scenario === "fade") now += 500000;
         }
         await presenter.click("#start");
         for (const p of pages) await p.waitForFunction(() => !window.latest.state.running);
@@ -199,7 +207,12 @@ test("N05–N07 real presenter and audience: draw, validate atomically, recover"
           bad.type = type;
           bad.seq++;
           if (scenario === "missing") delete bad.state.view.objects.box.base.assetId;
-          else {
+          else if (scenario === "fade") {
+            assert.equal(bad.state.t - bad.state.effect.startT, 500000);
+            assert.ok(initial[i] !== (await pixels(p)));
+            delete bad.state.view.objects.box.base.assetId;
+            delete bad.state.effect.trace.view.objects.box.base.assetId;
+          } else {
             bad.state.effect.targets = [];
             bad.state.effect.trace.view.objects = {};
             bad.state.effect.trace.view.animations = {};
@@ -234,6 +247,86 @@ test("N05–N07 real presenter and audience: draw, validate atomically, recover"
       for (const p of pages) await p.close();
     } finally {
       await app.close();
+    }
+  }
+});
+
+test("N08 preflight the first predicted Reverse frame and later animation frames", {
+  timeout: 60000,
+}, async (t) => {
+  let now = 0;
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const bundle = await loadDirectory("examples/phase2");
+  const project = compileProject(fadeProject("svg", true));
+  const app = await serve({ ...bundle, project }, { now: () => now });
+  t.after(() => app.close());
+  const a = app.authority;
+  const send = (op, choice = "") => {
+    const result = a.command(
+      { op, choice, epoch: a.runtime.sessionInfo().epoch, visit: a.runtime.status().visitUid },
+      "presenter",
+    );
+    assert.equal(result.status, "executed");
+  };
+  send("start");
+  send("next");
+  now = 1000000;
+  a.advance();
+  send("back", "Reverse");
+  send("stop");
+  const open = async (url) => {
+    const p = await browser.newPage();
+    p.setDefaultTimeout(10000);
+    await p.addInitScript(monitor, true);
+    await p.goto(url);
+    await p.waitForFunction(() => window.acks > 0);
+    return p;
+  };
+  const presenter = await open(app.presenter);
+  const audience = await open(await presenter.evaluate(() => window.audienceUrl));
+  for (const p of [presenter, audience]) {
+    for (const resync of [true, false]) {
+      if (resync) {
+        await p.evaluate(() => {
+          window.hold = true;
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        await p.waitForFunction(() => window.held);
+      }
+      const m = await p.evaluate(() => window.held ?? window.latest);
+      assert.equal(m.state.t, m.state.effect.startT);
+      if (!resync) {
+        m.type = "update";
+        m.seq++;
+      }
+      m.state.running = true;
+      if (p === presenter) m.state.stopped = false;
+      delete m.state.view.objects.box.base.assetId;
+      delete m.state.effect.trace.view.objects.box.base.assetId;
+      m.digest = hash(m.state);
+      await p.evaluate(async (msg) => {
+        const canvas = document.querySelector("#canvas");
+        // A sentinel pixel also detects a clear followed by an empty draw.
+        canvas.getContext("2d").fillRect(0, 0, 8, 8);
+        window.priorPixels = canvas.toDataURL();
+        window.synthetic = msg.digest;
+        let calls = 0;
+        const start = performance.now();
+        performance.now = () => start + Math.min(500, ++calls * 50);
+        await window.current.onmessage({ data: JSON.stringify(msg) });
+      }, m);
+      await p.waitForFunction(() => window.closeCode === 4010);
+      const result = await p.evaluate(() => ({
+        ack: !!window.invalidAck,
+        held: window.priorPixels === document.querySelector("#canvas").toDataURL(),
+        failed: document.body.textContent.includes("同期不成立"),
+        blocked: document.querySelector("#start")?.disabled !== false,
+      }));
+      // An active replica ACKs the valid transparent sample. A resync paints first.
+      assert.deepEqual(result, { ack: !resync, held: true, failed: true, blocked: true });
+      await p.reload();
+      await p.waitForFunction(() => window.acks > 0);
     }
   }
 });

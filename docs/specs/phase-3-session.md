@@ -84,3 +84,9 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 4. **相互整合**。現行 Reverse は遷移前に animation がなく State の数値 Replace を start する純粋遷移だけを扱う。復元先と trace の公開生存集合・UID・定義・親・base が一致し、targets は復元先の公開描画ノードと過不足なく対応する。camera は独立に照合する。非公開 object は除くため公開 animation や targets が空でもよい。trace は初期 temporal、1回・hold、公開分の必要時間が全体長以下、cursorUs は順方向経過と全体長の小さい方。復元先と開始端を Controller と同じ署名で比較し、逆再生の開始端を traceFrame で評価する。source.forward は公開 animation ごとに UID・定義・開始順と、実際の Back 直前の対象各 track の合成済み数値を保持する。camera は既存 source.camera を使う。これらを評価結果と照合する。非対応の正規遷移は従来通り authority が全体 Instant へ移す。
 
 受信側は公開レコード間の矛盾を状態採用前に検出する。非公開の履歴・PRNG・予約、過去の capture の由来、非公開対象込みの適格性と全体長の確定は authority の責務。公開情報を一貫して別の正当な状態に置き換えた場合の真偽はこの照合や非署名 digest だけからは決まらない。Snapshot 3・Log 3 の検証範囲と保存形式は変更しない。
+
+### Reverse の現在標本と表示予測
+
+- 受信時は復元先、trace 先頭、Back 直前の端点に加え、公開時刻 T で実際に表示する標本を Replica 採用前に検査する。経過は整数の `T - effect.startT` で 0 以上 durationUs 未満。Reverse の標本位置は `cursorUs - 経過`。経過 0 では Back 直前の検査結果を使い、それ以外は同じ traceFrame で評価する。Content pause 中も表示演出は T に従う。
+- 画像の要否はその標本の親を含む実効 visible と opacity で決める。両端で透明でも途中で描く場合がある。画像を描く標本では合成後の assetId または定義への fallback が公開画像を指す必要がある。欠落したら採用・ACK・原稿更新を行わない。
+- 初回描画でも時計補正により受信時と表示位置が異なり得る。初回・再同期・後続の各描画で displayAt が返した同じフレームを使い、Canvas を変更する前に必要な画像が準備済みか確認する。未解決なら画素を保持し、操作と予測を停止して同期不成立・4010 とする。初回・再同期の描画失敗時は ACK しない。既に受理した正当な標本の ACK は将来の全予測位置の保証を含まない。予測値は論理状態に書き戻さない。

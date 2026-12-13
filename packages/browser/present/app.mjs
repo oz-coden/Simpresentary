@@ -1,5 +1,6 @@
 import { drawFrame, prepareResources, releaseDrawingCache } from "@simpresentary/browser";
 import QRCode from "qrcode";
+import { checkFrameImages } from "../../session/display-validation.mjs";
 import { displayAt } from "../../session/projection.mjs";
 import { Clock, Replica, version as v } from "../../session/protocol.mjs";
 import { receiveFrame } from "../../session/receive.mjs";
@@ -276,6 +277,10 @@ function paint() {
       String(seconds % 60).padStart(2, "0");
   if (!phone) {
     const f = displayAt(project, s, elapsed);
+    // Check the actual clock sample before drawFrame clears the last good pixels.
+    checkFrameImages(f, (id) => {
+      if (!resources.images.has(id)) throw Error("asset.not-ready");
+    });
     const width = Math.max(1, $("stage").clientWidth),
       height = Math.max(1, $("stage").clientHeight);
     drawFrame($("canvas"), f, resources, { width, height, dpr: Math.min(4, devicePixelRatio) });
@@ -291,7 +296,7 @@ function loop() {
   try {
     paint();
   } catch {
-    fail("描画エラー");
+    fail("同期不成立 · 描画エラー");
     return;
   }
   frame = requestAnimationFrame(loop);
