@@ -18,3 +18,12 @@ await build({
   target: "es2022",
   outfile: "packages/browser/dist/present.js",
 });
+
+await build({
+  entryPoints: ["packages/browser/editor/app.mjs"],
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2022",
+  outfile: "packages/browser/dist/editor.js",
+});
