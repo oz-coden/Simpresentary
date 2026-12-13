@@ -175,6 +175,9 @@
       "base": {
         "color": "#132e40",
         "height": 16,
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "rotationDeg": 180,
         "strokeWidth": 3,
         "width": 105,
         "x": 1088,
@@ -285,6 +288,9 @@
       "base": {
         "color": "#132e40",
         "height": 16,
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "rotationDeg": 180,
         "strokeWidth": 3,
         "width": 105,
         "x": 63,

@@ -56,6 +56,11 @@ const cards = ["A", "B", "C"].flatMap((letter, i) => {
   ];
 });
 export function build(draft = false) {
+  const direction = (id: string, x: number) => {
+    const a = arrow(id, x, 351, 105, ink);
+    if (draft) return a;
+    return { ...a, base: { ...a.base, anchorX: 0.5, anchorY: 0.5, rotationDeg: 180 } };
+  };
   const objects = [
     camera(640, 360),
     rect("paper", -400, -200, 2100, 1300, paper, 0),
@@ -64,8 +69,8 @@ export function build(draft = false) {
     center(label("tag", "01   INTRO", 975, 43, 240, 23, teal)),
     label("title", "キューの仕組み", 64, 125, 1150, 62),
     rect("track", 197, 260, 862, 198, "#e5ebe7"),
-    arrow("out", 63, 351, 105, ink),
-    arrow("in", 1088, 351, 105, ink),
+    direction("out", 63),
+    direction("in", 1088),
     text("outLabel", "出口", 75, 389, 104, 26),
     text("inLabel", "入口", 1104, 389, 104, 26),
     ...cards,

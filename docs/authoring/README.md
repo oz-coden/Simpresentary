@@ -49,20 +49,20 @@ mkdir work/before
 mkdir work/after
 node examples/phase4/create.ts work/draft.json --draft
 node packages/tools/dist/cli.js inspect --project work/draft.json --kind paths --depth 5 --limit 12
-node packages/tools/dist/cli.js batch --project work/draft.json --plan examples/phase4/plan.json --out work/before
+node packages/tools/dist/cli.js batch --project work/draft.json --plan examples/phase4/plan.json --width 1280 --height 720 --out work/before
 node packages/tools/dist/cli.js contact-sheet --manifest work/before/batch.json --rows 2 --out work/before
 node packages/tools/dist/cli.js patch --project work/draft.json --patch examples/phase4/fix.json --dry-run
 node packages/tools/dist/cli.js patch --project work/draft.json --patch examples/phase4/fix.json --out work/final.json
 node packages/tools/dist/cli.js validate --project work/final.json
 node packages/tools/dist/cli.js review --project work/final.json --plan examples/phase4/plan.json
-node packages/tools/dist/cli.js batch --project work/final.json --plan examples/phase4/plan.json --out work/after
+node packages/tools/dist/cli.js batch --project work/final.json --plan examples/phase4/plan.json --width 1280 --height 720 --out work/after
 node packages/tools/dist/cli.js contact-sheet --manifest work/after/batch.json --rows 2 --out work/after
 npm run present -- --project work/final.json
 ```
 
 [計画](../../examples/phase4/plan.json)の steps は指定経路の先頭から実行する操作数。add と pan は同じ入力で時刻だけが違う。answer と pop は異なる訪問。back は Custom の途中。Back は以前の状態を復元し、Session は原則 continue、他 scope は原則 restore。選択した restart 等の上書きと所有者の生存も効く。完全な保存地点への復旧と区別する。
 
-一覧で読み順、焦点、余白、色、遷移の飛びを確認し、問題箇所は元 PNG で読む。例では caption の幅、カメラの移動量、Back 演出の対象を [5操作](../../examples/phase4/fix.json)で直す。自分の発表では inspect の projectHash を baseHash にし、対象の定義全体を set する。dry-run と適用後の afterHash が一致すること、未検査の分岐・途中時刻を残していないかを確認する。診断がゼロでも内容の正しさは保証されない。
+一覧で読み順、焦点、余白、色、遷移の飛びを確認し、問題箇所は元 PNG で読む。例では caption の幅、カメラの移動量、Back 演出の対象、出入口の矢印を [7操作](../../examples/phase4/fix.json)で直す。自分の発表では inspect の projectHash を baseHash にし、対象の定義全体を set する。dry-run と適用後の afterHash が一致すること、未検査の分岐・途中時刻を残していないかを確認する。診断がゼロでも内容の正しさは保証されない。
 
 [正式発表](../present.md)では「観客画面を開く」→「発表開始」。Next で C を追加し、任意で quiz を選ぶ。次へ進めてから戻り、原稿と図を確認する。Remote には信頼済み証明書と LAN の設定が必要。Presenter URL、QR、checkpoint は共有しない。編集した版は新しい Session として起動する。
 

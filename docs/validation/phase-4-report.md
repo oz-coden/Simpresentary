@@ -15,7 +15,7 @@
 |D03|validate / inspect が権限と対象を区別|実素材と初期描画、選択 ID、経路、原稿本文の既定非表示、不正入力、JSON と終了値を確認|初期描画だけでは全経路未確認|
 |D04|外部 TS から通常 JSON を作成|型検査、生成、再読込み、重複と不正時刻の拒否に成功|信頼済み制作コードのみ|
 |D05|intro、arrow、reveal、focus、flow が直接編集可能|展開後の定義と参照を検証し、作例の camera track を変更|自動レイアウトなし|
-|D06|ID Patch 全体を検査し baseHash で競合拒否|5操作の dry-run と apply が同じ hash。古い版、途中の参照破損で入力不変|set は要素全体|
+|D06|ID Patch 全体を検査し baseHash で競合拒否|7操作の dry-run と apply が同じ hash。古い版、途中の参照破損で入力不変|set は要素全体|
 |D07|新規名だけに確定し旧版を保護|単一、分割の衝突、素材検査、失敗と再試行、両 OS の保存を確認|公開点は manifest 一つ。強制終了や途中失敗で未参照片が残り得る|
 |D08|単一と分割で意味を保つ|往復で hash、ID、原稿、素材、access 一致|字下げや分割位置の維持なし|
 |D09|Core 入力から実行結果と表示を再現|複数 visit、Back、論理と Reverse / Custom、完全 Log・同時刻 root、Snapshot、矛盾拒否、反復 PNG 一致|演出は明示経路、画素一致は固定環境内|
@@ -30,7 +30,7 @@
 
 [最小例の作成](phase4/init.json)から開始し、[生成器](../../examples/phase4/create.ts)で[下書き](phase4/generate.json)を作った。[validate](phase4/before/validate.json)、[inspect](phase4/before/inspect.json)、[単一 PNG](phase4/before/title.png)、[一括撮影](phase4/before/batch.json)、[一覧1](phase4/before/sheet-01.png)・[一覧2](phase4/before/sheet-02.png)で確認した。初稿は比較用の単一画像と一覧を残した。
 
-初稿では下の説明が途中で切れ、追加後に出口が左端に寄り、Back 途中に文字枠の重なり候補があった。[11件の警告](phase4/before/review.json)と目視を基に [5操作](../../examples/phase4/fix.json)で caption 幅を405から1110、pan / returnPan と quiz の中心を716から676へ変更。glide はカメラだけを対象にした。[dry-run](phase4/dry-run.json) と [apply](phase4/apply.json) は共に bacf56f1… → 16c34c78…。元の版を保持して [再検証](phase4/after/validate.json) と [再撮影](phase4/after/batch.json) を実施した。
+初稿では下の説明が途中で切れ、追加後に出口が左端に寄り、Back 途中に文字枠の重なり候補があった。[11件の警告](phase4/before/review.json)と目視を基に [7操作](../../examples/phase4/fix.json)で caption 幅を405から1110、pan / returnPan と quiz の中心を716から676へ変更。glide はカメラだけを対象にした。5操作後に警告は消えたが、目視で入口と出口の矢印が右を向き、キューの進行方向と逆になっていることを確認した。in と out を中心回りに180度回転する2操作を加え、初稿から再実行した。[dry-run](phase4/dry-run.json) と [apply](phase4/apply.json) は共に bacf56f1… → 5c0aa76f…。元の版を保持して [再検証](phase4/after/validate.json) と [再撮影](phase4/after/batch.json) を実施した。
 
 ![修正後の導入・移動途中・追加・分岐](phase4/after/sheet-01.png)
 ![修正後の異なる訪問・Back途中・まとめ](phase4/after/sheet-02.png)

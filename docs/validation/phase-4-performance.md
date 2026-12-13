@@ -2,7 +2,7 @@
 
 [計測コード](../../scripts/benchmark-phase4.mjs) · [測定値](phase4/performance.json)
 
-Linux x64、AMD EPYC 9V74、Node 24.24.0、Chromium 143.0.7499.0。ビルド後、他のローカル試験終了後に `node scripts/benchmark-phase4.mjs` を実行。各条件1回の経過時間で、分位点や保証値には使わない。通常例を先に測定し、次に同じプロセスで300 objects、50 tracks に増やす。生成器、素材読込み、候補検証と保存を区別する。CLI 起動や npm の時間は含まない。
+測定対象は製品コード dfde0f90 と同時点の作例（矢印の向きの修正前）。Linux x64、AMD EPYC 9V74、Node 24.24.0、Chromium 143.0.7499.0。ビルド後、他のローカル試験終了後に `node scripts/benchmark-phase4.mjs` を実行。各条件1回の経過時間で、分位点や保証値には使わない。通常例を先に測定し、次に同じプロセスで300 objects、50 tracks に増やす。生成器、素材読込み、候補検証と保存を区別する。CLI 起動や npm の時間は含まない。
 
 |処理（ms）|24 objects / 3 tracks|300 objects / 50 tracks|
 |---|---:|---:|

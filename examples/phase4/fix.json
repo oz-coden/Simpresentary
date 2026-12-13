@@ -162,6 +162,56 @@
         "id": "glide",
         "targets": ["camera"]
       }
+    },
+    {
+      "collection": "objects",
+      "id": "in",
+      "op": "set",
+      "value": {
+        "base": {
+          "color": "#132e40",
+          "height": 16,
+          "strokeWidth": 3,
+          "width": 105,
+          "x": 1088,
+          "y": 351,
+          "anchorX": 0.5,
+          "anchorY": 0.5,
+          "rotationDeg": 180
+        },
+        "id": "in",
+        "initial": true,
+        "kind": "shape",
+        "order": 2,
+        "paint": {
+          "shape": "arrow"
+        }
+      }
+    },
+    {
+      "collection": "objects",
+      "id": "out",
+      "op": "set",
+      "value": {
+        "base": {
+          "color": "#132e40",
+          "height": 16,
+          "strokeWidth": 3,
+          "width": 105,
+          "x": 63,
+          "y": 351,
+          "anchorX": 0.5,
+          "anchorY": 0.5,
+          "rotationDeg": 180
+        },
+        "id": "out",
+        "initial": true,
+        "kind": "shape",
+        "order": 2,
+        "paint": {
+          "shape": "arrow"
+        }
+      }
     }
   ]
 }
