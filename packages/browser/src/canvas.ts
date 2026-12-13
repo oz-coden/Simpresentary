@@ -16,6 +16,9 @@ export interface DrawOptions {
   fit?: "fit" | "fill";
   background?: string;
 }
+export function backingSize({ width, height, dpr }: DrawOptions) {
+  return { width: Math.round(width * dpr), height: Math.round(height * dpr) };
+}
 /** Both public view validation and drawing use the composed value first. */
 export function effectiveImageId(n: ResolvedNode): string {
   return String(n.properties.assetId || n.definition.assetId || "");
@@ -29,18 +32,18 @@ export function drawFrame(
   review = false,
 ): RenderDiagnostic[] {
   if (!resources.ready) throw Error("asset.not-ready");
+  const { width: backingWidth, height: backingHeight } = backingSize(options);
   if (
     [options.width, options.height, options.dpr].some((x) => !Number.isFinite(x) || x <= 0) ||
     options.width > 16384 ||
     options.height > 16384 ||
     options.dpr > 8 ||
-    options.width * options.height * options.dpr ** 2 > 64000000 ||
+    backingWidth < 1 ||
+    backingHeight < 1 ||
+    backingWidth * backingHeight > 64000000 ||
     !["fit", "fill"].includes(options.fit ?? "fit")
   )
     throw Error("viewport.budget");
-  const backingWidth = Math.round(options.width * options.dpr),
-    backingHeight = Math.round(options.height * options.dpr);
-  if (backingWidth < 1 || backingHeight < 1) throw Error("viewport.budget");
   if (canvas.width !== backingWidth) canvas.width = backingWidth;
   if (canvas.height !== backingHeight) canvas.height = backingHeight;
   canvas.style.width = options.width + "px";
@@ -60,7 +63,7 @@ export function drawFrame(
     backing = multiply(scaling(options.dpr), view.matrix),
     diagnostics = [...frame.diagnostics],
     byId = new Map(frame.nodes.map((n) => [n.id, n]));
-  const check = observation(frame, options, byId);
+  const check = observation(frame, options, byId, canvas);
   ctx.save();
   ctx.setTransform(...backing);
   ctx.beginPath();

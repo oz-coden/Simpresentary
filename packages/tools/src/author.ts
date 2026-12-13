@@ -2,15 +2,10 @@ import { randomUUID } from "node:crypto";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CompiledProject, createRuntime, fail, type Json } from "@simpresentary/core";
-import {
-  applyPatch,
-  compileProject,
-  loadProject,
-  projectJson,
-  safeRelativePath,
-} from "@simpresentary/project";
+import { applyPatch, compileProject, loadProject, projectJson } from "@simpresentary/project";
 import { japanese } from "./helper.js";
 import { bytesHash, loadAssets, loadDirectory, RootReader } from "./io.js";
+import { decodeJsonText } from "./json.js";
 import { LinuxReader } from "./linux-reader.js";
 import { renderCapture } from "./render.js";
 import { component, localPath, WindowsReader } from "./windows.js";
@@ -24,7 +19,7 @@ export async function inputFile(path: string, max = 128 * 1024 * 1024) {
   const file = localPath(path),
     dir = await RootReader.create(dirname(file));
   try {
-    return await dir.read(basename(file), max);
+    return await dir.readName(basename(file), max);
   } finally {
     await dir.close();
   }
@@ -233,7 +228,7 @@ export async function saveProject(
 ) {
   const file = localPath(path),
     root = dirname(file),
-    name = component(safeRelativePath(basename(file)));
+    name = component(basename(file));
   if (!name.endsWith(".json")) fail("save.name", "Use a new .json manifest");
   const { files, text } = await serialize(bundle.project, split);
   const dir = await directory(root),
@@ -251,7 +246,7 @@ export async function saveProject(
     // Avoid creating dependencies on a routine conflict. Exclusive publication
     // below remains authoritative even if a competing writer wins later.
     try {
-      await dir.read(name, 0);
+      await dir.readName(name, 0);
       fail("save.exists", "Choose a new manifest");
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code;
@@ -283,7 +278,7 @@ export async function saveProject(
       outputs.push(key);
     }
     const checked = await loadProject(text, async (p) =>
-      (await dir.read(p, 4 * 1024 * 1024)).toString(),
+      decodeJsonText(await dir.read(p, 4 * 1024 * 1024)),
     );
     if (checked.hash !== bundle.project.hash) fail("save.hash", "Staged revision changed");
     await loadAssets(checked, dir);

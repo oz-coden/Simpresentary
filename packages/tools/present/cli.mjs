@@ -4,13 +4,14 @@ import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { parseJson } from "@simpresentary/core";
 import { loadDirectory, RootReader } from "../dist/io.js";
+import { decodeJsonText } from "../dist/json.js";
 import { checkpointDirectory, localPath as resolve } from "../dist/windows.js";
 import { serve } from "./server.mjs";
 
 async function read(file, max = 1048576) {
   const root = await RootReader.create(dirname(resolve(file)));
   try {
-    return await root.read(basename(file), max);
+    return await root.readName(basename(file), max);
   } finally {
     await root.close();
   }
@@ -29,7 +30,7 @@ async function main() {
   const bundle = await loadDirectory(dirname(path), basename(path));
   const limit = 128 * 1024 * 1024;
   const checkpoint = values.restore
-    ? parseJson((await read(values.restore, limit)).toString(), limit, 4000000, 140)
+    ? parseJson(decodeJsonText(await read(values.restore, limit)), limit, 4000000, 140)
     : undefined;
   if (values.restore && (!checkpoint?.snapshot || !Array.isArray(checkpoint.lines)))
     throw Error("checkpoint.invalid");

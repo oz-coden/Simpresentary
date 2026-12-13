@@ -4,8 +4,9 @@ import { parseArgs } from "node:util";
 import { fail, integer, parseJson } from "@simpresentary/core";
 import { compileProject } from "@simpresentary/project";
 import { initialize, inputFile, inspect, openProject, revision, saveProject } from "./author.js";
-import { batch, contactSheet, diagnostic, saveCapture } from "./batch.js";
+import { assertCaptureViewport, batch, contactSheet, diagnostic, saveCapture } from "./batch.js";
 import { minimal, presets } from "./helper.js";
+import { decodeJsonText } from "./json.js";
 import { candidates, operations, origin, plan } from "./plan.js";
 import { previewServer, renderCapture } from "./render.js";
 import { localPath } from "./windows.js";
@@ -50,7 +51,8 @@ const num = (v: string | undefined, d: number) =>
     : /^\d+$/.test(v)
       ? integer(Number(v))
       : fail("cli.number", "Expected unsigned decimal integer");
-const read = async (path: string) => parseJson((await inputFile(path, 4 * 1024 * 1024)).toString());
+const read = async (path: string) =>
+  parseJson(decodeJsonText(await inputFile(path, 4 * 1024 * 1024)));
 export async function cli(args = process.argv.slice(2)) {
   const command = args.find((a) => !a.startsWith("-")) ?? "";
   if (command && !Object.hasOwn(usage, command)) fail("cli.command", "Unknown command. Use --help");
@@ -193,17 +195,7 @@ export async function cli(args = process.argv.slice(2)) {
     dpr: Number(v.dpr ?? 1),
     fit: (v.fit ?? "fit") as "fit" | "fill",
   };
-  const { width, height, dpr, fit } = optionsView;
-  if (
-    !width ||
-    !height ||
-    width > 16384 ||
-    height > 16384 ||
-    !(dpr >= 0.1 && dpr <= 8) ||
-    !["fit", "fill"].includes(fit) ||
-    width * height * dpr * dpr > 16000000
-  )
-    fail("viewport.budget", "Use fit/fill and at most 16 MP");
+  assertCaptureViewport(optionsView);
   const base = { ...(await origin(v)), timeUs: num(v["time-us"], 0), options: optionsView };
   if (command === "batch" || command === "review") {
     const selected = plan(project, await read(required(v.plan, "plan")), base, num(v.limit, 64));

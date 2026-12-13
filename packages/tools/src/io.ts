@@ -3,6 +3,7 @@ import { type AssetPacket, validateSvg } from "@simpresentary/browser";
 import { type CompiledProject, fail } from "@simpresentary/core";
 import { loadProject } from "@simpresentary/project";
 import * as fontkit from "fontkit";
+import { decodeJsonText } from "./json.js";
 import { LinuxReader } from "./linux-reader.js";
 import { localPath, WindowsReader } from "./windows.js";
 
@@ -12,7 +13,7 @@ export interface RootReader {
   close(): Promise<void>;
 }
 export const RootReader = {
-  async create(path: string): Promise<RootReader> {
+  async create(path: string) {
     return process.platform === "win32"
       ? new WindowsReader(localPath(path))
       : LinuxReader.create(path);
@@ -97,9 +98,9 @@ export async function loadDirectory(
 ): Promise<{ project: CompiledProject; packets: AssetPacket[] }> {
   const reader = await RootReader.create(root);
   try {
-    const text = (await reader.read(manifest, 4 * 1024 * 1024)).toString("utf8");
+    const text = decodeJsonText(await reader.readName(manifest, 4 * 1024 * 1024));
     const project = await loadProject(text, async (path) =>
-      (await reader.read(path, 4 * 1024 * 1024)).toString("utf8"),
+      decodeJsonText(await reader.read(path, 4 * 1024 * 1024)),
     );
     return { project, packets: await loadAssets(project, reader) };
   } finally {

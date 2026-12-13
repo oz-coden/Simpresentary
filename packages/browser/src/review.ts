@@ -49,6 +49,7 @@ export function observation(
   frame: ResolvedFrame,
   options: DrawOptions,
   byId: Map<string, ResolvedNode>,
+  canvas: HTMLCanvasElement,
 ) {
   const view = viewportMatrix(frame, options, options.fit ?? "fit");
   const field = intersect(
@@ -56,8 +57,8 @@ export function observation(
     {
       left: 0,
       top: 0,
-      right: Math.round(options.width * options.dpr) / options.dpr,
-      bottom: Math.round(options.height * options.dpr) / options.dpr,
+      right: canvas.width / options.dpr,
+      bottom: canvas.height / options.dpr,
     },
   );
   const margin = Math.min(field.right - field.left, field.bottom - field.top) * 0.04;

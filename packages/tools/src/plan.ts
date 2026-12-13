@@ -12,6 +12,7 @@ import {
 import type { CaptureInput } from "../../browser/src/page.js";
 import { inputFile } from "./author.js";
 import { bytesHash } from "./io.js";
+import { decodeJsonText } from "./json.js";
 import { component } from "./windows.js";
 export const limits = {
   operations: 256,
@@ -60,7 +61,7 @@ export async function origin(values: { snapshot?: string; log?: string; seed?: s
   const path = values.snapshot ?? values.log;
   if (path === undefined) return { seed: integer(Number(values.seed ?? 1)) };
   const bytes = await inputFile(path),
-    text = bytes.toString("utf8"),
+    text = decodeJsonText(bytes),
     originHash = bytesHash(bytes);
   const common = { originHash, seed: 1 };
   if (values.snapshot !== undefined)
@@ -159,13 +160,15 @@ export function plan(
       ...(c.expect ? { expect: c.expect } : {}),
       ...(c.throughRoot !== undefined ? { throughRoot: integer(c.throughRoot) } : {}),
     };
-    return { id, pathId: c.pathId ?? "origin", steps, input };
+    return { id, pathId: c.pathId, steps, input };
   });
-  const items = list.slice(0, limit);
+  const selected = list.slice(0, limit);
+  const used = new Set<string>();
+  for (const { pathId } of selected) if (pathId !== undefined) used.add(pathId);
   return {
-    items,
+    items: selected.map((item) => ({ ...item, pathId: item.pathId ?? "origin" })),
     omitted: list.slice(limit).map((c) => c.id),
-    unusedPaths: Object.keys(paths).filter((id) => !items.some((c) => c.pathId === id)),
+    unusedPaths: Object.keys(paths).filter((id) => !used.has(id)),
   };
 }
 // Finite static DFS. This never executes guards or invents payloads.

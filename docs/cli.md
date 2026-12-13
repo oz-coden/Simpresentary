@@ -1,6 +1,6 @@
 # 制作CLI・Live Preview
 
-Status: Phase 4 自己検証。単一JSONと明示的な分割JSONに対応する。
+Status: Phase 4 自己検証。単一JSONと明示的な分割JSONに対応する。JSON・JSON Lines は UTF-8 で読み、不正なバイト列を拒否する。正しく符号化された U+FFFD は保持する。外側の Project ファイル名には日本語・空白を使用できる。予約名は使えない。素材と分割片の内部参照には従来どおり正規の ASCII 相対パスを使う。
 
 ```bash
 npm ci --ignore-scripts
@@ -82,10 +82,10 @@ render / validate / inspect --kind runtime は --time-us（絶対 T、既定0）
 
 - 完全 Log の end まで必ず検証する。通常は終端から継続する。過去位置は --through-root N と --time-us T の組で、T より前の root を飛ばせない。同一時刻の root 数を選べる。履歴位置と追加操作は併用しない。履歴自体には表示演出の指定が残らないので Reverse / Custom 途中を確認する場合は明示操作列を使う。
 - 操作列は上記 event と任意の visual、または `{"advanceUs":100000}`（絶対 T）。visual は Back の Instant / Reverse / Custom。Custom なら templateId を付ける。指定なしは Instant。表示演出を明示した場合も --logical なら論理復元先を描く。実際に成立した演出は viewEffect と診断で確認する。観測は当該 T の必須境界を処理した後。直前の整数標本は T−1。境界と同一時刻の処理前を仮定しない。
-- viewport は --width、--height、--dpr、--fit fit|fill。既定 960×540、1、fit。制作 CLI は16 MP、各辺16384、DPR 0.1〜8の範囲。別環境の画素一致は保証しない。
+- viewport は --width、--height、--dpr、--fit fit|fill。既定 960×540、1、fit。制作 CLI は論理寸法の各辺16384以下、DPR 0.1〜8。各辺に DPR を掛けて個別に四捨五入した実寸法で、各辺1画素以上、合計16,000,000画素以下とする。別環境の画素一致は保証しない。
 - inspect --kind paths は深さ6・64候補が既定。--depth 32、--limit 256 まで。再訪時に打ち切り、stop と truncated を返す。条件、内部予約、自動進行、Back は静的候補から確定できない。
 
-[実計画](../examples/phase4/plan.json) は version 1、任意の projectHash、paths と captures。ID は ASCII の英数字で始め、英数字・ハイフン・下線の80文字以内。出力 ID は大文字小文字を無視して重複を拒否する。各標本は id、timeUs と任意の pathId、steps、expect、throughRoot、logicalOnly、maxVisits。expect は stateId / visitUid / epoch / rootSeq / sessionUs / contentUs の部分一致。指定のない経路は起点のみ。キー境界は開始時刻、再生速度、停止を考慮して絶対 T で列挙する。
+[実計画](../examples/phase4/plan.json) は version 1、任意の projectHash、paths と captures。ID は ASCII の英数字で始め、英数字・ハイフン・下線の80文字以内。出力 ID は大文字小文字を無視して重複を拒否する。各標本は id、timeUs と任意の pathId、steps、expect、throughRoot、logicalOnly、maxVisits。expect は stateId / visitUid / epoch / rootSeq / sessionUs / contentUs の部分一致。指定のない経路は起点のみ。結果表示の既定値は origin。unusedPaths の集計では、件数制限内の標本が pathId で明示した経路だけを使用済みとする。steps が0でも明示参照に含む。キー境界は開始時刻、再生速度、停止を考慮して絶対 T で列挙する。
 
 最大64経路、各256操作、計画512標本中1回64画像、24時間まで。maxVisits は起点を含め最大256で、自動遷移を含む新規 visit 採番数を各操作と最終進行の後に検査する。途中は Core の既存予算、描画実行は1件30秒の制限。Log 検証前の履歴全体を visit 数で切り捨てない。ブラウザと準備済み素材を再利用し、毎回指定起点から独立に再生する。PNG は逐次保存し、失敗時の結果も順に残す。ページ終了を伴う timeout 後は残りも失敗し得る。既存画像の上書き、失敗した対の新規 PNG の放置を避ける。再実行は新しい出力先を使う。
 

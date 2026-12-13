@@ -1,12 +1,34 @@
 import { unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
+import { backingSize, type DrawOptions } from "@simpresentary/browser";
 import { fail, identifier, integer, parseJson } from "@simpresentary/core";
 import { directory, inputFile, jsonBytes, publish } from "./author.js";
 import { bytesHash } from "./io.js";
+import { decodeJsonText } from "./json.js";
 import { LinuxReader } from "./linux-reader.js";
 import { limits, type plan } from "./plan.js";
 import { launchBrowser, openRenderer } from "./render.js";
 import { component, localPath, capture as winCapture } from "./windows.js";
+
+const maxPixels = 16_000_000;
+export function assertCaptureViewport(options: DrawOptions) {
+  const { width, height, dpr, fit } = options;
+  const pixels = backingSize(options);
+  if (
+    !Number.isInteger(width) ||
+    width < 1 ||
+    !Number.isInteger(height) ||
+    height < 1 ||
+    width > 16384 ||
+    height > 16384 ||
+    !(dpr >= 0.1 && dpr <= 8) ||
+    !["fit", "fill"].includes(fit ?? "fit") ||
+    pixels.width < 1 ||
+    pixels.height < 1 ||
+    pixels.width * pixels.height > maxPixels
+  )
+    fail("viewport.budget", "Use fit/fill and at most 16 MP");
+}
 
 export async function saveCapture(path: string, png: Buffer, metadata: unknown) {
   if (process.platform === "win32") return winCapture(path, png, metadata);
@@ -66,6 +88,7 @@ export async function batch(
 ) {
   if (planned.items.length > limits.captures) fail("plan.budget", "Too many captures");
   const first = planned.items[0] ?? fail("plan.empty", "No captures");
+  assertCaptureViewport(first.input.options);
   const renderer = await openRenderer(bundle, first.input.options);
   const results = [],
     diagnostics = [],
@@ -190,7 +213,7 @@ export async function contactSheet(
   )
     fail("sheet.layout", "Columns 1..6, rows 1..8, tile 240..1200, gap 0..96");
   const doc = parseJson(
-    (await inputFile(manifest, 16 * 1024 * 1024)).toString(),
+    decodeJsonText(await inputFile(manifest, 16 * 1024 * 1024)),
     16 * 1024 * 1024,
   ) as unknown as { version: number; tiles: Tile[]; access: string; projectHash: string };
   if (
@@ -204,7 +227,7 @@ export async function contactSheet(
   const height = Math.round((width * 9) / 16),
     w = columns * (width + gap) + gap,
     h = rows * (height + 62 + gap) + gap;
-  if (w * h > 16000000 || w > 8192 || h > 8192) fail("sheet.budget", "Reduce rows or columns");
+  if (w * h > maxPixels || w > 8192 || h > 8192) fail("sheet.budget", "Reduce rows or columns");
   const reader = await directory(dirname(localPath(manifest)));
   const outputs: string[] = [],
     pages = [];
@@ -244,7 +267,7 @@ export async function contactSheet(
             bytesHash(data) !== t.sha256 ||
             data.length < 24 ||
             !data.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ||
-            data.readUInt32BE(16) * data.readUInt32BE(20) > 16000000
+            data.readUInt32BE(16) * data.readUInt32BE(20) > maxPixels
           )
             fail("sheet.png", "Expected original PNG within 16 MP");
           await page.evaluate(

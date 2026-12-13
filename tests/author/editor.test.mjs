@@ -299,3 +299,123 @@ test("D15 shared Phase 3 invocation accepts --out for read-only commands without
   }
   assert.deepEqual(await readdir(d), []);
 });
+
+test("D03/D06 reject malformed JSON bytes before editing, preserve literal U+FFFD", async (t) => {
+  const d = await dir(t),
+    source = join(d, "source.json"),
+    file = join(d, "edit.json"),
+    out = join(d, "out.json");
+  const note = { id: "n1", script: "AAA_\uFFFD_BBB" };
+  const doc = {
+    schemaVersion: 1,
+    projectId: "simple",
+    entryStateId: "a",
+    states: [{ id: "a", notesRef: "n1" }],
+    notes: [note],
+  };
+  const corrupt = (value) => {
+    const bytes = Buffer.from(JSON.stringify(value).replace("\uFFFD", "X"));
+    bytes[bytes.indexOf("X")] = 0xff;
+    return bytes;
+  };
+  const bad = { code: "json.unicode" };
+  await writeFile(source, corrupt(doc));
+  await assert.rejects(openProject(source), bad);
+  await writeFile(source, JSON.stringify({ ...doc, notes: { files: ["part.json"] } }));
+  await writeFile(join(d, "part.json"), corrupt([note]));
+  await assert.rejects(openProject(source), bad);
+  await writeFile(join(d, "part.json"), JSON.stringify([note]));
+  const { project } = await openProject(source);
+  assert.equal(project.definition.notes[0].script, note.script);
+  const edit = {
+    baseHash: project.hash,
+    operations: [
+      { op: "set", collection: "notes", id: "n1", value: { ...note, script: "new \uFFFD" } },
+    ],
+  };
+  const args = ["patch", "--project", source, "--patch", file];
+  await writeFile(file, corrupt(edit));
+  for (const mode of [["--dry-run"], ["--out", out]])
+    assert.equal((await cli(...args, ...mode)).code, bad.code);
+  await assert.rejects(readFile(out), { code: "ENOENT" });
+  await writeFile(file, JSON.stringify(edit));
+  assert.equal((await cli(...args, "--out", out)).valid, true);
+  assert.equal((await openProject(out)).project.definition.notes[0].script, "new \uFFFD");
+  assert.equal((await openProject(source)).project.hash, project.hash);
+});
+
+test("D15 outer filenames round-trip independently of internal path restrictions", async (t) => {
+  const d = await dir(t),
+    file = join(d, "発表 1.json");
+  const init = await cli("init", "--out", file, "--split");
+  assert.equal(init.valid, true);
+  assert.equal((await openProject(file)).project.hash, init.projectHash);
+  const copy = join(d, "my talk.json");
+  assert.equal(
+    (await cli("convert", "--project", file, "--out", copy)).afterHash,
+    init.projectHash,
+  );
+  const bundle = await openProject(copy);
+  assert.equal(bundle.project.hash, init.projectHash);
+  await assert.rejects(saveProject(bundle, file, true), { code: "save.exists" });
+  for (const name of ["CON.json", "com¹.json", "aux .json", "bad:name.json"]) {
+    await assert.rejects(saveProject(bundle, join(d, name)), { code: "path.invalid" });
+  }
+  const manifest = JSON.parse(await readFile(file));
+  manifest.notes.files = ["発表 1.json"];
+  await writeFile(join(d, "invalid.json"), JSON.stringify(manifest));
+  await assert.rejects(openProject(join(d, "invalid.json")), { code: "path.invalid" });
+});
+
+test("D10 only explicit references among selected samples consume named paths", () => {
+  const paths = { origin: [{ advanceUs: 0 }], Origin: [], toString: [], alone: [] };
+  const captures = [
+    { id: "alone", timeUs: 0 },
+    { id: "prefix", timeUs: 0, pathId: "origin", steps: 0 },
+    { id: "third", timeUs: 0, pathId: "toString" },
+  ];
+  const select = (limit) => plan(example.project, { version: 1, paths, captures }, base, limit);
+  assert.deepEqual(select(1).unusedPaths, Object.keys(paths));
+  assert.deepEqual(select(2).unusedPaths, ["Origin", "toString", "alone"]);
+  assert.deepEqual(select(3).unusedPaths, ["Origin", "alone"]);
+  assert.deepEqual(select(1).items[0].input.operations, []);
+  assert.throws(
+    () => plan(example.project, { version: 1, paths: {}, captures: [captures[2]] }, base),
+    { code: "plan.path" },
+  );
+});
+
+test("D11 use rounded canvas pixels for batch admission and sheet input", async (t) => {
+  const d = await dir(t),
+    file = join(d, "plan.json");
+  await writeFile(file, JSON.stringify({ version: 1, captures: [{ id: "one", timeUs: 0 }] }));
+  const batch = (w, h, dpr) =>
+    cli(
+      "batch",
+      "--project",
+      "examples/phase2/reverse.json",
+      "--plan",
+      file,
+      "--out",
+      d,
+      "--width",
+      String(w),
+      "--height",
+      String(h),
+      "--dpr",
+      String(dpr),
+    );
+  for (const args of [
+    [3266, 2177, 1.5],
+    [1, 4, 0.1],
+  ])
+    assert.equal((await batch(...args)).code, "viewport.budget");
+  assert.deepEqual(await readdir(d), ["plan.json"]);
+  assert.equal((await batch(4000, 4000, 1.0001)).valid, true);
+  const png = await readFile(join(d, "one.png"));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [4000, 4000]);
+  assert.equal(
+    (await cli("contact-sheet", "--manifest", join(d, "batch.json"), "--out", d)).valid,
+    true,
+  );
+});

@@ -4,6 +4,7 @@ import { type FileHandle, link, mkdir, open, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fail } from "@simpresentary/core";
 import { safeRelativePath } from "@simpresentary/project";
+import { component } from "./windows.js";
 /** Linux/WSL directory-descriptor capability. Each child is opened without following links. */
 export class LinuxReader {
   private constructor(
@@ -31,9 +32,13 @@ export class LinuxReader {
     }
   }
   async read(path: string, maxBytes = 32 * 1024 * 1024): Promise<Buffer> {
-    safeRelativePath(path);
-    const parts = path.split("/"),
-      handles: FileHandle[] = [];
+    return this.#readParts(safeRelativePath(path).split("/"), maxBytes);
+  }
+  async readName(name: string, maxBytes = 32 * 1024 * 1024): Promise<Buffer> {
+    return this.#readParts([component(name)], maxBytes);
+  }
+  async #readParts(parts: string[], maxBytes: number): Promise<Buffer> {
+    const handles: FileHandle[] = [];
     let parent = this.root;
     try {
       for (const part of parts.slice(0, -1)) {
