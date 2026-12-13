@@ -1,3 +1,16 @@
+import { localPath, WindowsReader, capture as winCapture } from "./windows.js";
+
+async function inputFile(path: string) {
+  if (process.platform !== "win32") return readFile(path, "utf8");
+  const file = localPath(path),
+    dir = new WindowsReader(dirname(file));
+  try {
+    return (await dir.read(basename(file), 128 * 1024 * 1024)).toString("utf8");
+  } finally {
+    await dir.close();
+  }
+}
+
 import { open, readFile, unlink } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -37,7 +50,7 @@ export async function cli(args = process.argv.slice(2)) {
   const command = positionals[0];
   if (!["validate", "inspect", "render", "preview"].includes(command ?? ""))
     fail("cli.command", "Use validate, inspect, render, or preview");
-  const manifest = resolve(values.project ?? "project.json"),
+  const manifest = localPath(values.project ?? "project.json"),
     bundle = await loadDirectory(dirname(manifest), basename(manifest)),
     { project } = bundle;
   if (command === "preview") {
@@ -82,7 +95,7 @@ export async function cli(args = process.argv.slice(2)) {
     options,
     ...(values.path
       ? {
-          operations: parseJson(await readFile(values.path, "utf8")) as unknown as {
+          operations: parseJson(await inputFile(values.path)) as unknown as {
             event: RootEvent;
             visual?: VisualSpec;
           }[],
@@ -91,7 +104,7 @@ export async function cli(args = process.argv.slice(2)) {
     ...(values.snapshot
       ? {
           snapshot: parseJson(
-            await readFile(values.snapshot, "utf8"),
+            await inputFile(values.snapshot),
             64 * 1024 * 1024,
             2000000,
             128,
@@ -100,10 +113,10 @@ export async function cli(args = process.argv.slice(2)) {
       : {}),
     ...(values.log
       ? values.log.endsWith(".jsonl")
-        ? { logLines: (await readFile(values.log, "utf8")).replace(/\n$/, "").split("\n") }
+        ? { logLines: (await inputFile(values.log)).replace(/\n$/, "").split("\n") }
         : {
             log: parseJson(
-              await readFile(values.log, "utf8"),
+              await inputFile(values.log),
               128 * 1024 * 1024,
               4000000,
               128,
@@ -141,6 +154,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   });
 
 async function saveCapture(path: string, png: Uint8Array, metadata: unknown) {
+  if (process.platform === "win32") return winCapture(path, png, metadata);
   const first = await open(path, "wx");
   let second: Awaited<ReturnType<typeof open>> | undefined;
   try {

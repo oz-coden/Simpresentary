@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import * as C from "../../packages/core/dist/index.js";
 import { compileProject } from "../../packages/project/dist/index.js";
 import {
@@ -97,7 +98,9 @@ test("B08 independent pixel oracle: ordered World geometry + Screen HUD + opacit
   });
 });
 test("B08 Live Preview and headless CLI pipeline produce byte-identical PNG with pinned assets/fonts", async () => {
-  const bundle = await loadDirectory(new URL("../../examples/phase2", import.meta.url).pathname);
+  const bundle = await loadDirectory(
+    fileURLToPath(new URL("../../examples/phase2", import.meta.url)),
+  );
   const command = input(750000),
     headless = await renderCapture(bundle, command);
   await pageFor(bundle, async (page) => {
@@ -125,7 +128,7 @@ for (const dpr of [1, 2])
     "B05/B08 viewport/DPR change preserves logical hash and changes backing pixels " + dpr,
     async () => {
       const bundle = await loadDirectory(
-        new URL("../../examples/phase2/", import.meta.url).pathname,
+        fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
         "reverse.json",
       );
       await pageFor(bundle, async (page) => {
@@ -156,7 +159,7 @@ for (const dpr of [1, 2])
   );
 test("B06 actual Canvas Reverse midpoint has independent expected screen position", async () => {
   const bundle = await loadDirectory(
-    new URL("../../examples/phase2/", import.meta.url).pathname,
+    fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
     "reverse.json",
   );
   await pageFor(bundle, async (page) => {
@@ -195,7 +198,7 @@ test("B06 actual Canvas Reverse midpoint has independent expected screen positio
 });
 test("B06 Custom Canvas overlay, interruption, Session pause, and cleanup", async () => {
   const bundle = await loadDirectory(
-    new URL("../../examples/phase2/", import.meta.url).pathname,
+    fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
     "reverse.json",
   );
   await pageFor(bundle, async (page) => {
@@ -237,7 +240,9 @@ test("B06 Custom Canvas overlay, interruption, Session pause, and cleanup", asyn
   });
 });
 test("B07 Japanese rich text/emoji use explicit fonts; unsupported glyph fails capture", async () => {
-  const bundle = await loadDirectory(new URL("../../examples/phase2", import.meta.url).pathname);
+  const bundle = await loadDirectory(
+    fileURLToPath(new URL("../../examples/phase2", import.meta.url)),
+  );
   await pageFor(bundle, async (page) => {
     const result = await page.evaluate(() => {
       const a = window.simpresentary.capture({
@@ -265,7 +270,9 @@ test("B07 Japanese rich text/emoji use explicit fonts; unsupported glyph fails c
   );
 });
 test("B07 browser rejects packet hash mismatch and corrupt image decode", async () => {
-  const bundle = await loadDirectory(new URL("../../examples/phase2", import.meta.url).pathname);
+  const bundle = await loadDirectory(
+    fileURLToPath(new URL("../../examples/phase2", import.meta.url)),
+  );
   const bad = structuredClone(bundle);
   bad.packets[0].base64 = "AA==";
   await assert.rejects(renderCapture(bad, input()));
@@ -301,7 +308,7 @@ test("B07 browser rejects packet hash mismatch and corrupt image decode", async 
 });
 test("B09 capture provenance and complete Log rejection survive headless transport", async () => {
   const bundle = await loadDirectory(
-      new URL("../../examples/phase2/", import.meta.url).pathname,
+      fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
       "reverse.json",
     ),
     r = C.createRuntime(bundle.project, { seed: 42 });
@@ -356,7 +363,9 @@ test("B10 RAF progression and a hidden-time jump retain all logical ticks across
   });
 });
 test("B04/B07 repeated preparation and disposal release browser resource references", async () => {
-  const bundle = await loadDirectory(new URL("../../examples/phase2", import.meta.url).pathname);
+  const bundle = await loadDirectory(
+    fileURLToPath(new URL("../../examples/phase2", import.meta.url)),
+  );
   await pageFor(bundle, async (page) => {
     const counts = await page.evaluate(async (bundle) => {
       const out = [];
@@ -432,7 +441,7 @@ test("B04 actual Canvas Path2D and group clip isolate object drawing state", asy
 });
 test("B04 Canvas follows create/remove and Back restores the same object instance", async () => {
   const bundle = await loadDirectory(
-    new URL("../../examples/phase2", import.meta.url).pathname,
+    fileURLToPath(new URL("../../examples/phase2", import.meta.url)),
     "lifecycle.json",
   );
   await pageFor(bundle, async (page) => {

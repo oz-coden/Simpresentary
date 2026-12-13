@@ -8,7 +8,10 @@ import { promisify } from "node:util";
 import { RootReader } from "../packages/tools/dist/index.js";
 
 const run = promisify(execFile);
-test("M05 real FIFO, directory, device, symlink and intermediate links reject with fd cleanup", async () => {
+test("M05 real FIFO, directory, device, symlink and intermediate links reject with fd cleanup", {
+  skip:
+    process.platform === "win32" && "Linux /proc, FIFO, socket and /dev only. See test:windows.",
+}, async () => {
   const root = await mkdtemp(join(tmpdir(), "simpresentary-nonregular-"));
   try {
     execFileSync("mkfifo", [join(root, "pipe")]);

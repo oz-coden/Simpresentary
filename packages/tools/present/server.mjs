@@ -17,7 +17,7 @@ const privateIP = (ip) =>
 
 export async function serve(
   bundle,
-  { lan, port = 8443, cert, key, checkpoint, now = monotonic, save, seed } = {},
+  { lan, port = 8443, cert, key, checkpoint, now = monotonic, save, onClose, seed } = {},
 ) {
   if (lan) {
     if (!privateIP(lan) || !key || !cert || !Number.isInteger(port) || port < 1 || port > 65535)
@@ -352,6 +352,7 @@ export async function serve(
   async function close() {
     if (ended) return;
     ended = true;
+    onClose?.();
     clearInterval(clock);
     authority.driver.stop("session.ended");
     for (const p of peers) {

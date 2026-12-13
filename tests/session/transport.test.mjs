@@ -222,7 +222,7 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
     const child = spawn(
       process.execPath,
       ["packages/tools/present/cli.mjs", "--project", "examples/phase3/project.json", ...args],
-      { env: { ...process.env, HOME: dir } },
+      { env: { ...process.env, HOME: dir, USERPROFILE: dir } },
     );
     t.after(() => {
       if (child.exitCode === null) child.kill();
@@ -244,7 +244,7 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   first.pc.send("save");
   assert.equal((await first.pc.next("notice")).code, "saved");
   const saved = join(dir, readdirSync(dir)[0], "checkpoint.json");
-  assert.equal(statSync(saved).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(saved).mode & 0o777, 0o600);
   const exit = once(first.child, "exit");
   first.pc.send("finish");
   assert.equal((await exit)[0], 0);

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { X509Certificate } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -60,12 +61,20 @@ export async function tls() {
   await new Promise((resolve) => probe.listen(0, lan, resolve));
   const port = probe.address().port;
   await new Promise((resolve) => probe.close(resolve));
+  let thumbprint;
   const read = (file) => readFileSync(join(dir, file));
   return {
     dir,
     ca: read("ca.pem"),
     options: { lan, port, cert: read("cert.pem"), key: read("key.pem") },
     async browser() {
+      if (process.platform === "win32") {
+        if (process.env.RUNNER_ENVIRONMENT !== "github-hosted")
+          throw Error("Test CA installation requires disposable hosted Windows CI");
+        thumbprint = new X509Certificate(read("ca.pem")).fingerprint.replaceAll(":", "");
+        run("certutil.exe", "-user", "-addstore", "Root", "ca.pem");
+        return launchBrowser();
+      }
       for (const name of [".pki/nssdb", ".local/share/pki/nssdb"]) {
         const path = join(dir, name);
         mkdirSync(path, { recursive: true });
@@ -82,6 +91,7 @@ export async function tls() {
       }
     },
     dispose() {
+      if (thumbprint) run("certutil.exe", "-user", "-delstore", "Root", thumbprint);
       rmSync(dir, { recursive: true, force: true });
     },
   };

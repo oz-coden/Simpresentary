@@ -32,3 +32,31 @@ jobs:
             docs/validation/phase2-captures/
             docs/validation/phase-2-fixes/independent/
             docs/validation/phase-2-residual/
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: ./scripts/build-windows.ps1
+      - run: npx --no-install playwright install chromium
+      - run: npm run check
+      - run: npm run test:windows
+      - run: npm run test:browser
+      - run: npm run test:session
+      - run: npm run example
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win32-x64
+          path: packages/tools/native/win32-x64/
+          if-no-files-found: error

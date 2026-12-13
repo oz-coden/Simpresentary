@@ -59,6 +59,7 @@ export async function previewServer(
 export async function launchBrowser(): Promise<Browser> {
   const custom = process.env.SIMPRESENTARY_CHROMIUM;
   if (custom) return chromium.launch({ executablePath: custom, headless: true });
+  if (process.platform === "win32") return chromium.launch({ channel: "chromium", headless: true });
   // The npm-pinned Linux build is used in CI and capture; no implicit browser download.
   return chromium.launch({
     executablePath: await packedChromium.executablePath(),
@@ -126,7 +127,9 @@ export async function renderCapture(
         browserVersion: browser.version(),
         browserPackage: process.env.SIMPRESENTARY_CHROMIUM
           ? "explicit SIMPRESENTARY_CHROMIUM override"
-          : "@sparticuz/chromium@143.0.4",
+          : process.platform === "win32"
+            ? "playwright@1.57.0 chromium"
+            : "@sparticuz/chromium@143.0.4",
         platform: process.platform,
       },
     };

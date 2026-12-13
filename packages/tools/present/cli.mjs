@@ -1,9 +1,10 @@
 import { mkdtempSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { parseJson } from "@simpresentary/core";
 import { loadDirectory, RootReader } from "../dist/io.js";
+import { checkpointDirectory, localPath as resolve } from "../dist/windows.js";
 import { serve } from "./server.mjs";
 
 async function read(file, max = 1048576) {
@@ -32,10 +33,21 @@ async function main() {
     : undefined;
   if (values.restore && (!checkpoint?.snapshot || !Array.isArray(checkpoint.lines)))
     throw Error("checkpoint.invalid");
-  let directory;
+  let directory, win;
   function save(value) {
     const data = JSON.stringify(value);
     if (Buffer.byteLength(data) > limit) throw Error("checkpoint.budget");
+    if (process.platform === "win32") {
+      try {
+        win ??= checkpointDirectory(homedir());
+        win.save(data);
+        console.error("Checkpoint", win.file);
+        return;
+      } catch (e) {
+        console.error("checkpoint.failed", e.code, e.message);
+        throw e;
+      }
+    }
     directory ??= mkdtempSync(join(homedir(), ".simpresentary-"));
     const file = join(directory, "checkpoint.json");
     const temp = file + "." + crypto.randomUUID();
@@ -52,6 +64,7 @@ async function main() {
   }
   const app = await serve(bundle, {
     save,
+    onClose: () => win?.close(),
     checkpoint,
     lan: values.lan,
     port: Number(values.port ?? 8443),
@@ -71,6 +84,6 @@ async function main() {
     });
 }
 main().catch((e) => {
-  console.error("発表を開始できません", e.code ?? e.message);
+  console.error("発表を開始できません", e.code ?? "", e.message);
   process.exitCode = 1;
 });
