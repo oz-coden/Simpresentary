@@ -1,0 +1,98 @@
+import {
+  type CompiledProject,
+  createRuntime,
+  fail,
+  integer,
+  type Log,
+  parseJson,
+  type Runtime,
+  replay,
+  replayLogLines,
+  restore,
+} from "@simpresentary/core";
+import { ViewController } from "./controller.js";
+import type { CaptureInput } from "./page.js";
+
+// Always verify the complete end before observing a historical position.
+function start(project: CompiledProject, input: CaptureInput): Runtime {
+  const { snapshot, log, logLines, throughRoot } = input;
+  if ([snapshot, log, logLines].filter((x) => x !== undefined).length > 1)
+    fail("capture.ambiguous", "Select one origin");
+  if (!log && !logLines) {
+    if (throughRoot !== undefined) fail("capture.position", "Root position requires complete log");
+    return snapshot ? restore(project, snapshot) : createRuntime(project, { seed: input.seed });
+  }
+  const verified = log ? replay(project, log) : replayLogLines(project, logLines ?? []);
+  if (throughRoot === undefined) return verified;
+  const header =
+    log ?? (parseJson(logLines?.[0] ?? "", 64 * 1024 * 1024, 2000000, 128) as unknown as Log);
+  const r = restore(project, header.initial);
+  if (
+    integer(throughRoot) < r.status().rootSeq ||
+    throughRoot > verified.status().rootSeq ||
+    input.timeUs > verified.status().sessionUs
+  )
+    fail("capture.position", "Outside log range");
+  const chunks = log
+    ? "operations" in log
+      ? [log.operations]
+      : log.chunks
+    : (logLines?.slice(1, -1) ?? []);
+  outer: for (const raw of chunks) {
+    const records =
+      typeof raw === "string" ? (parseJson(raw) as unknown as Log["operations"]) : raw;
+    for (const op of records) {
+      const t = op.kind === "dispatch" ? op.input.timeUs : op.timeUs;
+      if (t > input.timeUs) break outer;
+      if (op.kind === "dispatch" && op.input.rootSeq > throughRoot) {
+        if (t < input.timeUs) fail("capture.position", "Missing earlier root");
+        break outer;
+      }
+      const result =
+        op.kind === "dispatch"
+          ? r.dispatch(op.input)
+          : op.kind === "advance"
+            ? r.advanceTo(t)
+            : r.replayBoundary(t, op.reservationUid);
+      if (result.hash !== op.hash) fail("replay.diverged", "Log position diverged");
+    }
+  }
+  if (r.status().rootSeq !== throughRoot)
+    fail("capture.position", "Root not reached by selected time");
+  return r;
+}
+export function runRoute(project: CompiledProject, input: CaptureInput) {
+  const controller = new ViewController(project, start(project, input));
+  const r = controller.runtime;
+  const stamp = () => {
+    const s = r.status();
+    return {
+      sessionUs: s.sessionUs,
+      contentUs: s.contentUs,
+      stateId: s.stateId,
+      visitUid: s.visitUid,
+      epoch: r.sessionInfo().epoch,
+      rootSeq: s.rootSeq,
+    };
+  };
+  const observations = [stamp()];
+  for (const op of input.operations ?? []) {
+    if ("advanceUs" in op) controller.advanceTo(integer(op.advanceUs));
+    else controller.dispatch(op.event, op.visual);
+    observations.push(stamp());
+  }
+  controller.advanceTo(integer(input.timeUs));
+  const end = stamp();
+  observations.push(end);
+  const expected = input.expect ?? {};
+  for (const [key, value] of Object.entries(expected)) {
+    if (!Object.hasOwn(end, key) || end[key as keyof typeof end] !== value)
+      fail(
+        "capture.mismatch",
+        "Expected " + key + "=" + value + ", observed " + String(end[key as keyof typeof end]),
+        "/expect/" + key,
+      );
+  }
+  const status = r.status();
+  return { controller, observations, epoch: end.epoch, rootSeq: end.rootSeq, status };
+}

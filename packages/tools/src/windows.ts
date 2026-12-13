@@ -14,6 +14,7 @@ interface Native {
   read(h: Handle, name: string, limit: number): Buffer;
   capture(h: Handle, name: string, png: Buffer, metadata: Buffer): void;
   save(h: Handle, name: string, data: Buffer): void;
+  publish(h: Handle, temp: string, data: Buffer, name: string): void;
   handles(): number;
 }
 let addon: Native | undefined;
@@ -101,6 +102,19 @@ export class WindowsReader {
     } finally {
       if (h !== this.root) api.close(h);
     }
+  }
+  async publish(name: string, data: Buffer) {
+    native().publish(this.root, randomUUID() + ".tmp", data, component(name));
+  }
+  async assets() {
+    const api = native();
+    let h: Handle;
+    try {
+      h = api.directory(this.root, "assets");
+    } catch {
+      h = api.privateDir(this.root, "assets");
+    }
+    api.close(h);
   }
   async close() {
     native().close(this.root);

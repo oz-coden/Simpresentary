@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { type FileHandle, open } from "node:fs/promises";
+import { type FileHandle, link, mkdir, open, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fail } from "@simpresentary/core";
 import { safeRelativePath } from "@simpresentary/project";
@@ -82,6 +83,34 @@ export class LinuxReader {
       throw error;
     } finally {
       for (const h of handles.reverse()) await h.close();
+    }
+  }
+  child(name: string) {
+    if (!name || name === "." || name === ".." || name.includes("/"))
+      fail("path.invalid", "Expected one component");
+    return `/proc/self/fd/${this.root.fd}/${name}`;
+  }
+  async assets() {
+    try {
+      await mkdir(this.child("assets"), { mode: 0o700 });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+  }
+  async publish(name: string, data: Buffer) {
+    const tmp = this.child(randomUUID() + ".tmp"),
+      target = this.child(name);
+    const file = await open(tmp, "wx", 0o600);
+    try {
+      await file.writeFile(data);
+      await file.sync();
+      await link(tmp, target);
+    } finally {
+      try {
+        await file.close();
+      } finally {
+        await unlink(tmp);
+      }
     }
   }
   async close() {

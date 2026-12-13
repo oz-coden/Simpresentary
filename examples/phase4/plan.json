@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "paths": {
+    "main": [
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 1000000,
+          "rootSeq": 1
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 2000000,
+          "rootSeq": 2
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 3000000,
+          "rootSeq": 3
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 1000000,
+          "rootSeq": 1
+        }
+      },
+      {
+        "event": {
+          "type": "quiz",
+          "payload": {},
+          "timeUs": 2000000,
+          "rootSeq": 2
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 3000000,
+          "rootSeq": 3
+        }
+      }
+    ],
+    "back": [
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 1000000,
+          "rootSeq": 1
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 2000000,
+          "rootSeq": 2
+        }
+      },
+      {
+        "event": {
+          "type": "back",
+          "payload": {},
+          "timeUs": 3000000,
+          "rootSeq": 3
+        },
+        "visual": {
+          "mode": "Custom",
+          "templateId": "glide"
+        }
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "intro",
+      "pathId": "main",
+      "timeUs": 0,
+      "steps": 0,
+      "expect": {
+        "stateId": "intro"
+      }
+    },
+    {
+      "id": "pan",
+      "pathId": "main",
+      "timeUs": 1300000,
+      "steps": 1,
+      "expect": {
+        "stateId": "push"
+      }
+    },
+    {
+      "id": "add",
+      "pathId": "main",
+      "timeUs": 1800000,
+      "steps": 1,
+      "expect": {
+        "stateId": "push"
+      }
+    },
+    {
+      "id": "quiz",
+      "pathId": "quiz",
+      "timeUs": 2200000,
+      "steps": 2,
+      "expect": {
+        "stateId": "quiz"
+      }
+    },
+    {
+      "id": "answer",
+      "pathId": "quiz",
+      "timeUs": 3700000,
+      "steps": 3,
+      "expect": {
+        "stateId": "pop"
+      }
+    },
+    {
+      "id": "pop",
+      "pathId": "main",
+      "timeUs": 2700000,
+      "steps": 2,
+      "expect": {
+        "stateId": "pop"
+      }
+    },
+    {
+      "id": "back",
+      "pathId": "back",
+      "timeUs": 3200000,
+      "steps": 3,
+      "expect": {
+        "stateId": "push"
+      }
+    },
+    {
+      "id": "end",
+      "pathId": "main",
+      "timeUs": 3200000,
+      "steps": 3,
+      "expect": {
+        "stateId": "end"
+      }
+    }
+  ]
+}

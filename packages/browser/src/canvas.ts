@@ -1,6 +1,5 @@
 import {
   multiply,
-  point,
   type RenderDiagnostic,
   type ResolvedFrame,
   type ResolvedNode,
@@ -8,6 +7,7 @@ import {
   viewportMatrix,
 } from "@simpresentary/core";
 import type { PreparedResources } from "./resources.js";
+import { observation } from "./review.js";
 import { drawText } from "./text.js";
 export interface DrawOptions {
   width: number;
@@ -26,6 +26,7 @@ export function drawFrame(
   frame: ResolvedFrame,
   resources: PreparedResources,
   options: DrawOptions,
+  review = false,
 ): RenderDiagnostic[] {
   if (!resources.ready) throw Error("asset.not-ready");
   if (
@@ -59,6 +60,7 @@ export function drawFrame(
     backing = multiply(scaling(options.dpr), view.matrix),
     diagnostics = [...frame.diagnostics],
     byId = new Map(frame.nodes.map((n) => [n.id, n]));
+  const check = observation(frame, options, byId);
   ctx.save();
   ctx.setTransform(...backing);
   ctx.beginPath();
@@ -138,24 +140,7 @@ export function drawFrame(
           }
         }
       }
-      const corners = [
-        point(n.screen, { x: 0, y: 0 }),
-        point(n.screen, { x: w, y: 0 }),
-        point(n.screen, { x: w, y: h }),
-        point(n.screen, { x: 0, y: h }),
-      ];
-      if (
-        corners.every((p) => p.x < 0) ||
-        corners.every((p) => p.x > frame.width) ||
-        corners.every((p) => p.y < 0) ||
-        corners.every((p) => p.y > frame.height)
-      )
-        diagnostics.push({
-          code: "render.offscreen",
-          objectId: n.id,
-          severity: "warning",
-          message: "Outside the camera at this capture; cropping may be intentional",
-        });
+      check.measure(n, diagnostics, review);
     } catch (error) {
       diagnostics.push({
         code:
@@ -171,6 +156,7 @@ export function drawFrame(
     }
   }
   ctx.restore();
+  if (review) check.finish(diagnostics);
   return diagnostics;
 }
 export function releaseDrawingCache(): void {

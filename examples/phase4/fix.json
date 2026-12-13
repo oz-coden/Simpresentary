@@ -1,0 +1,167 @@
+{
+  "baseHash": "bacf56f10485f9f4bdb67115b125b519552dd667bbb12040dfa02112ea429a53",
+  "operations": [
+    {
+      "collection": "objects",
+      "id": "caption",
+      "op": "set",
+      "value": {
+        "base": {
+          "color": "#132e40",
+          "fontSize": 37,
+          "height": 58,
+          "text": "先に入れたものから、順番に取り出す。",
+          "width": 1110,
+          "x": 100,
+          "y": 579
+        },
+        "id": "caption",
+        "initial": true,
+        "kind": "text",
+        "order": 10,
+        "paint": {
+          "fontId": "jp"
+        },
+        "space": "screen"
+      }
+    },
+    {
+      "collection": "animations",
+      "id": "pan",
+      "op": "set",
+      "value": {
+        "alternate": false,
+        "count": 1,
+        "direction": "normal",
+        "durationUs": 600000,
+        "fill": "hold",
+        "gapUs": 0,
+        "id": "pan",
+        "phaseUs": 0,
+        "rate": [1, 1],
+        "scope": "State",
+        "targetId": "camera",
+        "tracks": [
+          {
+            "composition": "Replace",
+            "keys": [
+              {
+                "easing": "ease-in-out",
+                "offsetUs": 0,
+                "value": 640
+              },
+              {
+                "easing": "linear",
+                "offsetUs": 600000,
+                "value": 676
+              }
+            ],
+            "priority": 0,
+            "property": "centerX"
+          }
+        ]
+      }
+    },
+    {
+      "collection": "animations",
+      "id": "returnPan",
+      "op": "set",
+      "value": {
+        "alternate": false,
+        "count": 1,
+        "direction": "normal",
+        "durationUs": 500000,
+        "fill": "hold",
+        "gapUs": 0,
+        "id": "returnPan",
+        "phaseUs": 0,
+        "rate": [1, 1],
+        "scope": "State",
+        "targetId": "camera",
+        "tracks": [
+          {
+            "composition": "Replace",
+            "keys": [
+              {
+                "easing": "ease-in-out",
+                "offsetUs": 0,
+                "value": 676
+              },
+              {
+                "easing": "linear",
+                "offsetUs": 500000,
+                "value": 640
+              }
+            ],
+            "priority": 0,
+            "property": "centerX"
+          }
+        ]
+      }
+    },
+    {
+      "collection": "states",
+      "id": "quiz",
+      "op": "set",
+      "value": {
+        "entry": [
+          {
+            "id": "title",
+            "op": "set-object",
+            "property": "text",
+            "value": {
+              "literal": "次に出るのは？"
+            }
+          },
+          {
+            "id": "caption",
+            "op": "set-object",
+            "property": "text",
+            "value": {
+              "literal": "A、B、C の中で、最初に入ったのはどれだろう。"
+            }
+          },
+          {
+            "id": "tag",
+            "op": "set-object",
+            "property": "text",
+            "value": {
+              "literal": "03   QUIZ"
+            }
+          },
+          {
+            "id": "camera",
+            "op": "set-object",
+            "property": "centerX",
+            "value": {
+              "literal": 676
+            }
+          }
+        ],
+        "exit": [],
+        "id": "quiz",
+        "notesRef": "quiz",
+        "on": [],
+        "transitions": [
+          {
+            "actions": [],
+            "event": "next",
+            "id": "answer",
+            "priority": 0,
+            "target": "pop"
+          }
+        ]
+      }
+    },
+    {
+      "collection": "visuals",
+      "id": "glide",
+      "op": "set",
+      "value": {
+        "durationUs": 400000,
+        "id": "glide",
+        "targets": ["camera"]
+      }
+    }
+  ]
+}
