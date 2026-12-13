@@ -236,3 +236,29 @@ test("C08 access classification and canary exclusion through notes-only transiti
   ];
   assert.throws(() => compileProject(doc), { code: "access.variable" });
 });
+
+test("C08 private font, graph and variable aliases cannot enter public content", () => {
+  const hidden = { ...project.definition.assets[0], access: "presenter" };
+  const doc = {
+    schemaVersion: 1,
+    projectId: "private",
+    entryStateId: "a",
+    states: [{ id: "a" }],
+    objects: [{ id: "label", kind: "text", base: { text: "abc" }, paint: { fontId: hidden.id } }],
+    assets: [hidden],
+  };
+  assert.throws(() => compileProject(doc), { code: "access.asset" });
+  delete doc.objects[0].paint;
+  const a = setup(compileProject(doc)).a;
+  assert.deepEqual(a.scene.definition.assets, []);
+  doc.objects.push({ id: "private-group", kind: "group", access: "presenter" });
+  doc.objects[0].parentId = "private-group";
+  assert.throws(() => compileProject(doc), { code: "access.graph" });
+  delete doc.objects[0].parentId;
+  doc.variables = [
+    { id: "x", type: "number", initial: 3, access: "presenter" },
+    { id: "y", type: "number", initial: 1 },
+  ];
+  doc.states[0].entry = [{ op: "set", variable: "y", value: { variable: "x" } }];
+  assert.throws(() => compileProject(doc), { code: "access.variable" });
+});

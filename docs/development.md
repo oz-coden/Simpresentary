@@ -165,3 +165,11 @@ npm run test:phase2-independent
 pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/browser/phase2-residual.test.mjsで検証する。第2回の非公開監査原本はローカルのZIP入力として使用する。`node scripts/regress-phase2-second.mjs /absolute/path/to/simpresentary-phase2-second-audit.zip /absolute/path/to/a7c232c-build`をrepo rootから実行する。legacy buildはa7c232caff1307507fb521ad28a150ebfe808f00のCore readerを使い、workspace linkを別checkoutへ誤解決させない。原本ZIPのSHA-256、adapter理由と前後hash、430件の結果を記録する。原本ZIPや元runnerをリポジトリへ複製する必要はない。
 
 代表性能は`node scripts/benchmark-phase2-residual.mjs /absolute/path/to/before-build /absolute/path/to/after-build /absolute/path/to/performance.json`。重いtest後に逐次実行し、同じpath/SVG・ABBA順・warm-up・全生値を保持する。Shared headlessと実PC/phoneの測定は区別する。詳しい手順と結果は[残存3指摘対応報告](validation/phase-2-residual-report.md)。
+
+## Phase 3 開発と回帰
+
+1. Linux、Node 24、npm、Python 3、OpenSSL 3、certutil（Debian/Ubuntuは libnss3-tools）を用意する。
+2. `npm ci --ignore-scripts` と `npm run check` を実行する。ビルドでは発表用browser bundleも生成する。Phase 3 のESMモジュールはBiomeとテストで確認する。TypeScriptのstrict検査範囲は既存workspaceのTSソース。
+3. `npm run test:browser`、`npm run test:session`、`npm run example`、`npm run test:phase1-independent`、`npm run test:phase2-independent` を順に実行する。保存済みの検証出力が変わるため新しい作業コピーを使う。
+4. `SESSION_EVIDENCE=/tmp/phase3-shots npm run test:session` でUI画像と測定記録を取得し、`npm run benchmark:phase3 -- /tmp/phase3-perf.json` で描画・同期・資源測定を行う。テスト用CAを一時HOMEに隔離し、終了時に削除する。実利用の信頼ストアは変更しない。
+5. [発表手順](present.md)と[検証報告](validation/phase-3-report.md)に沿って再確認する。jsQR 1.4.0（Apache-2.0）はQR画像の復号試験のみ、qrcode 1.5.4 と ws 8.23.2（MIT）は発表時に利用する。

@@ -71,3 +71,7 @@ custom event IDは`[A-Za-z0-9][A-Za-z0-9_.-]{0,79}`とし、compileとID Patch�
 ## Phase 2の製品対応
 
 [Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。
+
+## Phase 3 での具体化
+
+[Session v1](phase-3-session.md)と[運用手順](../present.md)を参照する。Project v1 は object、asset、variable の任意 access を追加し、発表環境は role ごとに投影する。発表用の実装範囲、制約と未検証領域は[検証報告](../validation/phase-3-report.md)に記載する。

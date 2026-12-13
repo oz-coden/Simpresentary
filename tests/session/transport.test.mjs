@@ -261,3 +261,48 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   second.pc.send("finish");
   assert.equal((await done)[0], 0);
 });
+
+test("C10 commits during snapshot acknowledgement are contiguous through a new epoch", async (t) => {
+  const { app, pc, welcome, state } = await setup(t);
+  const au = await open(welcome.audience);
+  await au.next("welcome");
+  au.send("ready");
+  const first = await au.next("snapshot");
+  assert.equal(first.state.visit, "v1");
+  assert.equal((await pc.command(1, "start", state)).status, "executed");
+  const moved = await pc.command(2, "next", state);
+  assert.equal(moved.status, "executed");
+  let current = first;
+  while (current.seq < moved.seq) {
+    const next = await au.next("update");
+    assert.equal(next.seq, current.seq + 1);
+    current = next;
+  }
+  assert.equal(current.state.visit, "v2");
+  au.send("ack", { seq: first.seq, digest: first.digest });
+  const back = await pc.command(3, "back", current.state, { choice: "Instant" });
+  assert.equal(back.status, "executed");
+  au.send("resync");
+  const latest = await au.next("snapshot");
+  assert.ok(latest.seq > back.seq && latest.state.epoch > current.state.epoch);
+  assert.equal(latest.state.visit, app.authority.runtime.status().visitUid);
+  assert.ok(!JSON.stringify(au.history).includes(canary));
+});
+test("C07 C15 simultaneous unauthenticated sockets are capped separately from PC control", async (t) => {
+  const { app, pc, state } = await setup(t);
+  const origin = app.origins.audience;
+  const connect = () => new WebSocket(origin.replace(/^http/, "ws") + "/ws", { origin });
+  const peers = [];
+  t.after(() => {
+    for (const ws of peers) ws.terminate();
+  });
+  for (let i = 0; i < 16; i++) {
+    const ws = connect();
+    peers.push(ws);
+    await once(ws, "open");
+  }
+  const excess = connect();
+  await assert.rejects(once(excess, "open"));
+  assert.equal(app.counts().sockets, 17);
+  assert.equal((await pc.command(1, "start", state)).status, "executed");
+});

@@ -1,0 +1,61 @@
+# Session 実装契約 v1
+
+[ADR-007](../decisions/007-session-authority.md) と [session](session.md) の具体化。Phase 2確定時の [停止・救済](../decisions/committed-rescue.md)、Snapshot 3、Log 3 を維持する。運用は [発表手順](../present.md) を参照。
+
+## 単一の書き手
+
+PC単独でもLAN接続時でも、PC内の Node プロセスだけが Runtime を更新する。入出力は tools/present、正規化・受付・投影は session、表示は browser/present に置く。Presenter は再接続可能なクライアント。表示タブに Runtime を生成しない。Presenter を閉じても時計は進む。PCの Node を終了すれば時計も停止する。
+
+1. 25ms の起床要求と認証済み操作を Node のイベントループで直列化する。受信順に authority が単調時計の整数μsを読み、通常入力前に時刻までの予約を先に消化する。クライアントの時計をイベント時刻に採用しない。実行中の transaction に通信処理は割り込まない。
+2. Runtime.sessionInfo は epoch、commitSeq、pause/hold、現在の原稿ID、予定境界の最小Tを観測する。新規writerや保存fieldはない。epoch/visit は advance 後に照合し、現在の rootSeq + 1 を正規 Core 入力に割り当てる。PCとRemoteで共通。先行操作や同時刻の自動遷移で visit が変われば後続要求を stale とする。時計だけの進行では拒否しない。
+3. CatchUpDriver は1回32境界以内。正常 yield だけを次の起床で続ける。transaction 失敗時には成功prefix、確定T、target、失敗理由を保持してホストを停止する。復旧操作で保持した target まで再試行する。ホスト停止は未確定 target の取消。Content pause と区別する。
+4. 通常進行中の Back は通常順。停止中・追い付き中・同時刻pending時の back / pause-content / emergency-stop だけに authority が atCommitted を付ける。確定Tの成功prefix後・同時刻pending前に原子的に実行する。成功時に未確定targetを取り消す。正常な追い付きからのBack/pauseでは確定Tからホスト時計を再始動する。障害停止は明示復旧が必要。緊急停止は時計停止、Gate解除、Content pause、自動進行保留を組み合わせる。失敗したrootはログに成功として残らない。
+5. Ledger は端末ごとに最大128件の最終receiptと採番上限を維持する。コマンド単位の受付と実行は同一同期呼出しで完結する。UIでは送信中、実行済み、未受付・拒否、失敗、切断時の結果不明を区別する。操作を演出終了まで保留しない。
+
+## 信頼境界と投影
+
+|面|到達範囲|受け取るデータ|権限|
+|---|---|---|---|
+|Audience|専用loopback origin|公開scene、描画素材、表示anchor、公開semantic|表示・再同期|
+|Presenter|別のloopback origin|公開描画、現在原稿、状態・診断、接続台数、招待|操作、時計、復旧、保存、招待、失効、終了|
+|Remote|明示したprivate IPv4のTLS listener|現在原稿、状態・分岐、経過・停止状態、結果|前後、分岐、pause/resume、緊急停止|
+
+原稿は常に非公開で textContent 表示。原稿・visit・epoch の変更時のみスクロールを戻す。次状態は確定前に推測しない。Remote のプレビューは省き、表示用の画像・フォント・sceneを転送しない。全クライアントに private Snapshot / Log、guard、PRNG、変数一覧、予約、履歴を送らない。
+
+Project v1 の object、asset、variable に任意の access（public / presenter）を追加した。従来の定義は変更せずコンパイルできる。従来object/assetは公開扱い。variableそのものは送信せず、presenter指定で公開propertyやpublic変数への直接代入も拒否する。公開側からの非公開親・path・素材・font・異なる分類の生成template参照を拒否。cameraは公開。表示情報は選択したキーから構築し、privateのobjectとそれに結び付くanimation、asset path、license等を除く。画像は参照される公開ID、フォントはtextのfallback候補となる公開フォントに限定する。発表時の公開 assetId 書換えは固定literalと列挙trackを使う。読み込む可能性のある画像を列挙できない動的なset-objectはSession開始時に拒否する。
+
+表示内容自体、公開ラベル、公開IDや素材に原稿を複製しない。guardに応じた視覚変化から推測できる情報まで秘匿する情報流解析は提供しない。ツールのローカルファイル、Live Preview、復元ファイルは発表者専用に扱う。表示を隠すだけでは分類は変わらない。
+
+## WSの契約
+
+接続先は現在の origin の /ws。ローカルは HTTP/WS の 127.0.0.1 専用、LANは HTTPS/WSS 専用。Host（port込み）と Origin の両方を検査する。クロスオリジンの許可なし。CSP、no-store、no-referrer、noopenerを設定する。静的UIと認証済み描画用 /media のみ。/media は各描画接続に一度だけ発行した Bearer を要求し、ユーザーのパスを解決しない。判定はサーバーのlistenerと発行記録から行い、希望roleの自己申告では昇格できない。
+
+Session ID、招待、再接続用資格、接続ID、client ID はそれぞれ32バイトの暗号学的乱数をbase64url化する。PCとAudienceの起動券は600秒、Remoteは90秒。fragmentから取り出して履歴のURLを置換し、hello本文で提示する。招待の消費と権限付与は同期処理。再発行で同じroleの未使用券を無効化。再接続用資格は発行から8時間、roleごと最大8件。タブの sessionStorage に保存するのは再認証用資格だけ。原稿の永続保存、Cookie、認証の BroadcastChannel 配信は行わない。再接続で旧socketを失効させ、新しいconnectionを割り当てる。資格の盗難は本人との区別ができない。Remoteは全失効可能。セッション終了で全権限を消去する。
+
+一つのJSONテキストに一つのメッセージ。全メッセージに v=1、type、session、hello以外はconnection。クライアントからの未知field、重複キー、型違い、binary、余分なpayloadを拒否する。対象はこのリポジトリ内の組み合わせに限る。
+
+|向き・type|追加fieldと意味|
+|---|---|
+|→ hello|role、token。初回券または既存資格を提示|
+|← welcome|role、token、client、last、identity。描画端末にはsceneとmedia、Presenterにaudience URLとlan可否。identity は公開定義のSHA-256|
+|→ ready|素材検証・decode・FontFace準備完了。Remoteは原稿のみ|
+|← snapshot / update|seq、state、digest。role投影の完全置換、digest は canonical(state) のSHA-256|
+|→ ack / resync|ack は seq、digest。resync は引数なし。再送を待たず新しい全体投影を確定|
+|→ command|id（端末ごとの正整数）、epoch、visit、op、choice。サーバー側でclientとconnectionを結合|
+|← result|id、status。実行時に配信seq、論理rootならrootSeq・commitSeq・T（t）・atCommitted・display。失敗時はcode等|
+|→ ping / ← pong|sent、pongはreceivedとreturnedも返す。受信端の現在時刻と合わせ4時刻|
+|→ invite / revoke / save / finish|Presenter専用。新規QR、全Remote失効、保存、終了|
+|← invite / paired / audience / notice / error|招待URL、ペアリング通知、新Audience URL、保存・失効通知、診断。招待はPresenter限定|
+
+opは next / branch / back / pause-content / resume-content / emergency-stop と、PC限定の start / stop / recover / release。choice は branch の場合は宣言済み引数なし遷移event名、back は Instant / Reverse / custom:ID、それ以外は空文字。任意Core actionやtimeUs、atCommittedを受け付けない。release は hold-progression の held=false に正規化する。
+
+結果は executed、failed、unaccepted、busy、stale、denied、gap、conflict、expired。過去128件以内の同一ID・同一要求には同一結果を返す。IDを別要求に使えばconflict、保持範囲外ならexpired。飛び番はgap。UIは応答前の多重押下を無効にする。送信直後に切れた場合も操作を自動でリトライしない。
+
+## 同期・復旧と上限
+
+- 25msごとの実時間進行と描画を分離する。通常は約350ms間隔、停止時は約1秒、操作・予定境界・参加時は直ちに投影する。論理commitSeq、rootSeq、投影seqを分離。1回の更新で複数の確定境界をまとめて送る。すべての論理境界はCoreのLogで検証できる。
+- ready まで進んだ状態を単一イベントループで読み取り、同じ呼出しでsnapshotを送信バッファへ入れる。以後は連続したupdateを同じWebSocketで配送する。初回snapshotのack待ちでも後続updateを捨てない。巻戻ったT・epoch・同epoch内の古いvisit、重複seqを破棄し、欠番やhash不一致では操作と予測を止めresync。再接続は必ず再認証、現在の全体投影を採用。BroadcastChannelは同一SessionのAudience間の表示済みseqだけを伝え、遅れが続く場合の再同期要求に使う。
+- 直近8回の低RTT標本から offset = ((received−sent)+(returned−now))/2 を推定。RTTは往復時間からサーバー処理時間を引く。100ms超の差で低RTTなら窓を更新する。authorityの整数TとCに対し、表示端末では最大2秒だけ外挿し、停止・追い付きでは凍結、Content pause ではCを固定する。非表示からの復帰で標本を捨てて再同期する。確定したinstanceとtemporalから temporalAt、resolveFrame、resolveDisplay、drawFrame を使用する。Backのpolicyを再選択しない。画面の予測値は論理hashやイベント順に影響しない。
+- 1.5秒ごとのping。クライアント無応答判定7秒、サーバーは未認証5秒・認証後15秒。再接続待ちは400msから最大5秒。切断時は原稿と操作候補を消し、素材を解放する。終了4000、別接続4001、形式4002、認証や失効4003、予算4008では自動再接続しない。
+- 受信64KiB、深さ4、64ノード。投影1MiB、送信滞留2MiB超で切断。毎秒100メッセージ、制御系20回まで。1分あたり同一送信元・roleでupgrade試行60回、roleあたり16同時WS、HTTPサーバーごと40接続。再接続と実機の再読込を考慮した実装値。画面描画用素材は別HTTPで一括取得し、元バイトは既存の単体32MiB・合計256MiB以内。base64展開と一時メモリは別途必要。
+- 保存時はNodeでSnapshotと完全Logを同じ確定地点から生成し、専用ディレクトリの一時ファイルに書いてrenameする。復元はRootReader、strict JSON、restore、replayLogLines、最終stateHashの一致を要求する。確認用Replayは外部接続前に終了し、発表中の書き手にはならない。

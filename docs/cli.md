@@ -27,3 +27,7 @@ Previewのloopback URLをブラウザで開く。Next/Back、Play/Stop clock、C
 `--snapshot state.json`または`--log run.json`/`run.jsonl`で継続できる。同時指定は拒否。Snapshot 3、完全Log 3の終端まで検証し、任意のstate IDへ経路を推測しない。`--time-us`は復元時刻以上の明示Session時刻。元の保存入力は変更せず新Runtimeを作る。capture後のmetadataはproject/logical hash、seed、state/visit、Session/Content、path/保存範囲、effect ID/offset、論理画面/viewport/DPR/fit/background、renderer/browser、assets/fonts hash、readiness、diagnostics、未検査範囲を含む。
 
 Linux IOと固定ブラウザの準備・環境保証範囲は[開発手順](development.md)。[サンプル](../examples/phase2/README.md)と[検証報告](validation/phase-2-report.md)を参照する。batch capture/制作Patch UI/配布exportは後続範囲。
+
+## 発表用コマンド
+
+ビルド後に `npm run present -- --project examples/phase3/project.json`。選択したmanifestの親をRootReaderで開く。seedは既定1。LAN、証明書、保存、復元、終了のオプションは[発表手順](present.md)を参照する。Live Previewは発表用の認証境界を持たないため、発表先へ直接共有しない。

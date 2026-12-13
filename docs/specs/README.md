@@ -39,3 +39,7 @@
 - Audience projection: 原稿・秘密を除いた表示用project/状態/差分。表示modeと権限は別。
 
 `public`はAudienceに送信可能な範囲を意味し、インターネット公開・OSS・配布を意味しない。instanceUidは生成同一性、definitionIdは定義同一性、deliveryGenerationは完了通知失効用。Snapshot exact restoreとBackによる選択復元を区別する。
+
+## Phase 3 での具体化
+
+[Session v1](phase-3-session.md)と[運用手順](../present.md)を参照する。Project v1 は object、asset、variable の任意 access を追加し、発表環境は role ごとに投影する。発表用の実装範囲、制約と未検証領域は[検証報告](../validation/phase-3-report.md)に記載する。

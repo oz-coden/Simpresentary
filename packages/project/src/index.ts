@@ -453,15 +453,6 @@ function validateSemantics(d: CoreProject): void {
     fail("camera.multiple", "Use one active camera");
   for (const a of d.animations) {
     ref(objects.has(a.targetId), "animation target");
-    if (
-      objects.get(a.targetId)?.access !== "presenter" &&
-      a.tracks.some(
-        (t) =>
-          t.property === "assetId" &&
-          t.keys.some((k) => !d.assets.some((x) => x.id === k.value && x.access !== "presenter")),
-      )
-    )
-      fail("access.asset", "Private or unknown asset in public track");
     integer(a.durationUs + a.gapUs, 1);
     if (a.count !== null) finiteSpan(a.durationUs, a.gapUs, a.count);
     const seen = new Set<string>();
@@ -496,6 +487,15 @@ function validateSemantics(d: CoreProject): void {
       if (track.keys[0]?.offsetUs !== 0 || last !== a.durationUs)
         fail("animation.keys", "Keys must cover [0,duration]");
     }
+    if (
+      objects.get(a.targetId)?.access !== "presenter" &&
+      a.tracks.some(
+        (t) =>
+          t.property === "assetId" &&
+          t.keys.some((k) => !d.assets.some((x) => x.id === k.value && x.access !== "presenter")),
+      )
+    )
+      fail("access.asset", "Private or unknown asset in public track");
   }
   for (const s of d.states) {
     if (s.notesRef !== undefined && s.notesRef !== null)

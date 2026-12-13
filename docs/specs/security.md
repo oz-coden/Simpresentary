@@ -46,3 +46,7 @@ TLS/共有network/browser LAN制約はPhase 3で実用手順を検証する。�
 ZIP/HTML/PDF/公開SDK/自体licenseは [Deferred](export.md)。その実装・攻撃fixture・公開notice作成を現在のphase条件にしない。既存のpath/asset/通信の安全性は維持する。
 
 上表の敵対入力、予算rollback、role/URL/socket、Back予約・所有権、Audience canary、外部通信なしのlocal運用、保存失敗復旧を検証する。公開配布物の検査とlive Audience秘匿を混同しない。
+
+## Phase 3 での具体化
+
+[Session v1](phase-3-session.md)と[運用手順](../present.md)を参照する。Project v1 は object、asset、variable の任意 access を追加し、発表環境は role ごとに投影する。発表用の実装範囲、制約と未検証領域は[検証報告](../validation/phase-3-report.md)に記載する。
