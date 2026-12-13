@@ -1,0 +1,112 @@
+{
+  "captureVersion": 1,
+  "access": "private",
+  "projectId": "fifo",
+  "originHash": null,
+  "throughRoot": null,
+  "epoch": 0,
+  "rootSeq": 1,
+  "observations": [
+    {
+      "sessionUs": 0,
+      "contentUs": 0,
+      "stateId": "intro",
+      "visitUid": "v1",
+      "epoch": 0,
+      "rootSeq": 0
+    },
+    {
+      "sessionUs": 1000000,
+      "contentUs": 1000000,
+      "stateId": "push",
+      "visitUid": "v2",
+      "epoch": 0,
+      "rootSeq": 1
+    },
+    {
+      "sessionUs": 1800000,
+      "contentUs": 1800000,
+      "stateId": "push",
+      "visitUid": "v2",
+      "epoch": 0,
+      "rootSeq": 1
+    }
+  ],
+  "camera": {
+    "id": "camera",
+    "centerX": 676,
+    "centerY": 360,
+    "zoom": 1,
+    "rotationDeg": 0,
+    "matrix": [
+      1,
+      0,
+      0,
+      1,
+      -36,
+      0
+    ]
+  },
+  "logicalOnly": false,
+  "projectHash": "16c34c78644b7c9d8eeaee627f045fce183ffb06f212fc53656befd2968c15f3",
+  "logicalHash": "785dd23026111e4cefa7430f26a19ba78cf2488cd69acb31ed56432eda0f58ca",
+  "seed": 1,
+  "stateId": "push",
+  "visitUid": "v2",
+  "sessionUs": 1800000,
+  "contentUs": 1800000,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#f4f3ef",
+  "logicalViewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [
+    {
+      "id": "jp",
+      "sha256": "a1e64c62e07d5554a98ce2ad2ec9ec1bd09c0f37ab8acc476981f8eae94e84fa",
+      "mime": "font/otf",
+      "bytes": 101336
+    }
+  ],
+  "diagnostics": [],
+  "viewEffect": null,
+  "path": [
+    {
+      "event": {
+        "type": "next",
+        "payload": {},
+        "timeUs": 1000000,
+        "rootSeq": 1
+      }
+    }
+  ],
+  "initial": {
+    "kind": "initial",
+    "seed": 1
+  },
+  "uninspected": [
+    "other paths and times",
+    "unobserved automatic visits",
+    "pixel alpha and exact curves",
+    "content meaning",
+    "text overlap beyond first 256 peers",
+    "other branches and loop phases",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ],
+  "browserVersion": "143.0.7499.0",
+  "browserPackage": "@sparticuz/chromium@143.0.4",
+  "platform": "linux",
+  "captureId": "add",
+  "pathId": "main",
+  "steps": 1,
+  "sha256": "1c3704d4dabdcc96f6e86484d4461f85e9713d9c91a6890805fdfd8edd012e6b"
+}

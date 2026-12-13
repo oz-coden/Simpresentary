@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 2まで正式確定。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 3 と Windows ネイティブ対応（C16）まで正式確定。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
 
 ## 実行構成
 

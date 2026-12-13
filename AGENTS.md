@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境は独立受け入れ前。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
 
 ## 正本と範囲
 
@@ -77,3 +77,11 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 ## C16
 
 Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回帰も維持する。発表に WSL やコンパイラを要求しない。[NTFS 契約](docs/specs/windows-io.md)と [実機検収](docs/windows.md)を参照。両 OS の CI と実機運用を区別し、成果物のハッシュ、入力の検証、現在の親ハンドルからの相対 open を維持する。
+
+## Phase 4 制作支援
+
+通常制作は [制作ガイド](docs/authoring/README.md)から始める。CLI は引数と表示、制作の意味処理は tools、実行は Core と共通 Controller、描画は共通 Canvas に置く。任意のコードを Project から実行しない。発表中の Session に編集を注入しない。
+
+- 変更時は build 後に npm run test:author。両 OS の CI は npm run test:session の後半で同じ検査を実行する。
+- [保存と実行来歴](docs/cli.md)を維持し、出力先の同名ファイルを置き換えない。PNG と診断、原稿、接続資格を区別する。例の PNG を更新する場合は元解像度でも確認する。
+- [Phase 5 引継ぎ](docs/validation/phase-5-handoff.md)を読み、自己評価と独立受入の区別を残す。

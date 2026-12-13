@@ -177,3 +177,17 @@ pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/brow
 ## Windows の継続検証
 
 Windows Server 2022 hosted runner で Node 24 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。clean install → scripts/build-windows.ps1 → Chromium 準備 → build → test:windows → test:session → test:browser → example → check → benchmark の順。共通テスト中の Linux 専用 FIFO など1件は理由を出して除外し、NTFS 固有試験で補う。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。
+
+## Phase 4 の制作処理
+
+[ガイド](authoring/README.md)と[CLI](cli.md)から始める。依存を準備した後に次を実行する。test:session は従来の61件の後で test:author を呼ぶ。両 OS の Actions で既存の Session と同じ一時 CA と Chromium の準備を利用する。制作だけを再試験する場合も同じ環境を用意する。
+
+```sh
+npm run build
+npm run test:author
+node scripts/benchmark-phase4.mjs
+```
+
+tools/src/helper.ts は制作時だけの定義ビルダー。author.ts は openProject / inspect / initialize / revision / serialize / saveProject を提供する。読み込み・正規化は Project、素材の解決は RootReader と loadAssets に任せる。revision は Patch 候補を通常の実行経路で検証し、保存を呼出側に分ける。出力対象に関しても全分割を再検査する。GUI から値を直接渡せる。
+
+plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 成果物を担当する。browser/src/route.ts が既存 Replay / Restore / ViewController を呼び、Canvas の描画時に review.ts が補助診断を計算する。CommonJS の動的コードや制作スクリプトを Project に入れない。T-L01 の画素比較は固定 Linux 上で行う。検証結果の種類と残る実機作業は [自己評価](validation/phase-4-report.md)に記載する。

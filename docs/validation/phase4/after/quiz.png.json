@@ -1,0 +1,128 @@
+{
+  "captureVersion": 1,
+  "access": "private",
+  "projectId": "fifo",
+  "originHash": null,
+  "throughRoot": null,
+  "epoch": 0,
+  "rootSeq": 2,
+  "observations": [
+    {
+      "sessionUs": 0,
+      "contentUs": 0,
+      "stateId": "intro",
+      "visitUid": "v1",
+      "epoch": 0,
+      "rootSeq": 0
+    },
+    {
+      "sessionUs": 1000000,
+      "contentUs": 1000000,
+      "stateId": "push",
+      "visitUid": "v2",
+      "epoch": 0,
+      "rootSeq": 1
+    },
+    {
+      "sessionUs": 2000000,
+      "contentUs": 2000000,
+      "stateId": "quiz",
+      "visitUid": "v3",
+      "epoch": 0,
+      "rootSeq": 2
+    },
+    {
+      "sessionUs": 2200000,
+      "contentUs": 2200000,
+      "stateId": "quiz",
+      "visitUid": "v3",
+      "epoch": 0,
+      "rootSeq": 2
+    }
+  ],
+  "camera": {
+    "id": "camera",
+    "centerX": 676,
+    "centerY": 360,
+    "zoom": 1,
+    "rotationDeg": 0,
+    "matrix": [
+      1,
+      0,
+      0,
+      1,
+      -36,
+      0
+    ]
+  },
+  "logicalOnly": false,
+  "projectHash": "16c34c78644b7c9d8eeaee627f045fce183ffb06f212fc53656befd2968c15f3",
+  "logicalHash": "f6fca7a17d3e4c5fc3c5c4b236d082805577f48d3d8bf42b82023eb9c3a52e85",
+  "seed": 1,
+  "stateId": "quiz",
+  "visitUid": "v3",
+  "sessionUs": 2200000,
+  "contentUs": 2200000,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#f4f3ef",
+  "logicalViewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [
+    {
+      "id": "jp",
+      "sha256": "a1e64c62e07d5554a98ce2ad2ec9ec1bd09c0f37ab8acc476981f8eae94e84fa",
+      "mime": "font/otf",
+      "bytes": 101336
+    }
+  ],
+  "diagnostics": [],
+  "viewEffect": null,
+  "path": [
+    {
+      "event": {
+        "type": "next",
+        "payload": {},
+        "timeUs": 1000000,
+        "rootSeq": 1
+      }
+    },
+    {
+      "event": {
+        "type": "quiz",
+        "payload": {},
+        "timeUs": 2000000,
+        "rootSeq": 2
+      }
+    }
+  ],
+  "initial": {
+    "kind": "initial",
+    "seed": 1
+  },
+  "uninspected": [
+    "other paths and times",
+    "unobserved automatic visits",
+    "pixel alpha and exact curves",
+    "content meaning",
+    "text overlap beyond first 256 peers",
+    "other branches and loop phases",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ],
+  "browserVersion": "143.0.7499.0",
+  "browserPackage": "@sparticuz/chromium@143.0.4",
+  "platform": "linux",
+  "captureId": "quiz",
+  "pathId": "quiz",
+  "steps": 2,
+  "sha256": "8c9b4551e9c2498e250ea2f0515cff705410316f795ec4721dab416ca447a55c"
+}

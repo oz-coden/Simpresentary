@@ -6,7 +6,7 @@ Status: Accepted — CLIの具体的名称は内部実装案。
 
 初期化→schema/参照検証→構造inspect→ID Patch dry-run→適用→capture画像→視覚検査→修正→local発表。CLIとGUIは同じproject validator/command/Core/rendererを使う。AI専用の隠れたruntimeやサービス接続を作らない。
 
-以下は**提案CLI**。現時点で実行できない。引数単位は明示し、`--time-ms`等のbare timeは設けず `--offset-ms` を使う。
+以下は設計時の**提案CLI**。実装コマンドと対応範囲は [CLI](../cli.md) と [AI制作ガイド](../authoring/README.md) を正本とする。引数単位は明示し、`--time-ms`等のbare timeは設けず `--offset-ms` を使う。
 
 ```bash
 simpresentary init my-presentation --template minimal

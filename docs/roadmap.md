@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 0〜2確定。Phase 3は独立レビュー待ち。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 2026-12-03レビュー反映。Phase 0〜3確定。Phase 4は独立レビュー前。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
 
 ## Phase 0: 調査・設計・仕様確定
 
@@ -29,7 +29,7 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 
 ## Phase 3: 発表環境・原稿付きRemote・端末同期
 
-[操作手順](present.md)・[実装契約](specs/phase-3-session.md)・[自己検証](validation/phase-3-report.md)・[Phase 4引継ぎ](validation/phase-4-handoff.md)。実機検証と独立監査は未完了。
+[操作手順](present.md)・[実装契約](specs/phase-3-session.md)・[自己検証](validation/phase-3-report.md)・[Phase 4引継ぎ](validation/phase-4-handoff.md)。[PR #3 と C16 は正式受入済み](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)。会場の実機検収は別途行う。
 
 - 範囲/成果物: Audience/Presenter/Remote、PC開始→一つのQR→原稿+操作、文字サイズ/固定操作/branch/経過/任意preview/sleep抑制、単一authority/WS、BC用途限定、role投影、再接続、clock補正、安全なlocal運用手順。
 - 依存: Phase 2とexact snapshot。受け入れ: 通常接続で個別capability設定不要、PC+Remote操作共存、Audience notes漏えい0、重複/stale/旧complete拒否、snapshot転送race復旧、切断表示と古操作未再生。
@@ -42,6 +42,8 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 依存: Phase 1–3。受け入れ: AIが生成→診断→ID部分編集→静止画/視覚検査→Remote付き実発表まで完走、GUI不要。曖昧経路・無限探索・単位違反を拒否。
 - 検証: CLI E2E、入力不変/dry-run/競合/原子保存、単一/分割往復hash、Back+continueのcapture再現、canary/検査omitted。
 - リスク: 実行来歴を省いたcapture、未検査loopの誤断定。HTML/PDF/ZIP/npm/OSS等は範囲・受け入れから除外する。
+
+[制作手順](authoring/README.md)・[自己評価](validation/phase-4-report.md)・[引継ぎ](validation/phase-5-handoff.md)。
 
 ## Phase 5: GUIエディター
 

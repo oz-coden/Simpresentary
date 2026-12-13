@@ -1,0 +1,154 @@
+{
+  "captureVersion": 1,
+  "access": "private",
+  "projectId": "fifo",
+  "originHash": null,
+  "throughRoot": null,
+  "epoch": 1,
+  "rootSeq": 3,
+  "observations": [
+    {
+      "sessionUs": 0,
+      "contentUs": 0,
+      "stateId": "intro",
+      "visitUid": "v1",
+      "epoch": 0,
+      "rootSeq": 0
+    },
+    {
+      "sessionUs": 1000000,
+      "contentUs": 1000000,
+      "stateId": "push",
+      "visitUid": "v2",
+      "epoch": 0,
+      "rootSeq": 1
+    },
+    {
+      "sessionUs": 2000000,
+      "contentUs": 2000000,
+      "stateId": "pop",
+      "visitUid": "v3",
+      "epoch": 0,
+      "rootSeq": 2
+    },
+    {
+      "sessionUs": 3000000,
+      "contentUs": 2000000,
+      "stateId": "push",
+      "visitUid": "v2",
+      "epoch": 1,
+      "rootSeq": 3
+    },
+    {
+      "sessionUs": 3200000,
+      "contentUs": 2200000,
+      "stateId": "push",
+      "visitUid": "v2",
+      "epoch": 1,
+      "rootSeq": 3
+    }
+  ],
+  "camera": {
+    "id": "camera",
+    "centerX": 658,
+    "centerY": 360,
+    "zoom": 1,
+    "rotationDeg": 0,
+    "matrix": [
+      1,
+      0,
+      0,
+      1,
+      -18,
+      0
+    ]
+  },
+  "logicalOnly": false,
+  "projectHash": "16c34c78644b7c9d8eeaee627f045fce183ffb06f212fc53656befd2968c15f3",
+  "logicalHash": "aced2de2371bafae4ae2936db4b53cc2f211b116a41cc95177125d8b9a4cba1e",
+  "seed": 1,
+  "stateId": "push",
+  "visitUid": "v2",
+  "sessionUs": 3200000,
+  "contentUs": 2200000,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "dpr": 1,
+  "fit": "fit",
+  "background": "#f4f3ef",
+  "logicalViewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rendererVersion": "simpresentary-canvas-2",
+  "readiness": true,
+  "assets": [
+    {
+      "id": "jp",
+      "sha256": "a1e64c62e07d5554a98ce2ad2ec9ec1bd09c0f37ab8acc476981f8eae94e84fa",
+      "mime": "font/otf",
+      "bytes": 101336
+    }
+  ],
+  "diagnostics": [],
+  "viewEffect": {
+    "viewEffectId": 1,
+    "mode": "Custom",
+    "sessionOffsetUs": 200000,
+    "durationUs": 400000,
+    "traceSampleUs": null
+  },
+  "path": [
+    {
+      "event": {
+        "type": "next",
+        "payload": {},
+        "timeUs": 1000000,
+        "rootSeq": 1
+      }
+    },
+    {
+      "event": {
+        "type": "next",
+        "payload": {},
+        "timeUs": 2000000,
+        "rootSeq": 2
+      }
+    },
+    {
+      "event": {
+        "type": "back",
+        "payload": {},
+        "timeUs": 3000000,
+        "rootSeq": 3
+      },
+      "visual": {
+        "mode": "Custom",
+        "templateId": "glide"
+      }
+    }
+  ],
+  "initial": {
+    "kind": "initial",
+    "seed": 1
+  },
+  "uninspected": [
+    "other paths and times",
+    "unobserved automatic visits",
+    "pixel alpha and exact curves",
+    "content meaning",
+    "text overlap beyond first 256 peers",
+    "other branches and loop phases",
+    "infinite loop coverage",
+    "other browsers and physical devices"
+  ],
+  "browserVersion": "143.0.7499.0",
+  "browserPackage": "@sparticuz/chromium@143.0.4",
+  "platform": "linux",
+  "captureId": "back",
+  "pathId": "back",
+  "steps": 3,
+  "sha256": "58764a4916d6173e363cf54fb69d94ef1dca81fd3dcdf9c91ba1e6b363439df5"
+}

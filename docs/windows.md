@@ -4,6 +4,16 @@
 
 ## 初回と更新時
 
+PowerShell 7.3 以降と認証済み gh では、信頼するチェックアウトで次の一括準備を使える。
+
+```powershell
+pwsh -NoProfile -File scripts/setup-windows.ps1
+```
+
+既存の配置があれば再取得せず検証する。更新時に版が異なる場合は旧フォルダーを別名で退避する。手動で取得済みなら -OfflineNative を付ける。npm と Chromium の準備には通信が必要な場合がある。対象 HEAD の成功した push、commit、N-API 8、ビルド用 Node、ソースとバイナリの SHA-256 を照合し、[作例](../examples/phase4/README.md)を validate する。Phase 4 は新規保存操作を追加したため Phase 3 バイナリを使い回さない。通常の制作・発表に MSVC は不要。
+
+### 個別に準備する場合
+
 GitHub CLI を使う場合は非公開リポジトリを読めるアカウントでログインしておく。対象コミットの Actions の **push** が成功したことを確認し、信頼するビルドの win32-x64 を取得する。手動の場合は同じ run の artifact を展開して ntfs.node と manifest.json を下記の $native 直下へ置き、gh の行を省く。失敗した run、別の配布元、出所が不明なバイナリは使わない。
 
 ```powershell

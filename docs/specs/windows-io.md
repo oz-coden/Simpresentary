@@ -25,3 +25,7 @@ tools の RootReader.create は選択済みディレクトリを保持し、read
 ## C16 の検収
 
 Windows ネイティブ環境で依存準備、ビルド、validate・inspect、Preview、PNG、Presenter、独立 Audience、明示 LAN、QR、HTTPS/WSS、原稿・操作・分岐、停止・救済・復旧、Snapshot/Log、NTFS 安全 IO、認証・認可・原稿秘匿、終了・資源解放を確認する。Linux の回帰も必須。CI の仮想マシンと実環境の検収を分ける。
+
+## Phase 4 の新規保存
+
+制作ファイルは WindowsReader が保持する親を起点に作る。assets は同じ能力から開いた子ディレクトリを保持する。publish は private DACL のランダムな一時名へ書き、FlushFileBuffers と通常ファイルの確認後、同じ親の新規名へ置換禁止で rename する。失敗時は開いた一時ファイルのハンドルに削除指定を行う。既存の checkpoint だけは専用ディレクトリの固定名への置換を継続する。PNG と metadata は従来の capture 操作を使う。複数ファイルの公開点、残存し得る依存ファイル、競合時の挙動は [制作 CLI](../cli.md) に記載する。
