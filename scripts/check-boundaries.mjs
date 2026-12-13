@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
-import { dirname, relative, resolve } from "node:path";
+import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
@@ -82,7 +82,9 @@ export function boundaryErrors(source, file = "packages/core/src/probe.ts") {
         if (file.startsWith("packages/core/") && !/^\.\.?\//.test(target))
           errors.push(`${file}: core external import ${target}`);
         if (target.startsWith(".")) {
-          const resolved = relative(root, resolve(root, dirname(file), target));
+          const resolved = relative(root, resolve(root, dirname(file), target))
+            .split(sep)
+            .join("/");
           if (file.startsWith("packages/core/") && !resolved.startsWith("packages/core/src/"))
             errors.push(`${file}: core escape ${target}`);
           if (
