@@ -9,7 +9,8 @@ import { launchBrowser } from "../../packages/tools/dist/index.js";
 // Trust only the ephemeral test CA in an isolated HOME. No certificate bypass flags.
 export async function tls() {
   const dir = mkdtempSync(join(tmpdir(), "simpresentary-ca-"));
-  const run = (bin, ...args) => execFileSync(bin, args, { cwd: dir, stdio: "pipe" });
+  const run = (bin, ...args) =>
+    execFileSync(bin, args, { cwd: dir, stdio: "pipe", timeout: 20000 });
   const ssl = (...args) => run("openssl", ...args);
   const req = ["req", "-new", "-nodes", "-newkey", "rsa:2048"];
   ssl(
@@ -72,7 +73,9 @@ export async function tls() {
         if (process.env.RUNNER_ENVIRONMENT !== "github-hosted")
           throw Error("Test CA installation requires disposable hosted Windows CI");
         thumbprint = new X509Certificate(read("ca.pem")).fingerprint.replaceAll(":", "");
-        run("certutil.exe", "-user", "-addstore", "Root", "ca.pem");
+        // CurrentUser root enrollment can require an interactive Windows dialog.
+        // Limit LocalMachine trust to this disposable hosted VM and this test.
+        run("certutil.exe", "-addstore", "Root", "ca.pem");
         return launchBrowser();
       }
       for (const name of [".pki/nssdb", ".local/share/pki/nssdb"]) {
@@ -91,7 +94,7 @@ export async function tls() {
       }
     },
     dispose() {
-      if (thumbprint) run("certutil.exe", "-user", "-delstore", "Root", thumbprint);
+      if (thumbprint) run("certutil.exe", "-delstore", "Root", thumbprint);
       rmSync(dir, { recursive: true, force: true });
     },
   };

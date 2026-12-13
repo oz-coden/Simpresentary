@@ -141,7 +141,7 @@ npm run benchmark:phase2
 
 追加workspaceは`@simpresentary/browser`と`@simpresentary/tools`。Core/ProjectはstrictのままDOM/Node型を含めない。browser/toolsもstrictで、Saxes 6の外部宣言とTS6の差異に限り`skipLibCheck`を使う。TypeBox/Ajvとlockfileは継続する。Node 24.22.3、Playwright 1.57.0、Chromium package 143.0.4（browser 143.0.7499.0）、esbuild 0.28.2を固定。ブラウザはnpm package内の圧縮binaryを展開するためPlaywright CDN downloadは不要。
 
-Node IOはLinux `/proc/self/fd`、`O_NOFOLLOW`、directory fdとinode/size/time確認を使う。他OSは明示拒否。`SIMPRESENTARY_CHROMIUM=/absolute/path`で別binaryを指定できるが、その結果は固定環境のpixel保証対象外。通常Chromeの手動Previewは可能。実端末の性能は別途測定が必要。
+Node IOはLinux `/proc/self/fd`、`O_NOFOLLOW`、directory fdとinode/size/time確認を使う。Windows 11 x64 は [NTFS 仕様](specs/windows-io.md)と [準備手順](windows.md)を参照。`SIMPRESENTARY_CHROMIUM=/absolute/path`で別binaryを指定できるが、その結果は固定環境のpixel保証対象外。通常Chromeの手動Previewは可能。実端末の性能は別途測定が必要。
 
 CIはクリーンnpm ci→check→browser/CLI→exampleを実行し、PNGをartifactに保存する。性能測定と実画像の目視はローカル記録。独立Phase 1 runnerの再実行は追加コマンドであり、Phase 2独立レビューとは呼ばない。
 
@@ -168,8 +168,12 @@ pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/brow
 
 ## Phase 3 開発と回帰
 
-1. Linux、Node 24、npm、Python 3、OpenSSL 3、certutil（Debian/Ubuntuは libnss3-tools）を用意する。
+1. Linux で過去 runner を再実行する場合は Node 24、npm、Python 3、OpenSSL 3、certutil（Debian/Ubuntuは libnss3-tools）を用意する。
 2. `npm ci --ignore-scripts` と `npm run check` を実行する。ビルドでは発表用browser bundleも生成する。Phase 3 のESMモジュールはBiomeとテストで確認する。TypeScriptのstrict検査範囲は既存workspaceのTSソース。
 3. `npm run test:browser`、`npm run test:session`、`npm run example`、`npm run test:phase1-independent`、`npm run test:phase2-independent` を順に実行する。保存済みの検証出力が変わるため新しい作業コピーを使う。
 4. `SESSION_EVIDENCE=/tmp/phase3-shots npm run test:session` でUI画像と測定記録を取得し、`npm run benchmark:phase3 -- /tmp/phase3-perf.json` で描画・同期・資源測定を行う。テスト用CAを一時HOMEに隔離し、終了時に削除する。実利用の信頼ストアは変更しない。
 5. [発表手順](present.md)と[検証報告](validation/phase-3-report.md)に沿って再確認する。jsQR 1.4.0（Apache-2.0）はQR画像の復号試験のみ、qrcode 1.5.4 と ws 8.23.2（MIT）は発表時に利用する。
+
+## Windows の継続検証
+
+Windows Server 2022 hosted runner で Node 24 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。clean install → scripts/build-windows.ps1 → Chromium 準備 → build → test:windows → test:session → test:browser → example → check → benchmark の順。共通テスト中の Linux 専用 FIFO など1件は理由を出して除外し、NTFS 固有試験で補う。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。

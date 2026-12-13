@@ -1,6 +1,6 @@
 # 発表当日の手順
 
-Linux 上の Node.js 24、npm、Chromium 系ブラウザーで利用する。PC単独で開始できる。実装担当の試験環境は Linux x64 と固定 headless Chromium。物理スマートフォン、Windows ネイティブ、WSL の実機経路は未確認。安全なディレクトリ参照に Linux の /proc/self/fd が必要で、Windows の Node では起動できない。
+主要環境は Windows 11 x64、Node.js 24、Chromium 系ブラウザー。[Windows の準備、発表、LAN 設定と検収](windows.md)から始める。Linux では次の bash 手順を利用できる。PC 単独で開始でき、操作は両環境共通。
 
 ## 1. PCだけでリハーサル
 

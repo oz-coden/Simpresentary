@@ -54,6 +54,7 @@ jobs:
         id: build
       - run: npm run test:windows
       - run: npm run test:session
+        timeout-minutes: 4
         if: "!cancelled() && steps.build.outcome == 'success'"
       - run: npm run test:browser
         if: "!cancelled() && steps.build.outcome == 'success'"

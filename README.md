@@ -8,11 +8,11 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜2は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)を完了しました。Phase 3の発表環境は独立監査待ちです。
+Phase 0〜2は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)を完了しました。Phase 3の発表環境は[初回監査](https://github.com/oz-coden/Simpresentary/pull/3#pullrequestreview-6318728450)を受けて修正中です。再監査と正式受け入れは未完了です。
 
 ## 発表する
 
-Linux上で Node.js 24 と Chromium 系ブラウザーを用意します。
+主要環境は Windows 11 x64 と Node.js 24 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 と Chromium 系ブラウザーで実行できます。
 
 ```bash
 npm ci --ignore-scripts
@@ -43,7 +43,7 @@ npm run preview
 npm run cli -- render --project examples/phase2/project.json --time-us 750000 --out /tmp/network.png
 ```
 
-Linux x64/arm64の固定Chromiumをnpm lockで取得します。Node IOの安全なファイル解決にはLinuxのdirectory fdを使用します。詳細は開発手順を参照してください。
+Linux x64/arm64の固定Chromiumをnpm lockで取得します。安全なファイル参照に Linux は directory fd、Windows は [NTFS の親ハンドル](docs/specs/windows-io.md)を使用します。詳細は開発手順を参照してください。
 
 ## 設計文書
 

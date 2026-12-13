@@ -93,3 +93,7 @@ Liveとheadlessは同じbundle、`capture`、`drawFrame`を使用する。固定
 ## Phase 3 のプロセス境界
 
 WSを受け取るPCのプロセス内で一組の Authority、CatchUpDriver、ViewController、Runtime を維持する。session は Node の socket や実時計を直接参照せず、tools から単調時計を受け取る。Core の sessionInfo は観測専用。UI の esbuild 入口は公開投影、受信順序、時計補正、描画だけを利用する。端末側で予測した入力の確定やリーダー昇格は行わない。[詳細](specs/phase-3-session.md)
+
+## 発表用ホスト
+
+Node 24 の tools が Linux の directory fd と [Windows の NTFS ハンドル](specs/windows-io.md)を切り替える。安全な相対読込みと保存の責務はホスト境界に置く。共通の Core が現在の変数を参照して遷移候補を観測し、Session は Presenter 専用の文字列に制限する。表示側は Session v1 の受信検証と Replica の整合確認後にだけ投影を使用する。

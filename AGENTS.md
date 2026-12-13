@@ -73,3 +73,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - [実装契約](docs/specs/phase-3-session.md)、[手順](docs/present.md)、[自己検証](docs/validation/phase-3-report.md)を併読する。authorityはPCのNodeだけ。browserは投影を評価し、private Snapshotや原稿を公開面に送らない。
 - sessionの変更時はビルド後に `npm run test:session`。OpenSSL 3とcertutilを用意する。TLS検証を無効にしない。招待URL、鍵、原稿入りcheckpointはログや画像に含めない。
 - Phase 2までの保存結果を上書きしないよう、出力を伴う回帰は作業用コピーで実行する。実機の適合と模擬試験を区別する。
+
+## C16
+
+Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回帰も維持する。発表に WSL やコンパイラを要求しない。[NTFS 契約](docs/specs/windows-io.md)と [実機検収](docs/windows.md)を参照。両 OS の CI と実機運用を区別し、成果物のハッシュ、入力の検証、現在の親ハンドルからの相対 open を維持する。

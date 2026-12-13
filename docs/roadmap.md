@@ -60,3 +60,7 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 ## 継続判断
 
 新しい主要挙動はADR/仕様/fixture/受け入れを一緒に更新する。実装上の関数名・依存版は内部裁量。Deferred項目を既存phaseへ黙って復活させない。
+
+## Phase 3 追加受け入れ条件 C16
+
+[Windows ネイティブの正式発表](specs/windows-io.md)を必須とする。Windows 11 x64、Node 24、ローカル NTFS が主要対象。Linux の継続回帰と両 OS の CI 成功が前提。会場への投入には [本人の端末と会場での確認](windows.md)を別に行う。
