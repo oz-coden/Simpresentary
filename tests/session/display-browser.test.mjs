@@ -3,8 +3,9 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { hash } from "@simpresentary/core";
 import { compileProject } from "@simpresentary/project";
-import { loadDirectory } from "../../packages/tools/dist/index.js";
+import { launchBrowser, loadDirectory } from "../../packages/tools/dist/index.js";
 import { serve } from "../../packages/tools/present/server.mjs";
+import { mediaProject, reverseProject } from "./media.mjs";
 import { tls } from "./tls.mjs";
 
 // Intercept only events inside each isolated test page. Never forward synthetic ACKs.
@@ -15,6 +16,9 @@ function monitor() {
       super(url);
       window.current = this;
       window.acks = 0;
+      this.addEventListener("close", (e) => {
+        window.closeCode = e.code;
+      });
       this.addEventListener("message", (e) => {
         const m = JSON.parse(e.data);
         if (m.type === "welcome") window.audienceUrl = m.audience;
@@ -30,6 +34,7 @@ function monitor() {
           return;
         }
         window.acks++;
+        window.lastAck = m.seq;
       }
       super.send(bytes);
     }
@@ -118,6 +123,115 @@ test("N01/N02 actual clients reject corrupt replacement before UI and ACK, reloa
         }
       }
       for (const p of [remote, audience, presenter]) await p.close();
+    } finally {
+      await app.close();
+    }
+  }
+});
+
+test("N05–N07 real presenter and audience: draw, validate atomically, recover", {
+  timeout: 90000,
+}, async (t) => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const bundle = await loadDirectory("examples/phase2");
+  const ready = async (p, visit) => {
+    await p.waitForFunction(
+      (v) => window.latest?.state.visit === v && window.lastAck === window.latest.seq,
+      visit,
+    );
+    await p.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  };
+  const page = async (url) => {
+    const p = await browser.newPage();
+    p.setDefaultTimeout(12000);
+    await p.addInitScript(monitor);
+    await p.goto(url);
+    await ready(p, "v1");
+    return p;
+  };
+  for (const scenario of ["capture", "missing", "trace"]) {
+    let now = 0;
+    const doc =
+      scenario === "trace"
+        ? reverseProject()
+        : mediaProject("image", scenario === "missing" ? "base" : "definition");
+    const app = await serve({ ...bundle, project: compileProject(doc) }, { now: () => now });
+    try {
+      const presenter = await page(app.presenter);
+      const pages = [presenter, await page(await presenter.evaluate(() => window.audienceUrl))];
+      const pixels = (p) => p.evaluate(() => document.querySelector("#canvas").toDataURL());
+      const initial = await Promise.all(pages.map(pixels));
+      if (scenario !== "missing") {
+        await presenter.click("#start");
+        await presenter.click("#next");
+        for (const p of pages) await ready(p, "v2");
+        if (scenario === "trace") {
+          now = 400000;
+          await presenter.selectOption("#mode", "Reverse");
+          await presenter.click("#back");
+          await presenter.waitForFunction(() => window.latest.state.effect?.mode === "Reverse");
+        }
+        await presenter.click("#start");
+        for (const p of pages) await p.waitForFunction(() => !window.latest.state.running);
+      }
+      for (const [i, p] of pages.entries()) {
+        const visit = scenario === "capture" ? "v2" : "v1";
+        await ready(p, visit);
+        if (scenario === "capture") {
+          assert.equal(
+            await p.evaluate(() => window.latest.state.view.animations.a1.tracks[0].keys[0].value),
+            "",
+          );
+          assert.ok((await pixels(p)) === initial[i]);
+          await p.reload();
+          await ready(p, visit);
+          assert.ok((await pixels(p)) === initial[i]);
+          continue;
+        }
+        for (const type of ["snapshot", "update"]) {
+          const bad = await p.evaluate(() => window.latest);
+          bad.type = type;
+          bad.seq++;
+          if (scenario === "missing") delete bad.state.view.objects.box.base.assetId;
+          else {
+            bad.state.effect.targets = [];
+            bad.state.effect.trace.view.objects = {};
+            bad.state.effect.trace.view.animations = {};
+          }
+          if (!i) {
+            bad.state.note = { id: "bad", script: "INVALID", instructions: "", supplement: "" };
+            bad.state.candidate = "INVALID";
+          }
+          bad.digest = hash(bad.state);
+          const before = await pixels(p);
+          const rejected = await p.evaluate(async (m) => {
+            window.synthetic = m.digest;
+            await window.current.onmessage({ data: JSON.stringify(m) });
+            return document.body.textContent.includes("同期不成立");
+          }, bad);
+          assert.ok(rejected);
+          await p.waitForFunction(() => window.closeCode === 4010);
+          assert.ok(before === (await pixels(p)));
+          assert.ok(
+            await p.evaluate(
+              () =>
+                !window.invalidAck &&
+                !document.body.textContent.includes("INVALID") &&
+                document.querySelector("#next")?.disabled !== false,
+            ),
+          );
+          await p.reload();
+          await ready(p, visit);
+          assert.ok(before === (await pixels(p)));
+        }
+      }
+      for (const p of pages) await p.close();
     } finally {
       await app.close();
     }

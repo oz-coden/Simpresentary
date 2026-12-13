@@ -75,3 +75,12 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 - snapshot と update は全件検査。生存 object・UID・親・base、animation の対象・有理数・C アンカー・寿命・解放 slot、実効 track の型、両端・単調性・固定部分を照合する。加算・乗算の寄与と合成後の絶対属性は区別する。完了配送待ちの端点を許し、完了済みの restore は生存一覧に含めない。Reverse は trace の投影とカーソル、Custom は source と対象、Presenter では対応する演出表示情報も検査する。完全 Snapshot の非公開情報や発生履歴は再構成しない。
 - 意味検証が済んだ投影だけを Replica に渡す。古い順序は破棄し欠番・digest 不一致では再同期する。新状態を採用した場合だけ ACK する。形式・意味違反では操作と描画予測を止めて同期不成立を表示し、4010 で切断する。正常な資格が残っていれば再読込で再認証、素材準備、最新 snapshot の順に戻る。
 - 招待・Host・Origin は URL の正規形を使用する。HTTPS の既定ポートは省略し、受信時のみ同じ宛先の明示 :443 も正規化する。許可する IP、protocol、path、資格、Origin の照合は維持する。
+
+## 公開描画の検証段階（第3回監査対応）
+
+1. **構造**。上記の接続・role・予算と凍結済みの公開定義を前提に、全 snapshot/update の形と生存参照を検査する。公開 animation に初期 phaseUs・direction・rate、State scope かどうかの stateScope を含め、Core の初期標本から captureUs を照合する。旧版との混在を避けるためサーバー更新時には全画面を再読込する。
+2. **局所値**。slot の initialHash は初期位置にある固定値の canonical SHA-256、キーがない場合は null。fixedKeys と合わせて通常の全キーを拘束する。Retarget では Runtime の capture 済み track 番号だけを昇順の captureSlots として投影する。未選択 track は released、選択済みも後から部分取消できる。対応する初期位置だけ値の置換・挿入を認め、型・寄与・easing は引き続き検査する。assetId の空文字はこの位置で Core の既定値として扱える。定義・明示 base・固定キーに空文字を指定することはできない。未知・非公開素材や font の画像利用は fallback の有無に関わらず拒否する。
+3. **合成結果**。resolveFrame で base・実効 track・制約・親子・camera を解決する。Canvas が描く image・svg（visible かつ実効 opacity が非零）は共通の effectiveImageId で合成後の非空 assetId、次に object 定義の assetId を使う。どちらの kind も公開 image/* が必要。画像形式と SVG の安全性・readiness は既存の素材準備で別に確認する。Custom は論理 frame と、複製した view に resolveDisplay を適用した表示結果を検査する。
+4. **相互整合**。現行 Reverse は遷移前に animation がなく State の数値 Replace を start する純粋遷移だけを扱う。復元先と trace の公開生存集合・UID・定義・親・base が一致し、targets は復元先の公開描画ノードと過不足なく対応する。camera は独立に照合する。非公開 object は除くため公開 animation や targets が空でもよい。trace は初期 temporal、1回・hold、公開分の必要時間が全体長以下、cursorUs は順方向経過と全体長の小さい方。復元先と開始端を Controller と同じ署名で比較し、逆再生の開始端を traceFrame で評価する。source.forward は公開 animation ごとに UID・定義・開始順と、実際の Back 直前の対象各 track の合成済み数値を保持する。camera は既存 source.camera を使う。これらを評価結果と照合する。非対応の正規遷移は従来通り authority が全体 Instant へ移す。
+
+受信側は公開レコード間の矛盾を状態採用前に検出する。非公開の履歴・PRNG・予約、過去の capture の由来、非公開対象込みの適格性と全体長の確定は authority の責務。公開情報を一貫して別の正当な状態に置き換えた場合の真偽はこの照合や非署名 digest だけからは決まらない。Snapshot 3・Log 3 の検証範囲と保存形式は変更しない。

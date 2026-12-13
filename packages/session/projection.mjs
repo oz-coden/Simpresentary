@@ -42,12 +42,17 @@ export function publicScene({ definition: d }) {
     .map((a) => {
       const captureUs = samplePosition(a, initialTemporal(a, 0));
       return {
-        ...pick(a, "id targetId durationUs gapUs count alternate fill"),
+        ...pick(a, "id targetId durationUs gapUs count alternate fill phaseUs direction rate"),
+        stateScope: a.scope === "State",
         captureUs,
-        slots: a.tracks.map((t) => ({
-          ...pick(t, "property priority composition"),
-          captureEasing: t.keys.find((k) => k.offsetUs === captureUs)?.easing ?? null,
-        })),
+        slots: a.tracks.map((t) => {
+          const key = t.keys.find((k) => k.offsetUs === captureUs);
+          return {
+            ...pick(t, "property priority composition"),
+            captureEasing: key?.easing ?? null,
+            initialHash: key ? hash(key.value) : null,
+          };
+        }),
         fixedKeys: fixedKeys(a.tracks, captureUs),
       };
     });
@@ -83,22 +88,34 @@ export function publicScene({ definition: d }) {
     )
     .map((a) => pick(a, "id sha256 bytes mime fontFamily"));
   const definition = { objects, animations, assets, logicalViewport: d.logicalViewport };
-  const view = (v) => ({
-    ...pick(v, "sessionUs contentUs visitUid"),
-    objects: select(v.objects, (o) => ids.has(o.id), "id uid kind parentId base"),
-    animations: select(
+  const view = (v) => {
+    const animations = select(
       v.animations,
       (a) => ids.has(a.targetId),
       "uid targetId definitionId startOrdinal temporal tracks released",
-    ),
-  });
+    );
+    for (const [uid, a] of Object.entries(animations)) {
+      const captures = v.animations[uid].captures;
+      if (captures?.length) a.captureSlots = captures.map((c) => c.trackIndex);
+    }
+    return {
+      ...pick(v, "sessionUs contentUs visitUid"),
+      objects: select(v.objects, (o) => ids.has(o.id), "id uid kind parentId base"),
+      animations,
+    };
+  };
   return {
     definition,
     identity: hash(definition),
     view,
     effect(e, v) {
       if (!e) return null;
-      if (e.trace) e.trace.view = view(e.trace.view);
+      if (e.trace) {
+        e.trace.view = view(e.trace.view);
+        e.source.forward = e.source.forward.filter((a) =>
+          Object.hasOwn(e.trace.view.animations, a.uid),
+        );
+      }
       e.targets = e.targets.filter((id) => ids.has(id));
       const uids = new Set(Object.values(v.objects).map((o) => o.uid));
       e.source.nodes = e.source.nodes.filter((n) => uids.has(n.uid));

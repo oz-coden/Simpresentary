@@ -1,4 +1,14 @@
 import {
+  effectiveImageId,
+  frameSignature,
+  resolveDisplay,
+  traceFrame,
+} from "@simpresentary/browser";
+import {
+  animationDelay,
+  canonical,
+  hash,
+  initialTemporal,
   multiply,
   PROPERTY_DEFAULTS,
   PROPERTY_TYPES,
@@ -7,9 +17,9 @@ import {
   resolveFrame,
   rotation,
   samplePolyline,
+  samplePosition,
   scaling,
   span,
-  temporalAt,
   translation,
   validateContribution,
   validatePath,
@@ -144,11 +154,16 @@ function animationDefinition(a) {
       count: optional(range(1, 1000000)),
       alternate: bool,
       fill: oneOf("hold", "restore"),
+      phaseUs: Number.isSafeInteger,
+      rate: pair,
+      direction: oneOf("normal", "reverse"),
+      stateScope: bool,
       captureUs: uint,
       fixedKeys: digest,
       slots: array(
         (s) =>
-          shape(s, { ...slot, captureEasing: optional(easing) }) &&
+          shape(s, { ...slot, captureEasing: optional(easing), initialHash: optional(digest) }) &&
+          (s.initialHash === null) === (s.captureEasing === null) &&
           (s.composition === "Replace" || PROPERTY_TYPES[s.property] === "number"),
         1,
         100,
@@ -160,6 +175,7 @@ function animationDefinition(a) {
   return (
     positive(a.durationUs + a.gapUs) &&
     a.captureUs <= a.durationUs &&
+    a.captureUs === samplePosition(a, initialTemporal(a, 0)) &&
     new Set(a.slots.map((t) => t.property)).size === a.slots.length &&
     ((a.captureUs !== 0 && a.captureUs !== a.durationUs) ||
       a.slots.every((s) => s.captureEasing !== null))
@@ -264,6 +280,17 @@ function temporal(t, c, def) {
 const keyframe = (k) => shape(k, { offsetUs: uint, value: () => true, easing });
 function tracks(a, def, idx) {
   const names = new Set();
+  const slots = new Set(a.captureSlots);
+  const ordered = (xs) => xs.every((x, i) => x < a.tracks.length && (!i || x > xs[i - 1]));
+  if (a.released) check(a.released.length < a.tracks.length && ordered(a.released));
+  // Retarget releases all unselected slots. Selected ones may themselves
+  // have been released later, without discarding the original capture.
+  if (a.captureSlots)
+    check(
+      ordered(a.captureSlots) &&
+        a.released &&
+        a.tracks.every((_, i) => slots.has(i) || a.released.includes(i)),
+    );
   if (def) check(a.tracks.length === def.slots.length);
   let duration = def?.durationUs;
   for (const [i, t] of a.tracks.entries()) {
@@ -282,8 +309,14 @@ function tracks(a, def, idx) {
     for (const k of t.keys) {
       check(k.offsetUs > last);
       validateContribution(t.property, t.composition, k.value);
-      if (t.property === "assetId") assetRef(k.value, idx);
-      if (binding && k.offsetUs === def.captureUs) {
+      const initial = binding && k.offsetUs === def.captureUs;
+      if (
+        t.property === "assetId" &&
+        !(initial && slots.has(i) && k.value === PROPERTY_DEFAULTS.assetId)
+      )
+        assetRef(k.value, idx);
+      if (initial) {
+        if (!slots.has(i)) check(binding.initialHash === hash(k.value));
         captured = true;
         check(JSON.stringify(k.easing) === JSON.stringify(binding.captureEasing ?? previous));
       }
@@ -293,16 +326,17 @@ function tracks(a, def, idx) {
     duration ??= last;
     check(t.keys[0].offsetUs === 0 && last === duration);
     if (binding) {
-      if (binding.captureEasing !== null) check(captured);
+      if (binding.captureEasing !== null || slots.has(i)) check(captured);
       if (!captured || binding.captureEasing !== null) check(t.keys.length <= 10000);
     }
   }
   if (def) check(fixedKeys(a.tracks, def.captureUs) === def.fixedKeys);
-  if (a.released)
-    check(
-      a.released.length < a.tracks.length &&
-        a.released.every((x, i) => x < a.tracks.length && (!i || x > a.released[i - 1])),
-    );
+}
+function drawable(frame, idx) {
+  for (const n of frame.nodes)
+    if ((n.kind === "image" || n.kind === "svg") && n.visible && n.opacity !== 0)
+      assetRef(effectiveImageId(n), idx);
+  return frame;
 }
 function view(v, idx) {
   check(
@@ -347,7 +381,7 @@ function view(v, idx) {
           temporal: record,
           tracks: array(record, 1, 100),
         },
-        { released: array(uint, 0, 100) },
+        { released: array(uint, 0, 100), captureSlots: array(uint, 1, 100) },
       ) &&
         a.uid === k &&
         Object.hasOwn(v.objects, a.targetId) &&
@@ -360,10 +394,44 @@ function view(v, idx) {
     tracks(a, def, idx);
   }
   // Exercise the same composition and finite geometry constraints before ACK.
-  if (idx) resolveFrame(idx, v);
-  return uids;
+  return { uids, frame: idx && drawable(resolveFrame(idx, v), idx) };
 }
-function effect(e, s, uids, idx) {
+
+// A pure forward edge only starts State animations. Compare against both
+// independent endpoints, even when no animated channels are public.
+function endpoints(e, restored, initial, idx) {
+  const trace = e.trace,
+    v = trace.view;
+  check(frameSignature(restored) === frameSignature(initial));
+  for (const a of Object.values(v.animations)) {
+    const def = idx.animations.get(a.definitionId);
+    check(
+      def.stateScope &&
+        def.count === 1 &&
+        def.fill === "hold" &&
+        !a.released &&
+        !a.captureSlots &&
+        a.tracks.every((t) => t.composition === "Replace" && typeof t.keys[0].value === "number") &&
+        canonical(a.temporal) === canonical(initialTemporal(def, v.contentUs)) &&
+        (animationDelay(a.temporal, def) ?? 0) <= trace.durationUs,
+    );
+  }
+  const end = drawable(traceFrame(idx, trace, e.cursorUs), idx);
+  const nodes = new Map(end.nodes.map((n) => [n.id, n]));
+  for (const key of ["id", "zoom", "rotationDeg", "centerX", "centerY"])
+    check(end.camera[key] === e.source.camera[key]);
+  for (const entry of e.source.forward) {
+    const a = v.animations[entry.uid],
+      node = nodes.get(a.targetId);
+    if (!node) check(a.targetId === end.camera.id && entry.values.length === 0);
+    else
+      check(
+        entry.values.length === a.tracks.length &&
+          a.tracks.every((t, i) => entry.values[i] === node.properties[t.property]),
+      );
+  }
+}
+function effect(e, s, { uids, frame }, idx) {
   check(
     shape(
       e,
@@ -375,10 +443,23 @@ function effect(e, s, uids, idx) {
         targets: array(id),
         easing,
         source: (y) =>
-          shape(y, {
-            camera: record,
-            nodes: array((n) => shape(n, { uid: objectUid, properties: record })),
-          }),
+          shape(
+            y,
+            {
+              camera: record,
+              nodes: array((n) => shape(n, { uid: objectUid, properties: record })),
+            },
+            {
+              forward: array((a) =>
+                shape(a, {
+                  uid: animationUid,
+                  definitionId: id,
+                  startOrdinal: positive,
+                  values: array(finite, 0, 100),
+                }),
+              ),
+            },
+          ),
       },
       {
         cursorUs: positive,
@@ -430,40 +511,59 @@ function effect(e, s, uids, idx) {
         e.easing === "linear" &&
         e.source.nodes.length === 0,
     );
-    view(trace.view, idx);
-    for (const o of Object.values(trace.view.objects)) {
-      if (o.kind !== "camera") check(targets.delete(o.id) && uids.get(o.uid) === o.id);
+    const initial = view(trace.view, idx);
+    check(
+      e.cursorUs === Math.min(trace.durationUs, e.startT - trace.startT) &&
+        uint(trace.view.contentUs + e.cursorUs) &&
+        trace.view.visitUid !== s.view.visitUid &&
+        initial.uids.size === uids.size &&
+        !Object.keys(s.view.animations).length,
+    );
+    // The controller targets exactly the restored public frame nodes.
+    // Cameras participate in the object/endpoint checks, never in targets.
+    for (const o of Object.values(s.view.objects)) {
+      const start = trace.view.objects[o.id];
+      check(
+        initial.uids.get(o.uid) === o.id &&
+          start.kind === o.kind &&
+          start.parentId === o.parentId &&
+          canonical(start.base) === canonical(o.base),
+      );
+      if (o.kind !== "camera") check(targets.delete(o.id));
     }
-    check(!targets.size && uint(trace.view.contentUs + e.cursorUs));
-    if (idx) {
-      const c = trace.view.contentUs + e.cursorUs;
-      const animations = {};
-      for (const [uid, a] of Object.entries(trace.view.animations)) {
-        const def = idx.animations.get(a.definitionId);
-        check(
-          def.count === 1 &&
-            def.fill === "hold" &&
-            a.tracks.every(
-              (t) => t.composition === "Replace" && typeof t.keys[0].value === "number",
-            ),
-        );
-        animations[uid] = { ...a, temporal: temporalAt(a.temporal, def, c) };
-      }
-      resolveFrame(idx, {
-        ...trace.view,
-        animations,
-        contentUs: c,
-        sessionUs: trace.startT + e.cursorUs,
-      });
+    check(!targets.size && e.source.forward);
+    const remaining = new Set(Object.keys(trace.view.animations));
+    for (const entry of e.source.forward) {
+      const a = trace.view.animations[entry.uid];
+      check(
+        remaining.delete(entry.uid) &&
+          entry.definitionId === a.definitionId &&
+          entry.startOrdinal === a.startOrdinal,
+      );
     }
+    check(!remaining.size);
+    if (idx) endpoints(e, frame, initial.frame, idx);
     return trace.view.contentUs + (e.cursorUs - elapsed);
   }
-  check(!e.trace && !e.cursorUs);
+  check(!e.trace && !e.cursorUs && !e.source.forward);
   for (const n of e.source.nodes) {
     check(targets.delete(uids.get(n.uid)));
     properties(n.properties, idx, true);
   }
-  if (camera.id !== null) targets.delete(camera.id);
+  if (camera.id !== null && camera.id === frame?.camera.id) targets.delete(camera.id);
+  if (!idx && camera.id !== null) targets.delete(camera.id);
+  if (idx)
+    drawable(
+      resolveDisplay(
+        idx,
+        frame,
+        e,
+        s.t,
+        () => structuredClone(s.view),
+        () => check(false),
+      ),
+      idx,
+    );
   check(!targets.size);
   return null;
 }
@@ -472,8 +572,8 @@ export function validateDisplay(s, scene) {
   // Stateless protocol tests may inspect local fields without a welcome.
   // The browser always supplies its connection's frozen welcome definition.
   if (scene !== undefined) check(idx);
-  const uids = view(s.view, idx);
-  const sample = s.effect && effect(s.effect, s, uids, idx);
+  const logical = view(s.view, idx);
+  const sample = s.effect && effect(s.effect, s, logical, idx);
   if (Object.hasOwn(s, "visual")) {
     const x = s.visual,
       e = s.effect;

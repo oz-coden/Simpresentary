@@ -16,6 +16,10 @@ export interface DrawOptions {
   fit?: "fit" | "fill";
   background?: string;
 }
+/** Both public view validation and drawing use the composed value first. */
+export function effectiveImageId(n: ResolvedNode): string {
+  return String(n.properties.assetId || n.definition.assetId || "");
+}
 const pathCache = new Map<string, Path2D>();
 export function drawFrame(
   canvas: HTMLCanvasElement,
@@ -85,7 +89,7 @@ export function drawFrame(
       ctx.lineWidth = strokeWidth > 0 ? strokeWidth : 1;
       if (n.kind === "text") diagnostics.push(...drawText(ctx, n, resources));
       else if (n.kind === "image" || n.kind === "svg") {
-        const id = String(p.assetId || n.definition.assetId || ""),
+        const id = effectiveImageId(n),
           image = resources.images.get(id);
         if (!image) throw Error("asset.not-ready:" + id);
         ctx.beginPath();

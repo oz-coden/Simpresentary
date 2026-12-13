@@ -35,7 +35,7 @@ interface Effect {
   cursorUs?: number;
   easing: import("@simpresentary/core").Easing;
 }
-const signature = (f: ResolvedFrame) =>
+export const frameSignature = (f: ResolvedFrame) =>
   canonical({
     nodes: f.nodes.map((n) => ({
       id: n.id,
@@ -101,8 +101,8 @@ export class ViewController {
           !reason &&
           trace &&
           (cursor <= 0 ||
-            signature(source) !== signature(traceFrame(this.project, trace, cursor)) ||
-            signature(after) !== signature(traceFrame(this.project, trace, 0)))
+            frameSignature(source) !== frameSignature(traceFrame(this.project, trace, cursor)) ||
+            frameSignature(after) !== frameSignature(traceFrame(this.project, trace, 0)))
         )
           reason = "endpoint-mismatch";
         if (!reason && trace)
@@ -222,6 +222,20 @@ export class ViewController {
     const e = this.effect;
     if (!e) return null;
     const { id, startT, durationUs, mode, targets, easing, cursorUs } = e;
+    // Keep an independent witness from the actual pre-Back frame. Only
+    // animated numeric channels need samples. Camera is already in source.
+    const nodes = new Map(e.source.nodes.map((n) => [n.id, n]));
+    const forward =
+      e.trace &&
+      Object.values(e.trace.view.animations).map((a) => {
+        const node = nodes.get(a.targetId);
+        return {
+          uid: a.uid,
+          definitionId: a.definitionId,
+          startOrdinal: a.startOrdinal,
+          values: node ? a.tracks.map((t) => node.properties[t.property]) : [],
+        };
+      });
     return copy({
       id,
       startT,
@@ -231,6 +245,7 @@ export class ViewController {
       easing,
       source: {
         camera: e.source.camera,
+        ...(forward ? { forward } : {}),
         nodes:
           mode === "Custom"
             ? e.source.nodes
@@ -378,7 +393,7 @@ export class CatchUpDriver {
   }
 }
 
-function traceFrame(
+export function traceFrame(
   project: CompiledProject,
   trace: Pick<Trace, "startT" | "durationUs" | "view">,
   offset: number,

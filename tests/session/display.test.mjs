@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { effectiveImageId, frameSignature } from "@simpresentary/browser";
 import { hash } from "@simpresentary/core";
 import { compileProject } from "@simpresentary/project";
 import { Authority } from "../../packages/session/authority.mjs";
+import { displayAt } from "../../packages/session/projection.mjs";
 import { Replica } from "../../packages/session/protocol.mjs";
 import { receiveFrame } from "../../packages/session/receive.mjs";
+import { mediaProject, reverseProject } from "./media.mjs";
 
 const sample = (name) => JSON.parse(readFileSync("examples/" + name + ".json", "utf8"));
 const session = "S".repeat(43),
@@ -442,4 +445,291 @@ test("N03 HTTPS canonical origin, explicit default and strict alternatives", () 
     "https://8.8.8.8",
   ])
     assert.throws(() => decode({ type: "invite", url: host + tail }));
+});
+
+// Count one generated state once, independent of roles, packet type and pixels.
+function rendered(x) {
+  const state = x.inspect();
+  const display = displayAt({ definition: x.scene }, state, 0);
+  assert.equal(frameSignature(display), frameSignature(x.a.controller.frame()));
+  return effectiveImageId(display.nodes.find((n) => n.id === "box"));
+}
+test("N05/N06 generated image and SVG tracks: definition/base, phase, key boundaries, restore and live display", () => {
+  let generated = 0;
+  for (const kind of ["image", "svg"])
+    for (const placement of ["definition", "base", "both"])
+      for (const fill of ["hold", "restore"])
+        for (const phase of [0, 125000]) {
+          const doc = mediaProject(kind, placement, fill, phase);
+          const first = kind === "image" ? "raster" : "mark",
+            second = first === "mark" ? "raster" : "mark";
+          const x = setup(doc);
+          const verify = (y, id) => {
+            assert.equal(rendered(y), id);
+            generated++;
+          };
+          verify(x, first);
+          x.send("start");
+          x.send("next");
+          let last = 0;
+          for (const time of [
+            0,
+            1,
+            499999 - phase,
+            500000 - phase,
+            999999 - phase,
+            1000000 - phase,
+            1000001,
+          ]) {
+            x.tick(time - last);
+            last = time;
+            const expected = time + phase >= 500000 && time + phase < 1000000 ? second : first;
+            verify(x, expected);
+            if (time === 1) verify(setup(doc, x.a.checkpoint()), first);
+          }
+          x.send("back", "Instant");
+          verify(x, first);
+        }
+  assert.equal(generated, 240);
+});
+test("N05 generated partial Retarget, released media, looping and interruption across Back policies", () => {
+  let generated = 0;
+  for (const historyTimePolicy of ["continue", "restore", "restart"]) {
+    const doc = mediaProject();
+    const media = doc.animations[0];
+    Object.assign(media, { scope: "Session", historyTimePolicy, count: 2 });
+    media.tracks.push(reverseProject().animations[0].tracks[0]);
+    doc.animations.push({ ...media, id: "again", phaseUs: 250000 });
+    doc.states[0].entry = [{ op: "retarget", id: "move" }];
+    doc.states[1].entry = [{ op: "retarget", id: "again", properties: ["assetId"] }];
+    const x = setup(doc);
+    x.send("start");
+    x.tick(150000);
+    x.send("next");
+    assert.deepEqual(x.inspect().view.animations.a1.released, [0]);
+    for (const step of [1, 249999, 750000, 1, 1000000]) {
+      x.tick(step);
+      rendered(x);
+      generated++;
+    }
+    x.send("back", "custom:return");
+    rendered(x);
+    generated++;
+    x.send("next");
+    rendered(x);
+    generated++;
+  }
+  assert.equal(generated, 21);
+});
+test("N05/N06 recomputed media mutations fail before Replica commit", () => {
+  const doc = mediaProject("image", "base");
+  const x = setup(doc);
+  const state = x.inspect();
+  rejectMutations(state, x.scene, {
+    missing: (_, o) => delete o.box.base.assetId,
+    empty: (_, o) => {
+      o.box.base.assetId = "";
+    },
+    unknown: (_, o) => {
+      o.box.base.assetId = "private";
+    },
+  });
+  const font = structuredClone(x.scene);
+  Object.assign(
+    font.assets.find((a) => a.id === "raster"),
+    { mime: "font/woff2", fontFamily: "JP" },
+  );
+  assert.throws(() => frame(state, welcome(font)));
+  x.send("start");
+  x.send("next");
+  rejectMutations(x.inspect(), x.scene, {
+    unresolved: (_, o, a) => {
+      delete o.box.base.assetId;
+      a.a1.tracks[0].keys[0].value = "";
+    },
+    unknownCapture: (_, o, a) => {
+      a.a1.tracks[0].keys[0].value = "absent";
+    },
+    emptyFixed: (_, o, a) => {
+      a.a1.tracks[0].keys[1].value = "";
+    },
+    wrongFixed: (_, o, a) => {
+      a.a1.tracks[0].keys[1].value = "raster";
+    },
+    badSlot: (_, o, a) => {
+      a.a1.captureSlots = [1];
+    },
+    missingRelease: (_, o, a) => {
+      delete a.a1.released;
+    },
+  });
+  const normal = mediaProject();
+  normal.states[1].entry = [{ op: "start", id: "move" }];
+  const y = setup(normal);
+  y.send("start");
+  y.send("next");
+  rejectMutations(
+    y.inspect(),
+    y.scene,
+    Object.fromEntries(
+      ["", "unknown", "mark"].map((value) => [
+        value,
+        (_, o, a) => {
+          a.a1.tracks[0].keys[0].value = value;
+        },
+      ]),
+    ),
+  );
+  const z = setup(mediaProject());
+  z.send("start");
+  z.send("next");
+  rejectMutations(z.inspect(), z.scene, {
+    missingMarker: (_, o, a) => delete a.a1.captureSlots,
+    noFallback: (_, o, a) => {
+      a.a1.tracks[0].keys[0].value = "absent";
+    },
+  });
+});
+function reverseCase(privateOnly = false, empty = false) {
+  const d = reverseProject();
+  d.objects.push(
+    { id: "cam", kind: "camera" },
+    { id: "secret", access: "presenter", kind: "shape", base: { x: 80 } },
+  );
+  if (privateOnly) {
+    if (empty) {
+      d.objects.shift();
+      d.visuals = [];
+    }
+    d.animations[0].targetId = "secret";
+  } else {
+    d.objects.push(
+      { id: "root", kind: "group", space: "screen" },
+      { id: "child", kind: "shape", parentId: "root" },
+    );
+    d.animations.push({
+      ...d.animations[0],
+      id: "pan",
+      targetId: "cam",
+      tracks: [
+        {
+          property: "centerX",
+          keys: [
+            { offsetUs: 0, value: 320 },
+            { offsetUs: 1000000, value: 660 },
+          ],
+        },
+      ],
+    });
+    d.states[1].entry.push({ op: "start", id: "pan" });
+  }
+  const x = setup(d);
+  x.send("start");
+  x.tick(100);
+  x.send("next");
+  x.tick(400000);
+  x.send("back", "Reverse");
+  return x;
+}
+test("N07 generated public subset, camera, zero nodes, pause, stop and interrupt", () => {
+  let generated = 0;
+  for (const [privateOnly, empty] of [
+    [false, false],
+    [true, false],
+    [true, true],
+  ]) {
+    const x = reverseCase(privateOnly, empty);
+    function verify() {
+      const s = x.inspect();
+      assert.equal(s.effect.mode, "Reverse");
+      assert.equal(s.effect.targets.length, empty ? 0 : privateOnly ? 1 : 3);
+      assert.doesNotMatch(JSON.stringify([x.scene, s]), /secret/);
+      const f = displayAt({ definition: x.scene }, s, 0);
+      const direct = x.a.controller.frame();
+      direct.nodes = direct.nodes.filter((n) => n.id !== "secret");
+      assert.equal(frameSignature(f), frameSignature(direct));
+      generated++;
+    }
+    verify();
+    x.send("pause-content");
+    x.tick(1);
+    verify();
+    x.send("resume-content");
+    x.tick(210000);
+    verify();
+    x.send("stop");
+    verify();
+    x.send("start");
+    x.send("next");
+    assert.equal(x.inspect().effect, null);
+    generated++;
+  }
+  assert.equal(generated, 15);
+});
+test("N07 correlated mutations cannot remove a node, substitute a trace or change either endpoint", () => {
+  const x = reverseCase();
+  const mutations = {
+    empty: (e, t) => {
+      e.targets = [];
+      t.objects = {};
+      t.animations = {};
+    },
+    trace: (e, t) => delete t.objects.child,
+    targets: (e) => {
+      e.targets = [];
+    },
+    both: (e, t) => {
+      delete t.objects.child;
+      e.targets = e.targets.filter((k) => k !== "child");
+    },
+    extra: (e) => e.targets.push("cam"),
+    camera: (e, t) => delete t.objects.cam,
+    uid: (e, t) => {
+      t.objects.cam.uid = "o900";
+    },
+    parent: (e, t) => {
+      t.objects.child.parentId = null;
+    },
+    kind: (e, t) => {
+      t.objects.child.kind = "group";
+    },
+    base: (e, t) => {
+      t.objects.box.base.y++;
+    },
+    animatedBase: (e, t) => {
+      t.objects.box.base.x++;
+    },
+    source: (e) => {
+      e.source.forward[0].values[0]++;
+    },
+    missingBinding: (e) => e.source.forward.pop(),
+    wrongInstance: (e) => {
+      e.source.forward[0].uid = "a99";
+    },
+    wrongDefinition: (e) => {
+      e.source.forward[0].definitionId = "pan";
+    },
+    missingAnimation: (e, t) => delete t.animations.a1,
+    initial: (e, t) => {
+      t.animations.a1.tracks[0].keys[0].value++;
+    },
+    temporal: (e, t) => {
+      t.animations.a1.temporal.sample = [1, 1];
+    },
+    duration: (e) => {
+      e.trace.durationUs--;
+    },
+    cursor: (e) => {
+      e.trace.startT++;
+      e.trace.view.sessionUs++;
+    },
+  };
+  assert.equal(Object.keys(mutations).length, 20);
+  rejectMutations(
+    x.inspect(),
+    x.scene,
+    Object.fromEntries(
+      Object.entries(mutations).map(([k, f]) => [k, (s) => f(s.effect, s.effect.trace.view)]),
+    ),
+  );
 });
