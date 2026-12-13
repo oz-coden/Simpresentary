@@ -29,8 +29,9 @@
     "fixture:check": "node scripts/phase2-fixtures.mjs --check",
     "test:phase2-independent": "node scripts/regress-phase2-independent.mjs",
     "present": "node packages/tools/present/cli.mjs",
-    "test:session": "node --test --test-concurrency=1 tests/session/*.test.mjs",
-    "benchmark:phase3": "node scripts/benchmark-phase3.mjs"
+    "test:session": "node --test --test-concurrency=1 tests/session/*.test.mjs && npm run test:author",
+    "benchmark:phase3": "node scripts/benchmark-phase3.mjs",
+    "test:author": "tsc --ignoreConfig --noEmit --target es2022 --module nodenext --strict --skipLibCheck --types node examples/phase4/create.ts && node --test --test-concurrency=1 tests/author/*.test.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

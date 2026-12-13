@@ -1,13 +1,9 @@
 import {
   type CompiledProject,
-  createRuntime,
   type Log,
   type RootEvent,
-  replay,
-  replayLogLines,
   resolveFrame,
   resolveProperties,
-  restore,
   type SegmentedLog,
   type Snapshot,
   type VisualSpec,
@@ -15,11 +11,18 @@ import {
 import { type DrawOptions, drawFrame, releaseDrawingCache } from "./canvas.js";
 import { CatchUpDriver, ViewController } from "./controller.js";
 import { type AssetPacket, type PreparedResources, prepareResources } from "./resources.js";
+import { runRoute } from "./route.js";
 import { layoutText } from "./text.js";
 export interface CaptureInput {
   timeUs: number;
   seed: number;
-  operations?: { event: RootEvent; visual?: VisualSpec }[];
+  operations?: ({ event: RootEvent; visual?: VisualSpec } | { advanceUs: number })[];
+  expect?: Record<string, string | number>;
+  throughRoot?: number;
+  maxVisits?: number;
+  review?: boolean;
+  originHash?: string;
+  logicalOnly?: boolean;
   snapshot?: Snapshot;
   log?: Log | SegmentedLog;
   logLines?: string[];
@@ -39,10 +42,12 @@ let playing = false,
   baseClock = 0,
   playToken = 0;
 let lastDiagnostics: unknown[] = [];
-function draw(t = controller.runtime.evaluate().sessionUs) {
-  const frame = controller.frame(t);
+function draw(t = controller.runtime.evaluate().sessionUs, review = false, logicalOnly = false) {
+  const frame = logicalOnly
+    ? resolveFrame(project, controller.runtime.evaluate())
+    : controller.frame(t);
   lastDiagnostics = [
-    ...drawFrame(target, frame, resources as PreparedResources, options),
+    ...drawFrame(target, frame, resources as PreparedResources, options, review),
     ...controller.diagnostics,
   ];
   const status = document.querySelector("#status");
@@ -84,24 +89,11 @@ const api = {
     stop();
     options = input.options;
     if (!resources?.ready) throw Error("asset.not-ready");
-    if ([input.snapshot, input.log, input.logLines].filter(Boolean).length > 1)
-      throw Error("capture.ambiguous");
     controller.dispose();
-    controller = new ViewController(
-      project,
-      input.snapshot
-        ? restore(project, input.snapshot)
-        : input.log
-          ? replay(project, input.log)
-          : input.logLines
-            ? replayLogLines(project, input.logLines)
-            : createRuntime(project, { seed: input.seed }),
-    );
+    const route = runRoute(project, input);
+    controller = route.controller;
     driver = new CatchUpDriver(controller);
-    for (const operation of input.operations ?? [])
-      controller.dispatch(operation.event, operation.visual);
-    controller.advanceTo(input.timeUs);
-    const frame = draw(input.timeUs);
+    const frame = draw(input.timeUs, input.review, input.logicalOnly);
     if (
       lastDiagnostics.some(
         (x) => x && typeof x === "object" && "severity" in x && x.severity === "error",
@@ -115,6 +107,16 @@ const api = {
     return {
       png: target.toDataURL("image/png").split(",")[1] as string,
       metadata: {
+        captureVersion: 1,
+        access: "private",
+        projectId: project.definition.projectId,
+        originHash: input.originHash ?? null,
+        throughRoot: input.throughRoot ?? null,
+        epoch: route.epoch,
+        rootSeq: route.rootSeq,
+        observations: route.observations,
+        camera: frame.camera,
+        logicalOnly: input.logicalOnly ?? false,
         projectHash: project.hash,
         logicalHash: controller.runtime.stateHash(),
         seed: s.seed,
@@ -136,7 +138,7 @@ const api = {
           bytes: a.bytes,
         })),
         diagnostics: lastDiagnostics,
-        viewEffect: controller.effectMetadata(input.timeUs),
+        viewEffect: input.logicalOnly ? null : controller.effectMetadata(input.timeUs),
         path: input.operations ?? [],
         initial: input.log
           ? { kind: "log", end: input.log.end }
@@ -147,6 +149,11 @@ const api = {
               : { kind: "initial", seed: input.seed },
         uninspected: [
           "other paths and times",
+          "unobserved automatic visits",
+          "pixel alpha and exact curves",
+          "content meaning",
+          "text overlap beyond first 256 peers",
+          "other branches and loop phases",
           "infinite loop coverage",
           "other browsers and physical devices",
         ],

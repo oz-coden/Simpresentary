@@ -75,17 +75,18 @@ export async function launchBrowser(): Promise<Browser> {
     headless: true,
   });
 }
-export async function renderCapture(
+export async function openRenderer(
   bundle: { project: CompiledProject; packets: AssetPacket[] },
-  input: CaptureInput,
+  options: CaptureInput["options"],
 ) {
   const server = await previewServer(bundle);
   let browser: Browser | undefined;
   try {
     browser = await launchBrowser();
+    const version = browser.version();
     const page = await browser.newPage({
-      viewport: { width: input.options.width, height: input.options.height },
-      deviceScaleFactor: input.options.dpr,
+      viewport: { width: options.width, height: options.height },
+      deviceScaleFactor: options.dpr,
     });
     await page.route("**/*", (route) => {
       const url = route.request().url();
@@ -93,51 +94,95 @@ export async function renderCapture(
     });
     await page.goto(server.url + "/?capture=1");
     await page.waitForFunction(() => Boolean(window.simpresentary));
-    const result = await page.evaluate(
-      async ({ bundle, input }) => {
-        try {
-          await window.simpresentary.prepare(bundle.project, bundle.packets);
-          return { ok: true as const, out: window.simpresentary.capture(input) };
-        } catch (error) {
-          return {
-            ok: false as const,
-            error: {
-              code:
-                error && typeof error === "object" && "code" in error
-                  ? String(error.code)
-                  : "capture.failed",
-              message: error instanceof Error ? error.message : String(error),
-              diagnostics:
-                error && typeof error === "object" && "diagnostics" in error
-                  ? error.diagnostics
-                  : null,
-            },
-          };
-        }
-      },
-      { bundle, input },
-    );
-    if (!result.ok) throw Object.assign(new Error(result.error.message), result.error);
-    const out = result.out;
-    if (!out.png) fail("capture.failed", "No PNG generated");
+    const prepared = await page.evaluate(async (bundle) => {
+      const t = performance.now();
+      try {
+        await window.simpresentary.prepare(bundle.project, bundle.packets);
+        return { ok: true as const, ms: performance.now() - t };
+      } catch (e) {
+        return {
+          ok: false as const,
+          code: e && typeof e === "object" && "code" in e ? String(e.code) : "asset.prepare",
+          message: e instanceof Error ? e.message : String(e),
+        };
+      }
+    }, bundle);
+    if (!prepared.ok) fail(prepared.code, prepared.message);
     return {
-      png: Buffer.from(out.png, "base64"),
-      metadata: {
-        ...out.metadata,
-        browserVersion: browser.version(),
-        browserPackage: process.env.SIMPRESENTARY_CHROMIUM
-          ? "explicit SIMPRESENTARY_CHROMIUM override"
-          : process.platform === "win32"
-            ? "playwright@1.57.0 chromium"
-            : "@sparticuz/chromium@143.0.4",
-        platform: process.platform,
+      prepareMs: prepared.ms,
+      close,
+      async capture(input: CaptureInput) {
+        if (JSON.stringify(input.options) !== JSON.stringify(options))
+          fail("capture.viewport", "Open a renderer per viewport");
+        let timer: NodeJS.Timeout | undefined;
+        const timeout = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            void page.close().catch(() => {});
+            reject(Object.assign(Error("Capture deadline"), { code: "capture.timeout" }));
+          }, 30000);
+        });
+        const result = await Promise.race([
+          timeout,
+          page.evaluate(async (input) => {
+            try {
+              return { ok: true as const, out: window.simpresentary.capture(input) };
+            } catch (error) {
+              return {
+                ok: false as const,
+                error: {
+                  code:
+                    error && typeof error === "object" && "code" in error
+                      ? String(error.code)
+                      : "capture.failed",
+                  message: error instanceof Error ? error.message : String(error),
+                  diagnostics:
+                    error && typeof error === "object" && "diagnostics" in error
+                      ? error.diagnostics
+                      : null,
+                },
+              };
+            }
+          }, input),
+        ]).finally(() => clearTimeout(timer));
+        if (!result.ok) throw Object.assign(new Error(result.error.message), result.error);
+        const out = result.out;
+        if (!out.png) fail("capture.failed", "No PNG generated");
+        return {
+          png: Buffer.from(out.png, "base64"),
+          metadata: {
+            ...out.metadata,
+            browserVersion: version,
+            browserPackage: process.env.SIMPRESENTARY_CHROMIUM
+              ? "explicit SIMPRESENTARY_CHROMIUM override"
+              : process.platform === "win32"
+                ? "playwright@1.57.0 chromium"
+                : "@sparticuz/chromium@143.0.4",
+            platform: process.platform,
+          },
+        };
       },
     };
-  } finally {
+  } catch (error) {
+    await close();
+    throw error;
+  }
+  async function close() {
     try {
       await browser?.close();
     } finally {
       await server.close();
     }
+  }
+}
+
+export async function renderCapture(
+  bundle: Parameters<typeof openRenderer>[0],
+  input: CaptureInput,
+) {
+  const renderer = await openRenderer(bundle, input.options);
+  try {
+    return await renderer.capture(input);
+  } finally {
+    await renderer.close();
   }
 }

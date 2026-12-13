@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "valid": true,
+  "access": "private",
+  "projectHash": "bacf56f10485f9f4bdb67115b125b519552dd667bbb12040dfa02112ea429a53",
+  "limits": {
+    "operations": 256,
+    "paths": 64,
+    "captures": 64,
+    "timeUs": 86400000000,
+    "observations": 258,
+    "visits": 256,
+    "plans": 512
+  },
+  "prepareMs": 39.90000000037253,
+  "scope": "Independent samples, in plan order",
+  "results": [
+    {
+      "id": "intro",
+      "pathId": "main",
+      "steps": 0,
+      "valid": true,
+      "stateId": "intro",
+      "visitUid": "v1",
+      "sessionUs": 0,
+      "contentUs": 0,
+      "epoch": 0,
+      "logicalHash": "64ee8a131fd20fd90fa185f78116f5127ad8c74e9e6db0961307acc212075b36",
+      "viewEffect": null,
+      "sha256": "9c45c491258d4db568e33feb28737c6047d2e765c7685ee10711697a59b2e675"
+    },
+    {
+      "id": "pan",
+      "pathId": "main",
+      "steps": 1,
+      "valid": true,
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 1300000,
+      "contentUs": 1300000,
+      "epoch": 0,
+      "logicalHash": "82bf84770267b07935ffcb0ee23c4397a8d9391ec7000f02cc3489fa5b6d475e",
+      "viewEffect": null,
+      "sha256": "1d034ae6e6fbc249cc14dec8e88e62d4e3b94a07f8b21d16bc3ba83bafd6c6e6"
+    },
+    {
+      "id": "add",
+      "pathId": "main",
+      "steps": 1,
+      "valid": true,
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 1800000,
+      "contentUs": 1800000,
+      "epoch": 0,
+      "logicalHash": "d8538e2f30dad81967107a4831293705ab3201e294fbf3556f10830641706c02",
+      "viewEffect": null,
+      "sha256": "00a1fb1b9eeb58a5dd252e17e9e9cf6892f1a1ad52940f9aa5a2b37e1e89df18"
+    },
+    {
+      "id": "quiz",
+      "pathId": "quiz",
+      "steps": 2,
+      "valid": true,
+      "stateId": "quiz",
+      "visitUid": "v3",
+      "sessionUs": 2200000,
+      "contentUs": 2200000,
+      "epoch": 0,
+      "logicalHash": "f84383b7307fab5cd1c2f90840457b21afcff3eabcc144390aef4a0ed91b159d",
+      "viewEffect": null,
+      "sha256": "42e8e53b57c896814be57b8183a85c60bd8b21818d5c364b03e97a219a16a47a"
+    },
+    {
+      "id": "answer",
+      "pathId": "quiz",
+      "steps": 3,
+      "valid": true,
+      "stateId": "pop",
+      "visitUid": "v4",
+      "sessionUs": 3700000,
+      "contentUs": 3700000,
+      "epoch": 0,
+      "logicalHash": "70132c8a516ff5399e0064f9d1eb51d2ec8ef7bbd66ad1773bba65bf679088ae",
+      "viewEffect": null,
+      "sha256": "57886a5187ae451d4a1a28d94cd293c303d3fbf282de951ed4873352ea68193b"
+    },
+    {
+      "id": "pop",
+      "pathId": "main",
+      "steps": 2,
+      "valid": true,
+      "stateId": "pop",
+      "visitUid": "v3",
+      "sessionUs": 2700000,
+      "contentUs": 2700000,
+      "epoch": 0,
+      "logicalHash": "22e7a6355cf1ad96c16fcdae06459e937ec8f40d0ae0403961c9aa860fdaa0dc",
+      "viewEffect": null,
+      "sha256": "726c47bfdd6a376b0048f29369f8e3e75948815c20eccde848513d0b11ea8d17"
+    },
+    {
+      "id": "back",
+      "pathId": "back",
+      "steps": 3,
+      "valid": true,
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 3200000,
+      "contentUs": 2200000,
+      "epoch": 1,
+      "logicalHash": "4d45f01e8605e5353919ff9d9d07b8c3ca5a79650200fcac03fa13a1a5e4e562",
+      "viewEffect": {
+        "viewEffectId": 1,
+        "mode": "Custom",
+        "sessionOffsetUs": 200000,
+        "durationUs": 400000,
+        "traceSampleUs": null
+      },
+      "sha256": "519eb3f6b7639b7609924adc36eda0b17380e71d280e947229cd8e1cd036b1f3"
+    },
+    {
+      "id": "end",
+      "pathId": "main",
+      "steps": 3,
+      "valid": true,
+      "stateId": "end",
+      "visitUid": "v4",
+      "sessionUs": 3200000,
+      "contentUs": 3200000,
+      "epoch": 0,
+      "logicalHash": "5af91c2b1aaff9aa9304cf7b75615f5c2e076d876ec92dca0da48995cd632de4",
+      "viewEffect": null,
+      "sha256": "25d9e9c91aaa6ac47df0f8ed19d99303041a5394618c5158c4b7a8d1f4225e4d"
+    }
+  ],
+  "tiles": [
+    {
+      "id": "intro",
+      "file": "intro.png",
+      "sha256": "9c45c491258d4db568e33feb28737c6047d2e765c7685ee10711697a59b2e675",
+      "stateId": "intro",
+      "visitUid": "v1",
+      "sessionUs": 0,
+      "pathId": "main"
+    },
+    {
+      "id": "pan",
+      "file": "pan.png",
+      "sha256": "1d034ae6e6fbc249cc14dec8e88e62d4e3b94a07f8b21d16bc3ba83bafd6c6e6",
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 1300000,
+      "pathId": "main"
+    },
+    {
+      "id": "add",
+      "file": "add.png",
+      "sha256": "00a1fb1b9eeb58a5dd252e17e9e9cf6892f1a1ad52940f9aa5a2b37e1e89df18",
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 1800000,
+      "pathId": "main"
+    },
+    {
+      "id": "quiz",
+      "file": "quiz.png",
+      "sha256": "42e8e53b57c896814be57b8183a85c60bd8b21818d5c364b03e97a219a16a47a",
+      "stateId": "quiz",
+      "visitUid": "v3",
+      "sessionUs": 2200000,
+      "pathId": "quiz"
+    },
+    {
+      "id": "answer",
+      "file": "answer.png",
+      "sha256": "57886a5187ae451d4a1a28d94cd293c303d3fbf282de951ed4873352ea68193b",
+      "stateId": "pop",
+      "visitUid": "v4",
+      "sessionUs": 3700000,
+      "pathId": "quiz"
+    },
+    {
+      "id": "pop",
+      "file": "pop.png",
+      "sha256": "726c47bfdd6a376b0048f29369f8e3e75948815c20eccde848513d0b11ea8d17",
+      "stateId": "pop",
+      "visitUid": "v3",
+      "sessionUs": 2700000,
+      "pathId": "main"
+    },
+    {
+      "id": "back",
+      "file": "back.png",
+      "sha256": "519eb3f6b7639b7609924adc36eda0b17380e71d280e947229cd8e1cd036b1f3",
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 3200000,
+      "pathId": "back"
+    },
+    {
+      "id": "end",
+      "file": "end.png",
+      "sha256": "25d9e9c91aaa6ac47df0f8ed19d99303041a5394618c5158c4b7a8d1f4225e4d",
+      "stateId": "end",
+      "visitUid": "v4",
+      "sessionUs": 3200000,
+      "pathId": "main"
+    }
+  ],
+  "diagnostics": [
+    {
+      "captureId": "intro",
+      "sessionUs": 0,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "pan",
+      "sessionUs": 1300000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "add",
+      "sessionUs": 1800000,
+      "category": "heuristic",
+      "path": "/objects/outLabel",
+      "severity": "warning",
+      "code": "review.crop",
+      "message": "Text box crosses the visible clip",
+      "objectId": "outLabel"
+    },
+    {
+      "captureId": "add",
+      "sessionUs": 1800000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "quiz",
+      "sessionUs": 2200000,
+      "category": "heuristic",
+      "path": "/objects/outLabel",
+      "severity": "warning",
+      "code": "review.crop",
+      "message": "Text box crosses the visible clip",
+      "objectId": "outLabel"
+    },
+    {
+      "captureId": "quiz",
+      "sessionUs": 2200000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "answer",
+      "sessionUs": 3700000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "pop",
+      "sessionUs": 2700000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "back",
+      "sessionUs": 3200000,
+      "category": "heuristic",
+      "path": "/objects/letterB",
+      "severity": "warning",
+      "code": "review.overlap",
+      "message": "Text boxes may overlap: letterA",
+      "objectId": "letterB"
+    },
+    {
+      "captureId": "back",
+      "sessionUs": 3200000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    },
+    {
+      "captureId": "end",
+      "sessionUs": 3200000,
+      "category": "layout",
+      "path": "/objects/caption",
+      "severity": "warning",
+      "code": "text.overflow",
+      "objectId": "caption",
+      "message": "Text exceeds its explicit box at this capture"
+    }
+  ],
+  "omitted": [],
+  "unusedPaths": [],
+  "uninspected": [
+    "other routes, guards, automatic visits and times",
+    "loop coverage",
+    "alpha and exact curves",
+    "meaning and text beyond first 256 overlap peers",
+    "other devices"
+  ],
+  "outputs": [
+    "intro.png",
+    "intro.png.json",
+    "pan.png",
+    "pan.png.json",
+    "add.png",
+    "add.png.json",
+    "quiz.png",
+    "quiz.png.json",
+    "answer.png",
+    "answer.png.json",
+    "pop.png",
+    "pop.png.json",
+    "back.png",
+    "back.png.json",
+    "end.png",
+    "end.png.json",
+    "batch.json"
+  ]
+}

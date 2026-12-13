@@ -1,0 +1,48 @@
+{
+  "access": "private",
+  "projectHash": "5c0aa76f816343d11f72d788302036fb75a5db309e8b7ec897d08bafbd242dd2",
+  "file": "sheet-01.png",
+  "width": 1008,
+  "height": 712,
+  "columns": 2,
+  "rows": 2,
+  "gap": 16,
+  "tiles": [
+    {
+      "id": "intro",
+      "file": "intro.png",
+      "sha256": "3fa20170e2227f77f5014edc295971a1cb9a5df3d3a9f4ed72033c316da315fc",
+      "stateId": "intro",
+      "visitUid": "v1",
+      "sessionUs": 0,
+      "pathId": "main"
+    },
+    {
+      "id": "pan",
+      "file": "pan.png",
+      "sha256": "455b99baf3dad51a31b2b2735c58c5bf6d938fdaab0f626a802342bb29c3ffb4",
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 1300000,
+      "pathId": "main"
+    },
+    {
+      "id": "add",
+      "file": "add.png",
+      "sha256": "f790bdd3eb57808a340f31ceb93e5c9b39f01889e1aba711e9fabe84f96be86c",
+      "stateId": "push",
+      "visitUid": "v2",
+      "sessionUs": 1800000,
+      "pathId": "main"
+    },
+    {
+      "id": "quiz",
+      "file": "quiz.png",
+      "sha256": "ec28b46053a4da56eb0646b34f81e24f1715467b4766ff4a308a5ae740099010",
+      "stateId": "quiz",
+      "visitUid": "v3",
+      "sessionUs": 2200000,
+      "pathId": "quiz"
+    }
+  ]
+}

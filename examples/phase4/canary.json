@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "projectId": "canary",
+  "entryStateId": "a",
+  "states": [
+    {
+      "id": "a"
+    }
+  ],
+  "objects": [
+    {
+      "id": "tiny",
+      "kind": "text",
+      "initial": true,
+      "base": {
+        "text": "テスト テスト",
+        "x": 2,
+        "y": 1,
+        "width": 18,
+        "height": 13,
+        "fontSize": 8,
+        "color": "#162848",
+        "opacity": 0.08
+      },
+      "paint": {
+        "fontId": "jp"
+      },
+      "order": 10
+    },
+    {
+      "id": "other",
+      "kind": "text",
+      "initial": true,
+      "base": {
+        "text": "AA",
+        "x": 4,
+        "y": 4,
+        "width": 60,
+        "height": 19,
+        "fontSize": 12,
+        "color": "#162848"
+      },
+      "paint": {
+        "fontId": "jp"
+      },
+      "order": 10
+    }
+  ],
+  "logicalViewport": {
+    "width": 160,
+    "height": 100
+  },
+  "assets": [
+    {
+      "id": "jp",
+      "path": "assets/a1e64c62e07d5554a98ce2ad2ec9ec1bd09c0f37ab8acc476981f8eae94e84fa.otf",
+      "bytes": 101336,
+      "sha256": "a1e64c62e07d5554a98ce2ad2ec9ec1bd09c0f37ab8acc476981f8eae94e84fa",
+      "fontFamily": "Queue Sans",
+      "mime": "font/otf",
+      "license": "SIL OFL 1.1; see FONT-LICENSE.txt"
+    }
+  ]
+}

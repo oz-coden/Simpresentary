@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fail } from "@simpresentary/core";
+import { decodeJsonText } from "./json.js";
 
 type Handle = object;
 interface Native {
@@ -14,6 +15,7 @@ interface Native {
   read(h: Handle, name: string, limit: number): Buffer;
   capture(h: Handle, name: string, png: Buffer, metadata: Buffer): void;
   save(h: Handle, name: string, data: Buffer): void;
+  publish(h: Handle, temp: string, data: Buffer, name: string): void;
   handles(): number;
 }
 let addon: Native | undefined;
@@ -25,7 +27,7 @@ export function native(): Native {
   const binary = join(dir, "win32-x64/ntfs.node");
   const hash = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
   try {
-    const meta = JSON.parse(readFileSync(join(dir, "win32-x64/manifest.json"), "utf8"));
+    const meta = JSON.parse(decodeJsonText(readFileSync(join(dir, "win32-x64/manifest.json"))));
     if (
       meta.napi !== 8 ||
       meta.source !== hash(join(dir, "ntfs.cc")) ||
@@ -84,8 +86,14 @@ function directory(path: string) {
 }
 export class WindowsReader {
   private root: Handle;
-  constructor(readonly path: string) {
-    this.root = directory(path);
+  constructor(
+    readonly path: string,
+    handle?: Handle,
+  ) {
+    this.root = handle ?? directory(path);
+  }
+  async readName(name: string, max?: number) {
+    return this.read(component(name), max);
   }
   async read(path: string, max = 32 * 1024 * 1024) {
     const api = native(),
@@ -101,6 +109,19 @@ export class WindowsReader {
     } finally {
       if (h !== this.root) api.close(h);
     }
+  }
+  async publish(name: string, data: Buffer) {
+    native().publish(this.root, randomUUID() + ".tmp", data, component(name));
+  }
+  async assets() {
+    const api = native();
+    let h: Handle;
+    try {
+      h = api.directory(this.root, "assets");
+    } catch {
+      h = api.privateDir(this.root, "assets");
+    }
+    return new WindowsReader(join(this.path, "assets"), h);
   }
   async close() {
     native().close(this.root);

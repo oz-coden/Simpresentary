@@ -144,12 +144,11 @@ void writeNew(napi_env env,Handle& file,HANDLE parent,Name name,napi_value data)
         FlushFileBuffers(file.h),"io.write");
   inspect(file.h,false);
 }
-void replace(HANDLE parent,HANDLE temp) {
-  const Name target=L"checkpoint.json";
-  { Handle current; child(current,parent,target,false,nullptr,true); }
+void publish(HANDLE parent,HANDLE temp,const Name& target,bool overwrite) {
+  if (overwrite) { Handle current; child(current,parent,target,false,nullptr,true); }
   // FILE_RENAME_INFORMATION, same pinned parent, one namespace operation.
   struct Rename { BOOLEAN replace; HANDLE root; ULONG bytes; WCHAR name[256]; } r{};
-  r.replace=TRUE; r.root=parent; r.bytes=static_cast<ULONG>(target.size()*2);
+  r.replace=overwrite ? TRUE : FALSE; r.root=parent; r.bytes=static_cast<ULONG>(target.size()*2);
   memcpy(r.name,target.data(),r.bytes);
   IO_STATUS_BLOCK io{};
   auto s=nt<SetInfo>("NtSetInformationFile")(temp,&io,&r,sizeof(r),
@@ -157,7 +156,7 @@ void replace(HANDLE parent,HANDLE temp) {
   if (s<0) throw Error{"io.replace",static_cast<DWORD>(s)};
 }
 constexpr napi_type_tag tag{0x914cf868182c99afULL,0x936bf1ab094f2903ULL};
-enum Op { Drive, Directory, Private, Read, Save, Capture, Close, Count };
+enum Op { Drive, Directory, Private, Read, Save, Publish, Capture, Close, Count };
 template<Op op> napi_value call(napi_env env,napi_callback_info info) {
   try {
     size_t n=4;
@@ -198,13 +197,14 @@ template<Op op> napi_value call(napi_env env,napi_callback_info info) {
     } else if constexpr (op==Read) {
       check(n==3,"io.argument");
       return read(env,parent->h,stringArg(env,a[1]),a[2]);
-    } else if constexpr (op==Save || op==Capture) {
+    } else if constexpr (op==Save || op==Publish || op==Capture) {
       check(n==(op==Save ? 3 : 4),"io.argument");
       Handle first,second;
       auto name=stringArg(env,a[1]);
       try {
         writeNew(env,first,parent->h,name,a[2]);
-        if constexpr (op==Save) replace(parent->h,first.h);
+        if constexpr (op==Save) publish(parent->h,first.h,L"checkpoint.json",true);
+        else if constexpr (op==Publish) publish(parent->h,first.h,stringArg(env,a[3]),false);
         else {
           check(name.size()<=250,"path.invalid");
           writeNew(env,second,parent->h,name+L".json",a[3]);
@@ -227,7 +227,7 @@ NAPI_MODULE_INIT() {
   napi_property_descriptor ops[]={
     {"volume",nullptr,call<Drive>},{"directory",nullptr,call<Directory>},
     {"privateDir",nullptr,call<Private>},{"read",nullptr,call<Read>},
-    {"save",nullptr,call<Save>},{"capture",nullptr,call<Capture>},
+    {"publish",nullptr,call<Publish>},{"save",nullptr,call<Save>},{"capture",nullptr,call<Capture>},
     {"close",nullptr,call<Close>},{"handles",nullptr,call<Count>}
   };
   if (napi_define_properties(env,exports,sizeof(ops)/sizeof(*ops),ops)!=napi_ok) return nullptr;

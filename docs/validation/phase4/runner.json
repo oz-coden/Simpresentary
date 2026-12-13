@@ -1,0 +1,45 @@
+{
+  "historical": {
+    "p1": [
+      335,
+      335
+    ],
+    "p2first": [
+      647,
+      647
+    ],
+    "p2second": [
+      430,
+      430
+    ],
+    "p2third": [
+      112,
+      112
+    ],
+    "p3first": [
+      209,
+      209
+    ],
+    "p3second": [
+      310,
+      310
+    ],
+    "p3third": [
+      200,
+      200
+    ],
+    "p3fourth": [
+      215,
+      215
+    ]
+  },
+  "phase3fifth": {
+    "received": 896,
+    "rejected": 96,
+    "browser": 10
+  },
+  "numeric": [
+    576,
+    9
+  ]
+}

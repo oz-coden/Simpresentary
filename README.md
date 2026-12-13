@@ -8,7 +8,22 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜2は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)を完了しました。Phase 3の発表環境は[初回監査](https://github.com/oz-coden/Simpresentary/pull/3#pullrequestreview-6318728450)を受けて[4件の修正](docs/validation/phase-3-repair.md)を追加しました。再監査と正式受け入れは未完了です。
+Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。Phase 4は実装担当による検証段階です。
+
+## AI・CLIで制作する
+
+[制作ガイド](docs/authoring/README.md) · [CLIリファレンス](docs/cli.md) · [FIFOの作例](examples/phase4/README.md) · [検証記録](docs/validation/phase-4-report.md)
+
+Windows の初期設定または Linux のビルド後、次の操作で通常の Project を作成し、代表経路の画像を確認できます。出力先には新しい名前を指定してください。
+
+```sh
+mkdir work
+node packages/tools/dist/cli.js init --out work/talk.json --title キューの仕組み
+node packages/tools/dist/cli.js batch --project examples/phase4/project.json --plan examples/phase4/plan.json --out work
+node packages/tools/dist/cli.js contact-sheet --manifest work/batch.json --out work --rows 2
+```
+
+![FIFOの操作とカメラ移動](docs/validation/phase4/after/sheet-01.png)
 
 ## 発表する
 
