@@ -220,5 +220,12 @@
         6
       ]
     }
+  },
+  "followUp": {
+    "initialHead": "3830f2d9b1ce772aac8b7afb601e1294e3d4bdb7",
+    "initialWindows": "job timeout in E09 interval",
+    "addedRegression": "E09 shutdown releases an incomplete loopback request",
+    "linuxEditorPassed": 8,
+    "finalCI": "https://github.com/oz-coden/Simpresentary/pull/5"
   }
 }

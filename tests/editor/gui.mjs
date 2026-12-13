@@ -5,15 +5,24 @@ import { join } from "node:path";
 import { launchBrowser } from "@simpresentary/tools";
 import { editor } from "../../packages/tools/editor/server.mjs";
 export async function gui(t, { dir, name, env } = {}) {
+  let temp, app, b;
+  t.after(async () => {
+    try {
+      await b?.close();
+    } finally {
+      try {
+        await app?.close();
+      } finally {
+        if (temp) await rm(temp, { force: true, recursive: true });
+      }
+    }
+  });
   if (!dir) {
     dir = await mkdtemp(join(tmpdir(), "editor-"));
-    const temp = dir;
-    t.after(() => rm(temp, { force: true, recursive: true }));
+    temp = dir;
   }
-  const app = await editor({ dir, name, presentation: env?.options });
-  t.after(() => app.close());
-  const b = await (env ? env.browser() : launchBrowser());
-  t.after(() => b.close());
+  app = await editor({ dir, name, presentation: env?.options });
+  b = await (env ? env.browser() : launchBrowser());
   const p = await b.newPage({ viewport: { width: 1500, height: 940 }, deviceScaleFactor: 2 });
   p.setDefaultTimeout(8000);
   const errors = [];

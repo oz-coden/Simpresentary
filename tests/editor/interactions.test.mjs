@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { access, readFile, writeFile } from "node:fs/promises";
+import { connect } from "node:net";
 import { join } from "node:path";
 import { test } from "node:test";
 import { openProject } from "@simpresentary/tools";
+import { editor } from "../../packages/tools/editor/server.mjs";
 import { gui } from "./gui.mjs";
 
 test("E02/E03/E05/E08 · pointer, nested world, DPR, stable group clipboard", async (t) => {
@@ -146,25 +149,38 @@ test("E04/E06/E07 · editable graph, condition, named event, actions, diagnostic
   assert.notEqual(await hash(), original);
 });
 
-test("E09 · unauthorized, stale tab, reload, external conflict, missing assets and recovery", async (t) => {
+test("E09 · unauthorized, stale tab, reload, external conflict, missing assets and recovery", {
+  timeout: 90000,
+}, async (t) => {
   const { b, p, url, hash, dir, save, edit, input, submit, idle, open } = await gui(t);
   const file = (n) => join(dir, n);
-  const res = await fetch(new URL("/command", url), { method: "POST" });
+  const res = await fetch(new URL("/command", url), {
+    method: "POST",
+    signal: AbortSignal.timeout(8000),
+  });
   assert.equal(res.status, 403);
+  console.log("E09: unauthorized request rejected");
   const second = await b.newPage();
+  second.setDefaultTimeout(8000);
   second.on("dialog", (d) => d.accept());
   await second.goto(url);
   await second.waitForSelector("#hash[title]");
+  await p.bringToFront();
   await save("first.json");
+  console.log("E09: saved first revision");
+  await second.bringToFront();
   await second.click("#tools button");
   await second.waitForSelector("#error");
   assert.match(await second.textContent("#error"), /別のタブ/);
   await second.close();
+  await p.bringToFront();
+  console.log("E09: stale revision rejected");
   await edit("notes", "復旧のテスト");
   const changed = await hash();
   await p.reload();
   await idle();
   assert.equal(await hash(), changed);
+  console.log("E09: recovered after reload");
   const original = await readFile(file("first.json"));
   await writeFile(file("first.json"), Buffer.of(0xff));
   await save("copy.json", false, false);
@@ -173,6 +189,7 @@ test("E09 · unauthorized, stale tab, reload, external conflict, missing assets 
   await input("元ファイルの変更を確認済み・別名退避").check();
   await submit();
   assert.equal((await openProject(file("copy.json"))).project.hash, changed);
+  console.log("E09: preserved draft after external change");
   await writeFile(file("first.json"), original);
   await open("first.json");
   const asset = JSON.parse(original).assets[0].path;
@@ -184,6 +201,7 @@ test("E09 · unauthorized, stale tab, reload, external conflict, missing assets 
   assert.ok(await p.textContent("#problem"));
   await assert.rejects(access(file("broken.json")));
   assert.deepEqual(await readFile(file("first.json")), original);
+  console.log("E09: original intact after asset failure");
 });
 
 test("E10 · complete log, Snapshot, historical throughRoot, invalidation and logical frame", async (t) => {
@@ -221,4 +239,22 @@ test("E10 · complete log, Snapshot, historical throughRoot, invalidation and lo
   await submit(false);
   assert.match(await p.textContent("#problem"), /route.conflict/);
   await assert.rejects(access(join(dir, "again.png")));
+});
+
+test("E09 · shutdown releases an incomplete loopback request", { timeout: 8000 }, async (t) => {
+  const app = await editor({ dir: process.cwd() });
+  const socket = connect(Number(new URL(app.url).port), "127.0.0.1");
+  t.after(() => socket.destroy());
+  await once(socket, "connect");
+  await new Promise((resolve, reject) =>
+    socket.write("GET / HTTP/1.1\r\nHost: ", (e) => (e ? reject(e) : resolve())),
+  );
+  const closed = new Promise((resolve, reject) => {
+    socket.on("error", (e) => {
+      if (e.code !== "ECONNRESET") reject(e);
+    });
+    socket.once("close", resolve);
+  });
+  await app.close();
+  await closed;
 });

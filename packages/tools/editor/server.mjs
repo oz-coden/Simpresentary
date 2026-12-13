@@ -73,7 +73,11 @@ export async function editor(options) {
   return {
     url: origin + "/#" + token,
     close: async () => {
-      await new Promise((resolve) => server.close(resolve));
+      await new Promise((resolve) => {
+        server.close(resolve);
+        // Also release sockets that have not yet supplied a complete request.
+        server.closeAllConnections();
+      });
       await session.close();
     },
   };
