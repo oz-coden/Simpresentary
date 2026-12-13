@@ -8,7 +8,7 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜2は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)を完了しました。Phase 3の発表環境は[初回監査](https://github.com/oz-coden/Simpresentary/pull/3#pullrequestreview-6318728450)を受けて修正中です。再監査と正式受け入れは未完了です。
+Phase 0〜2は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)を完了しました。Phase 3の発表環境は[初回監査](https://github.com/oz-coden/Simpresentary/pull/3#pullrequestreview-6318728450)を受けて[4件の修正](docs/validation/phase-3-repair.md)を追加しました。再監査と正式受け入れは未完了です。
 
 ## 発表する
 

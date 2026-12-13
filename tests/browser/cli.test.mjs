@@ -48,7 +48,10 @@ test("B09 CLI capture persists PNG and provenance and preserves existing outputs
     assert.equal(meta.sessionUs, 100);
     assert.equal(meta.dpr, 2);
     assert.equal(meta.fit, "fit");
-    assert.equal(meta.browserVersion, "143.0.7499.0");
+    assert.equal(
+      meta.browserVersion,
+      process.platform === "win32" ? "143.0.7499.4" : "143.0.7499.0",
+    );
     const conflict = join(dir, "conflict.png");
     await writeFile(conflict + ".json", "preserve");
     await assert.rejects(cli("render", "--project", manifest, "--out", conflict));

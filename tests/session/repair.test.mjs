@@ -190,3 +190,63 @@ test("M02 sample, branch, pause, Back, no authority effects or public candidate"
     assert.deepEqual(b.checkpoint(), cp);
   }
 });
+
+test("M03 representative receive + full replacement digest cost", () => {
+  const frames = Array.from({ length: 50 }, (_, i) =>
+    JSON.stringify({
+      ...snapshot,
+      type: i ? "update" : "snapshot",
+      seq: i + 1,
+      v: 1,
+      session,
+      connection,
+    }),
+  );
+  const replica = new Replica(),
+    ms = [];
+  for (const data of frames) {
+    const start = performance.now();
+    assert.equal(replica.accept(receiveFrame(data, ctx)), "applied");
+    ms.push(performance.now() - start);
+  }
+  console.log(
+    JSON.stringify({
+      measurement: "receive and apply",
+      platform: process.platform,
+      bytes: Buffer.byteLength(frames[0]),
+      n: ms.length,
+      p95: ms.sort((a, b) => a - b)[47],
+    }),
+  );
+});
+test("M02 automatic and pending edges never promise a future transition", () => {
+  const b = new Authority(
+    compileProject({
+      schemaVersion: 1,
+      projectId: "auto",
+      entryStateId: "a",
+      events: [{ id: "timeout", fields: {} }],
+      states: [
+        {
+          id: "a",
+          entry: [
+            {
+              op: "schedule",
+              id: "timer",
+              domain: "session",
+              scope: "State",
+              delayUs: 100,
+              event: { type: "timeout", payload: {} },
+            },
+          ],
+          transitions: [{ id: "edge", event: "timeout", target: "b" }],
+        },
+        { id: "b" },
+      ],
+    }),
+    () => 0,
+  );
+  const before = b.runtime.stateHash();
+  assert.equal(b.projectRoles().presenter.candidate, "未確定");
+  assert.equal(before, b.runtime.stateHash());
+});

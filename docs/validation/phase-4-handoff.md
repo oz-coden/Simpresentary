@@ -7,3 +7,7 @@ Phase 2は[正式確定](https://github.com/oz-coden/Simpresentary/pull/2#issuec
 - T-L01は未修正。pathの実形状がbase寸法と異なる場合の画面外警告を geometryBounds と空形状・座標変換を含めて改善する。精密なpath/alpha判定、全SVGや全Unicodeの組版、AD01静的検査の限界は残る。
 - [性能測定](phase-3-performance.md)で300 objects / 50 tracksの進行コストと全体投影の通信量が増加した。履歴、外部入力検証、rollback、意味hash、catch-upの成功prefixを維持して分析する。回線の混雑や長時間のGPU・GC、ログ成長、終了時データの復旧は実機で再測定する。
 - [実機手順](../present.md)で会場のLAN、端末間隔離、証明書の信頼、OSの権限、Wake Lock、タブ復帰、拡張画面、PC単独継続を確認する。Windowsネイティブでは現在のLinux安全IOを利用できない。WSL経路、他OS・ブラウザー、物理端末での性能は未確認。
+
+## 初回監査修正からの追補
+
+[初回指摘への対応](phase-3-repair.md)と [C16](../specs/windows-io.md)を確認する。Windows の制作・検査でも同じ NTFS 境界と Chromium を使い、WSL 前提の呼出しを追加しない。Presenter の候補を確定経路とみなさず、検査対象の操作と時刻を明示する。receipt は操作時点、投影は最新状態を表す。生成物には非公開原稿や資格を混在させない。独立監査と正式受け入れ前に次段階を開始しない。

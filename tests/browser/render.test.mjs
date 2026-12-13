@@ -319,7 +319,10 @@ test("B09 capture provenance and complete Log rejection survive headless transpo
   assert.equal(out.metadata.seed, 42);
   assert.equal(out.metadata.logicalHash, r.stateHash());
   assert.equal(out.metadata.initial.kind, "log");
-  assert.equal(out.metadata.browserVersion, "143.0.7499.0");
+  assert.equal(
+    out.metadata.browserVersion,
+    process.platform === "win32" ? "143.0.7499.4" : "143.0.7499.0",
+  );
   delete log.end;
   await assert.rejects(renderCapture(bundle, { ...input(500000), log }));
 });

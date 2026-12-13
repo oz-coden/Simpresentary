@@ -1073,6 +1073,7 @@ export class Runtime {
     };
     let unknown =
       Boolean(d.content.deferred) ||
+      d.content.timers.some((r) => r.kind === "event" || r.kind === "simulation") ||
       state.on.some((h) => wanted.has(h.event) && h.actions.length > 0);
     const resolved = new Set<string>(),
       targets = new Set<string>();

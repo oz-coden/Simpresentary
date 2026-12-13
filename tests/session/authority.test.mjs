@@ -81,6 +81,7 @@ for (const op of ["pause-content", "back", "emergency-stop"])
     send("next");
     advance(101);
     assert.ok(a.driver.backlog);
+    assert.equal(a.projectRoles().presenter.candidate, "未確定");
     assert.equal(send("next").status, "busy");
     assert.equal(a.runtime.snapshot().state.content.variables.n, 32);
     const result = send(op, op === "back" ? "Instant" : "", "remote");

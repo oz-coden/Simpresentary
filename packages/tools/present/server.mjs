@@ -320,7 +320,14 @@ export async function serve(
           ready: false,
         };
         peers.add(p);
-        ws.on("error", () => ws.terminate());
+        ws.on("error", () => {
+          // ws already started a protocol close (including 1009). Give it time
+          // to flush before forcing cleanup, particularly on Windows TCP.
+          if (ws.readyState !== ws.CLOSING) return ws.terminate();
+          const timer = setTimeout(() => ws.terminate(), 500);
+          timer.unref();
+          ws.once("close", () => clearTimeout(timer));
+        });
         ws.on("close", () => {
           peers.delete(p);
           if (p.lease?.peer === p) p.lease.peer = null;

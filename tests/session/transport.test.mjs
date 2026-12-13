@@ -361,3 +361,72 @@ test("M01 root receipt survives resume, duplicate and socket replacement", async
   assert.equal(a.runtime.sessionInfo().commitSeq, 37);
   assert.equal(replayLogLines(project, a.checkpoint().lines).stateHash(), a.runtime.stateHash());
 });
+
+test("C16 CLI Preview HTTP, TLS input files, save and forced exit recovery", {
+  timeout: 45000,
+}, async (t) => {
+  const { spawn } = await import("node:child_process");
+  const { join } = await import("node:path");
+  const { readFileSync, rmSync } = await import("node:fs");
+  const ca = await tls();
+  t.after(() => ca.dispose());
+  const launch = async (args) => {
+    const child = spawn(process.execPath, [...args, "--project", "examples/phase3/project.json"], {
+      env: { ...process.env, HOME: ca.dir, USERPROFILE: ca.dir },
+    });
+    t.after(() => {
+      if (child.exitCode === null && !child.killed) child.kill();
+    });
+    const line = await Promise.race([
+      once(child.stdout, "data"),
+      once(child, "exit").then(() => null),
+    ]);
+    assert.ok(line);
+    return { child, url: String(line[0]).trim().split(" ").at(-1) };
+  };
+  const stop = async (child) => {
+    const done = once(child, "exit");
+    child.kill("SIGKILL");
+    await done;
+  };
+  const preview = await launch(["packages/tools/dist/cli.js", "preview", "--port", "0"]);
+  assert.equal((await fetch(preview.url)).status, 200);
+  await stop(preview.child);
+  const cli = "packages/tools/present/cli.mjs";
+  const { child, url } = await launch([
+    cli,
+    "--lan",
+    ca.options.lan,
+    "--port",
+    String(ca.options.port),
+    "--cert",
+    join(ca.dir, "cert.pem"),
+    "--key",
+    join(ca.dir, "key.pem"),
+  ]);
+  const file = once(child.stderr, "data");
+  const pc = await open(url);
+  assert.equal((await pc.next("welcome")).lan, true);
+  const { state } = await pc.ready();
+  await pc.command(1, "start", state);
+  pc.send("invite");
+  const phone = await open((await pc.next("invite")).url, ca.ca);
+  await phone.next("welcome");
+  await phone.ready();
+  await phone.command(1, "next", state);
+  pc.send("save");
+  assert.equal((await pc.next("notice")).code, "saved");
+  const saved = String((await file)[0])
+    .trim()
+    .replace(/^Checkpoint /, "");
+  assert.equal(JSON.parse(readFileSync(saved, "utf8")).snapshot.state.content.stateId, "focus");
+  t.after(() => rmSync(saved, { force: true }));
+  await stop(child);
+  const resumed = await launch([cli, "--restore", saved]);
+  const fresh = await open(resumed.url);
+  assert.equal((await fresh.next("welcome")).last, 0);
+  assert.equal((await fresh.ready()).state.stateId, "focus");
+  const done = once(resumed.child, "exit");
+  fresh.send("finish");
+  assert.equal((await done)[0], 0);
+});
