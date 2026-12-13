@@ -353,8 +353,11 @@ export async function serve(
       server.once("error", reject);
       server.listen(port, host, resolve);
     });
-    authorityHost = host + ":" + server.address().port;
-    origins[role] = (role === "remote" ? "https://" : "http://") + authorityHost;
+    const endpoint = new URL(
+      (role === "remote" ? "https://" : "http://") + host + ":" + server.address().port,
+    );
+    authorityHost = endpoint.host;
+    origins[role] = endpoint.origin;
   }
   async function close() {
     if (ended) return;

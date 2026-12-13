@@ -318,10 +318,10 @@ function ping() {
 function receive(m) {
   if (m.type === "snapshot" || m.type === "update") {
     const result = replica.accept(m);
-    if (result === "old") return;
+    if (result === "old") return false;
     if (result === "resync") {
       sync();
-      return;
+      return false;
     }
     arrival = now();
     if (!active) {
@@ -510,14 +510,19 @@ function connect() {
         session,
         connection,
         ready: ws.prepared,
+        scene: phone ? undefined : (project?.definition ?? null),
         synced: replica.seq >= 0,
         pending,
         op: pendingOp,
         lan: ws.lan,
       });
-      seen = now();
-      if (!connection) await welcome(ws, m);
-      else receive(m);
+      if (!connection) {
+        seen = now();
+        await welcome(ws, m);
+      } else {
+        if (receive(m) === false) return;
+        seen = now();
+      }
     } catch (error) {
       if (ws === socket) fail("同期不成立 · " + (error.code ?? "準備失敗"));
     }

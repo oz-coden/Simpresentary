@@ -1,5 +1,11 @@
 import { resolveDisplay } from "@simpresentary/browser";
-import { hash, resolveFrame, temporalAt } from "@simpresentary/core";
+import {
+  hash,
+  initialTemporal,
+  resolveFrame,
+  samplePosition,
+  temporalAt,
+} from "@simpresentary/core";
 
 const pick = (source, keys) =>
   Object.fromEntries(
@@ -15,17 +21,36 @@ const select = (records, allowed, keys) =>
       .map(([id, v]) => [id, pick(v, keys)]),
   );
 
+// Retarget may replace or insert a single key at the initial sample position.
+// Bind all other keys without distributing inactive text or key values.
+export const fixedKeys = (tracks, offset) =>
+  hash(tracks.map((t) => t.keys.filter((k) => k.offsetUs !== offset)));
+
 // Share rendering data, never the compiled state machine, guard results or asset paths.
 export function publicScene({ definition: d }) {
   const objects = d.objects
     .filter((o) => o.access !== "presenter")
     .map((o) =>
-      pick(o, "id kind order space anchor referenceSize semantic paint pathBinding assetId"),
+      pick(
+        o,
+        "id kind parentId order space anchor referenceSize semantic paint pathBinding assetId",
+      ),
     );
   const ids = new Set(objects.map((o) => o.id));
   const animations = d.animations
     .filter((a) => ids.has(a.targetId))
-    .map((a) => pick(a, "id durationUs gapUs count alternate"));
+    .map((a) => {
+      const captureUs = samplePosition(a, initialTemporal(a, 0));
+      return {
+        ...pick(a, "id targetId durationUs gapUs count alternate fill"),
+        captureUs,
+        slots: a.tracks.map((t) => ({
+          ...pick(t, "property priority composition"),
+          captureEasing: t.keys.find((k) => k.offsetUs === captureUs)?.easing ?? null,
+        })),
+        fixedKeys: fixedKeys(a.tracks, captureUs),
+      };
+    });
   const resources = new Set(objects.flatMap((o) => [o.assetId, o.paint?.fontId]));
   for (const o of d.objects) if (ids.has(o.id)) resources.add(o.base.assetId);
   for (const a of d.animations)

@@ -66,3 +66,12 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 - Presenter 投影の candidate は現時点の Next と引数なし分岐を対象とする。イベントごとに優先度と宣言順で現変数の guard を読む。単一なら到達先と任意の既定原稿の抜粋、複数なら候補を最大4件、候補なしなら「なし」を表示する。時刻、payload、handler、障害、未処理境界などに依存する場合は「未確定」。将来の原稿変更や自動遷移を確約しない。Audience と Remote には送らない。
 - クライアント受信は最大 1 MiB、524288 node、深さ128で重複キーを拒否する。接続・role・準備段階と type ごとの field を検証する。digest と seq の飛びは Replica が再同期し、不正形式は同期不成立として切断する。notice の成功表示は saved、revoked だけ。pong は接続中の送信標本に一度だけ対応し、不正または古い時刻は補正に使用しない。
 - Windows 環境の必須条件は [C16](windows-io.md) に従う。
+
+## 公開投影の受理契約（第2回監査対応）
+
+- Project v1 の projectId は表示用。先頭英数字、以降は英数字・ハイフン・下線の計1〜80文字。prototype と constructor も表示できる。collection のキーと参照は予約名を除く。event は点も許す。instance は o、a、visit は v と正の安全整数の正規表記。Session・connection・client・資格は専用の43文字、公開する接続一覧は6文字の短縮表記。
+- welcome の identity は公開定義の canonical SHA-256。描画端末では一致後に定義の形、列挙値、予算、参照を検査し、全階層を凍結した定義と索引を同じ接続内だけで利用する。親は group、深さ32以下、space は根だけ。カメラは親のない world。pathBinding は点列を引き、画像とフォントは対応する公開素材を引く。実バイト・SVG・decode の検査は media 準備時にも行う。
+- 公開定義の object は parentId も含める。公開 animation は描画周期に加えて targetId、fill、初期標本位置 captureUs、順序付き slots（property・composition・priority・初期位置の easing または null）と fixedKeys を含む。fixedKeys は track ごとに初期位置を除いた key 配列を並べた値の canonical SHA-256。未再生のキー値や private 定義を追加配布しない。Retarget の挿入時は直前の easing を引き継ぐ。送受とも同一ビルドを使用し、更新後はページを再読込する。
+- snapshot と update は全件検査。生存 object・UID・親・base、animation の対象・有理数・C アンカー・寿命・解放 slot、実効 track の型、両端・単調性・固定部分を照合する。加算・乗算の寄与と合成後の絶対属性は区別する。完了配送待ちの端点を許し、完了済みの restore は生存一覧に含めない。Reverse は trace の投影とカーソル、Custom は source と対象、Presenter では対応する演出表示情報も検査する。完全 Snapshot の非公開情報や発生履歴は再構成しない。
+- 意味検証が済んだ投影だけを Replica に渡す。古い順序は破棄し欠番・digest 不一致では再同期する。新状態を採用した場合だけ ACK する。形式・意味違反では操作と描画予測を止めて同期不成立を表示し、4010 で切断する。正常な資格が残っていれば再読込で再認証、素材準備、最新 snapshot の順に戻る。
+- 招待・Host・Origin は URL の正規形を使用する。HTTPS の既定ポートは省略し、受信時のみ同じ宛先の明示 :443 も正規化する。許可する IP、protocol、path、資格、Origin の照合は維持する。

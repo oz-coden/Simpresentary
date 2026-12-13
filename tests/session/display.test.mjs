@@ -1,0 +1,445 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { hash } from "@simpresentary/core";
+import { compileProject } from "@simpresentary/project";
+import { Authority } from "../../packages/session/authority.mjs";
+import { Replica } from "../../packages/session/protocol.mjs";
+import { receiveFrame } from "../../packages/session/receive.mjs";
+
+const sample = (name) => JSON.parse(readFileSync("examples/" + name + ".json", "utf8"));
+const session = "S".repeat(43),
+  connection = "C".repeat(43),
+  token = "a".repeat(43);
+const ctx = { session, connection, role: "presenter", ready: true, synced: true, lan: true };
+const decode = (m, changes = {}) =>
+  receiveFrame(JSON.stringify({ v: 1, session, connection, ...m }), { ...ctx, ...changes });
+const welcome = (scene, role = "presenter") =>
+  decode(
+    {
+      type: "welcome",
+      role,
+      scene,
+      identity: hash(scene),
+      client: token,
+      token,
+      media: token,
+      last: 0,
+      ...(role === "presenter"
+        ? { audience: "http://127.0.0.1:8080/audience/" + session + "#" + token, lan: true }
+        : {}),
+    },
+    { connection: null, role },
+  ).scene;
+const frame = (
+  state,
+  scene,
+  type = "snapshot",
+  role = "presenter",
+  seq = 1,
+  digest = hash(state),
+) => decode({ type, state, digest, seq }, { scene, role });
+function setup(doc, checkpoint) {
+  let t = 0;
+  const a = new Authority(compileProject(doc), () => t, { checkpoint });
+  const scene = welcome(a.scene.definition);
+  const send = (op, choice = "") => {
+    const r = a.command(
+      { op, choice, epoch: a.runtime.sessionInfo().epoch, visit: a.runtime.status().visitUid },
+      "presenter",
+    );
+    assert.equal(r.status, "executed", op + " " + choice);
+  };
+  const inspect = () => {
+    const states = a.projectRoles();
+    states.presenter.devices = [];
+    for (const [role, state] of Object.entries(states)) {
+      const replica = new Replica();
+      for (const seq of [1, 2]) {
+        const m = frame(
+          state,
+          role === "remote" ? undefined : scene,
+          seq === 1 ? "snapshot" : "update",
+          role,
+          seq,
+        );
+        assert.equal(replica.accept(m), "applied");
+      }
+    }
+    return states.presenter;
+  };
+  return {
+    a,
+    scene,
+    send,
+    inspect,
+    tick: (n) => {
+      t += n;
+      a.advance();
+    },
+  };
+}
+function rejectMutations(state, scene, edits) {
+  for (const [label, edit] of Object.entries(edits)) {
+    const bad = structuredClone(state);
+    edit(bad, bad.view.objects, bad.view.animations);
+    for (const type of ["snapshot", "update"]) assert.throws(() => frame(bad, scene, type), label);
+  }
+}
+test("N01 label boundaries and reserved collection keys", () => {
+  const doc = sample("phase3/project");
+  for (const projectId of ["normal", "prototype", "constructor", "0", "0_a-Z", "x".repeat(80)])
+    assert.equal(setup({ ...doc, projectId }).inspect().projectId, projectId);
+  const { scene, inspect } = setup(doc);
+  const s = inspect();
+  for (const projectId of ["", "a".repeat(81), "_a", "a.b", "a ", "発表", 23]) {
+    assert.throws(() => compileProject({ ...doc, projectId }));
+    assert.throws(() => frame({ ...s, projectId }, scene));
+  }
+  for (const id of ["constructor", "prototype", "__proto__"]) {
+    assert.throws(() =>
+      compileProject({ ...doc, objects: [...doc.objects, { id, kind: "group" }] }),
+    );
+    assert.throws(() => frame({ ...s, stateId: id }, scene));
+  }
+});
+test("N02 only validated immutable scene definitions bind later frames", () => {
+  const { a, scene, inspect } = setup(sample("phase3/project"));
+  const s = inspect();
+  assert.throws(() => {
+    scene.objects[0].kind = "group";
+  });
+  assert.throws(() => frame(s, structuredClone(scene)));
+  for (const edit of [
+    (d) => {
+      d.objects.find((o) => o.id === "camera").kind = "other";
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "camera").space = "screen";
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "camera").extra = 1;
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "camera").parentId = "paper";
+    },
+    (d) => {
+      d.objects.push(d.objects.find((o) => o.id === "camera"));
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "paper").paint.fill = "#bad";
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "paper").paint.path = "M -";
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "paper").paint.fontId = "none";
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "paper").assetId = "jp";
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "paper").pathBinding = { pathId: "paper", rotate: true };
+    },
+    (d) => {
+      d.objects.find((o) => o.id === "paper").semantic = { role: "a", order: 0 };
+    },
+    (d) => {
+      d.assets[0].mime = "text/html";
+    },
+    (d) => {
+      delete d.assets[0].fontFamily;
+    },
+    (d) => {
+      d.logicalViewport.width = 16385;
+    },
+    (d) => {
+      d.animations[0].targetId = "absent";
+    },
+    (d) => {
+      d.animations[0].slots[0].property = "absent";
+    },
+    (d) => {
+      d.animations[0].durationUs = 0;
+    },
+    (d) => {
+      d.animations[0].count = Number.MAX_SAFE_INTEGER;
+    },
+    (d) => {
+      delete d.animations[0].fixedKeys;
+    },
+  ]) {
+    const d = structuredClone(a.scene.definition);
+    edit(d);
+    assert.throws(() => welcome(d), String(edit));
+  }
+});
+test("N02 recomputed digest never authorizes invalid nested fields or references", () => {
+  const { scene, inspect, send } = setup(sample("phase3/project"));
+  send("start");
+  send("next");
+  const s = inspect();
+  rejectMutations(s, scene, {
+    unknown: (_, o) => {
+      o.paper.kind = "other";
+    },
+    wrong: (_, o) => {
+      o.paper.kind = "camera";
+    },
+    empty: (_, o) => {
+      o.paper.uid = "";
+    },
+    uid: (_, o) => {
+      o.paper.uid = "o01";
+    },
+    duplicate: (_, o) => {
+      o.paper.uid = o.camera.uid;
+    },
+    missing: (_, o) => {
+      delete o.paper.parentId;
+    },
+    parent: (_, o) => {
+      o.paper.parentId = "missing";
+    },
+    extra: (_, o) => {
+      o.paper.access = "public";
+    },
+    property: (_, o) => {
+      o.paper.base.x = "1";
+    },
+    range: (_, o) => {
+      o.paper.base.opacity = 1.1;
+    },
+    color: (_, o) => {
+      o.paper.base.color = "red";
+    },
+    asset: (_, o) => {
+      o.paper.base.assetId = "missing";
+    },
+    definition: (_, o) => {
+      o.unknown = { ...o.paper, id: "unknown", uid: "o999" };
+    },
+    time: (x) => {
+      x.view.sessionUs++;
+    },
+    role: (x) => {
+      x.note.script = 1;
+    },
+    field: (x) => {
+      x.private = true;
+    },
+    branch: (x) => {
+      x.branches = ["constructor"];
+    },
+    effect: (x) => {
+      x.effect = {};
+    },
+    target: (_, o, a) => {
+      a.a1.targetId = "paper";
+    },
+    orphan: (_, o) => {
+      delete o.camera;
+    },
+    animation: (_, o, a) => {
+      a.a1.definitionId = "unknown";
+    },
+    ordinal: (_, o, a) => {
+      a.a1.startOrdinal = 0;
+    },
+    wrongKey: (_, o, a) => {
+      a.a1.uid = "a2";
+    },
+    future: (_, o, a) => {
+      a.a1.temporal.anchorC++;
+    },
+    rate: (_, o, a) => {
+      a.a1.temporal.rate = [1, 0];
+    },
+    sample: (_, o, a) => {
+      a.a1.temporal.sample = [0, 3];
+    },
+    stale: (_, o, a) => {
+      a.a1.temporal.status = "completed";
+    },
+    life: (_, o, a) => {
+      a.a1.temporal.life = [-1, 1];
+    },
+    released: (_, o, a) => {
+      a.a1.released = [0, 0];
+    },
+    overflow: (_, o, a) => {
+      a.a1.released = [100];
+    },
+    capture: (_, o, a) => {
+      a.a1.captures = [];
+    },
+    offset: (_, o, a) => {
+      a.a1.tracks[0].keys[0].offsetUs = 5;
+    },
+    key: (_, o, a) => {
+      a.a1.tracks[0].keys.at(-1).value++;
+    },
+    track: (_, o, a) => {
+      a.a1.tracks[0].priority++;
+    },
+    easing: (_, o, a) => {
+      a.a1.tracks[0].keys[0].easing = [1, 2, 3, 4];
+    },
+  });
+  const r = new Replica();
+  assert.equal(r.accept(frame(s, scene)), "applied");
+  const last = r.state;
+  assert.equal(r.accept(frame(s, scene, "update", "presenter", 2, "0".repeat(64))), "resync");
+  assert.equal(r.state, last);
+  assert.equal(r.seq, 1);
+  assert.equal(r.accept(frame(s, scene, "snapshot", "presenter", 3)), "applied");
+});
+test("N02 graph cycles, live parent and private data", () => {
+  const d = sample("phase2/reverse");
+  d.objects.push(
+    { id: "root", kind: "group" },
+    { id: "group", kind: "group", parentId: "root" },
+    { id: "hidden", access: "presenter", kind: "text", base: { text: "SECRET" } },
+  );
+  d.assets = [
+    {
+      id: "hiddenMedia",
+      access: "presenter",
+      path: "assets/" + "0".repeat(64) + ".png",
+      sha256: "0".repeat(64),
+      mime: "image/png",
+      bytes: 1,
+    },
+  ];
+  const { scene, inspect } = setup(d),
+    s = inspect();
+  assert.doesNotMatch(JSON.stringify([scene, s]), /hidden|SECRET/);
+  const bad = structuredClone(scene);
+  bad.objects.find((o) => o.id === "root").parentId = "group";
+  assert.throws(() => welcome(bad));
+  rejectMutations(s, scene, {
+    cycle: (_, o) => {
+      o.root.parentId = "group";
+    },
+    orphan: (_, o) => {
+      delete o.root;
+    },
+  });
+});
+test("N02 real transitions, pause, stop, rescue and checkpoint across four samples", () => {
+  for (const name of ["phase3/project", "phase2/project", "phase2/lifecycle", "phase2/reverse"]) {
+    const doc = sample(name),
+      { a, inspect, send, tick } = setup(doc);
+    const seen = new Set([inspect().stateId]);
+    send("start");
+    for (let i = 0; i < (name === "phase2/reverse" ? 1 : 2); i++) {
+      send("next");
+      tick(50000);
+      seen.add(inspect().stateId);
+    }
+    if (name === "phase3/project") {
+      send("branch", "detail");
+      seen.add(inspect().stateId);
+      send("next");
+      seen.add(inspect().stateId);
+      assert.equal(seen.size, 5);
+    }
+    send("pause-content");
+    tick(41000);
+    inspect();
+    send("resume-content");
+    send("stop");
+    inspect();
+    setup(doc, a.checkpoint()).inspect();
+    send("back", "Instant");
+    inspect();
+  }
+});
+for (const mode of ["Reverse", "custom:return"])
+  test("N02 " + mode + " effect and trace", () => {
+    const { inspect, scene, send, tick } = setup(sample("phase2/reverse"));
+    send("start");
+    send("next");
+    tick(400000);
+    send("back", mode);
+    tick(1000);
+    const s = inspect();
+    assert.equal(s.effect.mode, mode === "Reverse" ? "Reverse" : "Custom");
+    rejectMutations(s, scene, {
+      id: (x) => {
+        x.visual.viewEffectId++;
+      },
+      duration: (x) => {
+        x.effect.durationUs = 0;
+      },
+      source: (x) => {
+        x.effect.source.camera.matrix.pop();
+      },
+      target: (x) => {
+        x.effect.targets.push("missing");
+      },
+      trace: (x) => {
+        if (x.effect.trace) x.effect.trace.view.objects.box.uid = "";
+        else x.effect.source.nodes[0].properties.width = 0;
+      },
+      cursor: (x) => {
+        x.effect.cursorUs = 1;
+      },
+    });
+  });
+test("N02 Retarget inserts a captured key, releases partial tracks and preserves Back policies", () => {
+  for (const historyTimePolicy of ["continue", "restore", "restart"]) {
+    const doc = sample("phase2/reverse");
+    const tracks = ["x", "y"].map((property) => ({
+      property,
+      keys: [
+        { offsetUs: 0, value: 0 },
+        { offsetUs: 1000, value: 100 },
+      ],
+    }));
+    const animation = {
+      targetId: "box",
+      durationUs: 1000,
+      scope: "Session",
+      tracks,
+      historyTimePolicy,
+      count: 1,
+    };
+    doc.animations = [
+      { ...animation, id: "old" },
+      { ...animation, id: "fresh", phaseUs: 100, fill: "restore" },
+    ];
+    doc.states[0].entry = [{ op: "start", id: "old" }];
+    doc.states[1].entry = [{ op: "retarget", id: "fresh", properties: ["x"] }];
+    const { inspect, scene, send, tick } = setup(doc);
+    send("start");
+    tick(250);
+    send("next");
+    const s = inspect();
+    assert.deepEqual(s.view.animations.a1.released, [0]);
+    assert.equal(s.view.animations.a2.tracks[0].keys[1].offsetUs, 100);
+    rejectMutations(s, scene, {
+      insertion: (_, o, a) => {
+        a.a2.tracks[0].keys[1].offsetUs++;
+      },
+    });
+    tick(1200);
+    const end = inspect();
+    assert.equal(end.view.animations.a1.temporal.completed, true);
+    assert.equal(end.view.animations.a2, undefined);
+    send("back", "Instant");
+    inspect();
+  }
+});
+test("N03 HTTPS canonical origin, explicit default and strict alternatives", () => {
+  const url = "https://127.0.0.2",
+    tail = "/remote/" + session + "#" + token;
+  for (const port of ["", ":443", ":8443"]) decode({ type: "invite", url: url + port + tail });
+  for (const host of [
+    "https://127.0.0.2:0443",
+    "http://127.0.0.2",
+    "https://127.0.0.2@8.8.8.8",
+    "https://8.8.8.8",
+  ])
+    assert.throws(() => decode({ type: "invite", url: host + tail }));
+});

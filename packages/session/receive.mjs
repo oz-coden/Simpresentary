@@ -1,34 +1,34 @@
 import { hash, parseJson } from "@simpresentary/core";
+import { registerScene, validateDisplay } from "./display-validation.mjs";
+
+import {
+  bool,
+  digest,
+  event,
+  id,
+  list,
+  mode,
+  optional,
+  positive,
+  projectId,
+  record,
+  shape,
+  str,
+  token,
+  uint,
+  visit,
+} from "./fields.mjs";
 import { version } from "./protocol.mjs";
 
-const str = (x) => typeof x === "string";
-const bool = (x) => typeof x === "boolean";
-const uint = (x) => Number.isSafeInteger(x) && x >= 0;
-const positive = (x) => uint(x) && x > 0;
-const safeName = (x) => str(x) && !["__proto__", "prototype", "constructor"].includes(x);
-const id = (x) => safeName(x) && /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(x);
-const event = (x) => safeName(x) && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(x);
-const token = (x) => str(x) && /^[\w-]{43}$/.test(x);
-const digest = (x) => str(x) && /^[a-f0-9]{64}$/.test(x);
-const visit = (x) => str(x) && /^v[1-9]\d*$/.test(x) && positive(Number(x.slice(1)));
-const record = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
-const optional = (f) => (x) => x === null || f(x);
-const list = (f) => (xs) => Array.isArray(xs) && xs.every(f);
-const mode = (x) => ["Custom", "Reverse"].includes(x);
 const roles = ["presenter", "remote", "audience"];
-function shape(m, required, extra = {}) {
-  return (
-    record(m) &&
-    Object.keys(m).every((k) => Object.hasOwn(required, k) || Object.hasOwn(extra, k)) &&
-    Object.entries(required).every(([k, f]) => Object.hasOwn(m, k) && f(m[k])) &&
-    Object.entries(extra).every(([k, f]) => !Object.hasOwn(m, k) || f(m[k]))
-  );
-}
 function link(url, role, session) {
   if (!str(url)) return false;
   const u = new URL(url);
   return (
-    u.href === url &&
+    (u.href === url ||
+      (role === "remote" &&
+        !u.port &&
+        url === "https://" + u.hostname + ":443" + u.pathname + u.hash)) &&
     !u.username &&
     !u.password &&
     !u.search &&
@@ -41,75 +41,18 @@ function link(url, role, session) {
         /^\d+(\.\d+){3}$/.test(u.hostname))
   );
 }
-const scene = (x) =>
-  shape(x, {
-    objects: list((o) => record(o) && id(o.id) && str(o.kind)),
-    animations: list((a) => record(a) && id(a.id) && uint(a.durationUs)),
-    logicalViewport: (x) => shape(x, { width: positive, height: positive }),
-    assets: list((a) =>
-      shape(
-        a,
-        { id, sha256: digest, bytes: (n) => uint(n) && n <= 33554432, mime: str },
-        { fontFamily: str },
-      ),
-    ),
-  });
-const view = (x) =>
-  shape(x, {
-    sessionUs: uint,
-    contentUs: uint,
-    visitUid: visit,
-    objects: (os) =>
-      record(os) &&
-      Object.entries(os).every(([k, o]) =>
-        shape(
-          o,
-          { id: (x) => id(x) && x === k, uid: str, kind: str, base: record },
-          { parentId: optional(id) },
-        ),
-      ),
-    animations: (as) =>
-      record(as) &&
-      Object.values(as).every((a) =>
-        shape(
-          a,
-          {
-            uid: str,
-            targetId: id,
-            definitionId: id,
-            startOrdinal: uint,
-            temporal: record,
-            tracks: Array.isArray,
-          },
-          { released: list(uint) },
-        ),
-      ),
-  });
-const effect = (x) =>
-  shape(
-    x,
-    {
-      id: uint,
-      startT: uint,
-      durationUs: uint,
-      mode,
-      targets: list(id),
-      easing: (x) =>
-        ["linear", "hold", "ease-in", "ease-out", "ease-in-out"].includes(x) ||
-        (list((n) => Number.isFinite(n) && n >= 0 && n <= 1)(x) && x.length === 4),
-      source: (y) => shape(y, { camera: record, nodes: list(record) }),
-    },
-    { cursorUs: uint, trace: (y) => shape(y, { startT: uint, durationUs: uint, view }) },
-  );
 const common = { t: uint, c: uint, epoch: uint, visit, running: bool, paused: bool, anchor: uint };
-const screen = { view, effect: optional(effect) };
+const screen = { view: record, effect: optional(record) };
+const noteText = (x) => str(x) && [...x].length <= 100000;
 const controls = {
   held: bool,
   stateId: id,
   rootSeq: uint,
   commitSeq: uint,
   canBack: bool,
-  note: optional((x) => shape(x, { id, script: str, supplement: str, instructions: str })),
+  note: optional((x) =>
+    shape(x, { id, script: noteText, supplement: noteText, instructions: noteText }),
+  ),
   branches: list(event),
   backlog: bool,
   stopped: bool,
@@ -118,7 +61,7 @@ const controls = {
 };
 const pc = {
   candidate: (x) => str(x) && x.length <= 600,
-  projectId: id,
+  projectId,
   target: uint,
   pending: bool,
   visuals: list(id),
@@ -142,14 +85,21 @@ const states = {
   remote: { ...common, ...controls },
   presenter: { ...common, ...controls, ...screen, ...pc },
 };
-function projection(s, role) {
+function projection(s, role, scene) {
   if (!shape(s, states[role])) return false;
   if (
     role !== "remote" &&
     (s.view.sessionUs !== s.t || s.view.contentUs !== s.c || s.view.visitUid !== s.visit)
   )
     return false;
-  return role === "audience" || s.running === (!s.stopped && !s.backlog);
+  if (s.c > s.t) return false;
+  if (role !== "remote") validateDisplay(s, scene);
+  if (role === "audience") return true;
+  return (
+    s.running === (!s.stopped && !s.backlog) &&
+    new Set(s.branches).size === s.branches.length &&
+    (role !== "presenter" || new Set(s.visuals).size === s.visuals.length)
+  );
 }
 function receipt(m, op) {
   switch (m.status) {
@@ -177,7 +127,10 @@ function receipt(m, op) {
 }
 // Authentication and media preparation precede the ready barrier. A renewed
 // Audience ticket can arrive during preparation on an authenticated socket.
-export function receiveFrame(raw, { role, session, connection, ready, synced, pending, op, lan }) {
+export function receiveFrame(
+  raw,
+  { role, session, connection, ready, synced, pending, op, lan, scene },
+) {
   if (!str(raw) || !roles.includes(role) || !token(session)) throw Error("envelope");
   const m = parseJson(raw, 1048576, 524288, 128);
   if (
@@ -203,9 +156,9 @@ export function receiveFrame(raw, { role, session, connection, ready, synced, pe
         last: uint,
         identity: digest,
         ...(presenter ? { audience, lan: bool } : {}),
-        ...(role === "remote" ? {} : { scene, media: token }),
+        ...(role === "remote" ? {} : { scene: record, media: token }),
       }) &&
-      (role === "remote" || hash(m.scene) === m.identity)
+      (role === "remote" || (hash(m.scene) === m.identity && registerScene(m.scene)))
     )
       return m;
     throw Error("welcome");
@@ -232,7 +185,7 @@ export function receiveFrame(raw, { role, session, connection, ready, synced, pe
       if (
         ready &&
         (synced || m.type === "snapshot") &&
-        match({ seq: positive, digest, state: (s) => projection(s, role) })
+        match({ seq: positive, digest, state: (s) => projection(s, role, scene) })
       )
         return m;
       break;
@@ -245,7 +198,8 @@ export function receiveFrame(raw, { role, session, connection, ready, synced, pe
       break;
     }
     case "invite":
-      if (synced && presenter && lan && match({ url: (x) => link(x, "remote", session) })) return m;
+      if (synced && presenter && lan && match({ url: (x) => link(x, "remote", session) }))
+        return { ...m, url: new URL(m.url).href };
       break;
     case "paired":
       if (presenter && lan && match({})) return m;
