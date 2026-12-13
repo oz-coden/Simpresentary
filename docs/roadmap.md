@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 0/1完了、Phase 2実装・製品検証後の独立レビュー待ち。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 2026-12-03レビュー反映。Phase 0〜2確定。Phase 3は独立レビュー待ち。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
 
 ## Phase 0: 調査・設計・仕様確定
 
@@ -25,9 +25,11 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 検証: 数値期待値全件、Playwright固定font/browser/DPR画像、readiness失敗、座標roundtrip、Retarget/削除/取消。300object/50tracksでPC16.7ms/phone33.3ms p95は暫定計測目標。
 - リスク: float/fold、文字/Intl/OS差、overlayとlogical stateの混同、Canvas性能。過剰な交換frameworkは作らず実測で見直す。
 
-[Phase 2実装・検証](validation/phase-2-report.md)と[Phase 3引継ぎ](validation/phase-3-handoff.md)を参照する。Phase 2の独立受け入れは未実施。
+[Phase 2実装・検証](validation/phase-2-report.md)と[Phase 3引継ぎ](validation/phase-3-handoff.md)を参照する。[PR #2 の正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)で確定。
 
 ## Phase 3: 発表環境・原稿付きRemote・端末同期
+
+[操作手順](present.md)・[実装契約](specs/phase-3-session.md)・[自己検証](validation/phase-3-report.md)・[Phase 4引継ぎ](validation/phase-4-handoff.md)。実機検証と独立監査は未完了。
 
 - 範囲/成果物: Audience/Presenter/Remote、PC開始→一つのQR→原稿+操作、文字サイズ/固定操作/branch/経過/任意preview/sleep抑制、単一authority/WS、BC用途限定、role投影、再接続、clock補正、安全なlocal運用手順。
 - 依存: Phase 2とexact snapshot。受け入れ: 通常接続で個別capability設定不要、PC+Remote操作共存、Audience notes漏えい0、重複/stale/旧complete拒否、snapshot転送race復旧、切断表示と古操作未再生。
@@ -58,3 +60,7 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 ## 継続判断
 
 新しい主要挙動はADR/仕様/fixture/受け入れを一緒に更新する。実装上の関数名・依存版は内部裁量。Deferred項目を既存phaseへ黙って復活させない。
+
+## Phase 3 追加受け入れ条件 C16
+
+[Windows ネイティブの正式発表](specs/windows-io.md)を必須とする。Windows 11 x64、Node 24、ローカル NTFS が主要対象。Linux の継続回帰と両 OS の CI 成功が前提。会場への投入には [本人の端末と会場での確認](windows.md)を別に行う。

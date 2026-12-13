@@ -1,0 +1,590 @@
+import { drawFrame, prepareResources, releaseDrawingCache } from "@simpresentary/browser";
+import QRCode from "qrcode";
+import { checkFrameImages } from "../../session/display-validation.mjs";
+import { displayAt } from "../../session/projection.mjs";
+import { Clock, Replica, version as v } from "../../session/protocol.mjs";
+import { receiveFrame } from "../../session/receive.mjs";
+
+const $ = (id) => document.getElementById(id);
+const main = document.querySelector("main"),
+  dialog = document.querySelector("dialog");
+const [, role, session] = location.pathname.split("/");
+const pc = role === "presenter",
+  publicOnly = role === "audience",
+  phone = role === "remote";
+const now = () => Math.floor(performance.now() * 1000);
+const text = (id, value) => {
+  if ($(id).textContent !== value) $(id).textContent = value;
+};
+const key = "device:" + session;
+let token = location.hash.slice(1);
+history.replaceState(null, "", location.pathname);
+try {
+  token ||= sessionStorage.getItem(key);
+} catch {}
+let socket,
+  connection,
+  replica,
+  clock,
+  arrival,
+  resources,
+  project,
+  heartbeat,
+  retry,
+  expiry,
+  frame,
+  channel;
+let active = false,
+  ended = false,
+  pending = 0,
+  pendingOp,
+  last = 0,
+  seen = 0,
+  attempt = 0,
+  audienceLink = "";
+let noteKey = "",
+  branchKey = "",
+  semanticKey = "",
+  size = 21,
+  wantWake = false,
+  lock,
+  wakePending = false;
+document.body.className = role;
+document.title = "Simpresentary · " + role;
+if (pc) $("screen").append($("stage"));
+if (phone) $("stage").remove();
+if (publicOnly) {
+  main.remove();
+  dialog.remove();
+} else main.hidden = false;
+
+function status(value, ok = false) {
+  $("wait").hidden = ok || (!publicOnly && main.hidden === false);
+  if (publicOnly) text("wait", value);
+  else {
+    text("role", pc ? "PRESENTER" : "REMOTE");
+    text("connection", (ok ? "● " : "○ ") + value);
+    $("connection").classList.toggle("ok", ok);
+  }
+}
+function send(type, payload = {}) {
+  if (socket?.readyState === 1)
+    socket.send(JSON.stringify({ type, v, session, connection, ...payload }));
+}
+function buttons() {
+  if (publicOnly) return;
+  const s = replica?.state;
+  const blocked = !active || !s || pending || replica.syncing;
+  for (const button of main.querySelectorAll("button")) button.disabled = Boolean(blocked);
+  for (const id of ["smaller", "larger", "wake"]) $(id).disabled = false;
+  if (!s || blocked) return;
+  $("invite").disabled = !socket.lan;
+  $("recover").hidden = !s.stopped || !(s.fault || s.reason === "host.restored");
+  $("release").hidden = !s.held;
+  $("start").disabled = Boolean(s.fault);
+  $("back").disabled = !s.canBack;
+  $("next").disabled = !s.running;
+  for (const b of $("choices").children) b.disabled = !s.running;
+  $("pause").disabled = s.stopped && s.paused;
+}
+function control(op, choice = "") {
+  const s = replica?.state;
+  if (!active || !s || pending || replica.syncing || socket.readyState !== 1) return;
+  if (now() - seen > 5000000) {
+    socket.close(4009);
+    return;
+  }
+  pendingOp = op;
+  pending = ++last;
+  $("receipt").title = "";
+  text("receipt", "送信中…");
+  send("command", { id: pending, epoch: s.epoch, visit: s.visit, op, choice });
+  buttons();
+}
+function clearQR() {
+  clearTimeout(expiry);
+  if (!pc) return;
+  dialog.close();
+  $("qr").width = 0;
+}
+function bind() {
+  $("open").onclick = () => {
+    if (active && audienceLink) window.open(audienceLink, "_blank", "noopener,noreferrer");
+  };
+  $("start").onclick = () => control(replica.state.stopped ? "start" : "stop");
+  $("recover").onclick = () => control("recover");
+  $("release").onclick = () => control("release");
+  $("pause").onclick = () => control(replica.state.paused ? "resume-content" : "pause-content");
+  $("emergency").onclick = () => control("emergency-stop");
+  $("back").onclick = () => control("back", pc ? $("mode").value : "Instant");
+  $("next").onclick = () => control("next");
+  $("finish").onclick = () => {
+    if (confirm("発表を終了し、全端末を切断しますか？")) send("finish");
+  };
+  $("invite").onclick = () => send("invite");
+  $("close").onclick = clearQR;
+  $("revoke").onclick = () => {
+    send("revoke");
+    clearQR();
+  };
+  $("save").onclick = () => send("save");
+  for (const [id, change] of [
+    ["smaller", -2],
+    ["larger", 2],
+  ])
+    $(id).onclick = () => {
+      size = Math.min(40, Math.max(15, size + change));
+      $("notes").style.fontSize = size + "px";
+    };
+  $("wake").onclick = async () => {
+    wantWake = !wantWake;
+    if (wantWake) await wake();
+    else {
+      await lock?.release();
+      text("wake", "点灯を維持");
+    }
+  };
+}
+async function wake() {
+  if (!phone || !wantWake || lock || wakePending || document.hidden || !active) return;
+  if (!navigator.wakeLock || !window.isSecureContext) {
+    text("wake", "点灯非対応");
+    wantWake = false;
+    return;
+  }
+  wakePending = true;
+  try {
+    const acquired = await navigator.wakeLock.request("screen");
+    if (!wantWake || !active || document.hidden) {
+      await acquired.release();
+      return;
+    }
+    lock = acquired;
+    text("wake", "点灯中");
+    lock.addEventListener("release", () => {
+      if (lock !== acquired) return;
+      lock = null;
+      text("wake", "点灯解除");
+      if (!document.hidden) wantWake = false;
+    });
+  } catch {
+    wantWake = false;
+    text("wake", "点灯不可");
+  } finally {
+    wakePending = false;
+  }
+}
+function refresh(s) {
+  const nk = [s.epoch, s.visit, s.note?.id].join("/");
+  if (nk !== noteKey) {
+    noteKey = nk;
+    text(
+      "notes",
+      s.note
+        ? [s.note.script, s.note.supplement, s.note.instructions].filter(Boolean).join("\n\n")
+        : "原稿なし",
+    );
+    $("notes").scrollTop = 0;
+  }
+  text("state", s.stateId);
+  const bk = JSON.stringify(s.branches);
+  if (branchKey !== bk) {
+    branchKey = bk;
+    $("choices").replaceChildren(
+      ...s.branches.map((choice) => {
+        const button = document.createElement("button");
+        button.textContent = "分岐 · " + choice;
+        button.onclick = () => control("branch", choice);
+        return button;
+      }),
+    );
+  }
+  text("pause", s.paused ? "再開" : "一時停止");
+  text(
+    "progress",
+    s.fault
+      ? "障害停止"
+      : s.stopped
+        ? s.reason === "host.ready"
+          ? "開始前"
+          : "時計停止"
+        : s.backlog
+          ? "追い付き中"
+          : s.paused
+            ? "一時停止中"
+            : s.held
+              ? "進行保留"
+              : "発表中",
+  );
+  if (pc) {
+    text("candidate", "次候補 · " + s.candidate);
+    text("project", s.projectId);
+    text(
+      "start",
+      s.stopped ? (s.reason === "host.ready" ? "発表開始" : "時計を再開") : "時計を停止",
+    );
+    text("ready", "✓ 素材・フォント準備完了");
+    text(
+      "devices",
+      "観客画面 " +
+        s.devices.filter((x) => x.role === "audience").length +
+        "  /  Remote " +
+        s.devices.filter((x) => x.role === "remote").length,
+    );
+    text(
+      "visual",
+      s.fallback
+        ? "Instant · " + s.fallback
+        : s.visual
+          ? s.visual.mode +
+            " " +
+            Math.round(s.visual.sessionOffsetUs / 1000) +
+            " ms" +
+            (s.visual.traceSampleUs === null
+              ? ""
+              : " · Trace " + Math.round(s.visual.traceSampleUs / 1000) + " ms")
+          : "Instant",
+    );
+    if ($("mode").options.length === 2)
+      for (const name of s.visuals) $("mode").add(new Option("Custom · " + name, "custom:" + name));
+    text(
+      "diagnostics",
+      "T " +
+        (s.t / 1e6).toFixed(2) +
+        " s  /  C " +
+        (s.c / 1e6).toFixed(2) +
+        " s  ·  " +
+        s.visit +
+        "  ·  #" +
+        s.rootSeq +
+        "  " +
+        (s.fault || s.reason || "") +
+        (s.pending ? "  pending" : "") +
+        (s.backlog ? "  target " + s.target + " μs" : ""),
+    );
+  }
+  buttons();
+}
+function paint() {
+  const s = replica?.state;
+  if (!s) return;
+  const elapsed = clock.delta(s, now(), arrival);
+  const seconds = Math.floor((s.t + elapsed) / 1e6);
+  if (!publicOnly)
+    document.querySelector("time").textContent =
+      String(Math.floor(seconds / 60)).padStart(2, "0") +
+      ":" +
+      String(seconds % 60).padStart(2, "0");
+  if (!phone) {
+    const f = displayAt(project, s, elapsed);
+    // Check the actual clock sample before drawFrame clears the last good pixels.
+    checkFrameImages(f, (id) => {
+      if (!resources.images.has(id)) throw Error("asset.not-ready");
+    });
+    const width = Math.max(1, $("stage").clientWidth),
+      height = Math.max(1, $("stage").clientHeight);
+    drawFrame($("canvas"), f, resources, { width, height, dpr: Math.min(4, devicePixelRatio) });
+    const labels = f.semantics.map((x) => x.label).join("\n");
+    if (labels !== semanticKey) {
+      text("semantics", labels);
+      semanticKey = labels;
+    }
+  }
+}
+function loop() {
+  if (!active) return;
+  try {
+    paint();
+  } catch {
+    fail("同期不成立 · 描画エラー");
+    return;
+  }
+  frame = requestAnimationFrame(loop);
+}
+function fail(reason) {
+  active = false;
+  buttons();
+  status(reason);
+  if (pc) text("ready", reason);
+  socket.close(4010);
+}
+function sync() {
+  active = false;
+  replica.syncing = true;
+  status("再同期中");
+  buttons();
+  cancelAnimationFrame(frame);
+  send("resync");
+}
+function ping() {
+  const sent = now();
+  if (clock.ping(sent)) send("ping", { sent });
+}
+function receive(m) {
+  if (m.type === "snapshot" || m.type === "update") {
+    const result = replica.accept(m);
+    if (result === "old") return false;
+    if (result === "resync") {
+      sync();
+      return false;
+    }
+    arrival = now();
+    if (!active) {
+      paint();
+      active = true;
+      attempt = 0;
+      status("接続済み", true);
+      frame = requestAnimationFrame(loop);
+      if (phone) void wake();
+    }
+    send("ack", { seq: m.seq, digest: m.digest });
+    if (!publicOnly) refresh(m.state);
+    else channel?.postMessage({ type: "displayed", seq: m.seq });
+    return;
+  }
+  if (m.type === "pong") {
+    clock.pong(m.sent, m.received, m.returned, now());
+    return;
+  }
+  if (m.type === "error") {
+    if (m.code === "save.failed") text("receipt", "保存失敗");
+    else fail("同期不成立");
+    return;
+  }
+  if (publicOnly) return;
+  if (m.type === "notice" && m.code === "saved") text("receipt", "保存済み");
+  if (m.type === "notice" && m.code === "revoked") text("receipt", "Remote失効済み");
+  if (m.type === "result" && m.id === pending) {
+    pending = 0;
+    text(
+      "receipt",
+      {
+        executed: "実行済み",
+        failed: "失敗",
+        stale: "古い操作",
+        busy: "受付停止中",
+        denied: "操作不可",
+        unaccepted: "未受付",
+      }[m.status] ?? m.status,
+    );
+    $("receipt").title =
+      m.rootSeq === undefined
+        ? ""
+        : "root " +
+          m.rootSeq +
+          " · commit " +
+          m.commitSeq +
+          " · T " +
+          m.t +
+          " µs" +
+          (m.atCommitted ? " · 救済" : "");
+    if (m.code) text("receipt", $("receipt").textContent + " · " + m.code);
+    buttons();
+    if (["gap", "conflict", "expired"].includes(m.status)) socket.close(4009);
+  }
+  if (pc && m.type === "audience") audienceLink = m.url;
+  if (pc && m.type === "paired") clearQR();
+  if (pc && m.type === "invite") {
+    clearQR();
+
+    QRCode.toCanvas($("qr"), m.url, { width: 280, margin: 4 }, (error) => {
+      if (error || !active) return;
+      text("expiry", "90秒以内・1回限り");
+      dialog.showModal();
+      expiry = setTimeout(clearQR, 90000);
+    });
+  }
+}
+async function welcome(ws, m) {
+  if (connection || m.type !== "welcome" || m.role !== role) throw Error("role");
+  connection = m.connection;
+  token = m.token;
+  last = m.last;
+  ws.lan = m.lan;
+  try {
+    sessionStorage.setItem(key, token);
+  } catch {}
+  if (pc) audienceLink = m.audience;
+  status("素材を準備中");
+  if (!phone) {
+    project = { definition: m.scene };
+    const res = await fetch("/media", {
+      headers: { Authorization: "Bearer " + m.media },
+      cache: "no-store",
+    });
+    if (!res.ok) throw Error("media");
+    const assets = await prepareResources(project, await res.json());
+    if (socket !== ws || ws.readyState !== 1) {
+      assets.dispose();
+      return;
+    }
+    resources = assets;
+  }
+  status("初期同期中");
+  ping();
+  ws.prepared = true;
+  send("ready");
+}
+function clear() {
+  active = false;
+  clearInterval(heartbeat);
+  cancelAnimationFrame(frame);
+  channel?.close();
+  channel = null;
+  resources?.dispose();
+  resources = null;
+  releaseDrawingCache();
+  replica = null;
+  connection = undefined;
+  project = null;
+  if (!publicOnly) {
+    clearQR();
+    $("notes").replaceChildren();
+    $("choices").replaceChildren();
+    noteKey = branchKey = "";
+    text("state", "");
+    if (pc) text("candidate", "");
+    $("mode").options.length = 2;
+    text("progress", "");
+    $("receipt").title = "";
+    text("receipt", pending ? "結果不明・再送なし" : "");
+    pending = 0;
+    buttons();
+    if (pc) {
+      audienceLink = "";
+      text("ready", "未接続");
+      text("devices", "");
+      text("diagnostics", "");
+      text("project", "");
+      text("visual", "");
+    }
+    void lock?.release();
+  }
+}
+function connect() {
+  if (ended) return;
+  if (!token) {
+    status("接続用リンクが必要です");
+    return;
+  }
+  status(attempt ? "再接続中" : "接続中");
+  clock = new Clock();
+  replica = new Replica();
+  if (publicOnly && window.BroadcastChannel) {
+    channel = new BroadcastChannel("public:" + session);
+    channel.onmessage = (e) => {
+      if (
+        e.data?.type === "displayed" &&
+        Number.isSafeInteger(e.data.seq) &&
+        active &&
+        e.data.seq > replica.seq
+      ) {
+        const current = channel;
+        setTimeout(() => {
+          if (current === channel && active && replica.seq < e.data.seq) sync();
+        }, 500);
+      }
+    };
+  }
+  const ws = new WebSocket(
+    (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws",
+  );
+  socket = ws;
+  ws.onopen = () => {
+    if (ws !== socket) return;
+    status("認証中");
+    seen = now();
+    send("hello", { role, token });
+    heartbeat = setInterval(() => {
+      if (now() - seen > 7000000) {
+        ws.close(4009);
+        socket = null;
+        clear();
+        status("通信途絶");
+        retry = setTimeout(connect, 600);
+        return;
+      }
+      if (connection) ping();
+    }, 1500);
+  };
+  ws.onmessage = async (e) => {
+    if (ws !== socket || ws.readyState !== 1) return;
+    try {
+      const m = receiveFrame(e.data, {
+        role,
+        session,
+        connection,
+        ready: ws.prepared,
+        scene: phone ? undefined : (project?.definition ?? null),
+        synced: replica.seq >= 0,
+        pending,
+        op: pendingOp,
+        lan: ws.lan,
+      });
+      if (!connection) {
+        seen = now();
+        await welcome(ws, m);
+      } else {
+        if (receive(m) === false) return;
+        seen = now();
+      }
+    } catch (error) {
+      if (ws === socket) fail("同期不成立 · " + (error.code ?? "準備失敗"));
+    }
+  };
+  ws.onclose = (e) => {
+    if (socket !== ws) return;
+    clear();
+    const reason = {
+      4000: "発表終了",
+      4001: "別の接続に切替",
+      4002: "通信形式エラー",
+      4003: "認証期限切れ・失効",
+      4008: "通信上限",
+      4010: "同期不成立・素材を確認",
+    }[e.code];
+    if (reason) {
+      ended = true;
+      status(reason);
+      if (e.code !== 4010) {
+        token = "";
+        try {
+          sessionStorage.removeItem(key);
+        } catch {}
+      }
+      if (publicOnly && e.code === 4000) $("canvas").width = 0;
+      return;
+    }
+    status("切断 · 再接続待ち");
+    retry = setTimeout(connect, Math.min(5000, 400 * 2 ** attempt++));
+  };
+}
+if (publicOnly) {
+  $("stage").onclick = () =>
+    document.fullscreenElement
+      ? document.exitFullscreen()
+      : $("stage")
+          .requestFullscreen?.()
+          .catch(() => {});
+} else {
+  bind();
+  buttons();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && active) {
+    clock = new Clock();
+    ping();
+    sync();
+  }
+});
+window.addEventListener("pagehide", () => {
+  clearTimeout(retry);
+  const old = socket;
+  socket = null;
+  clear();
+  old?.close();
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) connect();
+});
+connect();

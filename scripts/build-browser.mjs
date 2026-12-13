@@ -9,3 +9,12 @@ await build({
   outfile: "packages/browser/dist/page.bundle.js",
   sourcemap: true,
 });
+
+await build({
+  entryPoints: ["packages/browser/present/app.mjs"],
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2022",
+  outfile: "packages/browser/dist/present.js",
+});

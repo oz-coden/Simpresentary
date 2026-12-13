@@ -35,7 +35,7 @@ interface Effect {
   cursorUs?: number;
   easing: import("@simpresentary/core").Easing;
 }
-const signature = (f: ResolvedFrame) =>
+export const frameSignature = (f: ResolvedFrame) =>
   canonical({
     nodes: f.nodes.map((n) => ({
       id: n.id,
@@ -62,17 +62,6 @@ export class ViewController {
   }
   private logical(): ResolvedFrame {
     return resolveFrame(this.project, this.runtime.evaluate());
-  }
-  private traceFrame(trace: Trace, offset: number): ResolvedFrame {
-    const view = copy(trace.view),
-      c = trace.view.contentUs + Math.max(0, Math.min(trace.durationUs, offset));
-    view.contentUs = c;
-    view.sessionUs = trace.startT + offset;
-    for (const a of Object.values(view.animations)) {
-      const ad = this.project.definition.animations.find((d) => d.id === a.definitionId);
-      if (ad) a.temporal = temporalAt(a.temporal, ad, c);
-    }
-    return resolveFrame(this.project, view);
   }
   advanceTo(t: number, budget?: number): void {
     const visit = this.runtime.evaluate().visitUid;
@@ -112,8 +101,8 @@ export class ViewController {
           !reason &&
           trace &&
           (cursor <= 0 ||
-            signature(source) !== signature(this.traceFrame(trace, cursor)) ||
-            signature(after) !== signature(this.traceFrame(trace, 0)))
+            frameSignature(source) !== frameSignature(traceFrame(this.project, trace, cursor)) ||
+            frameSignature(after) !== frameSignature(traceFrame(this.project, trace, 0)))
         )
           reason = "endpoint-mismatch";
         if (!reason && trace)
@@ -219,58 +208,62 @@ export class ViewController {
     const logical = this.logical(),
       effect = this.effect;
     if (!effect) return logical;
-    const elapsed = Math.max(0, t - effect.startT);
-    if (elapsed >= effect.durationUs) {
-      this.complete(effect.id);
-      return logical;
-    }
-    if (effect.mode === "Reverse" && effect.trace)
-      return this.traceFrame(effect.trace, (effect.cursorUs ?? 0) - elapsed);
-    const progress = ease(effect.easing, elapsed / effect.durationUs),
-      view = this.runtime.evaluate();
-    for (const node of logical.nodes) {
-      const o = view.objects[node.id];
-      if (o) o.base = { ...node.properties };
-    }
-    if (logical.camera.id && view.objects[logical.camera.id]) {
-      const o = view.objects[logical.camera.id];
-      if (o)
-        o.base = {
-          ...o.base,
-          centerX: logical.camera.centerX,
-          centerY: logical.camera.centerY,
-          zoom: logical.camera.zoom,
-          rotationDeg: logical.camera.rotationDeg,
+    return resolveDisplay(
+      this.project,
+      logical,
+      effect,
+      t,
+      () => this.runtime.evaluate(),
+      () => this.complete(effect.id),
+    );
+  }
+  /** Detached display input. Exclude private selectors, state names and unrelated source nodes. */
+  presentationEffect() {
+    const e = this.effect;
+    if (!e) return null;
+    const { id, startT, durationUs, mode, targets, easing, cursorUs } = e;
+    // Keep an independent witness from the actual pre-Back frame. Only
+    // animated numeric channels need samples. Camera is already in source.
+    const nodes = new Map(e.source.nodes.map((n) => [n.id, n]));
+    const forward =
+      e.trace &&
+      Object.values(e.trace.view.animations).map((a) => {
+        const node = nodes.get(a.targetId);
+        return {
+          uid: a.uid,
+          definitionId: a.definitionId,
+          startOrdinal: a.startOrdinal,
+          values: node ? a.tracks.map((t) => node.properties[t.property]) : [],
         };
-    }
-    for (const node of logical.nodes)
-      if (effect.targets.includes(node.id)) {
-        const from = effect.source.nodes.find((n) => n.uid === node.uid);
-        const o = view.objects[node.id];
-        if (!from || !o) {
-          this.cancel();
-          return logical;
-        }
-        const p = { ...node.properties };
-        for (const key of Object.keys(p)) {
-          const a = from.properties[key],
-            b = p[key];
-          if (a !== undefined && b !== undefined && typeof a === typeof b)
-            p[key] = interpolate(key, a, b, progress);
-        }
-        o.base = p;
-      }
-    // Display-only values are resolved through the same graph/camera evaluator; no private state is touched.
-    if (logical.camera.id && effect.targets.includes(logical.camera.id)) {
-      const o = view.objects[logical.camera.id];
-      if (o)
-        for (const key of ["centerX", "centerY", "zoom", "rotationDeg"] as const)
-          o.base[key] =
-            effect.source.camera[key] +
-            (logical.camera[key] - effect.source.camera[key]) * progress;
-    }
-    view.animations = {};
-    return resolveFrame(this.project, view);
+      });
+    return copy({
+      id,
+      startT,
+      durationUs,
+      mode,
+      targets,
+      easing,
+      source: {
+        camera: e.source.camera,
+        ...(forward ? { forward } : {}),
+        nodes:
+          mode === "Custom"
+            ? e.source.nodes
+                .filter((n) => targets.includes(n.id))
+                .map(({ uid, properties }) => ({ uid, properties }))
+            : [],
+      },
+      ...(e.trace
+        ? {
+            trace: {
+              startT: e.trace.startT,
+              durationUs: e.trace.durationUs,
+              view: { ...e.trace.view, noteId: null, stateId: "" },
+            },
+          }
+        : {}),
+      ...(cursorUs === undefined ? {} : { cursorUs }),
+    });
   }
   cancel() {
     this.effect = null;
@@ -398,4 +391,82 @@ export class CatchUpDriver {
       throw error;
     }
   }
+}
+
+export function traceFrame(
+  project: CompiledProject,
+  trace: Pick<Trace, "startT" | "durationUs" | "view">,
+  offset: number,
+): ResolvedFrame {
+  const view = copy(trace.view),
+    c = trace.view.contentUs + Math.max(0, Math.min(trace.durationUs, offset));
+  view.contentUs = c;
+  view.sessionUs = trace.startT + offset;
+  for (const a of Object.values(view.animations)) {
+    const ad = project.definition.animations.find((d) => d.id === a.definitionId);
+    if (ad) a.temporal = temporalAt(a.temporal, ad, c);
+  }
+  return resolveFrame(project, view);
+}
+
+/** Shared by live, headless and read-only Session views. Prediction never mutates a controller. */
+export function resolveDisplay(
+  project: CompiledProject,
+  logical: ResolvedFrame,
+  effect: Effect | NonNullable<ReturnType<ViewController["presentationEffect"]>>,
+  t: number,
+  getView: () => ReturnType<Runtime["evaluate"]>,
+  cancel: () => void,
+) {
+  const elapsed = Math.max(0, t - effect.startT);
+  if (elapsed >= effect.durationUs) {
+    cancel();
+    return logical;
+  }
+  if (effect.mode === "Reverse" && effect.trace)
+    return traceFrame(project, effect.trace, (effect.cursorUs ?? 0) - elapsed);
+  const progress = ease(effect.easing, elapsed / effect.durationUs),
+    view = getView();
+  for (const node of logical.nodes) {
+    const o = view.objects[node.id];
+    if (o) o.base = { ...node.properties };
+  }
+  if (logical.camera.id && view.objects[logical.camera.id]) {
+    const o = view.objects[logical.camera.id];
+    if (o)
+      o.base = {
+        ...o.base,
+        centerX: logical.camera.centerX,
+        centerY: logical.camera.centerY,
+        zoom: logical.camera.zoom,
+        rotationDeg: logical.camera.rotationDeg,
+      };
+  }
+  for (const node of logical.nodes)
+    if (effect.targets.includes(node.id)) {
+      const from = effect.source.nodes.find((n) => n.uid === node.uid);
+      const o = view.objects[node.id];
+      if (!from || !o) {
+        cancel();
+        return logical;
+      }
+      const p = { ...node.properties };
+      for (const key of Object.keys(p)) {
+        const a = from.properties[key],
+          b = p[key];
+        if (a !== undefined && b !== undefined && typeof a === typeof b)
+          p[key] = interpolate(key, a, b, progress);
+      }
+      o.base = p;
+    }
+  // Display-only values are resolved through the same graph/camera evaluator; no private state is touched.
+  if (logical.camera.id && effect.targets.includes(logical.camera.id)) {
+    const o = view.objects[logical.camera.id];
+    if (o)
+      for (const key of ["centerX", "centerY", "zoom", "rotationDeg"] as const)
+        o.base[key] =
+          effect.source.camera[key] + (logical.camera[key] - effect.source.camera[key]) * progress;
+  }
+  view.animations = {};
+  return resolveFrame(project, view);
 }

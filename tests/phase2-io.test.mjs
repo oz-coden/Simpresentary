@@ -3,6 +3,7 @@ import { link, mkdir, mkdtemp, rename, rm, symlink, writeFile } from "node:fs/pr
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { validateSvg } from "../packages/browser/dist/index.js";
 import { compileProject } from "../packages/project/dist/index.js";
 import { bytesHash, loadAssets, loadDirectory, RootReader } from "../packages/tools/dist/index.js";
@@ -165,7 +166,9 @@ test("B07 missing resources are diagnosed before capture", () =>
     await assert.rejects(loadDirectory(root));
   }));
 test("B07 sample fonts and assets pass byte/cmap verification", async () => {
-  const bundle = await loadDirectory(new URL("../examples/phase2/", import.meta.url).pathname);
+  const bundle = await loadDirectory(
+    fileURLToPath(new URL("../examples/phase2/", import.meta.url)),
+  );
   assert.equal(bundle.packets.length, 4);
   assert.ok(bundle.packets.find((p) => p.id === "jp").glyphs.includes("日".codePointAt(0)));
   assert.ok(bundle.packets.find((p) => p.id === "emoji").glyphs.includes(0x1f600));

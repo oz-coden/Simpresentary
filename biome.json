@@ -21,6 +21,7 @@
       "biome.json",
       "tsconfig.json",
       "!**/dist",
+      "!packages/tools/native/win32-x64",
       "!**/*.tsbuildinfo",
       "examples/**",
       "!tests/phase1-independent"

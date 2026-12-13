@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simpresentary</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<div id="wait" role="status">接続中…</div>
+<div id="stage"><canvas id="canvas"></canvas><div id="semantics"></div></div>
+<main hidden>
+<header><strong><i></i>Simpresentary</strong><span id="role"></span><span id="connection"></span><time>00:00</time>
+<nav class="pc"><button id="open" type="button">観客画面を開く ↗</button><button type="button" id="invite">Remote 接続</button></nav></header>
+<section id="deck">
+<div class="pc" id="preview">
+<div class="line"><b id="project"></b><span id="ready">素材を準備中</span></div>
+<div id="screen"></div>
+<div class="line"><b id="devices"></b><span id="visual"></span></div>
+<div class="row"><button type="button" id="start" class="primary">発表開始</button><button type="button" id="recover">復旧</button><button type="button" id="release">進行保留を解除</button><button type="button" id="save">復元用に保存</button>
+<label>戻る演出 <select id="mode"><option>Instant</option><option>Reverse</option></select></label><button type="button" id="finish">終了</button></div>
+<output id="diagnostics"></output>
+</div>
+<article>
+<div class="line"><div><small>発表者原稿</small><h1 id="state">準備中</h1></div>
+<button type="button" id="wake" class="mobile">点灯を維持</button>
+<button type="button" id="smaller" aria-label="文字を小さく">A−</button><button type="button" id="larger" aria-label="文字を大きく">A＋</button></div>
+<div class="pc" id="candidate"></div>
+<div id="notes"></div>
+</article>
+</section>
+<footer>
+<div class="result"><b id="progress"></b><output id="receipt" aria-live="polite"></output></div>
+<div id="choices"></div>
+<div class="controls"><button type="button" id="emergency" class="danger">緊急停止</button><button type="button" id="pause">一時停止</button><button type="button" id="back">← 戻る</button><button type="button" id="next" class="primary">次へ →</button></div>
+</footer>
+</main>
+<dialog><h2>スマートフォンで接続</h2><p>原稿の閲覧と操作を許可します。<br>この画面は観客に見せないでください。</p>
+<canvas id="qr"></canvas><p id="expiry"></p><button type="button" id="revoke" class="danger">全Remoteを失効</button> <button type="button" id="close">閉じる</button></dialog>
+</body></html>

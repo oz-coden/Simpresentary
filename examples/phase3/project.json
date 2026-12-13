@@ -1,0 +1,783 @@
+{
+  "schemaVersion": 1,
+  "projectId": "packet-journey",
+  "entryStateId": "intro",
+  "logicalViewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "assets": [
+    {
+      "id": "jp",
+      "path": "assets/be613093b629b3f678cf83e0fa8d8d3420dec847b331421b685ea2627555bccb.woff2",
+      "sha256": "be613093b629b3f678cf83e0fa8d8d3420dec847b331421b685ea2627555bccb",
+      "bytes": 101940,
+      "mime": "font/woff2",
+      "fontFamily": "Simpresentary Sample Sans",
+      "license": "SIL OFL 1.1; see FONT-LICENSE.txt"
+    }
+  ],
+  "objects": [
+    {
+      "id": "camera",
+      "kind": "camera"
+    },
+    {
+      "id": "paper",
+      "base": {
+        "x": -400,
+        "y": -400,
+        "width": 2100,
+        "height": 1600,
+        "color": "#faf7ee"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "rect"
+      },
+      "order": 1,
+      "space": "world"
+    },
+    {
+      "id": "route",
+      "base": {
+        "x": 184,
+        "y": 408,
+        "width": 910,
+        "height": 8,
+        "color": "#c0d7cf"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "rect"
+      },
+      "order": 2,
+      "space": "world"
+    },
+    {
+      "id": "origin-outer",
+      "base": {
+        "x": 103,
+        "y": 343,
+        "width": 138,
+        "height": 138,
+        "color": "#dbe9dd"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 3,
+      "space": "world"
+    },
+    {
+      "id": "origin",
+      "base": {
+        "x": 126,
+        "y": 366,
+        "width": 92,
+        "height": 92,
+        "color": "#076855"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 4,
+      "space": "world"
+    },
+    {
+      "id": "dotorigin",
+      "base": {
+        "x": 161,
+        "y": 401,
+        "width": 22,
+        "height": 22,
+        "color": "#ffffff"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 5,
+      "space": "world"
+    },
+    {
+      "id": "origin-label",
+      "kind": "text",
+      "space": "world",
+      "order": 6,
+      "base": {
+        "x": 138,
+        "y": 505,
+        "width": 222,
+        "height": 52.7,
+        "text": "東京",
+        "color": "#102e38",
+        "fontSize": 34
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 700
+      }
+    },
+    {
+      "id": "origin-caption",
+      "kind": "text",
+      "space": "world",
+      "order": 7,
+      "base": {
+        "x": 122,
+        "y": 567,
+        "width": 210,
+        "height": 26.35,
+        "text": "01   SOURCE",
+        "color": "#076855",
+        "fontSize": 17
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 500
+      }
+    },
+    {
+      "id": "relay-outer",
+      "base": {
+        "x": 571,
+        "y": 343,
+        "width": 138,
+        "height": 138,
+        "color": "#f4dfcd"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 8,
+      "space": "world"
+    },
+    {
+      "id": "relay",
+      "base": {
+        "x": 594,
+        "y": 366,
+        "width": 92,
+        "height": 92,
+        "color": "#102e38"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 9,
+      "space": "world"
+    },
+    {
+      "id": "bar-11",
+      "base": {
+        "x": 621,
+        "y": 398,
+        "width": 38,
+        "height": 6,
+        "color": "#ffffff"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "rect"
+      },
+      "order": 10,
+      "space": "world"
+    },
+    {
+      "id": "bar11",
+      "base": {
+        "x": 621,
+        "y": 420,
+        "width": 38,
+        "height": 6,
+        "color": "#ffffff"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "rect"
+      },
+      "order": 11,
+      "space": "world"
+    },
+    {
+      "id": "relay-label",
+      "kind": "text",
+      "space": "world",
+      "order": 12,
+      "base": {
+        "x": 572,
+        "y": 505,
+        "width": 222,
+        "height": 52.7,
+        "text": "ルーター",
+        "color": "#102e38",
+        "fontSize": 34
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 700
+      }
+    },
+    {
+      "id": "relay-caption",
+      "kind": "text",
+      "space": "world",
+      "order": 13,
+      "base": {
+        "x": 591,
+        "y": 567,
+        "width": 210,
+        "height": 26.35,
+        "text": "02   ROUTER",
+        "color": "#076855",
+        "fontSize": 17
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 500
+      }
+    },
+    {
+      "id": "destination-outer",
+      "base": {
+        "x": 1039,
+        "y": 343,
+        "width": 138,
+        "height": 138,
+        "color": "#dbe9dd"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 14,
+      "space": "world"
+    },
+    {
+      "id": "destination",
+      "base": {
+        "x": 1062,
+        "y": 366,
+        "width": 92,
+        "height": 92,
+        "color": "#076855"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 15,
+      "space": "world"
+    },
+    {
+      "id": "dotdestination",
+      "base": {
+        "x": 1097,
+        "y": 401,
+        "width": 22,
+        "height": 22,
+        "color": "#ffffff"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 16,
+      "space": "world"
+    },
+    {
+      "id": "destination-label",
+      "kind": "text",
+      "space": "world",
+      "order": 17,
+      "base": {
+        "x": 1074,
+        "y": 505,
+        "width": 222,
+        "height": 52.7,
+        "text": "大阪",
+        "color": "#102e38",
+        "fontSize": 34
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 700
+      }
+    },
+    {
+      "id": "destination-caption",
+      "kind": "text",
+      "space": "world",
+      "order": 18,
+      "base": {
+        "x": 1032,
+        "y": 567,
+        "width": 210,
+        "height": 26.35,
+        "text": "03   DESTINATION",
+        "color": "#076855",
+        "fontSize": 17
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 500
+      }
+    },
+    {
+      "id": "arrow0",
+      "base": {
+        "x": 410,
+        "y": 400,
+        "width": 27,
+        "height": 24,
+        "color": "#076855",
+        "strokeWidth": 3
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "arrow"
+      },
+      "order": 19,
+      "space": "world"
+    },
+    {
+      "id": "arrow1",
+      "base": {
+        "x": 875,
+        "y": 400,
+        "width": 27,
+        "height": 24,
+        "color": "#076855",
+        "strokeWidth": 3
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "arrow"
+      },
+      "order": 20,
+      "space": "world"
+    },
+    {
+      "id": "packet",
+      "base": {
+        "x": 157,
+        "y": 397,
+        "width": 30,
+        "height": 30,
+        "color": "#ff7344"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 21,
+      "space": "world"
+    },
+    {
+      "id": "top",
+      "base": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 226,
+        "color": "#faf7ee"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "rect"
+      },
+      "order": 22,
+      "space": "screen"
+    },
+    {
+      "id": "brand",
+      "base": {
+        "x": 66,
+        "y": 56,
+        "width": 14,
+        "height": 14,
+        "color": "#ff7344"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 23,
+      "space": "screen"
+    },
+    {
+      "id": "kicker",
+      "kind": "text",
+      "space": "screen",
+      "order": 24,
+      "base": {
+        "x": 96,
+        "y": 48,
+        "width": 700,
+        "height": 31.0,
+        "text": "NETWORK    /    FIELD NOTES",
+        "color": "#076855",
+        "fontSize": 20
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 600
+      }
+    },
+    {
+      "id": "number",
+      "kind": "text",
+      "space": "screen",
+      "order": 25,
+      "base": {
+        "x": 1128,
+        "y": 47,
+        "width": 140,
+        "height": 34.1,
+        "text": "01 / 05",
+        "color": "#076855",
+        "fontSize": 22
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 500
+      }
+    },
+    {
+      "id": "title",
+      "kind": "text",
+      "space": "screen",
+      "order": 26,
+      "base": {
+        "x": 60,
+        "y": 96,
+        "width": 1180,
+        "height": 120.9,
+        "text": "東京から大阪へ。",
+        "color": "#102e38",
+        "fontSize": 78
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 700
+      }
+    },
+    {
+      "id": "footer",
+      "base": {
+        "x": 0,
+        "y": 630,
+        "width": 1280,
+        "height": 90,
+        "color": "#102e38"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "rect"
+      },
+      "order": 27,
+      "space": "screen"
+    },
+    {
+      "id": "strap",
+      "kind": "text",
+      "space": "screen",
+      "order": 28,
+      "base": {
+        "x": 68,
+        "y": 654,
+        "width": 1100,
+        "height": 40.300000000000004,
+        "text": "ひとつのパケットが、ネットワークをつなぐ。",
+        "color": "#ffffff",
+        "fontSize": 26
+      },
+      "paint": {
+        "fontId": "jp",
+        "fontWeight": 500
+      }
+    },
+    {
+      "id": "marker",
+      "base": {
+        "x": 1180,
+        "y": 665,
+        "width": 14,
+        "height": 14,
+        "color": "#ff7344"
+      },
+      "kind": "shape",
+      "paint": {
+        "shape": "ellipse"
+      },
+      "order": 29,
+      "space": "screen"
+    }
+  ],
+  "events": [
+    {
+      "id": "detail",
+      "fields": {}
+    }
+  ],
+  "variables": [
+    {
+      "id": "showDetail",
+      "type": "boolean",
+      "initial": true,
+      "access": "presenter"
+    }
+  ],
+  "animations": [
+    {
+      "id": "zoom",
+      "targetId": "camera",
+      "durationUs": 1200000,
+      "count": 1,
+      "fill": "hold",
+      "scope": "State",
+      "historyTimePolicy": "restore",
+      "tracks": [
+        {
+          "property": "zoom",
+          "keys": [
+            {
+              "offsetUs": 0,
+              "value": 1
+            },
+            {
+              "offsetUs": 1200000,
+              "value": 1.12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "targetId": "packet",
+      "durationUs": 2800000,
+      "scope": "Session",
+      "historyTimePolicy": "continue",
+      "tracks": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "offsetUs": 0,
+              "value": 157
+            },
+            {
+              "offsetUs": 2800000,
+              "value": 1093
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "intro",
+      "notesRef": "n1",
+      "entry": [],
+      "transitions": [
+        {
+          "id": "go-focus",
+          "event": "next",
+          "target": "focus"
+        }
+      ]
+    },
+    {
+      "id": "focus",
+      "notesRef": "n2",
+      "entry": [
+        {
+          "op": "start",
+          "id": "zoom"
+        }
+      ],
+      "transitions": [
+        {
+          "id": "go-flowing",
+          "event": "next",
+          "target": "flowing"
+        }
+      ]
+    },
+    {
+      "id": "flowing",
+      "notesRef": "n3",
+      "entry": [
+        {
+          "op": "start",
+          "id": "flow"
+        },
+        {
+          "op": "set-object",
+          "id": "title",
+          "property": "text",
+          "value": {
+            "literal": "パケットの流れ"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "strap",
+          "property": "text",
+          "value": {
+            "literal": "ルーターは、次の経路をどうえらぶのか。"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "number",
+          "property": "text",
+          "value": {
+            "literal": "03 / 05"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "go-summary",
+          "event": "next",
+          "target": "summary"
+        },
+        {
+          "id": "go-detour",
+          "event": "detail",
+          "target": "detour",
+          "guard": {
+            "op": "eq",
+            "left": {
+              "variable": "showDetail"
+            },
+            "right": {
+              "literal": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "detour",
+      "notesRef": "n4",
+      "entry": [
+        {
+          "op": "set-object",
+          "id": "relay",
+          "property": "color",
+          "value": {
+            "literal": "#ff7344"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "title",
+          "property": "text",
+          "value": {
+            "literal": "経路に障害があるとき"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "strap",
+          "property": "text",
+          "value": {
+            "literal": "ほかのルートにかえる。"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "number",
+          "property": "text",
+          "value": {
+            "literal": "04 / 05"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "id": "go-summary",
+          "event": "next",
+          "target": "summary"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "notesRef": "n5",
+      "entry": [
+        {
+          "op": "set-object",
+          "id": "relay",
+          "property": "color",
+          "value": {
+            "literal": "#102e38"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "title",
+          "property": "text",
+          "value": {
+            "literal": "ひとつのネットワーク。"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "strap",
+          "property": "text",
+          "value": {
+            "literal": "パケットがつなぐ、東京と大阪。"
+          }
+        },
+        {
+          "op": "set-object",
+          "id": "number",
+          "property": "text",
+          "value": {
+            "literal": "05 / 05"
+          }
+        }
+      ],
+      "transitions": []
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "script": "友だちに送った一枚の写真。東京から大阪まで、どんな道を通って届くのでしょうか。\n\nまず、左の緑の丸を見てください。これが送信元です。右側の丸が、写真を受け取る友だちの端末です。\n\nその間の線には、もう一つ、大きな丸があります。ここでいったん止めて、何のためにこの装置があるのか、会場に聞いてみましょう。\n\n答えが出なくても大丈夫です。ここからは、写真を小分けにして運ぶ仕組みを追っていきます。\n\n【話すときのヒント】\n写真を一冊の本にたとえてみます。本を一度に送れないので、ページごとに封筒へ入れて、宛先を付けます。一つの封筒がパケットに相当します。\n\n次の画面ではカメラが少し寄ります。中央の装置に視線を移してもらってから、ネットワークを流れる小さな点を紹介してください。"
+    },
+    {
+      "id": "n2",
+      "script": "中央がルーターです。宛先に応じてパケットを次にどこへ渡すか決めます。\n\n次へ進むと橙色の点が動き始めます。"
+    },
+    {
+      "id": "n3",
+      "script": "橙色の点がパケットです。画面を止めて話している間も、別のパケットが流れます。\n\n詳しく説明するときは detail を選択します。時間がなければ「次へ」でまとめます。"
+    },
+    {
+      "id": "n4",
+      "script": "もし道が使えなくなったらどうなるでしょう。別の経路を学習するまで届かないこともあります。\n\n途中の丸の色に注目してください。"
+    },
+    {
+      "id": "n5",
+      "script": "受信側でデータを組み立てると、写真が見られます。実際のネットワークにはもっとたくさんの経路があります。\n\n質問があれば「戻る」で説明を振り返ります。"
+    }
+  ],
+  "visuals": [
+    {
+      "id": "glide",
+      "durationUs": 600000,
+      "targets": ["camera", "relay"]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Phase 3 引継ぎ
 
-Status: Handoff — Phase 2は製品自己検証とPR独立レビューの対象。Phase 3の実装は未開始。
+Status: Handoff — [Phase 2正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)済み。Phase 3の実装と自己検証は[現行報告](phase-3-report.md)を参照。以下は移行時に引き継いだ契約。
 
 - Coreは純粋観測。Session authorityが正規化入力/整数時刻を与え、Rendererからprivate stateを書き換えない。
 - sample/life、fixed fold、Retarget step2 capture、slot UID、finite scheduler、rollback/hashを維持する。次のwriterはSnapshot/履歴/Replay/trust境界へ同時に追加する。
@@ -13,7 +13,7 @@ Status: Handoff — Phase 2は製品自己検証とPR独立レビューの対象
 - Phase 1のAD01（静的検査の構文的限界）を維持。新たな型escape/実行コード導入はしない。
 - 全190規範expected（旧描画67を含む）はPhase 2対応表で製品経路に分類。広範な制作/視覚探索・batch/contact sheetはPhase 4へ。
 
-[Phase 2報告](phase-2-report.md)、[性能](phase-2-performance.md)、[内部契約](../specs/phase-2-implementation.md)を実装の正本とする。Audience/Presenter/Remote、WS、QR、role投影、認証、LAN/TLSは後続の独立した作業。
+[Phase 2報告](phase-2-report.md)、[性能](phase-2-performance.md)、[内部契約](../specs/phase-2-implementation.md)を実装の正本とする。Audience/Presenter/Remote、WS、QR、role投影、認証、LAN/TLSの現在の実装は[Session v1](../specs/phase-3-session.md)に記載する。
 
 ## 初回監査修正後の引継ぎ
 
@@ -21,10 +21,10 @@ Status: Handoff — Phase 2は製品自己検証とPR独立レビューの対象
 
 救済rootのatCommitted:trueは同時刻pendingより前の明示位置であり、通常入力や未来入力に許可しない。authority停止はtarget取消、論理pause/Back/予約再構築は別macrostep。失敗停止の原因と確定状態をUIへ出し、復旧は明示的に行う。新Log fieldを理解しない旧readerへの暗黙fallbackは禁止。
 
-capture metadataのlogical Contentとvisual trace sampleを区別する。camera一意性・色constraint・capture/released・geometry検証を、新しいwriterとcheckpoint/reconnectにも適用する。物理端末性能、通信・認証・role投影は今回検証していない。独立再監査で受け入れられるまでPhase 3の実装開始条件を満たしたと扱わない。
+capture metadataのlogical Contentとvisual trace sampleを区別する。camera一意性・色constraint・capture/released・geometry検証を、新しいwriterとcheckpoint/reconnectにも適用する。Phase 2では物理端末性能、通信・認証・role投影は未検証。第3回独立監査で開始条件を満たした。
 
 ## 第2回監査残存指摘への対応
 
 救済位置の正式な根拠は[ADR-003追補](../decisions/committed-rescue.md)と[events](../specs/events.md)。authorityは通常境界優先と現在Tの限定救済を区別し、receipt/target取消/論理操作/Log保存を一元管理する。Coreの既存救済挙動は変更していない。
 
-pathのempty geometryをhit対象にせず、単独movetoと零長の実segmentを区別する。SVGは型付きlocal参照・包含を含む循環・有限依存予算をasset準備境界で検証する。固定Linux/Chromiumと実PC/phone、長期GPU/GC、異OS/browserの未検証範囲は引き続き分離する。最終独立差分再確認で承認されるまでPhase 2の確定・Phase 3着手済みとは扱わない。
+pathのempty geometryをhit対象にせず、単独movetoと零長の実segmentを区別する。SVGは型付きlocal参照・包含を含む循環・有限依存予算をasset準備境界で検証する。固定Linux/Chromiumと実PC/phone、長期GPU/GC、異OS/browserの未検証範囲は引き続き分離する。[最終差分再確認](https://github.com/oz-coden/Simpresentary/pull/2#pullrequestreview-6318329848)はPASS。

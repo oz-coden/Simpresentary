@@ -71,6 +71,7 @@ export interface StateDefinition {
   transitions: Transition[];
 }
 export interface ObjectDefinition {
+  access?: "public" | "presenter";
   id: string;
   kind: "group" | "shape" | "text" | "path" | "image" | "svg" | "camera";
   base: Record<string, Scalar>;
@@ -133,13 +134,14 @@ export interface CoreProject {
   projectId: string;
   entryStateId: string;
   logicalViewport: { width: number; height: number };
-  variables: { id: string; type: ScalarType; initial: Scalar }[];
+  variables: { access?: "public" | "presenter"; id: string; type: ScalarType; initial: Scalar }[];
   events: { id: string; fields: Record<string, ScalarType> }[];
   objects: ObjectDefinition[];
   states: StateDefinition[];
   animations: AnimationDefinition[];
   notes: { id: string; script: string; supplement: string; instructions: string }[];
   assets: {
+    access?: "public" | "presenter";
     id: string;
     path: string;
     sha256: string;

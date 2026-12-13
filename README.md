@@ -8,7 +8,21 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 1は独立監査PASS・mainマージ済み。現在は **Phase 2の第2回独立監査残存3指摘へ対応し、最終独立差分再確認待ち**です。共通のCanvas経路でLive Previewとheadless PNGを生成します。[実装・検証報告](docs/validation/phase-2-report.md)に確認範囲と制約を記録しています。
+Phase 0〜2は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/2#issuecomment-7667813462)を完了しました。Phase 3の発表環境は[初回監査](https://github.com/oz-coden/Simpresentary/pull/3#pullrequestreview-6318728450)を受けて[4件の修正](docs/validation/phase-3-repair.md)を追加しました。再監査と正式受け入れは未完了です。
+
+## 発表する
+
+主要環境は Windows 11 x64 と Node.js 24 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 と Chromium 系ブラウザーで実行できます。
+
+```bash
+npm ci --ignore-scripts
+npm run build
+npm run present -- --project examples/phase3/project.json
+```
+
+端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [LANと証明書の準備](docs/present.md)を済ませ、Presenter のQRを読み取ります。
+
+[日本語の発表例](examples/phase3/README.md) · [通信と役割](docs/specs/phase-3-session.md) · [検証結果と制約](docs/validation/phase-3-report.md)
 
 ## 開発・検証
 
@@ -29,7 +43,7 @@ npm run preview
 npm run cli -- render --project examples/phase2/project.json --time-us 750000 --out /tmp/network.png
 ```
 
-Linux x64/arm64の固定Chromiumをnpm lockで取得します。Node IOの安全なファイル解決にはLinuxのdirectory fdを使用します。詳細は開発手順を参照してください。
+Linux x64/arm64の固定Chromiumをnpm lockで取得します。安全なファイル参照に Linux は directory fd、Windows は [NTFS の親ハンドル](docs/specs/windows-io.md)を使用します。詳細は開発手順を参照してください。
 
 ## 設計文書
 

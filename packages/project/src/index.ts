@@ -266,6 +266,12 @@ function validateSemantics(d: CoreProject): void {
       switch (a.op) {
         case "set":
           ref(vars.has(a.variable), "variable");
+          if (
+            "variable" in a.value &&
+            vars.get(a.value.variable)?.access === "presenter" &&
+            vars.get(a.variable)?.access !== "presenter"
+          )
+            fail("access.variable", "Private variable assigned to public variable");
           if (type(a.value, eventType) !== vars.get(a.variable)?.type)
             fail("variable.type", "Assignment type mismatch");
           break;
@@ -289,6 +295,11 @@ function validateSemantics(d: CoreProject): void {
           }
           break;
         case "create":
+          if (
+            (objects.get(a.id)?.access === "presenter") !==
+            (objects.get(a.templateId)?.access === "presenter")
+          )
+            fail("access.template", "Template access differs");
           ref(objects.has(a.id) && objects.has(a.templateId), "object template");
           if (objects.get(a.id)?.kind !== objects.get(a.templateId)?.kind)
             fail("object.kind", "Template kind mismatch");
@@ -297,6 +308,20 @@ function validateSemantics(d: CoreProject): void {
           ref(objects.has(a.id), "object");
           break;
         case "set-object":
+          if (objects.get(a.id)?.access !== "presenter") {
+            const expr = a.value;
+            if (
+              "variable" in expr &&
+              d.variables.some((v) => v.id === expr.variable && v.access === "presenter")
+            )
+              fail("access.variable", "Private variable in public property");
+            if (
+              a.property === "assetId" &&
+              "literal" in expr &&
+              d.assets.some((x) => x.id === expr.literal && x.access === "presenter")
+            )
+              fail("access.asset", "Public content references private asset");
+          }
           ref(objects.has(a.id), "object");
           if (type(a.value, eventType) !== PROPERTY_TYPES[a.property])
             fail("property.type", "Base property type mismatch");
@@ -360,6 +385,20 @@ function validateSemantics(d: CoreProject): void {
       }
     }
   };
+  for (const o of d.objects) {
+    if (o.access === "presenter") {
+      if (o.kind === "camera") fail("access.camera", "The presentation camera is public");
+      continue;
+    }
+    for (const refId of [o.assetId, o.base.assetId, o.paint?.fontId]) {
+      if (d.assets.some((a) => a.id === refId && a.access === "presenter"))
+        fail("access.asset", "Public content references private asset");
+    }
+    for (const id of [o.parentId, o.pathBinding?.pathId]) {
+      if (id && objects.get(id)?.access === "presenter")
+        fail("access.graph", "Public content depends on private graph");
+    }
+  }
   for (const o of d.objects) {
     for (const [k, v] of Object.entries(o.base)) {
       if (k === "assetId")
@@ -448,6 +487,15 @@ function validateSemantics(d: CoreProject): void {
       if (track.keys[0]?.offsetUs !== 0 || last !== a.durationUs)
         fail("animation.keys", "Keys must cover [0,duration]");
     }
+    if (
+      objects.get(a.targetId)?.access !== "presenter" &&
+      a.tracks.some(
+        (t) =>
+          t.property === "assetId" &&
+          t.keys.some((k) => !d.assets.some((x) => x.id === k.value && x.access !== "presenter")),
+      )
+    )
+      fail("access.asset", "Private or unknown asset in public track");
   }
   for (const s of d.states) {
     if (s.notesRef !== undefined && s.notesRef !== null)

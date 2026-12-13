@@ -23,3 +23,7 @@ Presenterのmirror/画面共有は人間の運用であり、ブラウザが物�
 ## 受け入れ条件
 
 同じstateでeventにより原稿変更、notes-only state、visual-only update、branchの次候補、複数notes端末のrevision同期を検証。Audienceのnetwork/project/JS/snapshot/cacheに原稿canaryが存在しない。role降格時はprivate購読とcacheを破棄する。DOM表示にはtext/safe Markdownを使用し注入を検査する。
+
+## Phase 3 での具体化
+
+[Session v1](phase-3-session.md)と[運用手順](../present.md)を参照する。Project v1 は object、asset、variable の任意 access を追加し、発表環境は role ごとに投影する。発表用の実装範囲、制約と未検証領域は[検証報告](../validation/phase-3-report.md)に記載する。

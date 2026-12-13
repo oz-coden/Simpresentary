@@ -56,3 +56,7 @@ server既定bindはloopback、LANは明示起動。同じPC serverからUI/asset
 ## 受け入れ条件
 
 一つのRemote接続フローで原稿と操作が揃い、個別権限設定なし。文字サイズ/scroll独立ボタン/branch/経過/sleep拒否/切断復旧をPC+phoneで検証。PCとRemote併用の二重操作、重複/古epoch/旧complete、snapshot race、Audience notes漏えい0、TLS不達・LAN隔離・authority停止を検査する。
+
+## Phase 3 での具体化
+
+[Session v1](phase-3-session.md)と[運用手順](../present.md)を参照する。Project v1 は object、asset、variable の任意 access を追加し、発表環境は role ごとに投影する。発表用の実装範囲、制約と未検証領域は[検証報告](../validation/phase-3-report.md)に記載する。

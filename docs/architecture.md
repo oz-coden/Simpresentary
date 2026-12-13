@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 1受け入れ済み。Phase 2ではcore/project/browser/toolsを実装済み。session/studioは後続提案で、外部SDK契約ではない。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 2まで正式確定。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
 
 ## 実行構成
 
@@ -13,7 +13,9 @@ flowchart TD
   Session["session: authority / protocol / projection"] --> Core
   Tools["tools: CLI / IO / render / review"] --> Project
   Tools --> Browser
-  UI["studio: player / notes / editor"] --> Browser
+  Tools --> Session
+  Session --> Browser
+  UI["browser/present: player / notes"] --> Browser
   UI --> Session
 ```
 
@@ -28,7 +30,7 @@ flowchart TD
 |packages/browser|Canvas、assets/fonts、viewport/input、意味的 DOM|Node、authority 内部|prepareAssets/drawResolvedFrame/input adapter|
 |packages/session|protocol 型と検証、authority、再接続、公開/非公開投影、transport port|DOM/Node の直接 API|handleCommand/subscribe/resync/Transport|
 |packages/tools|CLI、Node IO、HTTP/WS server、headless browser、静止画/視覚検査|studio 内部|CLI bin、限定した内部 API|
-|apps/studio|Audience/Presenter/原稿付きRemote、後続 editor|独自の実行器|アプリ、公開 npm SDK ではない|
+|packages/browser/present|Audience/Presenter/原稿付きRemote|独自の実行器|アプリ、公開 npm SDK ではない|
 
 六単位を開始時から空パッケージにしない。Phase 1 は core/project、Phase 2 で browser/tools、Phase 3 で session、Phase 5 で本格 editor を拡張する。animation/protocol/notes を各々 npm パッケージに分けない。内部の責務/依存が複雑になった場合に再評価する。外部公開用の分割や互換性保証は要求しない。
 
@@ -87,3 +89,11 @@ Coreの`evaluate` → 純粋な`resolveProperties`（sample/合成）→ `resolv
 RetargetはCore transactionの共通actionで、開始値・解放trackをSnapshot 3へ保存する。数値評価は実時計/DOM/IOを参照しない。ViewControllerのReverse/CustomはSession Tに対する表示overlayで、論理hash/予約/Logへeffect状態を書き込まない。capture来歴にeffect token/offsetを別記する。
 
 Liveとheadlessは同じbundle、`capture`、`drawFrame`を使用する。固定Chromium/font/viewport/DPRの比較と独立したliteral Canvas oracleを実行する。[Phase 2内部契約](specs/phase-2-implementation.md)を参照。
+
+## Phase 3 のプロセス境界
+
+WSを受け取るPCのプロセス内で一組の Authority、CatchUpDriver、ViewController、Runtime を維持する。session は Node の socket や実時計を直接参照せず、tools から単調時計を受け取る。Core の sessionInfo は観測専用。UI の esbuild 入口は公開投影、受信順序、時計補正、描画だけを利用する。端末側で予測した入力の確定やリーダー昇格は行わない。[詳細](specs/phase-3-session.md)
+
+## 発表用ホスト
+
+Node 24 の tools が Linux の directory fd と [Windows の NTFS ハンドル](specs/windows-io.md)を切り替える。安全な相対読込みと保存の責務はホスト境界に置く。共通の Core が現在の変数を参照して遷移候補を観測し、Session は Presenter 専用の文字列に制限する。表示側は Session v1 の受信検証と Replica の整合確認後にだけ投影を使用する。

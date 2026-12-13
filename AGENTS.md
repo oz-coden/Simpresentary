@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0の設計は2026-12-03レビューで確定済み。Phase 1は独立監査PASS・PR #1のmainマージで完了。現在はPhase 2（描画・animation・camera・最小CLI）を実装する。Phase 3のsession/Remote/通信は追加しない。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境は独立受け入れ前。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
 
 ## 正本と範囲
 
@@ -67,3 +67,13 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - host停止/target取消と論理pause/Backを混同しない。救済rootは現在TでatCommitted:trueを記録して同時刻pendingより先に原子的に実行する。通常rootへの迂回に使わない。
 - Snapshot 3のoptional capture/releasedはhasOwnと完全な意味検証、外部入力は最終合成constraintも検査。Add/Multiplyに絶対属性の値域を適用しない。
 - `npm run test:phase2-independent`は原本ZIPからrunnerを再構成する実装担当の回帰であり、独立再監査ではない。元監査、fixture、旧性能生値は改変しない。
+
+## Phase 3 の検証と運用
+
+- [実装契約](docs/specs/phase-3-session.md)、[手順](docs/present.md)、[自己検証](docs/validation/phase-3-report.md)を併読する。authorityはPCのNodeだけ。browserは投影を評価し、private Snapshotや原稿を公開面に送らない。
+- sessionの変更時はビルド後に `npm run test:session`。OpenSSL 3とcertutilを用意する。TLS検証を無効にしない。招待URL、鍵、原稿入りcheckpointはログや画像に含めない。
+- Phase 2までの保存結果を上書きしないよう、出力を伴う回帰は作業用コピーで実行する。実機の適合と模擬試験を区別する。
+
+## C16
+
+Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回帰も維持する。発表に WSL やコンパイラを要求しない。[NTFS 契約](docs/specs/windows-io.md)と [実機検収](docs/windows.md)を参照。両 OS の CI と実機運用を区別し、成果物のハッシュ、入力の検証、現在の親ハンドルからの相対 open を維持する。

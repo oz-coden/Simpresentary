@@ -4,12 +4,13 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { createRuntime } from "../../packages/core/dist/index.js";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 
 const run = promisify(execFile),
-  manifest = new URL("../../examples/phase2/reverse.json", import.meta.url).pathname;
+  manifest = fileURLToPath(new URL("../../examples/phase2/reverse.json", import.meta.url));
 const cli = (...args) =>
   run(process.execPath, ["packages/tools/dist/cli.js", ...args], { maxBuffer: 2 ** 20 });
 for (const command of ["validate", "inspect"])
@@ -47,7 +48,10 @@ test("B09 CLI capture persists PNG and provenance and preserves existing outputs
     assert.equal(meta.sessionUs, 100);
     assert.equal(meta.dpr, 2);
     assert.equal(meta.fit, "fit");
-    assert.equal(meta.browserVersion, "143.0.7499.0");
+    assert.equal(
+      meta.browserVersion,
+      process.platform === "win32" ? "143.0.7499.4" : "143.0.7499.0",
+    );
     const conflict = join(dir, "conflict.png");
     await writeFile(conflict + ".json", "preserve");
     await assert.rejects(cli("render", "--project", manifest, "--out", conflict));
@@ -61,7 +65,7 @@ test("B09 CLI JSON Lines reads through mandatory end and rejects truncated prefi
   const dir = await mkdtemp(join(tmpdir(), "simpresentary-log-"));
   try {
     const bundle = await loadDirectory(
-        new URL("../../examples/phase2/", import.meta.url).pathname,
+        fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
         "reverse.json",
       ),
       r = createRuntime(bundle.project, { seed: 72 });

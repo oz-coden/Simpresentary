@@ -1,7 +1,7 @@
-name: Phase 2 verification
+name: Simpresentary verification
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main, 'codex/**', 'work/**']
   pull_request:
     branches: [main]
 permissions:
@@ -21,6 +21,8 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:phase1-independent
       - run: npm run test:phase2-independent
+      - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
+      - run: npm run test:session
       - run: npm run example
       - uses: actions/upload-artifact@v4
         if: always()
@@ -30,3 +32,43 @@ jobs:
             docs/validation/phase2-captures/
             docs/validation/phase-2-fixes/independent/
             docs/validation/phase-2-residual/
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: ./scripts/build-windows.ps1
+      - run: npx --no-install playwright install chromium
+      - run: npm run build
+        id: build
+      - run: npm run test:windows
+      - run: npm run test:session
+        timeout-minutes: 4
+        if: "!cancelled() && steps.build.outcome == 'success'"
+      - run: npm run test:browser
+        if: "!cancelled() && steps.build.outcome == 'success'"
+      - run: npm run example
+        if: "!cancelled() && steps.build.outcome == 'success'"
+      - run: npm run check
+        if: "!cancelled() && steps.build.outcome == 'success'"
+      - run: node scripts/benchmark-phase3.mjs windows-performance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-performance
+          path: windows-performance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win32-x64
+          path: packages/tools/native/win32-x64/
+          if-no-files-found: error
