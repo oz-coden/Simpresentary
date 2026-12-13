@@ -13,7 +13,7 @@
     "build": "tsc -b && node scripts/build-browser.mjs",
     "typecheck": "tsc -b --pretty false && tsc -p tests/tsconfig.json",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "lint": "biome check packages tests scripts examples package.json biome.json tsconfig.json",
+    "lint": "biome check --max-diagnostics=300 packages tests scripts examples package.json biome.json tsconfig.json",
     "format": "biome check --write packages tests scripts examples package.json biome.json tsconfig.json",
     "boundary": "node scripts/check-boundaries.mjs",
     "schema:check": "node scripts/schema.mjs --check",
