@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
+import { replayLogLines } from "@simpresentary/core";
+import { compileProject } from "@simpresentary/project";
 import { WebSocket } from "ws";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 import { serve } from "../../packages/tools/present/server.mjs";
@@ -305,4 +307,57 @@ test("C07 C15 simultaneous unauthenticated sockets are capped separately from PC
   await assert.rejects(once(excess, "open"));
   assert.equal(app.counts().sockets, 17);
   assert.equal((await pc.command(1, "start", state)).status, "executed");
+});
+
+test("M01 root receipt survives resume, duplicate and socket replacement", async (t) => {
+  const project = compileProject({
+    schemaVersion: 1,
+    projectId: "batch",
+    entryStateId: "a",
+    events: [{ id: "tick", fields: {} }],
+    states: [
+      { id: "a", transitions: [{ id: "move", event: "next", target: "b" }] },
+      {
+        id: "b",
+        entry: Array.from({ length: 34 }, (_, i) => ({
+          op: "schedule",
+          id: "job" + i,
+          domain: "session",
+          scope: "State",
+          delayUs: 17,
+          event: { type: "tick", payload: {} },
+        })),
+      },
+    ],
+  });
+  let time = 0;
+  const app = await serve({ packets: [], project }, { now: () => time });
+  t.after(() => app.close());
+  const pc = await open(app.presenter),
+    w = await pc.next("welcome"),
+    { state } = await pc.ready();
+  await pc.command(1, "start", state);
+  assert.equal((await pc.command(2, "next", state)).commitSeq, 2);
+  const a = app.authority,
+    run = a.command.bind(a);
+  a.command = (...args) => {
+    time = 99;
+    return run(...args);
+  };
+  const origin = { epoch: 0, visit: "v2" };
+  const pause = (client) => client.command(3, "pause-content", origin);
+  const receipt = await pause(pc);
+  assert.deepEqual(
+    [receipt.status, receipt.t, receipt.rootSeq, receipt.commitSeq, receipt.atCommitted],
+    ["executed", 17, 2, 35, true],
+  );
+  assert.equal(a.runtime.sessionInfo().commitSeq, 37);
+  assert.deepEqual(await pause(pc), receipt);
+  const other = await open(app.presenter.split("#")[0] + "#" + w.token);
+  const next = await other.next("welcome");
+  assert.equal(next.last, 3);
+  await other.ready();
+  assert.deepEqual(await pause(other), { ...receipt, connection: next.connection });
+  assert.equal(a.runtime.sessionInfo().commitSeq, 37);
+  assert.equal(replayLogLines(project, a.checkpoint().lines).stateHash(), a.runtime.stateHash());
 });

@@ -1,8 +1,8 @@
 import { drawFrame, prepareResources, releaseDrawingCache } from "@simpresentary/browser";
-import { hash } from "@simpresentary/core";
 import QRCode from "qrcode";
 import { displayAt } from "../../session/projection.mjs";
 import { Clock, Replica, version as v } from "../../session/protocol.mjs";
+import { receiveFrame } from "../../session/receive.mjs";
 
 const $ = (id) => document.getElementById(id);
 const main = document.querySelector("main"),
@@ -36,6 +36,7 @@ let socket,
 let active = false,
   ended = false,
   pending = 0,
+  pendingOp,
   last = 0,
   seen = 0,
   attempt = 0,
@@ -92,7 +93,9 @@ function control(op, choice = "") {
     socket.close(4009);
     return;
   }
+  pendingOp = op;
   pending = ++last;
+  $("receipt").title = "";
   text("receipt", "送信中…");
   send("command", { id: pending, epoch: s.epoch, visit: s.visit, op, choice });
   buttons();
@@ -213,6 +216,7 @@ function refresh(s) {
               : "発表中",
   );
   if (pc) {
+    text("candidate", "次候補 · " + s.candidate);
     text("project", s.projectId);
     text(
       "start",
@@ -307,6 +311,10 @@ function sync() {
   cancelAnimationFrame(frame);
   send("resync");
 }
+function ping() {
+  const sent = now();
+  if (clock.ping(sent)) send("ping", { sent });
+}
 function receive(m) {
   if (m.type === "snapshot" || m.type === "update") {
     const result = replica.accept(m);
@@ -330,7 +338,7 @@ function receive(m) {
     return;
   }
   if (m.type === "pong") {
-    clock.sample(m.sent, m.received, m.returned, now());
+    clock.pong(m.sent, m.received, m.returned, now());
     return;
   }
   if (m.type === "error") {
@@ -339,7 +347,8 @@ function receive(m) {
     return;
   }
   if (publicOnly) return;
-  if (m.type === "notice") text("receipt", m.code === "saved" ? "保存済み" : "Remote失効済み");
+  if (m.type === "notice" && m.code === "saved") text("receipt", "保存済み");
+  if (m.type === "notice" && m.code === "revoked") text("receipt", "Remote失効済み");
   if (m.type === "result" && m.id === pending) {
     pending = 0;
     text(
@@ -353,6 +362,17 @@ function receive(m) {
         unaccepted: "未受付",
       }[m.status] ?? m.status,
     );
+    $("receipt").title =
+      m.rootSeq === undefined
+        ? ""
+        : "root " +
+          m.rootSeq +
+          " · commit " +
+          m.commitSeq +
+          " · T " +
+          m.t +
+          " µs" +
+          (m.atCommitted ? " · 救済" : "");
     if (m.code) text("receipt", $("receipt").textContent + " · " + m.code);
     buttons();
     if (["gap", "conflict", "expired"].includes(m.status)) socket.close(4009);
@@ -382,7 +402,6 @@ async function welcome(ws, m) {
   if (pc) audienceLink = m.audience;
   status("素材を準備中");
   if (!phone) {
-    if (hash(m.scene) !== m.identity) throw Error("scene");
     project = { definition: m.scene };
     const res = await fetch("/media", {
       headers: { Authorization: "Bearer " + m.media },
@@ -397,7 +416,8 @@ async function welcome(ws, m) {
     resources = assets;
   }
   status("初期同期中");
-  send("ping", { sent: now() });
+  ping();
+  ws.prepared = true;
   send("ready");
 }
 function clear() {
@@ -418,8 +438,10 @@ function clear() {
     $("choices").replaceChildren();
     noteKey = branchKey = "";
     text("state", "");
+    if (pc) text("candidate", "");
     $("mode").options.length = 2;
     text("progress", "");
+    $("receipt").title = "";
     text("receipt", pending ? "結果不明・再送なし" : "");
     pending = 0;
     buttons();
@@ -477,15 +499,22 @@ function connect() {
         retry = setTimeout(connect, 600);
         return;
       }
-      if (connection) send("ping", { sent: now() });
+      if (connection) ping();
     }, 1500);
   };
   ws.onmessage = async (e) => {
     if (ws !== socket || ws.readyState !== 1) return;
     try {
-      const m = JSON.parse(e.data);
-      if (m.v !== v || m.session !== session || (connection && connection !== m.connection))
-        throw Error("session");
+      const m = receiveFrame(e.data, {
+        role,
+        session,
+        connection,
+        ready: ws.prepared,
+        synced: replica.seq >= 0,
+        pending,
+        op: pendingOp,
+        lan: ws.lan,
+      });
       seen = now();
       if (!connection) await welcome(ws, m);
       else receive(m);
@@ -534,7 +563,7 @@ if (publicOnly) {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && active) {
     clock = new Clock();
-    send("ping", { sent: now() });
+    ping();
     sync();
   }
 });

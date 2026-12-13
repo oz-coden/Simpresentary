@@ -67,7 +67,7 @@ void child(Handle& out, HANDLE parent, Name name, bool directory,
   oa.Attributes=OBJ_CASE_INSENSITIVE; oa.SecurityDescriptor=create;
   IO_STATUS_BLOCK io{};
   const DWORD access=directory ? traverse :
-    (create ? GENERIC_WRITE | FILE_READ_ATTRIBUTES | DELETE : GENERIC_READ);
+    (create ? FILE_GENERIC_WRITE | FILE_READ_ATTRIBUTES | DELETE : FILE_GENERIC_READ);
   const DWORD flags=0x00200000 /* FILE_OPEN_REPARSE_POINT */ |
     0x20 /* synchronous */ | (directory ? 1 : 0x40);
   auto status=nt<Create>("NtCreateFile")(&out.h,access,&oa,&io,nullptr,

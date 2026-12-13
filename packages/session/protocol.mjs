@@ -125,10 +125,27 @@ export class Replica {
 export class Clock {
   samples = [];
   offset = null;
+  #outstanding = [];
+  #latest = -1;
+  ping(sent) {
+    if (!num(sent) || sent <= (this.#outstanding.at(-1) ?? this.#latest)) return false;
+    this.#outstanding.push(sent);
+    if (this.#outstanding.length > 8) this.#outstanding.shift();
+    return true;
+  }
+  pong(sent, received, returned, now) {
+    const index = this.#outstanding.indexOf(sent);
+    if (index < 0 || sent <= this.#latest) return;
+    this.#outstanding.splice(0, index + 1);
+    this.#latest = sent;
+    return this.sample(sent, received, returned, now);
+  }
   sample(sent, received, returned, now) {
+    if (![sent, received, returned, now].every(num) || now < sent) return;
     const rtt = now - sent - (returned - received);
     if (rtt < 0 || rtt > 2000000 || returned < received) return;
-    const offset = (received - sent + (returned - now)) / 2;
+    const offset = (received - sent) / 2 + (returned - now) / 2;
+    if (!Number.isFinite(offset)) return;
     if (this.offset !== null && Math.abs(offset - this.offset) > 100000 && rtt < 100000)
       this.samples = [];
     this.samples.push({ rtt, offset });
@@ -138,8 +155,16 @@ export class Clock {
     return best;
   }
   delta(state, now, arrival) {
-    if (!state.running) return 0;
+    if (!state.running || !num(now) || (this.offset === null ? !num(arrival) : !num(state.anchor)))
+      return 0;
     const elapsed = this.offset === null ? now - arrival : now + this.offset - state.anchor;
-    return Math.max(0, Math.min(2000000, Math.floor(elapsed)));
+    return Math.max(
+      0,
+      Math.min(
+        2000000,
+        Number.MAX_SAFE_INTEGER - Math.max(state.t ?? 0, state.c ?? 0),
+        Math.floor(elapsed),
+      ),
+    );
   }
 }

@@ -86,6 +86,8 @@ for (const op of ["pause-content", "back", "emergency-stop"])
     const result = send(op, op === "back" ? "Instant" : "", "remote");
     assert.equal(result.atCommitted, true);
     assert.equal(result.t, 17);
+    assert.equal(result.commitSeq, 35);
+    assert.equal(result.rootSeq, 2);
     assert.equal(a.runtime.snapshot().state.content.variables.n, op === "back" ? 0 : 32);
     assert.equal(a.runtime.snapshot().state.content.timers.length, op === "back" ? 0 : 2);
     assert.equal(a.running, op !== "emergency-stop");

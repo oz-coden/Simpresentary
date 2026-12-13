@@ -62,6 +62,23 @@ export class Authority {
         d.events.some((e) => e.id === event && !Object.keys(e.fields).length),
     );
   }
+  candidate(branches) {
+    const { runtime, driver } = this;
+    if (driver.backlog || driver.failure || runtime.status().pendingAtCommitted) return "未確定";
+    const { unknown, targets } = runtime.navigationCandidates(["next", ...branches]);
+    if (unknown) return "未確定";
+    if (!targets.length) return "なし";
+    if (targets.length > 1)
+      return "未確定 · " + targets.slice(0, 4).join(" / ") + (targets.length > 4 ? " …" : "");
+    const d = this.project.definition;
+    const state = d.states.find((x) => x.id === targets[0]);
+    const note = d.notes.find((n) => n.id === state?.notesRef);
+    const preview = note?.script
+      .slice(0, 120)
+      .replace(/[\uD800-\uDBFF]$/, "")
+      .split("\n")[0];
+    return targets[0] + (preview ? " · 既定原稿 " + preview : "");
+  }
   command(m, role) {
     if (
       role !== "presenter" &&
@@ -118,6 +135,8 @@ export class Authority {
       const result = atCommitted
         ? driver.dispatch(event, visual)
         : controller.dispatch(event, visual);
+      // This receipt belongs to the root. Resume may immediately commit more boundaries.
+      const commitSeq = runtime.sessionInfo().commitSeq;
       if (type === "emergency-stop") driver.stop("control.emergency-stop");
       else if (wasRunning && atCommitted) this.resume(false);
       const display = result.display.effectiveMode;
@@ -125,7 +144,7 @@ export class Authority {
         status: "executed",
         rootSeq: event.rootSeq,
         display,
-        commitSeq: runtime.sessionInfo().commitSeq,
+        commitSeq,
         t: sessionUs,
         atCommitted,
       };
@@ -187,6 +206,7 @@ export class Authority {
     const presenter = {
       ...remote,
       ...audience,
+      candidate: this.candidate(remote.branches),
       projectId: d.projectId,
       target: driver.targetUs,
       pending: runtime.status().pendingAtCommitted,

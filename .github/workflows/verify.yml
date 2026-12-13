@@ -61,6 +61,11 @@ jobs:
         if: "!cancelled() && steps.build.outcome == 'success'"
       - run: npm run check
         if: "!cancelled() && steps.build.outcome == 'success'"
+      - run: node scripts/benchmark-phase3.mjs windows-performance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-performance
+          path: windows-performance.json
       - uses: actions/upload-artifact@v4
         with:
           name: win32-x64

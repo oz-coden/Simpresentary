@@ -164,6 +164,27 @@ async function benchmark(name, bundle, delay, duration) {
     row.core = benchmarkCore(bundle.project);
     report.cases.push(row);
     console.log(
+      JSON.stringify({
+        name,
+        platform: report.platform,
+        cpu: report.cpu,
+        closed: row.closed,
+        pcInterval: row.pcInterval?.p95,
+        audienceInterval: row.audienceInterval?.p95,
+        phase: row.phaseErrorMs?.p95,
+        p95: Object.fromEntries(
+          ["pc", "audience", "core"].map((k) => [
+            k,
+            Object.fromEntries(
+              Object.entries(row[k])
+                .filter(([, v]) => v?.p95 !== undefined)
+                .map(([field, v]) => [field, v.p95]),
+            ),
+          ]),
+        ),
+      }),
+    );
+    console.log(
       name,
       "p95 ms",
       row.pc.draw.p95,

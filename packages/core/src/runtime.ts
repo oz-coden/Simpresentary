@@ -1053,6 +1053,47 @@ export class Runtime {
     this.log.append({ kind: "advance", timeUs: t, hash: result.hash });
     return result;
   }
+  /** Evaluate current navigation guards only. Never dispatch handlers or simulate entry. */
+  navigationCandidates(events: readonly string[]) {
+    const d = this.state,
+      state = this.definition(d.content.stateId);
+    const wanted = new Set(events);
+    const uncertain = (g: Guard): boolean => {
+      switch (g.op) {
+        case "true":
+          return false;
+        case "and":
+        case "or":
+          return g.args.some(uncertain);
+        case "not":
+          return uncertain(g.arg);
+        default:
+          return [g.left, g.right].some((x) => "clock" in x || "payload" in x);
+      }
+    };
+    let unknown =
+      Boolean(d.content.deferred) ||
+      state.on.some((h) => wanted.has(h.event) && h.actions.length > 0);
+    const resolved = new Set<string>(),
+      targets = new Set<string>();
+    for (const edge of [...state.transitions].sort((a, b) => b.priority - a.priority)) {
+      if (!wanted.has(edge.event)) {
+        unknown = true;
+        continue;
+      }
+      if (resolved.has(edge.event)) continue;
+      if (d.content.gate?.events.includes(edge.event) || (edge.guard && uncertain(edge.guard))) {
+        unknown = true;
+        resolved.add(edge.event);
+        continue;
+      }
+      if (edge.guard && !this.guard(d, edge.guard, {})) continue;
+      resolved.add(edge.event);
+      if (edge.target) targets.add(edge.target);
+      else if (edge.actions.length) unknown = true;
+    }
+    return { unknown, targets: [...targets] };
+  }
   /** Read-only host observation. Never expose the private content/history by reference. */
   sessionInfo() {
     const { epoch, commitSeq, content } = this.state;

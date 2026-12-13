@@ -56,6 +56,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   const p = await newPage(1440, 900);
   await p.goto(app.presenter);
   await online(p);
+  assert.match(await p.textContent("#candidate"), /次候補 · focus/);
   assert.equal(new URL(p.url()).hash, "");
   const opened = p.context().waitForEvent("page", { timeout: 5000 });
   await p.click("#open");
