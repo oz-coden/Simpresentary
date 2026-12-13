@@ -1,6 +1,6 @@
 # Phase 4 制作環境の実装評価
 
-判定は実装担当による独立監査提出可。正式受入は未判定。起点は [Phase 3 正式完了](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346) の main `31b509f1c894aabae47d9a2de80445ae2d407bf7`、tree `e62fb40c4c41a562ecc3977cff9bfaafaa5a2b8d`。GitHub から 517 blob と tree を照合して復元した。承認 HEAD `69e230f6e0ee5da9ea1b2c228bed5026440994f8` と同内容。製品ソースは [dfde0f90](https://github.com/oz-coden/Simpresentary/commit/dfde0f905842977088bf6774c1ecfb20e96c7d83)。文書と検証資料を含む最終 SHA、仮マージとの tree 照合、最終 CI の実行番号は PR 本文に記録する。
+[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)・[第2回独立監査 PASS](https://github.com/oz-coden/Simpresentary/pull/4#pullrequestreview-6320554574)。以下は修正前の実装担当による提出時記録。起点は [Phase 3 正式完了](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346) の main `31b509f1c894aabae47d9a2de80445ae2d407bf7`、tree `e62fb40c4c41a562ecc3977cff9bfaafaa5a2b8d`。GitHub から 517 blob と tree を照合して復元した。承認 HEAD `69e230f6e0ee5da9ea1b2c228bed5026440994f8` と同内容。製品ソースは [dfde0f90](https://github.com/oz-coden/Simpresentary/commit/dfde0f905842977088bf6774c1ecfb20e96c7d83)。文書と検証資料を含む最終 SHA、仮マージとの tree 照合、最終 CI の実行番号は PR 本文に記録する。
 
 [機械可読結果](phase4/result.json) · [過去試験](phase4/runner.json) · [性能](phase-4-performance.md) · [制作ガイド](../authoring/README.md) · [CLI](../cli.md) · [Phase 5](phase-5-handoff.md)
 

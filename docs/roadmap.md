@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 0〜3確定。Phase 4は独立レビュー前。GUI完成前にAI/CLI制作で実発表する。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 2026-12-03レビュー反映。Phase 0〜4確定。Phase 5は独立受入前。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
 
 ## Phase 0: 調査・設計・仕様確定
 
@@ -43,7 +43,7 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 検証: CLI E2E、入力不変/dry-run/競合/原子保存、単一/分割往復hash、Back+continueのcapture再現、canary/検査omitted。
 - リスク: 実行来歴を省いたcapture、未検査loopの誤断定。HTML/PDF/ZIP/npm/OSS等は範囲・受け入れから除外する。
 
-[制作手順](authoring/README.md)・[自己評価](validation/phase-4-report.md)・[引継ぎ](validation/phase-5-handoff.md)。
+[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)・[第2回独立監査 PASS](https://github.com/oz-coden/Simpresentary/pull/4#pullrequestreview-6320554574)・[制作手順](authoring/README.md)・[自己評価](validation/phase-4-report.md)・[引継ぎ](validation/phase-5-handoff.md)。
 
 ## Phase 5: GUIエディター
 
@@ -51,6 +51,8 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 依存: Phase 4の共通command/captureとPhase 3発表app。受け入れ: GUI/CLI同commandのhash一致、ID/ref維持、編集Undoと発表Back分離、live発表を黙って変更しない。
 - 検証: Playwright編集/履歴/drag/clipboard、DPR/camera、focus/日本語入力、save失敗、合成段階とscope/timePolicyを別項目として編集。
 - リスク: 巨大App/二重runtime/無制限履歴。役割を分け、bytesはhash共有する。
+
+[GUI 手順](editor.md)・[実装評価](validation/phase-5-report.md)・[引継ぎ](validation/phase-6-handoff.md)。
 
 ## Phase 6: 統合検証・実用性改善
 

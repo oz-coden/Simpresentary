@@ -94,3 +94,7 @@ Contact Sheet は成功した元 PNG のハッシュと寸法を確認し、16:9
 ## 検査範囲
 
 参照・描画不能はエラー。text.overflow は実測の文字枠超過。review.small は実効14 CSS px 未満、review.margin は短辺4%の外周、review.crop は文字枠の切れ、review.overlap は先行最大256文字枠との重なり、review.faint / render.opacity は低い実効 opacity。review.empty は描画候補なし。render.offscreen は実 geometry と viewport、render.clipped は親 clip の保守的な外接矩形で判定する。警告は表現の意図に照らして判断する。空 geometry を除き、零長と空を区別する。精密な alpha、曲線、色の対比、アニメーションの全時刻の連続性、文章・図の意味は目視対象。
+
+## GUI との往復
+
+`npm run editor -- --project work/talk.json` で [Studio](editor.md) を開く。通常の ID Patch を貼り付けて適用できる。別名で保存後、inspect の projectHash を画面下端の hash（ホバーで全桁）と比較する。Studio は独立したローカルプロセスで、cli.js のサブコマンドには含めない。

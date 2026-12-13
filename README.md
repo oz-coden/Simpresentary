@@ -8,7 +8,15 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。Phase 4は実装担当による検証段階です。
+Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。Phase 5 は実装担当の検証段階です。
+
+## GUI で制作する
+
+[Windows の準備](docs/windows.md)または Linux でビルド後、`npm run editor -- --project examples/phase5/project.json` を実行して端末の本人専用リンクを開きます。
+
+[操作手順](docs/editor.md) · [スタックのしくみ](examples/phase5/README.md) · [検証記録](docs/validation/phase-5-report.md)
+
+![Studio で見出しを編集](docs/validation/phase5/workspace.png)
 
 ## AI・CLIで制作する
 
@@ -74,7 +82,7 @@ Linux x64/arm64の固定Chromiumをnpm lockで取得します。安全なファ�
 
 ホスト非依存Coreを発表・編集・CLI・ヘッドレス検証で共有します。論理状態の決定性とピクセル一致を分けます。Backは訪問履歴の論理復元、animation時間選択、表示演出を分離し、Session scopeは既定continueです。合成はReplace/Add/Multiplyを扱います。
 
-GUI完成前にAI/CLIで制作し実際の発表に使えることを優先します。公開SDK、外部互換性保証、製品化のための工程は要求しません。HTML/PDF/ZIP、npm/OSS公開、プロジェクト自体のライセンスは未決定・現在の要求外です。
+AI/CLI と GUI で共通の Project を制作し、既存の発表環境で使用できます。公開SDK、外部互換性保証、製品化のための工程は要求しません。HTML/PDF/ZIP、npm/OSS公開、プロジェクト自体のライセンスは未決定・現在の要求外です。
 
 [Simpludify](https://github.com/oz-coden/Simpludify)・[Scenistry](https://github.com/oz-coden/Scenistry)の開発者所有コードは自由に利用・移植・改変できます。方式は技術的合理性で選び、第三者依存・フォント・素材の利用条件は個別に扱います。
 
