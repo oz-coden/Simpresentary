@@ -1,0 +1,257 @@
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { test } from "node:test";
+import jsQR from "jsqr";
+import { loadDirectory, renderCapture } from "../../packages/tools/dist/index.js";
+import { serve } from "../../packages/tools/present/server.mjs";
+import { tls } from "./tls.mjs";
+
+const out = process.env.SESSION_EVIDENCE;
+if (out) mkdirSync(out, { recursive: true });
+const shot = async (page, name) => {
+  if (out) await page.screenshot({ path: out + "/" + name + ".png" });
+};
+const state = (page, id) =>
+  page.waitForFunction((id) => document.querySelector("#state").textContent === id, id);
+const click = async (page, id) => {
+  await page.locator("#" + id).click();
+  await page.waitForFunction(
+    () => !document.querySelector("#receipt").textContent.includes("送信中"),
+  );
+};
+const online = (p) => p.waitForSelector("#connection.ok");
+const qr = async (p) => {
+  await p.click("#invite");
+  await p.waitForSelector("dialog[open]");
+  const pixels = await p.evaluate(() => {
+    const c = document.querySelector("#qr");
+    return [c.width, [...c.getContext("2d").getImageData(0, 0, c.width, c.width).data]];
+  });
+  const decoded = jsQR(new Uint8ClampedArray(pixels[1]), pixels[0], pixels[0]);
+  assert.ok(decoded);
+  await p.click("#close");
+  return decoded.data;
+};
+
+import { instrument } from "./instrument.mjs";
+
+test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated WSS, live controls and disconnection", {
+  timeout: 90000,
+}, async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  const bundle = await loadDirectory("examples/phase3");
+  const app = await serve(bundle, env.options);
+  t.after(() => app.close());
+  const b = await env.browser();
+  t.after(() => b.close());
+  const errors = [];
+  const newPage = async (width, height, delay = 0) => {
+    const p = await b.newPage({ viewport: { width, height }, hasTouch: width < 500 });
+    p.setDefaultTimeout(6000);
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.addInitScript(instrument, delay);
+    return p;
+  };
+  const p = await newPage(1440, 900);
+  await p.goto(app.presenter);
+  await online(p);
+  assert.equal(new URL(p.url()).hash, "");
+  const opened = p.context().waitForEvent("page", { timeout: 5000 });
+  await p.click("#open");
+  const popup = await opened;
+  await popup.waitForSelector("#wait", { state: "hidden" });
+  assert.equal(await popup.evaluate(() => Boolean(window.opener)), false);
+  const link = await qr(p);
+  assert.ok(link.startsWith(app.origins.remote + "/remote/"));
+  const r = await newPage(390, 844);
+  await r.addInitScript(() => {
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        request: async () => {
+          if (window.deny) throw Error("denied");
+          const lock = new EventTarget();
+          lock.release = () => lock.dispatchEvent(new Event("release"));
+          window.release = lock.release;
+          return lock;
+        },
+      },
+    });
+  });
+  await r.goto(link);
+  await online(r);
+  assert.equal(await r.evaluate(() => isSecureContext), true);
+  assert.equal(await r.textContent("#notes"), bundle.project.definition.notes[0].script);
+  await r.click("#wake");
+  assert.equal(await r.textContent("#wake"), "点灯中");
+  await r.evaluate(() => {
+    window.release();
+    window.deny = true;
+  });
+  assert.equal(await r.textContent("#wake"), "点灯解除");
+  await r.click("#wake");
+  assert.equal(await r.textContent("#wake"), "点灯不可");
+  const y = (await r.locator("#next").boundingBox()).y;
+  await r.click("#larger");
+  assert.equal(await r.locator("#notes").evaluate((el) => getComputedStyle(el).fontSize), "23px");
+  assert.ok(
+    (await r.locator("#notes").evaluate((el) => {
+      el.scrollTop = 280;
+      return el.scrollTop;
+    })) > 0,
+  );
+  assert.equal((await r.locator("#next").boundingBox()).y, y);
+  await r.locator("#notes").evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await click(p, "start");
+  await r.waitForSelector("#next:enabled");
+  await r.evaluate(() => {
+    window.deny = false;
+  });
+  await r.click("#wake");
+  await shot(p, "presenter");
+  await shot(r, "remote");
+  await popup.reload();
+  await popup.waitForSelector("#wait", { state: "hidden" });
+  assert.ok(!(await popup.content()).includes("友だち"));
+  assert.equal(await popup.locator("main").count(), 0);
+  await popup.setViewportSize({ width: 1280, height: 720 });
+  await popup.waitForFunction(() => document.querySelector("canvas").width === 1280);
+  const png = await popup.evaluate(
+    () => document.querySelector("canvas").toDataURL().split(",")[1],
+  );
+  const capture = await renderCapture(bundle, {
+    timeUs: 0,
+    seed: 1,
+    options: { width: 1280, height: 720, dpr: 1 },
+  });
+  assert.ok(
+    Buffer.from(png, "base64").equals(capture.png),
+    "public screen equals common headless path",
+  );
+  await shot(popup, "audience");
+  const publicOnly = await popup.evaluate(async () => {
+    const b = new BroadcastChannel("public:" + location.pathname.split("/")[2]);
+    const messages = [];
+    b.onmessage = (e) => messages.push(e.data);
+    b.postMessage({ type: "command", op: "next" });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    b.close();
+    return [messages, JSON.stringify(sessionStorage), JSON.stringify(localStorage)];
+  });
+  assert.ok(publicOnly[0].length > 0);
+  assert.ok(!JSON.stringify(publicOnly).includes("友だち"));
+  assert.ok(publicOnly[0].every((m) => m.type === "displayed" && Object.keys(m).length === 2));
+  assert.equal(app.authority.runtime.status().rootSeq, 0);
+  const snaps = await r.evaluate(() => window.snap);
+  await r.evaluate(() => {
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.release();
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await r.waitForFunction((n) => window.snap > n, snaps);
+  await online(r);
+  assert.equal(await r.textContent("#wake"), "点灯中");
+  await click(r, "next");
+  await state(p, "focus");
+  assert.equal(app.authority.runtime.status().stateId, "focus");
+  await p.selectOption("#mode", "Reverse");
+  await p.waitForTimeout(350);
+  await click(p, "back");
+  await state(r, "intro");
+  assert.match(await p.textContent("#visual"), /Reverse/);
+  await click(p, "next");
+  await state(r, "focus");
+  await p.selectOption("#mode", "custom:glide");
+  await click(p, "back");
+  await state(r, "intro");
+  assert.match(await p.textContent("#visual"), /Custom/);
+  await click(r, "next");
+  await state(p, "focus");
+  await click(p, "next");
+  await state(r, "flowing");
+  await shot(r, "branch");
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await r.setViewportSize({ width, height });
+    const boxes = await Promise.all(
+      ["next", "back", "notes", "choices"].map((id) => r.locator("#" + id).boundingBox()),
+    );
+    for (const box of boxes)
+      assert.ok(
+        box.height > 35 && box.y + box.height <= height + 1 && box.x + box.width <= width + 1,
+        JSON.stringify(box),
+      );
+    assert.ok(boxes[2].y + boxes[2].height <= boxes[3].y + 1);
+  }
+  await shot(r, "landscape");
+  await r.setViewportSize({ width: 390, height: 844 });
+  await click(r, "pause");
+  assert.equal(app.authority.runtime.sessionInfo().paused, true);
+  const c = app.authority.runtime.status().contentUs;
+  await p.waitForTimeout(130);
+  assert.equal(app.authority.runtime.status().contentUs, c);
+  await click(r, "pause");
+  assert.equal(app.authority.runtime.sessionInfo().paused, false);
+  await r.click("#choices button");
+  await state(p, "detour");
+  await click(r, "back");
+  await state(p, "flowing");
+  await r.reload();
+  await online(r);
+  await state(r, "flowing");
+  const start = performance.now();
+  await r.evaluate(() => window.wire.close(4009));
+  await r.waitForFunction(() => document.querySelector("#connection").textContent.includes("切断"));
+  assert.equal(await r.textContent("#notes"), "");
+  assert.ok(await r.isDisabled("#next"));
+  await click(p, "next");
+  await online(r);
+  await state(r, "summary");
+  const reconnectMs = performance.now() - start;
+  await p.waitForTimeout(200);
+  assert.equal(app.authority.runtime.status().stateId, "summary");
+  await click(r, "emergency");
+  assert.ok(app.authority.driver.stopped && app.authority.runtime.sessionInfo().held);
+  await click(p, "start");
+  await click(p, "release");
+  await click(p, "pause");
+  assert.ok(
+    !app.authority.runtime.sessionInfo().held && !app.authority.runtime.sessionInfo().paused,
+  );
+  const metrics = await Promise.all(
+    [p, r].map((page) =>
+      page.evaluate(() => ({ commands: window.latencies, frames: window.draws })),
+    ),
+  );
+  await p.reload();
+  await online(p);
+  await p.click("#invite");
+  await p.click("#revoke");
+  await r.waitForFunction(() => document.querySelector("#connection").textContent.includes("失効"));
+  assert.equal(await r.textContent("#notes"), "");
+  assert.equal(await r.evaluate(() => sessionStorage.length), 0);
+  assert.deepEqual(errors, []);
+  if (out)
+    writeFileSync(
+      out + "/ui.json",
+      JSON.stringify({
+        browser: b.version(),
+        metrics,
+        reconnectMs,
+        receiptMs: await r.evaluate(() => window.latencies),
+        remoteRafWorkMs: await r.evaluate(() => window.draws),
+        presenterRafWorkMs: await p.evaluate(() => window.draws),
+      }),
+    );
+  p.on("dialog", (d) => d.accept());
+  await p.click("#finish");
+  await popup.waitForFunction(() => document.querySelector("#wait").textContent.includes("終了"));
+  await p.waitForTimeout(600);
+  assert.deepEqual(app.counts(), { sockets: 0, leases: 0, tickets: 0, servers: 0 });
+});

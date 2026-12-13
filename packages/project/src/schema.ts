@@ -169,9 +169,11 @@ export const state = Type.Object(
   },
   strict,
 );
+const access = Type.Optional(Type.Union([Type.Literal("public"), Type.Literal("presenter")]));
 export const object = Type.Object(
   {
     id,
+    access,
     kind: Type.Union(
       (["group", "shape", "text", "path", "image", "svg", "camera"] as const).map((x) =>
         Type.Literal(x),
@@ -311,6 +313,7 @@ export const asset = Type.Object(
     path: Type.String({ pattern: "^assets/[a-f0-9]{64}\\.[a-z0-9]+$" }),
     sha256: Type.String({ pattern: "^[a-f0-9]{64}$" }),
     bytes: Type.Integer({ minimum: 1, maximum: 32 * 1024 * 1024 }),
+    access,
     mime: Type.String({ maxLength: 100 }),
     fontFamily: Type.Optional(
       Type.String({ minLength: 1, maxLength: 80, pattern: "^[A-Za-z0-9 _-]+$" }),
@@ -328,7 +331,7 @@ export const visual = Type.Object(
   },
   strict,
 );
-export const variable = Type.Object({ id, type: scalarType, initial: scalar }, strict);
+export const variable = Type.Object({ id, access, type: scalarType, initial: scalar }, strict);
 export const eventDefinition = Type.Object(
   {
     id: Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$", minLength: 1, maxLength: 80 }),

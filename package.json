@@ -26,7 +26,10 @@
     "benchmark:phase2": "node scripts/benchmark-phase2.mjs",
     "test:phase1-independent": "node scripts/regress-phase1-independent.mjs",
     "fixture:check": "node scripts/phase2-fixtures.mjs --check",
-    "test:phase2-independent": "node scripts/regress-phase2-independent.mjs"
+    "test:phase2-independent": "node scripts/regress-phase2-independent.mjs",
+    "present": "node packages/tools/present/cli.mjs",
+    "test:session": "node --test --test-concurrency=1 tests/session/*.test.mjs",
+    "benchmark:phase3": "node scripts/benchmark-phase3.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
@@ -39,6 +42,9 @@
   },
   "dependencies": {
     "fontkit": "2.0.4",
-    "saxes": "6.0.0"
+    "jsqr": "1.4.0",
+    "qrcode": "1.5.4",
+    "saxes": "6.0.0",
+    "ws": "8.23.2"
   }
 }

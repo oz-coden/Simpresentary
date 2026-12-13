@@ -1,7 +1,7 @@
-name: Phase 2 verification
+name: Simpresentary verification
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main, 'codex/**', 'work/**']
   pull_request:
     branches: [main]
 permissions:
@@ -21,6 +21,8 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:phase1-independent
       - run: npm run test:phase2-independent
+      - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
+      - run: npm run test:session
       - run: npm run example
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1053,7 +1053,23 @@ export class Runtime {
     this.log.append({ kind: "advance", timeUs: t, hash: result.hash });
     return result;
   }
-  /** Small read-only host observation; no complete Snapshot copy or hash computation. */
+  /** Read-only host observation. Never expose the private content/history by reference. */
+  sessionInfo() {
+    const { epoch, commitSeq, content } = this.state;
+    return {
+      epoch,
+      commitSeq,
+      paused: content.clock.paused,
+      held: content.progressionHeld,
+      noteId: content.noteId,
+      nextDueUs: this.nextSessionBoundary(),
+    };
+  }
+  private nextSessionBoundary() {
+    this.scheduler ??= new Scheduler(this.state.content.timers);
+    const t = this.scheduler.next(this.state)?.t;
+    return t === undefined || t > BigInt(Number.MAX_SAFE_INTEGER) ? null : Number(t);
+  }
   status() {
     this.scheduler ??= new Scheduler(this.state.content.timers);
     const pending = this.scheduler.next(this.state);
