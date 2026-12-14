@@ -28,7 +28,7 @@ const summary = (a) => {
   const x = a.toSorted((a, b) => a - b);
   return { n: x.length, p95: x[Math.ceil(x.length * 0.95) - 1], max: x.at(-1) };
 };
-for (const name of ["loop", "cycles", "routing-loop", "routing-cycles"]) {
+for (const name of ["loop", "cycles", "routing-loop", "routing-cycles", "confirm"]) {
   const r = read(name);
   assert.ok(r.ok);
   assert.equal(r.logical, r.replay);
@@ -46,7 +46,17 @@ for (const name of ["loop", "cycles", "routing-loop", "routing-cycles"]) {
   assert.equal(r.records.remote.snapshots, r.reconnects.length + 1);
   assert.deepEqual(r.errors, { invalid: 0, leaks: 0, errors: 0 });
   assert.ok(Object.values(r.closed).every((x) => x === 0));
-  if (name.startsWith("routing-")) {
+  if (name === "confirm") {
+    assert.equal(r.records.remote.connections.length, 7);
+    for (const role of Object.values(r.records)) {
+      for (const c of role.connections) {
+        assert.equal(c.lastAck, c.lastReceived);
+        assert.equal(c.acks, c.states);
+        assert.deepEqual(c.unanswered, []);
+      }
+    }
+  }
+  if (name.startsWith("routing-") || name === "confirm") {
     assert.equal(r.projectHash, journey.final);
     for (const s of r.samples) assert.deepEqual(s.animations, ["a1", "a2"]);
   }

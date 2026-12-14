@@ -60,6 +60,8 @@ Studio から発表し、Presenter、Audience、実 QR を読み取った390×84
 
 Remote の受信1,688件に対し送信 ACK は1,687件。計測時の集計から1件の発生箇所は特定できない。[追加の切断試験](phase6/race.json)で更新受信とアプリ処理の間に接続を切ったところ、旧接続は seq 15 のみ未応答、新接続は11件すべて応答し最終 seq 27 で3役が揃った。切断時に生じ得る差であり、元の1件の原因を断定しない。受付済み操作の欠落や重複、復帰後の不一致は観測していない。
 
+[接続ごとに記録した再試験](phase6/confirm.json)は607.51秒。前回と同じ Project で6回再接続し、Remote の全7接続で各最終受信 seq と各最終 ACK が一致、未応答0。Presenter 1,703件、Audience 1,702件、Remote 1,692件の全投影に ACK があり、最終 seq は1704。完全再生・復元とも一致した。再現には session の loop を新しい出力名で実行する。
+
 [新作例の100往復](phase6/routing-cycles.json)は54.54秒。開始後の2操作に続き、failure への進行と routing への Back を100回ずつ実行。failure 訪問100種類、最終 epoch 100、3役とも ACK 250、再接続10回。Remote の送信から結果まで p95 58.6 ms。復帰は最大483 ms。描画の変化、権限ごとの投影 digest、ACK、visit と epoch、実行中・完全 Log・Snapshot の論理 hash を検査した。役割の異なる投影どうしに同一 digest は要求しない。
 
 [2画面の連続測定](phase6/phase.json)は603.47秒、5秒ごと120窓。前景の Presenter と Audience が実際に描いた周期2.8秒の点を、時刻差40 ms 未満の最寄りサンプルで組にして時刻差と周期折返しを補正。19,227組の位相差は p50 0.34 ms、p95 2.13 ms、最大61.94 ms。全窓のうち112窓は観測 RTT の最大値が40 ms 以下。全120窓で各窓の位相差 p95 は最大8.15 ms。暫定50 ms 目標はこの環境で達成した。個々のずれが常に50 ms 以下という意味ではない。同一ホストの時計を使うため、物理パネルや異なる端末の時計差は含まない。
@@ -89,3 +91,9 @@ Remote の受信1,688件に対し送信 ACK は1,687件。計測時の集計か�
 - Windows Server 2022 は NTFS 5、Session 62（実443番を含む）、制作33、ブラウザー34、GUI 21、共通462件を通過。共通の Linux 固有 FIFO 等と POSIX の割込失敗試験は除外。各起動・終了系列の5観測点で HandleCount は220。本人 PC の値は未測定。
 - Windows の通常描画処理 p95 は1.7 ms、間隔18.3 ms、操作29.8 ms。高負荷で処理6.0 ms、Core advance 19.35 ms、操作498.1 ms。重い構成では半秒程度の待ちが実際に発生した。本番の応答が必要な場面でこの規模を前提にしない。
 - native ZIP の GitHub digest、zip 内部の破損、manifest と実装 commit、Node 24.22.3、N-API 8、ntfs.cc と ntfs.node の SHA-256、PE x64 を照合した。用途ごとに実際にチェックアウトした commit と同じ成功 push の成果物を使う。
+
+## CI での表示観測の修正
+
+[提出途中の仮マージ Windows](https://github.com/oz-coden/Simpresentary/actions/runs/49291097850/job/151658440687)で、Remote が intro に戻った後に Presenter のラベルを読み、Reverse の期待に対して Instant を観測した。元の実行の表示推移は保存されていない。別途 Linux で最初の描画用 DOM 更新と1.8秒後を比較し、初回は Reverse / Custom、後から読むと両方とも Instant になることを実測した。
+
+[3画面試験](../../tests/session/ui.test.mjs)は操作前に MutationObserver を設置し、Presenter が intro に戻る最初の更新のラベルを保存する。先頭が Reverse または Custom であることと、Presenter・Remote 両方の intro 到達を要求する。Instant へのフォールバックでは通らない。製品の演出時間、規範期待値、状態反映要件は維持した。最終 CI ではこの変更を含む両イベントの結果を判定に使用する。

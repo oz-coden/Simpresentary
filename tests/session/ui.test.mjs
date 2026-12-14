@@ -159,17 +159,31 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await click(r, "next");
   await state(p, "focus");
   assert.equal(app.authority.runtime.status().stateId, "focus");
-  await p.selectOption("#mode", "Reverse");
-  await p.waitForTimeout(350);
-  await click(p, "back");
-  await state(r, "intro");
-  assert.match(await p.textContent("#visual"), /Reverse/);
+  // Observe the first Presenter commit for the restored visit. The finite
+  // overlay can finish while the test waits for the Remote round trip.
+  async function backWithVisual(mode, expected) {
+    await state(p, "focus");
+    await p.selectOption("#mode", mode);
+    if (mode === "Reverse") await p.waitForTimeout(350);
+    await p.evaluate(() => {
+      const label = document.querySelector("#state");
+      window.restoredVisual = null;
+      const observer = new MutationObserver(() => {
+        if (label.textContent !== "intro") return;
+        window.restoredVisual = document.querySelector("#visual").textContent;
+        observer.disconnect();
+      });
+      observer.observe(label, { childList: true, characterData: true, subtree: true });
+    });
+    await click(p, "back");
+    await state(r, "intro");
+    await state(p, "intro");
+    assert.match(await p.evaluate(() => window.restoredVisual), expected);
+  }
+  await backWithVisual("Reverse", /^Reverse/);
   await click(p, "next");
   await state(r, "focus");
-  await p.selectOption("#mode", "custom:glide");
-  await click(p, "back");
-  await state(r, "intro");
-  assert.match(await p.textContent("#visual"), /Custom/);
+  await backWithVisual("custom:glide", /^Custom/);
   await click(r, "next");
   await state(p, "focus");
   await click(p, "next");
