@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。Phase 4は2382e4f23e7d0c7dc39b68f9cfb34ecddbe3b74fで正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
 
 ## 正本と範囲
 
@@ -85,3 +85,8 @@ Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回�
 - 変更時は build 後に npm run test:author。両 OS の CI は npm run test:session の後半で同じ検査を実行する。
 - [保存と実行来歴](docs/cli.md)を維持し、出力先の同名ファイルを置き換えない。PNG と診断、原稿、接続資格を区別する。例の PNG を更新する場合は元解像度でも確認する。
 - [Phase 5 引継ぎ](docs/validation/phase-5-handoff.md)を読み、自己評価と独立受入の区別を残す。
+
+## Phase 5 GUI
+
+- [操作手順](docs/editor.md)、[実装評価](docs/validation/phase-5-report.md)、[引継ぎ](docs/validation/phase-6-handoff.md)を参照。Phase 4 の通常 Project と Patch を使用する。
+- ビルド後の npm run test:browser に GUI 編集、npm run test:author に GUI 起動から TLS Remote までの試験を含む。既存の証明書試験と同じ環境要件を守る。

@@ -14,7 +14,10 @@ import { ViewController } from "./controller.js";
 import type { CaptureInput } from "./page.js";
 
 // Always verify the complete end before observing a historical position.
-function start(project: CompiledProject, input: CaptureInput): Runtime {
+function start(
+  project: CompiledProject,
+  input: CaptureInput,
+): { runtime: Runtime; limitUs?: number } {
   const { snapshot, log, logLines, throughRoot } = input;
   if ([snapshot, log, logLines].filter((x) => x !== undefined).length > 1)
     fail("capture.ambiguous", "Select one origin");
@@ -24,10 +27,12 @@ function start(project: CompiledProject, input: CaptureInput): Runtime {
     fail("capture.position", "Cannot continue a historical log position");
   if (!log && !logLines) {
     if (throughRoot !== undefined) fail("capture.position", "Root position requires complete log");
-    return snapshot ? restore(project, snapshot) : createRuntime(project, { seed: input.seed });
+    return {
+      runtime: snapshot ? restore(project, snapshot) : createRuntime(project, { seed: input.seed }),
+    };
   }
   const verified = log ? replay(project, log) : replayLogLines(project, logLines ?? []);
-  if (throughRoot === undefined) return verified;
+  if (throughRoot === undefined) return { runtime: verified };
   const header =
     log ?? (parseJson(logLines?.[0] ?? "", 64 * 1024 * 1024, 2000000, 128) as unknown as Log);
   const r = restore(project, header.initial);
@@ -42,16 +47,19 @@ function start(project: CompiledProject, input: CaptureInput): Runtime {
       ? [log.operations]
       : log.chunks
     : (logLines?.slice(1, -1) ?? []);
+  let limitUs = verified.status().sessionUs;
   outer: for (const raw of chunks) {
     const records =
       typeof raw === "string" ? (parseJson(raw) as unknown as Log["operations"]) : raw;
     for (const op of records) {
       const t = op.kind === "dispatch" ? op.input.timeUs : op.timeUs;
-      if (t > input.timeUs) break outer;
       if (op.kind === "dispatch" && op.input.rootSeq > throughRoot) {
         if (t < input.timeUs) fail("capture.position", "Missing earlier root");
+        // The instant just before the next dispatch is still observable.
+        limitUs = t;
         break outer;
       }
+      if (t > input.timeUs) continue;
       const result =
         op.kind === "dispatch"
           ? r.dispatch(op.input)
@@ -63,10 +71,11 @@ function start(project: CompiledProject, input: CaptureInput): Runtime {
   }
   if (r.status().rootSeq !== throughRoot)
     fail("capture.position", "Root not reached by selected time");
-  return r;
+  return { runtime: r, limitUs };
 }
 export function runRoute(project: CompiledProject, input: CaptureInput) {
-  const controller = new ViewController(project, start(project, input));
+  const { runtime, limitUs } = start(project, input);
+  const controller = new ViewController(project, runtime);
   const r = controller.runtime;
   const stamp = () => {
     const s = r.status();
@@ -109,5 +118,13 @@ export function runRoute(project: CompiledProject, input: CaptureInput) {
       );
   }
   const status = r.status();
-  return { controller, observations, epoch: end.epoch, rootSeq: end.rootSeq, status };
+  return {
+    controller,
+    limitUs,
+    checkVisits,
+    observations,
+    epoch: end.epoch,
+    rootSeq: end.rootSeq,
+    status,
+  };
 }

@@ -191,3 +191,12 @@ node scripts/benchmark-phase4.mjs
 tools/src/helper.ts は制作時だけの定義ビルダー。author.ts は openProject / inspect / initialize / revision / serialize / saveProject を提供する。読み込み・正規化は Project、素材の解決は RootReader と loadAssets に任せる。revision は Patch 候補を通常の実行経路で検証し、保存を呼出側に分ける。出力対象に関しても全分割を再検査する。GUI から値を直接渡せる。
 
 plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 成果物を担当する。browser/src/route.ts が既存 Replay / Restore / ViewController を呼び、Canvas の描画時に review.ts が補助診断を計算する。CommonJS の動的コードや制作スクリプトを Project に入れない。T-L01 の画素比較は固定 Linux 上で行う。検証結果の種類と残る実機作業は [自己評価](validation/phase-4-report.md)に記載する。
+
+## Phase 5 の編集経路
+
+[利用手順](editor.md)・[検証](validation/phase-5-report.md)。Node の packages/tools/editor が作業フォルダー、版、発表起動を管理する。ブラウザーの packages/browser/editor は UI 状態、暫定変形、経路の表示を持つ。既存 esbuild にエントリーを追加した。React / Vite も検討し、既存 Presenter と同じ ES modules、DOM と直接操作する Canvas の構成を選んだ。依存・開発用サーバーを追加しない。
+
+- project の compileProject / applyPatch と tools の loadAssets / saveProject を共有する。操作数、旧版と素材の大きさを制限する。サーバーは単一ワークスペース。loopback の固定 Host、同一 Origin、本人用トークン、世代番号を確認し、変更中の重複リクエストを拒否する。
+- stage は Core の resolveFrame で初期配置を解決し、共通 hitTest と screen の逆行列でポインターの差分を適用する。親の referenceSize、経路の接線、カメラを含める。操作中は候補だけ描画し、確定時に一括検証する。
+- preview は browser の runRoute / ViewController を再利用する。固定した発表は既存 serve を呼ぶ。CLI と GUI のチェックポイント保存を present/storage.mjs に切り出した。
+- [Scenistry](https://github.com/oz-coden/Scenistry/tree/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor) の Stage.tsx、edit.ts、Inspector.tsx、Timeline.tsx、App.tsx、storage.ts の責務を調査した。親座標への変換、pointer capture、操作単位の履歴、キーごとの属性編集を設計上再利用した。ソースの直接移植はない。対応試験は E02〜E05、E08。時間は個々の動きに閉じ、添字依存の選択を ID、独自保存を通常 Project の版管理に置き換えた。

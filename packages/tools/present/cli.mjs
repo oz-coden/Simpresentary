@@ -1,21 +1,12 @@
-import { mkdtempSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { parseJson } from "@simpresentary/core";
-import { loadDirectory, RootReader } from "../dist/io.js";
+import { loadDirectory } from "../dist/io.js";
 import { decodeJsonText } from "../dist/json.js";
-import { checkpointDirectory, localPath as resolve } from "../dist/windows.js";
+import { localPath as resolve } from "../dist/windows.js";
 import { serve } from "./server.mjs";
+import { checkpointStore, read } from "./storage.mjs";
 
-async function read(file, max = 1048576) {
-  const root = await RootReader.create(dirname(resolve(file)));
-  try {
-    return await root.readName(basename(file), max);
-  } finally {
-    await root.close();
-  }
-}
 async function main() {
   const { values } = parseArgs({
     options: Object.fromEntries(
@@ -34,38 +25,10 @@ async function main() {
     : undefined;
   if (values.restore && (!checkpoint?.snapshot || !Array.isArray(checkpoint.lines)))
     throw Error("checkpoint.invalid");
-  let directory, win;
-  function save(value) {
-    const data = JSON.stringify(value);
-    if (Buffer.byteLength(data) > limit) throw Error("checkpoint.budget");
-    if (process.platform === "win32") {
-      try {
-        win ??= checkpointDirectory(homedir());
-        win.save(data);
-        console.error("Checkpoint", win.file);
-        return;
-      } catch (e) {
-        console.error("checkpoint.failed", e.code, e.message);
-        throw e;
-      }
-    }
-    directory ??= mkdtempSync(join(homedir(), ".simpresentary-"));
-    const file = join(directory, "checkpoint.json");
-    const temp = file + "." + crypto.randomUUID();
-    try {
-      writeFileSync(temp, data, { mode: 0o600, flag: "wx", flush: true });
-      renameSync(temp, file);
-    } catch (error) {
-      try {
-        unlinkSync(temp);
-      } catch {}
-      throw error;
-    }
-    console.error("Checkpoint", file);
-  }
+  const { save, onClose } = checkpointStore();
   const app = await serve(bundle, {
     save,
-    onClose: () => win?.close(),
+    onClose,
     checkpoint,
     lan: values.lan,
     port: Number(values.port ?? 8443),

@@ -104,3 +104,7 @@ npm.cmd run present -- --project examples/phase3/project.json --restore $cp
 - [ ] 5状態を進め、分岐、Back、PC と電話の併用、電話の切断と PC 継続、再接続、全 Remote 失効を確認する。
 - [ ] 緊急停止、復旧、進行保留解除、保存、終了、Ctrl+C、保存済み地点の再開を試す。再開後は新しい URL、QR を使う。
 - [ ] 会場条件で描画間隔・位相差と操作遅延、長時間の資源使用を記録する。回線に問題があれば PC 単独に切り替える。
+
+## GUI での制作
+
+準備完了後、PowerShell で `npm run editor -- --project examples/phase5/project.json` を実行し、本人用 URL を Edge または Chrome で開く。[編集・保存・発表](editor.md)に WSL は不要。Windows Server 2022 CI と Windows 11 本人環境の検収は分ける。

@@ -23,7 +23,7 @@
     "example": "npm run build && node examples/minimal/run.mjs",
     "cli": "node packages/tools/dist/cli.js",
     "preview": "node packages/tools/dist/cli.js preview --project examples/phase2/project.json",
-    "test:browser": "node --test tests/browser/*.test.mjs",
+    "test:browser": "node --test tests/browser/*.test.mjs && npm run test:editor",
     "benchmark:phase2": "node scripts/benchmark-phase2.mjs",
     "test:phase1-independent": "node scripts/regress-phase1-independent.mjs",
     "fixture:check": "node scripts/phase2-fixtures.mjs --check",
@@ -31,7 +31,9 @@
     "present": "node packages/tools/present/cli.mjs",
     "test:session": "node --test --test-concurrency=1 tests/session/*.test.mjs && npm run test:author",
     "benchmark:phase3": "node scripts/benchmark-phase3.mjs",
-    "test:author": "tsc --ignoreConfig --noEmit --target es2022 --module nodenext --strict --skipLibCheck --types node examples/phase4/create.ts && node --test --test-concurrency=1 tests/author/*.test.mjs"
+    "test:author": "tsc --ignoreConfig --noEmit --target es2022 --module nodenext --strict --skipLibCheck --types node examples/phase4/create.ts && node --test --test-concurrency=1 tests/author/*.test.mjs",
+    "editor": "node packages/tools/editor/cli.mjs",
+    "test:editor": "node --test --test-concurrency=1 tests/editor/*.test.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

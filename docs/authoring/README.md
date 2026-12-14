@@ -67,3 +67,7 @@ npm run present -- --project work/final.json
 [正式発表](../present.md)では「観客画面を開く」→「発表開始」。Next で C を追加し、任意で quiz を選ぶ。次へ進めてから戻り、原稿と図を確認する。Remote には信頼済み証明書と LAN の設定が必要。Presenter URL、QR、checkpoint は共有しない。編集した版は新しい Session として起動する。
 
 詳細は [CLI](../cli.md)、[Schema](../specs/project.schema.json)、[制作仕様](../specs/authoring.md) の順で必要な箇所だけを参照する。
+
+## GUI での部分修正
+
+[Studio](../editor.md) で生成した通常 Project または分割 manifest を開き、対象 ID の属性・原稿・動きを編集する。新しい版を保存後、CLI の inspect で hash を再取得し、同じ条件で validate と経路別の画像比較を行う。旧版の Patch を hash だけ差し替えて適用しない。
