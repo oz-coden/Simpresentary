@@ -10,18 +10,21 @@ export const row = (...items) => el("div", "row", ...items);
 export const hint = (s) => el("p", "hint", s);
 export const heading = (s) => el("h3", "", s);
 export const details = (s, ...items) => el("details", "", el("summary", "", s), ...items);
-export function error(e) {
-  const box = $("dialog").open ? $("#problem") : $("#error");
+export function error(e, owner) {
+  // Only the form that started an operation owns its eventual error.
+  const local = owner && $("dialog").open && $("form").onsubmit === owner;
+  const box = local ? $("#problem") : $("#error");
   box.hidden = false;
   box.textContent = String(e?.message ?? e).slice(0, 600);
 }
 export const act =
   (fn) =>
   async (...args) => {
+    const owner = args[0]?.currentTarget?.closest?.("dialog") ? $("form").onsubmit : null;
     try {
       await fn(...args);
     } catch (e) {
-      error(e);
+      error(e, owner);
     }
   };
 export function button(label, fn, cls = "", title = label) {
@@ -71,6 +74,8 @@ export const choice = (label, value, choices, fn) => field(label, value, fn, { c
 export const read = (label) => label.lastElementChild.read();
 export function dialog(title, items, fn, submit = "適用") {
   const d = $("dialog");
+  // A late completion must not replace another form, its handlers or its errors.
+  if (d.open) return false;
   const revision = $("#hash").title;
   d.oncancel = (e) => {
     if ($("#submit").disabled) e.preventDefault();
@@ -99,6 +104,7 @@ export function dialog(title, items, fn, submit = "適用") {
     }
   });
   d.showModal();
+  return true;
 }
 export const ids = (items) => items.map((o) => o.id);
 export function fresh(items, prefix) {

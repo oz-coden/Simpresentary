@@ -162,6 +162,7 @@ async function request(op, data, query) {
     edits.acknowledge(draft);
     if (["open", "new", "read"].includes(op)) {
       leave();
+      $("#save").textContent = "保存";
       ctx.clip = null;
       ctx.sel = [];
       ctx.stateId = null;
@@ -177,6 +178,7 @@ async function request(op, data, query) {
     ctx.redo = result.redo;
     dirty = result.dirty;
     liveHash = result.liveHash;
+    if (!liveHash) clearPresenter();
     $("#file").textContent = result.name ?? ctx.def.projectId;
     $("#dirty").textContent = dirty ? "● 未保存" : "保存済み";
     $("#hash").textContent = ctx.project.hash.slice(0, 12);
@@ -205,7 +207,7 @@ function save() {
   const name = field("新しいファイル名", ctx.def.projectId + "-" + Date.now() + ".json"),
     split = field("分割して保存", false),
     fork = field("元ファイルの変更を確認済み・別名退避", false);
-  dialog(
+  return dialog(
     "新しい版を保存",
     [
       name,
@@ -259,9 +261,17 @@ $("#open").onclick = () => {
     "開く",
   );
 };
+let preparingSave = false;
 const saveAfterEdit = act(async () => {
-  await settled();
-  save();
+  if (preparingSave) return;
+  preparingSave = true;
+  try {
+    await settled();
+    // Do not queue a save against a document that might change in the meantime.
+    $("#save").textContent = save() ? "保存" : "保存を続ける";
+  } finally {
+    preparingSave = false;
+  }
 });
 $("#save").onclick = saveAfterEdit;
 $("#undo").onclick = act(() => send("undo"));
@@ -305,18 +315,31 @@ $("#live").onclick = act(async () => {
     return;
   }
   await settled();
-  const result = await send("start");
+  const { presenter } = await send("start");
+  if (!showPresenter(presenter)) {
+    const notice = $("#presenter");
+    notice.hidden = false;
+    notice.onclick = () => {
+      if (showPresenter(presenter)) clearPresenter();
+    };
+  }
+});
+function clearPresenter() {
+  $("#presenter").hidden = true;
+  $("#presenter").onclick = null;
+}
+function showPresenter(url) {
   const link = el("a", "", "Presenter を開く ↗");
-  link.href = result.presenter;
+  link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  dialog(
+  return dialog(
     "発表セッションを開始",
     [hint("開始時の内容に固定しました。本人専用のリンクを10分以内に開いてください。"), link],
     () => {},
     "閉じる",
   );
-});
+}
 $("#issues").onclick = () => {
   const issues = ctx.diagnostics.slice(0, 150).map((d) => {
     const node = el(
