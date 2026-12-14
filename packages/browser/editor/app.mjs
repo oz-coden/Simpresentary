@@ -1,3 +1,4 @@
+import { drafts } from "./drafts.mjs";
 import { graph, notes, sequence } from "./graph.mjs";
 import { animation } from "./motion.mjs";
 import { assets, copy, group, outline, paste, properties, remove, toolbar } from "./objects.mjs";
@@ -56,10 +57,15 @@ const ctx = {
   },
 };
 ctx.stage = stage(ctx);
+const edits = drafts(ctx);
 let dirty = false,
   liveHash;
 function render() {
-  if (!ctx.project) return;
+  if (!ctx.project || !edits.beforeRender()) return;
+  const active = document.activeElement;
+  const focus = active?.draftKey;
+  const start = active?.selectionStart,
+    end = active?.selectionEnd;
   if (!ctx.state) ctx.stateId = ctx.def.entryStateId;
   ctx.sel = ctx.sel.filter((id) => ctx.def.objects.some((o) => o.id === id));
   $("#preview").textContent = ctx.preview ? "← 編集に戻る" : "▷ プレビュー";
@@ -92,13 +98,36 @@ function render() {
     if (ctx.panel === "動き") visuals(ctx, panel);
     panel.scrollTop = scroll;
   }
+  edits.bindAll();
+  if (focus && document.activeElement === document.body) {
+    const replacement = edits.replacement(focus);
+    replacement?.focus({ preventScroll: true });
+    if (replacement && start != null) replacement.setSelectionRange(start, end);
+  }
   ctx.stage.draw();
 }
 function leave() {
   ctx.preview?.dispose();
   ctx.preview = null;
 }
-async function send(op, data = {}, query = false) {
+let pending;
+function send(op, data = {}, query = false) {
+  if (pending) throw Error("処理中です。完了後にもう一度操作してください");
+  if (edits.dirty && !edits.applying && op !== "stop")
+    throw Error("未確定の下書きを確認してください");
+  pending = request(op, data, query).finally(() => {
+    pending = null;
+  });
+  return pending;
+}
+async function settled() {
+  await edits.settle();
+  if (pending) await pending;
+  await edits.settle();
+}
+async function request(op, data, query) {
+  const draft = edits.applying;
+  const version = ctx.version;
   if (ctx.busy) throw Error("処理中です。完了後にもう一度操作してください");
   ctx.busy = true;
   document.body.dataset.busy = "true";
@@ -114,6 +143,8 @@ async function send(op, data = {}, query = false) {
       body: JSON.stringify({ ...data, version: ctx.version, op }),
     });
     if (response.status === 403) throw Error("起動時の本人用 URL を使用してください");
+    if (response.status === 409)
+      throw Error("別の操作を処理中です。完了後に入力を確認してください");
     const result = await response.json();
     if (!response.ok)
       throw Error(
@@ -126,6 +157,9 @@ async function send(op, data = {}, query = false) {
           (result.outputs?.join(", ") ?? ""),
       );
     if (query) return result;
+    if (op !== "read" && result.version !== version + 1)
+      throw Error("応答の版が一致しません。再読込してください");
+    edits.acknowledge(draft);
     if (["open", "new", "read"].includes(op)) {
       leave();
       ctx.clip = null;
@@ -154,25 +188,13 @@ async function send(op, data = {}, query = false) {
         await ctx.stage.prepare(result.packets);
         ctx.ready = true;
       } catch (e) {
-        error(e);
+        $("#error").hidden = false;
+        $("#error").textContent =
+          "素材を読み込めません。元に戻すか別の版を開いてください。" + e.message;
       }
     }
-    const active = document.activeElement;
-    const focus =
-      active?.matches("select,input,textarea") && !active.closest("dialog") ? active.name : null;
     render();
-    if (focus && document.activeElement === document.body) {
-      const replacement = document.getElementsByName(focus)[0];
-      if (replacement) {
-        replacement.focus({ preventScroll: true });
-        if (active.selectionStart != null)
-          replacement.setSelectionRange(active.selectionStart, active.selectionEnd);
-      }
-    }
     return result;
-  } catch (e) {
-    if (ctx.project && !query) render();
-    throw e;
   } finally {
     ctx.busy = false;
     document.body.dataset.busy = "false";
@@ -237,7 +259,11 @@ $("#open").onclick = () => {
     "開く",
   );
 };
-$("#save").onclick = save;
+const saveAfterEdit = act(async () => {
+  await settled();
+  save();
+});
+$("#save").onclick = saveAfterEdit;
 $("#undo").onclick = act(() => send("undo"));
 $("#redo").onclick = act(() => send("redo"));
 $("#patch").onclick = () => {
@@ -251,24 +277,34 @@ $("#patch").onclick = () => {
     send("patch", { patch: json(read(box)) }),
   );
 };
-$("#preview").onclick = act(() => {
-  if (ctx.preview) leave();
-  else {
-    try {
-      ctx.preview = preview(ctx);
-    } catch (e) {
-      ctx.route = first();
-      error("経路を再生できません。起点を初期化しました。" + e.message);
-      return;
+let switching = false;
+$("#preview").onclick = act(async () => {
+  if (switching) return;
+  switching = true;
+  try {
+    await settled();
+    if (!ctx.ready) throw Error("素材を確認してください");
+    if (ctx.preview) leave();
+    else {
+      try {
+        ctx.preview = preview(ctx);
+      } catch (e) {
+        ctx.route = first();
+        error("経路を再生できません。起点を初期化しました。" + e.message);
+        return;
+      }
     }
+    render();
+  } finally {
+    switching = false;
   }
-  render();
 });
 $("#live").onclick = act(async () => {
   if (liveHash) {
     if (confirm("発表を終了して接続を閉じますか？")) await send("stop");
     return;
   }
+  await settled();
   const result = await send("start");
   const link = el("a", "", "Presenter を開く ↗");
   link.href = result.presenter;
@@ -311,7 +347,7 @@ $("#error").onclick = () => {
   $("#error").hidden = true;
 };
 window.addEventListener("beforeunload", (e) => {
-  if (dirty || ctx.busy) {
+  if (dirty || ctx.busy || edits.dirty) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -331,8 +367,7 @@ window.addEventListener(
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         e.target.blur();
-        while (ctx.busy) await new Promise((resolve) => setTimeout(resolve, 15));
-        if ($("#error").hidden) save();
+        await saveAfterEdit();
       }
       return;
     }
@@ -340,7 +375,7 @@ window.addEventListener(
       k = e.key.toLowerCase();
     if (cmd && k === "s") {
       e.preventDefault();
-      if (!ctx.busy) save();
+      await saveAfterEdit();
       return;
     }
     if (ctx.preview) return;

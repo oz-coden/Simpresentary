@@ -56,12 +56,15 @@ export async function previewServer(
       new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve()))),
   };
 }
-export async function launchBrowser(): Promise<Browser> {
+export async function launchBrowser(handleSignals = true): Promise<Browser> {
+  const signals = { handleSIGINT: handleSignals, handleSIGTERM: handleSignals };
   const custom = process.env.SIMPRESENTARY_CHROMIUM;
-  if (custom) return chromium.launch({ executablePath: custom, headless: true });
-  if (process.platform === "win32") return chromium.launch({ channel: "chromium", headless: true });
+  if (custom) return chromium.launch({ ...signals, executablePath: custom, headless: true });
+  if (process.platform === "win32")
+    return chromium.launch({ ...signals, channel: "chromium", headless: true });
   // The npm-pinned Linux build is used in CI and capture; no implicit browser download.
   return chromium.launch({
+    ...signals,
     executablePath: await packedChromium.executablePath(),
     args: packedChromium.args.filter(
       (a) =>
@@ -78,11 +81,12 @@ export async function launchBrowser(): Promise<Browser> {
 export async function openRenderer(
   bundle: { project: CompiledProject; packets: AssetPacket[] },
   options: CaptureInput["options"],
+  handleSignals = true,
 ) {
   const server = await previewServer(bundle);
   let browser: Browser | undefined;
   try {
-    browser = await launchBrowser();
+    browser = await launchBrowser(handleSignals);
     const version = browser.version();
     const page = await browser.newPage({
       viewport: { width: options.width, height: options.height },
@@ -178,8 +182,9 @@ export async function openRenderer(
 export async function renderCapture(
   bundle: Parameters<typeof openRenderer>[0],
   input: CaptureInput,
+  { handleSignals = true } = {},
 ) {
-  const renderer = await openRenderer(bundle, input.options);
+  const renderer = await openRenderer(bundle, input.options, handleSignals);
   try {
     return await renderer.capture(input);
   } finally {

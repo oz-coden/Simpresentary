@@ -4,6 +4,15 @@
 
 [操作手順・実画面4枚](../editor.md) · [内部構成と再利用元](../development.md) · [機械可読結果](phase5/result.json) · [作例](../../examples/phase5/README.md) · [Phase 6](phase-6-handoff.md)
 
+## 第1回独立監査後の差分
+
+[第1回レビュー](https://github.com/oz-coden/Simpresentary/pull/5#pullrequestreview-6321188029) の対象は 70546ca0。E09・E10・E12 は独立再確認待ち。以下の初回実装評価と計測値は当時の記録として保存する。[追加回帰](../../tests/editor/recovery.test.mjs) は npm run test:editor で実行する。
+
+- H01・H02 は欄ごとの下書きと確定した Project を分離。送信した入力だけを受理し、直前の変更を反映した欄から次の操作を構築する。プレビューは確定後の版に固定し、Capture でも照合する。
+- M01・M02 は完全 Log の検証で次の配送境界を取得。再生用 Controller と復帰用 Controller を分け、再構築の前に停止する。時計と原稿を同じ Runtime から更新する。
+- M03 は終了時に受付を閉じ、描画中の処理を待ち、発表サーバーの各起動境界で中止を確認する。Studio 用 Chromium のシグナル処理を Studio に集約する。過去の Windows CI の停止原因は確定していない。
+- M04 は素材の準備失敗と復旧方法をダイアログ外に表示する。登録前デコードは行わない。L01 は Presenter から終了した状態を次の文書応答や再読込で反映する。
+
 ## 操作試験と判定基準
 
 [ポインターと異常系](../../tests/editor/interactions.test.mjs)、[講義の制作](../../tests/editor/lesson.test.mjs)、[履歴・計測](../../tests/editor/budget.test.mjs) はビルド後に npm run test:editor で実行する。[正式発表](../../tests/author/studio.test.mjs) は既存の TLS 試験と同じ npm run test:author 内で実行する。使い捨ての Windows CI 以外では Windows のテスト CA 登録は行わない。

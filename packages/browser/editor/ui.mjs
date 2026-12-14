@@ -63,6 +63,7 @@ export function field(label, value, fn, options = {}) {
         ? control.checked
         : control.value;
   };
+  control.commit = fn;
   if (fn) control.onchange = act(() => fn(control.read()));
   return el("label", "", label, control);
 }
@@ -70,6 +71,10 @@ export const choice = (label, value, choices, fn) => field(label, value, fn, { c
 export const read = (label) => label.lastElementChild.read();
 export function dialog(title, items, fn, submit = "適用") {
   const d = $("dialog");
+  const revision = $("#hash").title;
+  d.oncancel = (e) => {
+    if ($("#submit").disabled) e.preventDefault();
+  };
   $("dialog h2").textContent = title;
   $("#fields").replaceChildren(...items);
   $("#submit").textContent = submit;
@@ -78,11 +83,18 @@ export function dialog(title, items, fn, submit = "適用") {
   $("form").onsubmit = act(async (e) => {
     e.preventDefault();
     $("#problem").textContent = "";
+    if ($("#submit").disabled) return;
+    if ($("#hash").title !== revision)
+      throw Error("編集中に版が変わりました。入力をコピーして開き直してください");
     $("#submit").disabled = true;
+    $("#cancel").disabled = true;
+    $("#fields").inert = true;
     try {
       await fn();
       d.close();
     } finally {
+      $("#fields").inert = false;
+      $("#cancel").disabled = false;
       $("#submit").disabled = false;
     }
   });

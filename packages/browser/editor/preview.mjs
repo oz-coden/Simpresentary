@@ -36,7 +36,7 @@ function routeDialog(ctx, go) {
       throughRoot: read(root) === "" ? undefined : Number(read(root)),
       operations: json(read(ops)),
     };
-    const data = await ctx.send("route", { route: next }, true);
+    const data = await ctx.send("route", { route: next, projectHash: ctx.project.hash }, true);
     next.origin = data.origin;
     go(next);
   });
@@ -54,48 +54,86 @@ function input(route) {
   };
 }
 export function preview(ctx) {
-  let controller, raf;
-  function go(next) {
-    if (next.operations.length > 256 || next.timeUs > 86400000000)
-      throw Error("経路の上限は256操作・24時間です");
-    const result = runRoute(ctx.project, input(next));
-    controller?.dispose();
-    controller = result.controller;
-    ctx.route = next;
+  const project = ctx.project;
+  let controller,
+    raf,
+    limitUs,
+    disposed = false,
+    noteId;
+  // Keep a known-good controller until the running position has been reconstructed.
+  let checkpoint;
+  function stop() {
     ctx.playing = false;
     cancelAnimationFrame(raf);
+    if ($("#play")) $("#play").textContent = "▶";
+  }
+  function restore() {
+    stop();
+    if (checkpoint) {
+      controller.dispose();
+      controller = checkpoint.controller;
+      ctx.route.timeUs = checkpoint.timeUs;
+      checkpoint = undefined;
+      ctx.render();
+    }
+  }
+  function go(next) {
+    if (disposed || project.hash !== ctx.project.hash) throw Error("版が変わりました");
+    stop();
+    try {
+      if (next.operations.length > 256 || next.timeUs > 86400000000)
+        throw Error("経路の上限は256操作・24時間です");
+      const result = runRoute(project, input(next));
+      checkpoint?.controller.dispose();
+      checkpoint = undefined;
+      controller?.dispose();
+      ({ controller, limitUs } = result);
+      ctx.route = next;
+    } catch (e) {
+      restore();
+      if (ctx.preview && $("#strip input"))
+        $("#strip input").value = String(ctx.route.timeUs / 1000);
+      throw e;
+    }
     if (ctx.preview) ctx.render();
   }
   go(ctx.route);
   function frame() {
     return ctx.route.logicalOnly
-      ? resolveFrame(ctx.project, controller.runtime.evaluate())
+      ? resolveFrame(project, controller.runtime.evaluate())
       : controller.frame(ctx.route.timeUs);
   }
+  function pause() {
+    if (ctx.playing) go(ctx.route);
+  }
   function play() {
-    if (ctx.playing) {
-      go(ctx.route);
+    if (ctx.playing) return pause();
+    const t = ctx.route.timeUs;
+    const end = Math.min(86400000000, t + 60000000, limitUs ?? Infinity);
+    if (t >= end) {
+      $("#effect").textContent = "再生範囲の末尾";
       return;
     }
+    const running = runRoute(project, input(ctx.route));
+    checkpoint = { controller, timeUs: t };
+    controller = running.controller;
+    const start = performance.now();
     ctx.playing = true;
-    const start = performance.now(),
-      t = ctx.route.timeUs;
     $("#play").textContent = "Ⅱ";
     function tick() {
-      if (!ctx.playing) return;
-      const timeUs = t + Math.round((performance.now() - start) * 1000);
+      if (!ctx.playing || disposed) return;
+      const timeUs = Math.min(end, t + Math.round((performance.now() - start) * 1000));
       try {
-        if (timeUs > 86400000000 || timeUs - t > 60000000) {
-          go(ctx.route);
-          return;
-        }
+        const visit = controller.runtime.status().visitUid;
         controller.advanceTo(timeUs);
+        if (visit !== controller.runtime.status().visitUid) running.checkVisits();
         ctx.route.timeUs = timeUs;
+        if (timeUs === end) return pause();
         ctx.stage.draw();
         stamp();
         raf = requestAnimationFrame(tick);
       } catch (e) {
-        go(ctx.route);
+        restore();
         error(e);
       }
     }
@@ -103,6 +141,14 @@ export function preview(ctx) {
   }
   function stamp() {
     const s = controller.runtime.status();
+    const current = controller.runtime.evaluate().noteId;
+    if (current !== noteId) {
+      noteId = current;
+      $("#sequence p").textContent =
+        project.definition.notes.find((n) => n.id === current)?.script ?? "";
+    }
+    const seek = $("#strip input");
+    if (document.activeElement !== seek) seek.value = String(s.sessionUs / 1000);
     $("#clock").textContent =
       s.stateId +
       "  /  " +
@@ -145,6 +191,7 @@ export function preview(ctx) {
     const d = ctx.def,
       s = controller.runtime.evaluate(),
       r = ctx.route;
+    noteId = s.noteId;
     const left = $("#outline"),
       panel = $("#panel");
     $("#sequence").replaceChildren(
@@ -153,7 +200,14 @@ export function preview(ctx) {
     );
     left.replaceChildren(
       heading("実行経路"),
-      button("起点と経路を編集", () => routeDialog(ctx, go), "outline"),
+      button(
+        "起点と経路を編集",
+        () => {
+          pause();
+          routeDialog(ctx, go);
+        },
+        "outline",
+      ),
       hint(r.kind + " · " + (r.origin?.originHash ?? r.seed)),
       hint("選択経路のみ。未探索の分岐や反復は含みません。"),
     );
@@ -181,11 +235,13 @@ export function preview(ctx) {
       button("Back", () => event("back")),
       button("Next →", () => event("next"), "primary"),
       button("イベント", () => {
+        pause();
         const type = choice("名前", "next", ids(d.events)),
           payload = field("payload", "{}", null, { lines: 4 });
         dialog("イベント送信", [type, payload], () => event(read(type), json(read(payload))));
       }),
       button("Capture", () => {
+        pause();
         const name = field("ファイル名", "capture.png"),
           width = field("幅", d.logicalViewport.width),
           height = field("高さ", d.logicalViewport.height),
@@ -197,12 +253,15 @@ export function preview(ctx) {
             const data = await ctx.send(
               "capture",
               {
+                projectHash: project.hash,
                 name: read(name),
                 route: { ...r, origin: { originHash: r.origin?.originHash } },
                 options: { width: read(width), height: read(height), dpr: read(dpr) },
               },
               true,
             );
+            if (disposed || data.metadata.projectHash !== project.hash)
+              throw Error("Capture の版が一致しません");
             $("#status").textContent =
               "保存済み " + read(name) + " · " + data.metadata.logicalHash.slice(0, 14);
           },
@@ -213,7 +272,7 @@ export function preview(ctx) {
     clock.id = "clock";
     const effect = el("small", "");
     effect.id = "effect";
-    const start = button("▶", play, "outline");
+    const start = button(ctx.playing ? "Ⅱ" : "▶", play, "outline");
     start.id = "play";
     const seek = field("Session T (ms)", r.timeUs / 1000, (v) =>
       go({ ...r, timeUs: Math.round(v * 1000) }),
@@ -275,8 +334,9 @@ export function preview(ctx) {
     render,
     diagnostics: () => controller.diagnostics,
     dispose() {
-      cancelAnimationFrame(raf);
-      ctx.playing = false;
+      disposed = true;
+      stop();
+      checkpoint?.controller.dispose();
       controller.dispose();
     },
   };

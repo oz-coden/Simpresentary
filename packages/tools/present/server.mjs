@@ -17,8 +17,9 @@ const privateIP = (ip) =>
 
 export async function serve(
   bundle,
-  { lan, port = 8443, cert, key, checkpoint, now = monotonic, save, onClose, seed } = {},
+  { lan, port = 8443, cert, key, checkpoint, now = monotonic, save, onClose, seed, signal } = {},
 ) {
+  signal?.throwIfAborted();
   if (lan) {
     if (!privateIP(lan) || !key || !cert || !Number.isInteger(port) || port < 1 || port > 65535)
       throw Error("lan.configuration");
@@ -238,6 +239,7 @@ export async function serve(
     perMessageDeflate: false,
   });
   async function listen(role, host, port) {
+    signal?.throwIfAborted();
     const server =
       role === "remote"
         ? https({ key, cert, minVersion: "TLSv1.2", handshakeTimeout: 5000 })
@@ -359,16 +361,20 @@ export async function serve(
     authorityHost = endpoint.host;
     origins[role] = endpoint.origin;
   }
-  async function close() {
-    if (ended) return;
+  let closing;
+  function close() {
+    closing ??= shutdown();
+    return closing;
+  }
+  async function shutdown() {
     ended = true;
-    onClose?.();
     clearInterval(clock);
     authority.driver.stop("session.ended");
     for (const p of peers) {
       drop(p, 4000);
       const timer = setTimeout(() => p.ws.terminate(), 500);
       timer.unref();
+      p.ws.once("close", () => clearTimeout(timer));
     }
     tickets.clear();
     leases.clear();
@@ -385,6 +391,7 @@ export async function serve(
       ),
     );
     peers.clear();
+    onClose?.();
   }
   try {
     if (Buffer.byteLength(JSON.stringify(authority.scene.definition)) > maxWire - 4096)
@@ -395,6 +402,7 @@ export async function serve(
     await listen("presenter", "127.0.0.1", 0);
     await listen("audience", "127.0.0.1", 0);
     if (lan) await listen("remote", lan, port);
+    signal?.throwIfAborted();
     clock = setInterval(() => {
       const time = now();
       for (const p of peers) {
@@ -407,7 +415,16 @@ export async function serve(
       if (authority.advance(time) || time - publication >= (authority.running ? 350000 : second))
         publish();
     }, 25);
-    return { authority, presenter: issue("presenter"), origins, counts, close };
+    return {
+      authority,
+      presenter: issue("presenter"),
+      origins,
+      counts,
+      close,
+      get ended() {
+        return ended;
+      },
+    };
   } catch (e) {
     await close();
     throw e;

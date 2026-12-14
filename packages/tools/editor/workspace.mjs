@@ -148,6 +148,8 @@ export async function workspace({ dir, name, presentation = {} }) {
     live,
     liveHash,
     store;
+  const lifetime = new AbortController();
+  let active, closing;
   const past = [],
     future = [];
   async function stop() {
@@ -176,11 +178,14 @@ export async function workspace({ dir, name, presentation = {} }) {
       },
     };
   }
+  // Studio owns SIGINT/SIGTERM. Playwright must not exit the process mid-drain.
+  const render = (input) => renderCapture(current, input, { handleSignals: false });
   async function command(q) {
     const { project } = current,
       hash = project.hash;
     if (q.op !== "read" && q.version !== version)
       throw Error("別のタブで更新されました。再読込してください");
+    if (q.projectHash !== undefined && hash !== q.projectHash) throw Error("editor.revision");
     const previousPackets = current.packets;
     let result = {};
     switch (q.op) {
@@ -224,7 +229,7 @@ export async function workspace({ dir, name, presentation = {} }) {
       }
       case "save": {
         const path = join(dir, manifest(q.name));
-        await renderCapture(current, {
+        await render({
           seed: 1,
           timeUs: 0,
           options: { width: 960, height: 540, dpr: 1 },
@@ -250,19 +255,26 @@ export async function workspace({ dir, name, presentation = {} }) {
         assertCaptureViewport(q.options);
         const { source, input } = await routeInput(q.route);
         if (source.originHash !== q.route.origin?.originHash) throw Error("route.conflict");
-        const { png, metadata } = await renderCapture(current, { ...input, options: q.options });
+        const { png, metadata } = await render({ ...input, options: q.options });
         await saveCapture(path, png, metadata);
         return { metadata };
       }
       case "start": {
+        if (live?.ended) await stop();
         if (live) throw Error("既に発表中です");
-        await renderCapture(current, {
+        await render({
           timeUs: 0,
           seed: 1,
           options: { width: 960, height: 540, dpr: 1 },
         });
-        store = { ...checkpointStore(), ...presentation };
-        live = await serve(current, store);
+        lifetime.signal.throwIfAborted();
+        store = { ...checkpointStore(), ...presentation, signal: lifetime.signal };
+        const candidate = await serve(current, store);
+        if (lifetime.signal.aborted) {
+          await candidate.close();
+          lifetime.signal.throwIfAborted();
+        }
+        live = candidate;
         liveHash = hash;
         result = { presenter: live.presenter };
         break;
@@ -283,20 +295,39 @@ export async function workspace({ dir, name, presentation = {} }) {
       dirty: saved !== current.project.hash,
       undo: past.length,
       redo: future.length,
-      liveHash,
+      liveHash: live?.ended ? undefined : liveHash,
       ...result,
     };
   }
   return {
-    command,
+    async command(q) {
+      lifetime.signal.throwIfAborted();
+      if (active) throw Error("editor.busy");
+      active = command(q);
+      try {
+        return await active;
+      } finally {
+        active = undefined;
+      }
+    },
     stop,
-    close: async () => {
-      if (live)
-        try {
-          store.save(live.authority.checkpoint());
-        } finally {
-          await stop();
-        }
+    close() {
+      if (!closing) {
+        lifetime.abort(Error("editor.closed"));
+        closing = drain();
+      }
+      return closing;
     },
   };
+  async function drain() {
+    // The caller observes command errors. Always release the live Session as well.
+    await active?.catch(() => {});
+    if (live) {
+      try {
+        if (!live.ended) store.save(live.authority.checkpoint());
+      } finally {
+        await stop();
+      }
+    }
+  }
 }

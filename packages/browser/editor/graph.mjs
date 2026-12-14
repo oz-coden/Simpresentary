@@ -101,7 +101,7 @@ export function notes(ctx) {
         label,
         () => {
           ctx.noteTab = k;
-          notes(ctx);
+          ctx.render();
         },
         k === tab ? "active" : "",
       ),

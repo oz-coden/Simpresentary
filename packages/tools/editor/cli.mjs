@@ -24,4 +24,10 @@ const app = await editor({
 });
 console.log("作業フォルダー", dir);
 console.log("編集 URL（本人専用・共有不可）", app.url);
-for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => void app.close());
+function shutdown() {
+  app.close().catch(() => {
+    console.error("Studio 終了時の保存または解放に失敗しました");
+    process.exitCode = 1;
+  });
+}
+for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, shutdown);

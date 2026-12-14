@@ -23,6 +23,7 @@ export async function editor(options) {
     ),
   );
   let origin,
+    closing,
     busy = false;
   const server = createServer({ requestTimeout: 30000 }, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -33,6 +34,7 @@ export async function editor(options) {
       "default-src 'none'; connect-src 'self'; script-src 'self'; img-src blob: data:; font-src blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
     const reject = (code) => res.writeHead(code).end();
+    if (closing) return reject(503);
     if (!origin || "http://" + req.headers.host !== origin) return reject(403);
     const file = files.get(req.url);
     if (file && req.method === "GET")
@@ -55,6 +57,7 @@ export async function editor(options) {
         if (length > limit) return reject(413);
         chunks.push(data);
       }
+      if (closing) return reject(503);
       const command = parseJson(decodeJsonText(Buffer.concat(chunks)), limit, 2000000, 140);
       const response = await session.command(command);
       const json = JSON.stringify(response);
@@ -72,13 +75,17 @@ export async function editor(options) {
   origin = "http://127.0.0.1:" + server.address().port;
   return {
     url: origin + "/#" + token,
-    close: async () => {
-      await new Promise((resolve) => {
-        server.close(resolve);
-        // Also release sockets that have not yet supplied a complete request.
-        server.closeAllConnections();
-      });
-      await session.close();
+    close() {
+      if (!closing) {
+        const closed = new Promise((resolve) => {
+          server.close(resolve);
+          // Includes sockets that have not yet supplied a complete request.
+          server.closeAllConnections();
+        });
+        // Stop admission synchronously. HTTP close alone does not drain async handlers.
+        closing = Promise.all([closed, session.close()]).then(() => {});
+      }
+      return closing;
     },
   };
 }
