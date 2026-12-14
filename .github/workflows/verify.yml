@@ -8,16 +8,26 @@ permissions:
   contents: read
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.22.3', '26.x']
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.22.3'
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - name: Install isolated Relay
+        run: |
+          cp -r dist/relay "$RUNNER_TEMP/relay"
+          cd "$RUNNER_TEMP/relay"
+          npm ci --omit=dev --ignore-scripts
+          node --input-type=module -e "import './server.mjs'"
       - run: npm run test:browser
       - run: npm run test:phase1-independent
       - run: npm run test:phase2-independent
@@ -25,14 +35,24 @@ jobs:
       - run: npm run test:session
       - run: npm run example
       - uses: actions/upload-artifact@v4
+        if: matrix.node == '26.x'
+        with:
+          name: simpresentary-relay
+          path: dist/relay/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phase2-captures
+          name: phase2-captures-${{ matrix.node }}
           path: |
             docs/validation/phase2-captures/
             docs/validation/phase-2-fixes/independent/
             docs/validation/phase-2-residual/
   windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.22.3', '26.x']
     runs-on: windows-2022
     timeout-minutes: 25
     env:
@@ -42,19 +62,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.22.3'
+          node-version: ${{ matrix.node }}
           cache: npm
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm ci --ignore-scripts
       - run: ./scripts/build-windows.ps1
-      - run: npx --no-install playwright install chromium
-      - run: npm run build
+      - name: Verify native ZIP setup
+        shell: pwsh
+        run: |
+          $folder = 'packages/tools/native/win32-x64'
+          $stage = Join-Path $env:RUNNER_TEMP 'native'
+          $zip = Join-Path $env:RUNNER_TEMP 'win32-x64.zip'
+          Move-Item $folder $stage
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip
+          ./scripts/setup-windows.ps1 -NativeZip $zip -SkipBrowser
+      - name: Install Chromium and check rendering
+        timeout-minutes: 6
+        run: ./scripts/setup-browser.ps1
         id: build
       - run: npm run test:windows
       - run: npm run test:session
-        timeout-minutes: 4
+        timeout-minutes: 7
         if: "!cancelled() && steps.build.outcome == 'success'"
       - run: npm run test:browser
         if: "!cancelled() && steps.build.outcome == 'success'"
@@ -65,9 +94,10 @@ jobs:
       - run: node scripts/benchmark-phase3.mjs windows-performance.json
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-performance
+          name: windows-performance-${{ matrix.node }}
           path: windows-performance.json
       - uses: actions/upload-artifact@v4
+        if: matrix.node == '24.22.3'
         with:
           name: win32-x64
           path: packages/tools/native/win32-x64/

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { replayLogLines } from "@simpresentary/core";
 import { compileProject } from "@simpresentary/project";
 import { WebSocket } from "ws";
+import { protectedLink } from "../../packages/session/channel.mjs";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 import { serve } from "../../packages/tools/present/server.mjs";
 import { tls } from "./tls.mjs";
@@ -13,19 +14,27 @@ const canary = "友だちに送った一枚";
 async function open(url, ca, changes = {}) {
   const u = new URL(url);
   const [role, session] = u.pathname.split("/").slice(1);
-  const ws = new WebSocket(u.origin.replace(/^http/, "ws") + "/ws", { origin: u.origin, ca });
+  const ws = new WebSocket(
+    u.origin.replace(/^http/, "ws") + (role === "remote" ? "/phone/" + session : "/ws"),
+    { origin: u.origin, ca },
+  );
   const inbox = [],
     history = [];
   const closed = once(ws, "close");
-  ws.on("message", (data) => {
+  const receive = (data) => {
     const m = JSON.parse(data.toString());
     history.push(m);
     inbox.push(m);
-  });
+  };
+  const hello = () => send("hello", { role, token: u.hash.slice(1), ...changes });
+  let transmit = (raw) => ws.send(raw);
+  if (role === "remote")
+    transmit = protectedLink(ws, session, { secret: u.hash.slice(1), receive, ready: hello });
+  else ws.on("message", receive);
   await once(ws, "open");
   let connection;
   function send(type, x = {}) {
-    ws.send(JSON.stringify({ v: 1, type, session, connection, ...x }));
+    transmit(JSON.stringify({ v: 1, type, session, connection, ...x }));
   }
   async function next(type) {
     const limit = Date.now() + 4000;
@@ -50,7 +59,7 @@ async function open(url, ca, changes = {}) {
     send("command", { id, op, epoch: s.epoch, visit: s.visit, choice: "", ...extra });
     return next("result");
   }
-  send("hello", { role, token: u.hash.slice(1), ...changes });
+  if (role !== "remote") hello();
   return { ws, send, next, history, closed, ready, command };
 }
 async function setup(t, options = {}) {
@@ -59,6 +68,7 @@ async function setup(t, options = {}) {
   const pc = await open(app.presenter);
   const welcome = await pc.next("welcome");
   const { state } = await pc.ready();
+  if (options.relay) while (!(await pc.next("relay")).online) {}
   return { app, pc, welcome, state };
 }
 test("C03 C08 restricted origins and media path, Audience snapshot has no private data or control", async (t) => {
@@ -196,6 +206,10 @@ test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-visit race, bounded idempote
 });
 test("C07 C13 no unconfigured LAN, no untrusted certificate, no implicit fallback", async (t) => {
   await assert.rejects(serve(bundle, { lan: "192.168.1.3" }));
+  await assert.rejects(
+    serve(bundle, { relay: { origin: "http://example.org", secret: "x".repeat(43) } }),
+    /relay.configuration/,
+  );
   const env = await tls();
   t.after(() => env.dispose());
   await assert.rejects(serve(bundle, { ...env.options, lan: "127.0.0.3" }));
@@ -362,7 +376,7 @@ test("M01 root receipt survives resume, duplicate and socket replacement", async
   assert.equal(replayLogLines(project, a.checkpoint().lines).stateHash(), a.runtime.stateHash());
 });
 
-test("C16 CLI Preview HTTP, TLS input files, save and forced exit recovery", {
+test("C16 CLI Preview HTTP, outbound TLS, save and forced exit recovery", {
   timeout: 45000,
 }, async (t) => {
   const { spawn } = await import("node:child_process");
@@ -372,7 +386,14 @@ test("C16 CLI Preview HTTP, TLS input files, save and forced exit recovery", {
   t.after(() => ca.dispose());
   const launch = async (args) => {
     const child = spawn(process.execPath, [...args, "--project", "examples/phase3/project.json"], {
-      env: { ...process.env, HOME: ca.dir, USERPROFILE: ca.dir },
+      env: {
+        ...process.env,
+        SIMPRESENTARY_RELAY: ca.options.relay.origin,
+        SIMPRESENTARY_RELAY_KEY: ca.options.relay.secret,
+        NODE_EXTRA_CA_CERTS: join(ca.dir, "ca.pem"),
+        HOME: ca.dir,
+        USERPROFILE: ca.dir,
+      },
     });
     t.after(() => {
       if (child.exitCode === null && !child.killed) child.kill();
@@ -393,22 +414,13 @@ test("C16 CLI Preview HTTP, TLS input files, save and forced exit recovery", {
   assert.equal((await fetch(preview.url)).status, 200);
   await stop(preview.child);
   const cli = "packages/tools/present/cli.mjs";
-  const { child, url } = await launch([
-    cli,
-    "--lan",
-    ca.options.lan,
-    "--port",
-    String(ca.options.port),
-    "--cert",
-    join(ca.dir, "cert.pem"),
-    "--key",
-    join(ca.dir, "key.pem"),
-  ]);
+  const { child, url } = await launch([cli]);
   const file = once(child.stderr, "data");
   const pc = await open(url);
-  assert.equal((await pc.next("welcome")).lan, true);
+  assert.equal((await pc.next("welcome")).relay, ca.options.relay.origin);
   const { state } = await pc.ready();
   await pc.command(1, "start", state);
+  while (!(await pc.next("relay")).online) {}
   pc.send("invite");
   const phone = await open((await pc.next("invite")).url, ca.ca);
   await phone.next("welcome");
@@ -433,9 +445,9 @@ test("C16 CLI Preview HTTP, TLS input files, save and forced exit recovery", {
 
 if (process.platform === "win32" && process.env.RUNNER_ENVIRONMENT === "github-hosted") {
   test("N03 real default WSS port on hosted Windows loopback", async (t) => {
-    const env = await tls();
+    const env = await tls(443);
     t.after(() => env.dispose());
-    const { pc, state } = await setup(t, { ...env.options, port: 443 });
+    const { pc, state } = await setup(t, env.options);
     pc.send("invite");
     const url = (await pc.next("invite")).url;
     assert.ok(new URL(url).origin === "https://127.0.0.2");
@@ -446,3 +458,32 @@ if (process.platform === "win32" && process.env.RUNNER_ENVIRONMENT === "github-h
     assert.equal((await remote.command(1, "next", state)).status, "executed");
   });
 }
+
+test("Relay unavailable at startup leaves local Presenter, Audience and Back operational", async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  await env.stop();
+  const app = await serve(bundle, env.options);
+  t.after(() => app.close());
+  assert.equal(app.counts().servers, 2);
+  const pc = await open(app.presenter);
+  const { audience } = await pc.next("welcome");
+  const { state } = await pc.ready();
+  assert.equal((await pc.next("relay")).online, false);
+  const viewer = await open(audience);
+  await viewer.next("welcome");
+  await viewer.ready();
+  await pc.command(1, "start", state);
+  assert.equal((await pc.command(2, "next", state)).status, "executed");
+  assert.equal(
+    (await pc.command(3, "back", { ...state, visit: "v2" }, { choice: "Instant" })).status,
+    "executed",
+  );
+  await env.restart();
+  assert.equal((await pc.next("relay")).online, true);
+  pc.send("invite");
+  const remote = await open((await pc.next("invite")).url, env.ca);
+  await remote.next("welcome");
+  assert.equal((await remote.ready()).state.stateId, "intro");
+  assert.equal(app.authority.runtime.status().rootSeq, 2);
+});

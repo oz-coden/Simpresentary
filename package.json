@@ -10,11 +10,11 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "build": "tsc -b && node scripts/build-browser.mjs",
+    "build": "tsc -b && node scripts/build-browser.mjs && node scripts/pack-relay.mjs",
     "typecheck": "tsc -b --pretty false && tsc -p tests/tsconfig.json",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "lint": "biome check --diagnostic-level=error packages tests scripts examples package.json biome.json tsconfig.json",
-    "format": "biome check --write packages tests scripts examples package.json biome.json tsconfig.json",
+    "lint": "biome check --diagnostic-level=error packages tests scripts relay examples package.json biome.json tsconfig.json",
+    "format": "biome check --write packages tests scripts relay examples package.json biome.json tsconfig.json",
     "boundary": "node scripts/check-boundaries.mjs",
     "schema:check": "node scripts/schema.mjs --check",
     "check:docs": "node scripts/check-docs.mjs",
@@ -33,7 +33,8 @@
     "benchmark:phase3": "node scripts/benchmark-phase3.mjs",
     "test:author": "tsc --ignoreConfig --noEmit --target es2022 --module nodenext --strict --skipLibCheck --types node examples/phase4/create.ts && node --test --test-concurrency=1 tests/author/*.test.mjs",
     "editor": "node packages/tools/editor/cli.mjs",
-    "test:editor": "node --test --test-concurrency=1 tests/editor/*.test.mjs"
+    "test:editor": "node --test --test-concurrency=1 tests/editor/*.test.mjs",
+    "pack:relay": "npm run build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

@@ -7,18 +7,21 @@
 |実施|日付・会場・担当・試験開始と終了・電源と省電力設定|
 |対象|Git SHA・push run・native SHA-256・projectHash・復元元の時刻と root|
 |環境|Windows ビルド・Node・ブラウザー・GPU/ドライバー・内蔵／外部の解像度、Hz、DPR|
-|端末|機種・OS・ブラウザー・接続方式・LANの隔離と許可・証明書期限|
+|端末|機種・OS・ブラウザー・接続方式・両回線の WSS 疎通・公開証明書期限|
 |結果|各項目の可否、再現手順、測定値、対処、再試験結果。PC単独／Remote併用ごとに 承認・保留・不可|
 
 ## 1　固定 NTFS と編集
 
-- [ ] 同期フォルダー、共有、junction を避けた固定 NTFS で通常権限の PowerShell 7.3 以降を開く。下記で win32 x64 v24、対象 SHA と clean な取得版を確認する。[Windows 手順](../windows.md)に従い同一 SHA の成功 push と native manifest、ソース・バイナリの SHA-256 を照合する。別版は退避する。
+- [ ] 同期フォルダー、共有、junction を避けた固定 NTFS で通常権限の PowerShell 7.3 以降を開く。下記で win32 x64 v24 または v26、対象 SHA と clean な取得版を確認する。[Windows 手順](../windows.md)に従い同一 SHA の成功 push と native manifest、ソース・バイナリの SHA-256 を照合する。初回は gh 不要の ZIP 指定を使う。配置済みの旧版はリポジトリ外へ退避する。同じ版を再利用する場合は `-NativeZip $zip` を `-OfflineNative` に替える。
 
 ```powershell
 git rev-parse HEAD
 git status --short
 node -p "process.platform + ' ' + process.arch + ' ' + process.version"
-pwsh -NoProfile -File scripts/setup-windows.ps1
+$zip = Join-Path $HOME 'Downloads/win32-x64.zip'
+Get-FileHash -LiteralPath $zip -Algorithm SHA256
+# Actions の ZIP の SHA-256 と一致することを確認してから実行する。
+pwsh -NoProfile -File scripts/setup-windows.ps1 -NativeZip $zip
 if ($LASTEXITCODE) { throw 'setup failed' }
 Get-FileHash packages/tools/native/win32-x64/ntfs.node -Algorithm SHA256
 ```
@@ -40,12 +43,14 @@ node packages/tools/present/cli.mjs --project rehearsal/show.json --restore $cp
 $LASTEXITCODE
 ```
 
-## 3　物理スマートフォンと会場 LAN
+## 3　物理スマートフォンと Relay
 
-- [ ] [LAN 設定](../windows.md)を確認。許可済みの同一 LAN で端末間隔離・VPN・IP変更・時刻・IP SAN・期限・信頼を確認する。秘密鍵は PC のみに置く。Firewall は必要時のみ Private、対象 node.exe、PC と電話の IP、使用 TCP ポートに限定する。警告、CA 不可、隔離、許可拒否なら PC 単独を使う。
-- [ ] 資料と証明書を準備後、通信可能な LAN で上流回線がなくても発表できること。Presenter の QR を90秒以内に一度読み、原稿、縦横表示、最下行までのスクロール、文字サイズ、固定操作、分岐、Back を確認。再利用・失効後は拒否され、新しい QR で再参加できること。
+- [ ] PC の外部通信を切って単独起動・投影・進行を確認する。[Relay の設定](../relay.md)後に別回線の PC と電話から公開名・証明書期限・WSS 疎通を確認する。
+- [ ] Presenter の QR を90秒以内に一度読み、原稿、縦横表示、最下行までのスクロール、文字サイズ、固定操作、分岐、Back を確認。再利用・失効後は拒否され、新しい QR で新規タブと失効した同じタブの両方から再参加できること。各回、新券を発行し、URL から券が消えて旧操作が再送されないことを確認する。
+- [ ] 専用試験環境で Relay を停止しても PC の進行・投影が継続し、復旧後に電話が最新状態を表示する。
+
 - [ ] 「点灯を維持」を要求し許可・解除・拒否を確認する。画面ロック、別アプリ、低電力モードから復帰して最新状態と再要求を確認。拒否時は画面設定で対応し、利用後に戻す。
-- [ ] 電話の Wi-Fi を10秒以上切り、操作不能・原稿非表示を確認。PCで進行と Back を行う。再接続時に最新状態・原稿・訪問に追いつき、保留した古い操作が勝手に実行されないこと。重複タップとPC同時操作の結果も確認。終了後は Remote を失効させ、作成した一時ルール・不要な CA 信頼を外す。
+- [ ] 電話の通信を10秒以上切り、操作不能・原稿非表示を確認。PCで進行と Back を行う。再接続時に最新状態・原稿・訪問に追いつき、保留した古い操作が勝手に実行されないこと。重複タップとPC同時操作の結果も確認。終了後は Remote を失効させ、タブを閉じる。
 
 ## 4　時間・負荷と承認
 

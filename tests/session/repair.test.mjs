@@ -19,7 +19,7 @@ const ctx = {
   synced: true,
   pending: 3,
   op: "next",
-  lan: true,
+  relay: "https://192.168.0.12:8443",
 };
 const decode = (part, changes = {}) =>
   receiveFrame(JSON.stringify({ v: 1, session, connection, ...part }), { ...ctx, ...changes });
@@ -34,7 +34,7 @@ const welcome = {
   identity: a.scene.identity,
   scene: a.scene.definition,
   media: token,
-  lan: true,
+  relay: "https://192.168.0.12:8443",
   audience,
 };
 const state = { ...a.projectRoles().presenter, devices: [] };

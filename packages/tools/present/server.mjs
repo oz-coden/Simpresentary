@@ -1,36 +1,24 @@
-import { randomBytes, X509Certificate } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer as http } from "node:http";
-import { createServer as https } from "node:https";
-import { isIPv4 } from "node:net";
 import { hash } from "@simpresentary/core";
 import { WebSocketServer } from "ws";
 import { Authority } from "../../session/authority.mjs";
+import { protectedLink } from "../../session/channel.mjs";
 import { decode, Ledger, version as v } from "../../session/protocol.mjs";
+import { connectRelay } from "./relay.mjs";
 
 const token = () => randomBytes(32).toString("base64url");
 const monotonic = () => Number(process.hrtime.bigint() / 1000n);
 const second = 1000000;
 const maxWire = 1048576;
-const privateIP = (ip) =>
-  isIPv4(ip) && /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
-
 export async function serve(
   bundle,
-  { lan, port = 8443, cert, key, checkpoint, now = monotonic, save, onClose, seed, signal } = {},
+  { relay, checkpoint, now = monotonic, save, onClose, seed, signal, ...unknown } = {},
 ) {
   signal?.throwIfAborted();
-  if (lan) {
-    if (!privateIP(lan) || !key || !cert || !Number.isInteger(port) || port < 1 || port > 65535)
-      throw Error("lan.configuration");
-    const leaf = new X509Certificate(cert);
-    if (
-      !leaf.checkIP(lan) ||
-      Date.now() < Date.parse(leaf.validFrom) ||
-      Date.now() > Date.parse(leaf.validTo)
-    )
-      throw Error("lan.certificate");
-  } else if (cert || key) throw Error("lan.disabled");
+  if (Object.keys(unknown).length) throw Error("present.options");
+  let bridge;
   const session = token(),
     authority = new Authority(bundle.project, now, { checkpoint, seed });
   const publicIds = new Set(authority.scene.definition.assets.map((a) => a.id));
@@ -89,7 +77,8 @@ export async function serve(
       drop(p, 4008);
       return;
     }
-    p.ws.send(bytes);
+    if (p.transmit) p.transmit(bytes);
+    else p.ws.send(bytes);
   }
   function publish(snapshot) {
     if (ended) return;
@@ -109,6 +98,10 @@ export async function serve(
       const digests = {};
       for (const p of peers) {
         if (!current(p) || !p.ready) continue;
+        if (p.role === "presenter" && bridge && p.online !== bridge.online) {
+          p.online = bridge.online;
+          send(p, "relay", { online: p.online });
+        }
         const state = roles[p.role];
         digests[p.role] ??= hash(state);
         const digest = digests[p.role];
@@ -127,6 +120,7 @@ export async function serve(
   function login(p, m) {
     if (m.session !== session || p.role !== m.role || m.type !== "hello") return drop(p);
     let lease = leases.get(m.token);
+    const pairing = !lease && p.role === "remote";
     if (!lease) {
       const t = tickets.get(m.token);
       if (!t || t.role !== p.role || t.expires <= now()) return drop(p);
@@ -151,7 +145,7 @@ export async function serve(
         if (current(presenter) && presenter.role === "presenter")
           send(presenter, "audience", { url: issue("audience") });
     }
-    if (p.role === "remote") {
+    if (pairing) {
       for (const presenter of peers)
         if (current(presenter) && presenter.role === "presenter") send(presenter, "paired");
     }
@@ -161,7 +155,9 @@ export async function serve(
       client: lease.id,
       last: lease.ledger.last,
       identity: authority.scene.identity,
-      ...(p.role === "presenter" ? { audience: issue("audience"), lan: Boolean(lan) } : {}),
+      ...(p.role === "presenter"
+        ? { audience: issue("audience"), relay: origins.remote ?? null }
+        : {}),
       ...(p.role === "remote" ? {} : { scene: authority.scene.definition, media: p.media }),
     });
   }
@@ -208,7 +204,7 @@ export async function serve(
     }
     if (p.role !== "presenter") return drop(p);
     if (++p.controls > 20) return drop(p, 4008);
-    if (m.type === "invite" && lan) return send(p, "invite", { url: issue("remote") });
+    if (m.type === "invite" && bridge) return send(p, "invite", { url: issue("remote") });
     if (m.type === "revoke") {
       revoke();
       publish();
@@ -238,12 +234,66 @@ export async function serve(
     maxPayload: 65536,
     perMessageDeflate: false,
   });
+  function accept(role, ws, time) {
+    const p = {
+      role,
+      ws,
+      id: token(),
+      lastSeen: time,
+      window: time,
+      controls: 0,
+      messages: 0,
+      ready: false,
+    };
+    peers.add(p);
+    ws.on("error", () => {
+      // ws already started a protocol close (including 1009). Give it time
+      // to flush before forcing cleanup, particularly on Windows TCP.
+      if (ws.readyState !== ws.CLOSING) return ws.terminate();
+      const timer = setTimeout(() => ws.terminate(), 500);
+      timer.unref();
+      ws.once("close", () => clearTimeout(timer));
+    });
+    ws.on("close", () => {
+      peers.delete(p);
+      if (p.lease?.peer === p) p.lease.peer = null;
+    });
+    const receive = (data, binary = false) => {
+      const at = now();
+      if (at - p.window >= second) {
+        p.window = at;
+        p.controls = 0;
+        p.messages = 0;
+      }
+      if (binary || ++p.messages > 100) return drop(p, 4008);
+      try {
+        message(p, decode(data.toString()), at);
+        p.lastSeen = at;
+      } catch {
+        drop(p, 4002);
+      }
+    };
+    if (role === "remote") {
+      p.transmit = protectedLink(ws, session, {
+        lookup(id) {
+          for (const table of [tickets, leases]) {
+            for (const [key, value] of table) {
+              if (
+                value.role === "remote" &&
+                value.expires > now() &&
+                createHash("sha256").update(key).digest().equals(id)
+              )
+                return key;
+            }
+          }
+        },
+        receive,
+      });
+    } else ws.on("message", receive);
+  }
   async function listen(role, host, port) {
     signal?.throwIfAborted();
-    const server =
-      role === "remote"
-        ? https({ key, cert, minVersion: "TLSv1.2", handshakeTimeout: 5000 })
-        : http();
+    const server = http();
     servers.push(server);
     server.maxConnections = 40;
     server.headersTimeout = 6000;
@@ -273,7 +323,7 @@ export async function serve(
         (req.headers.origin && req.headers.origin !== origins[role])
       )
         return res.writeHead(403).end();
-      if (req.url === "/media" && role !== "remote") {
+      if (req.url === "/media") {
         const peer = [...peers].find(
           (p) =>
             current(p) &&
@@ -296,7 +346,6 @@ export async function serve(
       const time = now();
       let counter = attempts.get(source);
       if (!counter || time - counter.time >= 60 * second) {
-        if (role === "remote" && attempts.size >= 256) return socket.destroy();
         counter = { time, n: 0 };
         attempts.set(source, counter);
       }
@@ -311,53 +360,14 @@ export async function serve(
       )
         return socket.destroy();
       wss.handleUpgrade(req, socket, head, (ws) => {
-        const p = {
-          role,
-          ws,
-          id: token(),
-          lastSeen: time,
-          window: time,
-          controls: 0,
-          messages: 0,
-          ready: false,
-        };
-        peers.add(p);
-        ws.on("error", () => {
-          // ws already started a protocol close (including 1009). Give it time
-          // to flush before forcing cleanup, particularly on Windows TCP.
-          if (ws.readyState !== ws.CLOSING) return ws.terminate();
-          const timer = setTimeout(() => ws.terminate(), 500);
-          timer.unref();
-          ws.once("close", () => clearTimeout(timer));
-        });
-        ws.on("close", () => {
-          peers.delete(p);
-          if (p.lease?.peer === p) p.lease.peer = null;
-        });
-        ws.on("message", (data, binary) => {
-          const at = now();
-          if (at - p.window >= second) {
-            p.window = at;
-            p.controls = 0;
-            p.messages = 0;
-          }
-          if (binary || ++p.messages > 100) return drop(p, 4008);
-          try {
-            message(p, decode(data.toString()), at);
-            p.lastSeen = at;
-          } catch {
-            drop(p, 4002);
-          }
-        });
+        accept(role, ws, time);
       });
     });
     await new Promise((resolve, reject) => {
       server.once("error", reject);
       server.listen(port, host, resolve);
     });
-    const endpoint = new URL(
-      (role === "remote" ? "https://" : "http://") + host + ":" + server.address().port,
-    );
+    const endpoint = new URL("http://" + host + ":" + server.address().port);
     authorityHost = endpoint.host;
     origins[role] = endpoint.origin;
   }
@@ -376,6 +386,7 @@ export async function serve(
       timer.unref();
       p.ws.once("close", () => clearTimeout(timer));
     }
+    bridge?.close();
     tickets.clear();
     leases.clear();
     attempts.clear();
@@ -401,7 +412,10 @@ export async function serve(
         throw Error("projection.budget");
     await listen("presenter", "127.0.0.1", 0);
     await listen("audience", "127.0.0.1", 0);
-    if (lan) await listen("remote", lan, port);
+    if (relay) {
+      origins.remote = relay.origin;
+      bridge = connectRelay(relay, session, (ws) => accept("remote", ws, now()));
+    }
     signal?.throwIfAborted();
     clock = setInterval(() => {
       const time = now();

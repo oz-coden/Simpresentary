@@ -1,6 +1,6 @@
 # 発表セッションと原稿付きRemote
 
-Status: Accepted — ADR-007。TLS/実機運用はPhase 3の検証項目。
+Status: Accepted — ADR-007。[Relay 追補](../decisions/remote-relay.md)を適用。
 
 ## 主要画面
 
@@ -16,7 +16,7 @@ Remoteは現在notes、文字サイズ、前へ/次へ、必要branch選択、�
 
 ## 権威と接続
 
-authorityは単一writer。同一PCのみはlocal Core、LAN時はPC Node server内の同Coreをauthorityにする。自動leader昇格や無停止移譲は初期不要。authority停止は操作を止めsnapshot/logから明示復旧する。
+authorityは単一writer。すべての発表で PC の Node 内の Core を authority にする。自動leader昇格や無停止移譲は初期不要。authority停止は操作を止めsnapshot/logから明示復旧する。
 
 通常フローはPCで発表開始→「Remote接続」一つのQR→phoneが原稿+操作の一体画面へ接続。QRは短命・一回用の到達可能URL/token（fragment）を持ち、**Remote role**としてreadNotes/controlをまとめて付与する。個別capability選択を利用者へ要求しない。必要ならPC側で一回の端末承認を行い、用途別の多数QRや昇格画面を作らない。AudienceはPC側から開く別projectionでありRemote tokenを渡さない。
 
@@ -24,9 +24,9 @@ authorityは単一writer。同一PCのみはlocal Core、LAN時はPC Node server
 
 ## Transportと投影
 
-WebSocketが端末間の基本。BroadcastChannelは同origin/storage partitionの同PC公開content/状態確認だけに使い、原稿broadcastや認証の代用にしない。WebRTC/外部relay/共同writerは現在必要ない。PC単独もLANも特定クラウドを使わず成立させる。
+WebSocketが端末間の基本。BroadcastChannelは同origin/storage partitionの同PC公開content/状態確認だけに使い、原稿broadcastや認証の代用にしない。Remote は [外部 Relay](relay.md)を経由する。PC 単独では外部通信を必要としない。
 
-各端末はprojectの公開content hashと確定状態/instance anchorをローカル評価し、毎frame画像を送らない。authorityだけが秘密guardを含む遷移を判断。Audienceは確定public delta/snapshotから共通Coreのevaluateを使うread-only replica。notes/秘密変数/生private logは送らない。Presenter/Remoteへだけ認可済notesを配信する。
+Presenter と Audience はprojectの公開content hashと確定状態/instance anchorをローカル評価し、毎frame画像を送らない。authorityだけが秘密guardを含む遷移を判断。Audienceは確定public delta/snapshotから共通Coreのevaluateを使うread-only replica。notes/秘密変数/生private logは送らない。Presenter/Remoteへだけ認可済notesを配信する。
 
 ## 内部protocol
 
@@ -49,13 +49,11 @@ reconnectはauth→hash/version→suffix（同epoch/保持範囲）またはrole
 
 TはHost単調時計。clientは低RTT sample優先でoffsetを推定。foreground/RTT<=40ms時に位相差p95<=50msは測定目標で完全同時描画の保証ではない。100ms超補正、最大2秒外挿/超過凍結は初期測定値。補正は表示時計だけ、event順を変えない。epoch変更は選択済snapshot/anchorを適用し、clientでBack policyを再選択しない。
 
-server既定bindはloopback、LANは明示起動。同じPC serverからUI/assets/WSを提供する。phoneのlocalhostをPCとみなさない。QRではIP/firewall/Wi-Fi client isolation/証明書/browser許可を解決できない。
-
-安全でないHTTP/wsへ暗黙fallbackしない。Phase 3でHTTPS/WSS、ローカル証明書のphone信頼、共有networkでの認証、browserのlocal-network制約、sleep抑制を実機で検証し実用手順を選ぶ。未構成/不達時は理由とPC単独継続/許可されたlocal networkへの切替を示す。運用方式の未検証はPhase 1のblockerではないが、Phase 3の実用性受け入れを省略する根拠にはしない。
+PC の待受は loopback のみ。外部 Relay が電話向け UI を配信する。公的に信頼される HTTPS/WSS を使用し、平文への切り替えを行わない。Relay が到達不能なら PC 単独で進める。
 
 ## 受け入れ条件
 
-一つのRemote接続フローで原稿と操作が揃い、個別権限設定なし。文字サイズ/scroll独立ボタン/branch/経過/sleep拒否/切断復旧をPC+phoneで検証。PCとRemote併用の二重操作、重複/古epoch/旧complete、snapshot race、Audience notes漏えい0、TLS不達・LAN隔離・authority停止を検査する。
+一つのRemote接続フローで原稿と操作が揃い、個別権限設定なし。文字サイズ/scroll独立ボタン/branch/経過/sleep拒否/切断復旧をPC+phoneで検証。PCとRemote併用の二重操作、重複/古epoch/旧complete、snapshot race、Audience notes漏えい0、TLS不達・Relay再起動・authority停止を検査する。
 
 ## Phase 3 での具体化
 

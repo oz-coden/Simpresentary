@@ -76,7 +76,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 
 ## C16
 
-Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回帰も維持する。発表に WSL やコンパイラを要求しない。[NTFS 契約](docs/specs/windows-io.md)と [実機検収](docs/windows.md)を参照。両 OS の CI と実機運用を区別し、成果物のハッシュ、入力の検証、現在の親ハンドルからの相対 open を維持する。
+Windows 11 x64 のネイティブ Node 24 / 26 を主要環境とし、Linux の回帰も維持する。発表に WSL やコンパイラを要求しない。[NTFS 契約](docs/specs/windows-io.md)と [実機検収](docs/windows.md)を参照。両 OS の CI と実機運用を区別し、成果物のハッシュ、入力の検証、現在の親ハンドルからの相対 open を維持する。
 
 ## Phase 4 制作支援
 
@@ -90,6 +90,10 @@ Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回�
 
 - [操作手順](docs/editor.md)、[実装評価](docs/validation/phase-5-report.md)、[引継ぎ](docs/validation/phase-6-handoff.md)を参照。Phase 4 の通常 Project と Patch を使用する。
 - ビルド後の npm run test:browser に GUI 編集、npm run test:author に GUI 起動から TLS Remote までの試験を含む。既存の証明書試験と同じ環境要件を守る。
+
+## Remote Relay
+
+- [ADR-007 追補](docs/decisions/remote-relay.md)、[通信仕様](docs/specs/relay.md)、[運用](docs/relay.md)を参照。PC の待受は loopback のみ。Relay 配布物には UI、サーバーと依存定義だけを含める。
 
 ## Phase 6 統合検証
 

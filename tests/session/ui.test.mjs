@@ -20,7 +20,7 @@ const click = async (page, id) => {
   );
 };
 const online = (p) => p.waitForSelector("#connection.ok");
-const qr = async (p) => {
+const qr = async (p, keepOpen = false) => {
   await p.click("#invite");
   await p.waitForSelector("dialog[open]");
   const pixels = await p.evaluate(() => {
@@ -29,7 +29,7 @@ const qr = async (p) => {
   });
   const decoded = jsQR(new Uint8ClampedArray(pixels[1]), pixels[0], pixels[0]);
   assert.ok(decoded);
-  await p.click("#close");
+  if (!keepOpen) await p.click("#close");
   return decoded.data;
 };
 
@@ -79,10 +79,25 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
       },
     });
   });
+  const wire = [];
+  r.on("websocket", (ws) => {
+    for (const kind of ["framesent", "framereceived"])
+      ws.on(kind, ({ payload }) => wire.push(payload));
+  });
   await r.goto(link);
   await online(r);
   assert.equal(await r.evaluate(() => isSecureContext), true);
   assert.equal(await r.textContent("#notes"), bundle.project.definition.notes[0].script);
+  assert.ok(wire.length >= 5 && wire.every(Buffer.isBuffer));
+  const transmitted = Buffer.concat(wire);
+  for (const privateValue of [
+    new URL(link).hash.slice(1),
+    bundle.project.definition.notes[0].script,
+    '"token"',
+    '"state"',
+    env.options.relay.secret,
+  ])
+    assert.ok(!transmitted.includes(privateValue));
   await r.click("#wake");
   assert.equal(await r.textContent("#wake"), "点灯中");
   await r.evaluate(() => {
@@ -217,14 +232,43 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await state(p, "detour");
   await click(r, "back");
   await state(p, "flowing");
+  await env.stop();
+  await r.waitForFunction(() => !document.querySelector("#connection.ok"));
+  assert.equal(await r.textContent("#notes"), "");
+  assert.ok(await r.isDisabled("#next"));
+  await click(p, "next");
+  await state(p, "summary");
+  await p.waitForFunction(() => document.querySelector("#invite").textContent.includes("再接続"));
+  await env.restart();
+  await online(r);
+  await state(r, "summary");
+  await click(r, "back");
+  await state(p, "flowing");
   await r.reload();
   await online(r);
   await state(r, "flowing");
   const start = performance.now();
-  await r.evaluate(() => window.wire.close(4009));
-  await r.waitForFunction(() => document.querySelector("#connection").textContent.includes("切断"));
-  assert.equal(await r.textContent("#notes"), "");
-  assert.ok(await r.isDisabled("#next"));
+  // Read the UI after the app's close handler, before the 400 ms retry can
+  // replace the disconnected state between Playwright polling frames.
+  await r.evaluate(() => {
+    const wire = window.wire;
+    wire.addEventListener(
+      "close",
+      () => {
+        window.disconnected = {
+          status: document.querySelector("#connection").textContent,
+          cleared: document.querySelector("#notes").textContent === "",
+          disabled: document.querySelector("#next").matches(":disabled"),
+        };
+      },
+      { once: true },
+    );
+    wire.close(4009);
+  });
+  const disconnected = await (await r.waitForFunction(() => window.disconnected)).jsonValue();
+  assert.match(disconnected.status, /切断/);
+  assert.ok(disconnected.cleared);
+  assert.ok(disconnected.disabled);
   await click(p, "next");
   await online(r);
   await state(r, "summary");
@@ -269,4 +313,77 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await popup.waitForFunction(() => document.querySelector("#wait").textContent.includes("終了"));
   await p.waitForTimeout(600);
   assert.deepEqual(app.counts(), { sockets: 0, leases: 0, tickets: 0, servers: 0 });
+});
+
+test("C04 same-tab rejoin consumes only the new QR and never resends pending input", {
+  timeout: 45000,
+}, async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  const app = await serve(await loadDirectory("examples/phase3"), env.options);
+  t.after(() => app.close());
+  const browser = await env.browser();
+  t.after(() => browser.close());
+  const pc = await browser.newPage();
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await phone.addInitScript(instrument, 0);
+  await pc.goto(app.presenter);
+  await online(pc);
+  await click(pc, "start");
+  const first = await qr(pc);
+  await phone.goto(first);
+  await online(phone);
+
+  // A lease reconnect must not dismiss the invitation for another device.
+  const unused = await qr(pc, true);
+  await phone.reload();
+  await online(phone);
+  assert.ok(await pc.isVisible("dialog[open]"));
+  // Lose the outgoing operation after submission, before it reaches the PC.
+  await phone.evaluate(() => {
+    window.wire.send = () => {};
+    document.querySelector("#next").click();
+  });
+  await phone.waitForFunction(() => window.commands === 1);
+  await pc.click("#revoke");
+  const revoked = () =>
+    phone.waitForFunction(() => document.querySelector("#connection").textContent.includes("失効"));
+  await revoked();
+
+  let attempts = 0;
+  phone.on("websocket", () => attempts++);
+  const navigate = async (link) => {
+    // Observe the URL after the application's synchronous hashchange handler.
+    const clean = await phone.evaluate(
+      (hash) =>
+        new Promise((resolve) => {
+          addEventListener("hashchange", () => resolve(!location.hash), { once: true });
+          location.hash = hash;
+        }),
+      new URL(link).hash,
+    );
+    assert.ok(clean);
+  };
+  const reject = async (link) => {
+    const opened = phone.waitForEvent("websocket");
+    await navigate(link);
+    await opened;
+    await revoked();
+    assert.equal(await phone.textContent("#notes"), "");
+    assert.equal(await phone.evaluate(() => sessionStorage.length), 0);
+    assert.ok(await phone.isDisabled("#next"));
+  };
+  await reject(unused);
+  await reject(first);
+  const fresh = await qr(pc);
+  await navigate(fresh);
+  await online(phone);
+  await state(phone, "intro");
+  assert.equal(attempts, 3);
+  assert.equal(await phone.evaluate(() => window.commands), 1);
+  assert.equal(app.authority.runtime.status().rootSeq, 0);
+  await click(phone, "next");
+  await state(pc, "focus");
+  await reject(fresh);
+  assert.equal(app.authority.runtime.status().rootSeq, 1);
 });

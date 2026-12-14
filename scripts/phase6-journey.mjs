@@ -38,9 +38,9 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
   assert.ok(cli(...patch, "--dry-run").valid);
   assert.equal((await loadDirectory(dir, "base.json")).project.hash, source);
   assert.ok(cli(...patch, "--out", file("edited.json")).valid);
-  const env = await tls();
+  const env = await tls(process.argv.includes("--443") ? 443 : 0);
   t.after(() => env.dispose());
-  if (process.argv.includes("--443")) env.options.port = 443;
+
   let saved;
   env.options.save = (cp) => {
     write("checkpoint.json", cp);
@@ -164,12 +164,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
   await pc.click("#close");
   const remote = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await remote.addInitScript(instrument, 0);
-  let commands = 0;
-  remote.on("websocket", (s) =>
-    s.on("framesent", (e) => {
-      if (JSON.parse(e.payload).type === "command") commands++;
-    }),
-  );
+  const commands = () => remote.evaluate(() => window.commands);
   await remote.goto(qr.data);
   await state(remote, "intro");
   assert.ok((await remote.textContent("#notes")).includes(note));
@@ -198,7 +193,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
   await remote.waitForSelector("#connection.ok");
   await state(remote, "routing");
   const recoveryMs = performance.now() - offline - outageMs;
-  assert.equal(commands, 1);
+  assert.equal(await commands(), 1);
   assert.notEqual(first, await take());
   await remote.click("#emergency");
   await pc.waitForSelector("#release");
@@ -237,12 +232,12 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
     png: createHash("sha256").update(png).digest("hex"),
     diagnostics: review.diagnostics.map((x) => [x.captureId, x.code, x.objectId]),
     tiles,
-    port: env.options.port,
+    port: env.port,
     frames,
     leaks,
     outageMs,
     recoveryMs,
-    remoteCommands: commands,
+    remoteCommands: await commands(),
     epoch: checkpoint.snapshot.state.epoch,
     saved,
     recoveredTo: "failure",

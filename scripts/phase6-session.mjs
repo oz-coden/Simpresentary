@@ -23,6 +23,7 @@ const report = {
   projectHash: bundle.project.hash,
   node: process.version,
   platform: process.platform,
+  ackObservation: { remote: "before-encryption", presenter: "framesent", audience: "framesent" },
   samples: [],
   reconnects: [],
   commands: [],
@@ -51,6 +52,7 @@ try {
   let leaks = 0,
     invalid = 0,
     errors = 0;
+  let observe;
   function watch(page, role) {
     const item = { states: 0, snapshots: 0, acks: 0, connections: [] };
     records[role] = item;
@@ -62,9 +64,7 @@ try {
       ws.on("close", () => {
         connection.unanswered = [...pending.keys()];
       });
-      ws.on("framereceived", ({ payload }) => {
-        const raw = String(payload),
-          m = JSON.parse(raw);
+      const received = (m, raw) => {
         if (role === "audience" && needles.some((k) => raw.includes(k))) leaks++;
         if (!m.state) return;
         if (hash(m.state) !== m.digest) invalid++;
@@ -77,9 +77,8 @@ try {
         item.visit = m.state.visit;
         item.epoch = m.state.epoch;
         item.t = m.state.t;
-      });
-      ws.on("framesent", ({ payload }) => {
-        const m = JSON.parse(String(payload));
+      };
+      const sent = (m) => {
         if (m.type !== "ack") return;
         if (pending.get(m.seq) !== m.digest) invalid++;
         pending.delete(m.seq);
@@ -87,11 +86,19 @@ try {
         connection.acks++;
         connection.lastAck = m.seq;
         item.lastAck = m.seq;
-      });
+      };
+      if (role === "remote") observe = (m) => (m.type === "ack" ? sent(m) : received(m));
+      else {
+        ws.on("framereceived", ({ payload }) =>
+          received(JSON.parse(String(payload)), String(payload)),
+        );
+        ws.on("framesent", ({ payload }) => sent(JSON.parse(String(payload))));
+      }
     });
   }
   watch(pc, "presenter");
   watch(phone, "remote");
+  await phone.exposeFunction("observeRemote", (m) => observe(m));
   await phone.addInitScript(instrument, 0);
   await pc.goto(app.presenter);
   await pc.waitForSelector("#connection.ok");
@@ -166,11 +173,7 @@ try {
       const ws = window.wire;
       if (race) {
         // Deliberately close at the delivery boundary before the application can ACK.
-        const receive = ws.onmessage;
-        ws.onmessage = function (event) {
-          if (JSON.parse(event.data).type === "update") ws.close(4009);
-          return receive.call(this, event);
-        };
+        window.cutOnUpdate = true;
       } else ws.close();
       return window.snap;
     }, mode === "race");
@@ -267,7 +270,7 @@ try {
 } finally {
   await app?.close();
   await browser?.close();
-  ca.dispose();
+  await ca.dispose();
   obs.disconnect();
   writeFileSync(file, JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
 }

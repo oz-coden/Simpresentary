@@ -10,6 +10,27 @@ import { tls } from "./tls.mjs";
 
 // Intercept only events inside each isolated test page. Never forward synthetic ACKs.
 function monitor(arrivalClock = false) {
+  if (location.pathname.startsWith("/remote/")) {
+    window.acks = 0;
+    const api = crypto.subtle;
+    const decrypt = api.decrypt.bind(api),
+      encrypt = api.encrypt.bind(api);
+    api.decrypt = async (...args) => {
+      const result = await decrypt(...args);
+      const m = JSON.parse(new TextDecoder().decode(result));
+      if (m.state) window.latest = m;
+      return result;
+    };
+    api.encrypt = (params, key, bytes) => {
+      const m = JSON.parse(new TextDecoder().decode(bytes));
+      if (m.type === "ack") {
+        window.acks++;
+        window.lastAck = m.seq;
+      }
+      return encrypt(params, key, bytes);
+    };
+    return;
+  }
   const Socket = window.WebSocket;
   window.WebSocket = class extends Socket {
     constructor(url) {

@@ -4,19 +4,15 @@ import { parseJson } from "@simpresentary/core";
 import { loadDirectory } from "../dist/io.js";
 import { decodeJsonText } from "../dist/json.js";
 import { localPath as resolve } from "../dist/windows.js";
+import { settings } from "./relay.mjs";
 import { serve } from "./server.mjs";
 import { checkpointStore, read } from "./storage.mjs";
 
 async function main() {
   const { values } = parseArgs({
-    options: Object.fromEntries(
-      ["project", "lan", "port", "key", "cert", "restore", "seed"].map((k) => [
-        k,
-        { type: "string" },
-      ]),
-    ),
+    options: Object.fromEntries(["project", "restore", "seed"].map((k) => [k, { type: "string" }])),
   });
-  if (!values.project || (!values.lan && values.port)) throw Error("options");
+  if (!values.project) throw Error("options");
   const path = resolve(values.project);
   const bundle = await loadDirectory(dirname(path), basename(path));
   const limit = 128 * 1024 * 1024;
@@ -30,11 +26,8 @@ async function main() {
     save,
     onClose,
     checkpoint,
-    lan: values.lan,
-    port: Number(values.port ?? 8443),
+    relay: settings(),
     seed: Number(values.seed ?? 1),
-    cert: values.cert ? await read(values.cert) : undefined,
-    key: values.key ? await read(values.key) : undefined,
   });
   for (const sig of ["SIGINT", "SIGTERM"])
     process.once(sig, () => {

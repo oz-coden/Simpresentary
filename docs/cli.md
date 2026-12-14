@@ -30,7 +30,7 @@ Linux IOと固定ブラウザの準備・環境保証範囲は[開発手順](dev
 
 ## 発表用コマンド
 
-ビルド後に `npm run present -- --project examples/phase3/project.json`。選択したmanifestの親をRootReaderで開く。seedは既定1。LAN、証明書、保存、復元、終了のオプションは[発表手順](present.md)を参照する。Live Previewは発表用の認証境界を持たないため、発表先へ直接共有しない。
+ビルド後に `npm run present -- --project examples/phase3/project.json`。選択したmanifestの親をRootReaderで開く。seedは既定1。Relay 設定、保存、復元、終了のオプションは[発表手順](present.md)を参照する。Live Previewは発表用の認証境界を持たないため、発表先へ直接共有しない。
 
 ## 制作コマンド
 

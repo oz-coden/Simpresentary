@@ -17,6 +17,7 @@
 |データ|[project-format](project-format.md)|分割/単一JSON、assets、hash、migration|
 |原稿|[speaker-notes](speaker-notes.md)|選択と公開境界|
 |同期|[session](session.md)|authority、protocol、再接続、権限|
+|Remote|[Relay](relay.md)|外向き WSS、資格、暗号、切断、資源上限|
 |GUI|[editor](editor.md)|共通command、履歴、preview|
 |制作|[authoring](authoring.md)|CLI、AI、経路・時刻指定|
 |安全性|[security](security.md)|信頼区分、IO、予算、原稿除外|

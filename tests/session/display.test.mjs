@@ -14,7 +14,14 @@ const sample = (name) => JSON.parse(readFileSync("examples/" + name + ".json", "
 const session = "S".repeat(43),
   connection = "C".repeat(43),
   token = "a".repeat(43);
-const ctx = { session, connection, role: "presenter", ready: true, synced: true, lan: true };
+const ctx = {
+  session,
+  connection,
+  role: "presenter",
+  ready: true,
+  synced: true,
+  relay: "https://127.0.0.2",
+};
 const decode = (m, changes = {}) =>
   receiveFrame(JSON.stringify({ v: 1, session, connection, ...m }), { ...ctx, ...changes });
 const welcome = (scene, role = "presenter") =>
@@ -29,7 +36,10 @@ const welcome = (scene, role = "presenter") =>
       media: token,
       last: 0,
       ...(role === "presenter"
-        ? { audience: "http://127.0.0.1:8080/audience/" + session + "#" + token, lan: true }
+        ? {
+            audience: "http://127.0.0.1:8080/audience/" + session + "#" + token,
+            relay: "https://127.0.0.2",
+          }
         : {}),
     },
     { connection: null, role },
@@ -437,12 +447,13 @@ test("N02 Retarget inserts a captured key, releases partial tracks and preserves
 test("N03 HTTPS canonical origin, explicit default and strict alternatives", () => {
   const url = "https://127.0.0.2",
     tail = "/remote/" + session + "#" + token;
-  for (const port of ["", ":443", ":8443"]) decode({ type: "invite", url: url + port + tail });
+  for (const port of ["", ":443"]) decode({ type: "invite", url: url + port + tail });
   for (const host of [
     "https://127.0.0.2:0443",
     "http://127.0.0.2",
     "https://127.0.0.2@8.8.8.8",
     "https://8.8.8.8",
+    "https://127.0.0.2:8443",
   ])
     assert.throws(() => decode({ type: "invite", url: host + tail }));
 });

@@ -46,3 +46,7 @@ ADR-001/002/003/004/006/008のPhase 1部分を実装し、全8 ADRのAccepted状
 ## Phase 2後続決定
 
 [ADR-003追補: 確定時刻での限定救済](committed-rescue.md)は2026-12-10 Accepted。ADR-001/003/007の通常規則を維持し、現在T・3救済root・macrostep間・Log記録という限定例外を正式化する。ADR-001〜008の原本は保全する。
+
+## Remote 接続
+
+[ADR-007 追補](remote-relay.md)は、公開 HTTPS/WSS Relay、PC 単独動作、信頼境界と障害時の挙動を定める。旧 LAN 直接接続を廃止する。

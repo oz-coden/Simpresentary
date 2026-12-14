@@ -33,8 +33,8 @@ path detailはbranch detailを通って同じreroutingへ到達する。path rev
 |I13 秘匿|notes/private assetにcanary|Audience project/socket/snapshot/cache/JSに0件|bytes/通信/依存closure検査、Phase3/4|
 |I14 静止画|routing:1+1500ms等|liveとheadless同captureの画像一致、metadataで再現|固定browser/font/DPR、Phase2/4|
 |I15 log replay|全pathを記録、途中checkpoint再開|同seq位置・時刻で論理hash一致、30/60/144Hz観測に非依存|headless test、Phase1/6|
-|I16 local運用|外部回線なし、local project/PC server|クラウドなしでPC発表、許可LANでRemote接続、PNGは指定captureに一致|local HTTP/WS経路、Phase3/4|
-|I17 network制限|client isolation/permission拒否|接続不能を診断、PC単独で発表継続、外部relayへ自動送信なし|制限NW/模擬、Phase3/6|
+|I16 local運用|外部回線なし、local project/PC server|クラウドなしでPC発表、Remote併用時は[外向きRelay](../specs/relay.md)に接続、PNGは指定captureに一致|local HTTP/WS経路、Phase3/4|
+|I17 network制限|client isolation/permission拒否|接続不能を診断、PC単独で発表継続、未設定時は外部Relayへの接続なし|制限NW/模擬、Phase3/6|
 |I18 境界/資源|0-delay循環、巨大JSON/image、asset失敗|予算で停止し最終正常commit維持、既存出力保全|敵対fixture、Phase1/4|
 |I19 合成|packet揺れAdd+移動Replace、倍率Multiply|固定順、constraint、Retarget時二重寄与なし、base不変|composition fixture、Phase2|
 |I20 時間復元の全境界|S-only/K-only/同UID/別UID/paused/finite completed/rate変更|scope default/上書き、ownership優先、予約再構築、旧complete拒否|restoration fixture、Phase1/2|

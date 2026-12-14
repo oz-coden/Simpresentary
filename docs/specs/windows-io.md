@@ -4,7 +4,7 @@ Status: Phase 3 必須条件。Core・Projectの時間、保存形式、公開�
 
 ## 契約と選定
 
-tools の RootReader.create は選択済みディレクトリを保持し、read はその能力から相対名を辿り、close は能力を解放する。呼出元は finally で閉じる。LinuxReader は従来の /proc/self/fd、O_NOFOLLOW、O_DIRECTORY、最終 O_NONBLOCK、fstat と前後照合を維持する。WindowsReader は win32 x64 の Node 24 から Node-API 8 の小さなアドオンを呼ぶ。発表中の読込みは初期準備時、保存は明示操作時の同期 IO。大きい保存はイベントループを占有する。
+tools の RootReader.create は選択済みディレクトリを保持し、read はその能力から相対名を辿り、close は能力を解放する。呼出元は finally で閉じる。LinuxReader は従来の /proc/self/fd、O_NOFOLLOW、O_DIRECTORY、最終 O_NONBLOCK、fstat と前後照合を維持する。WindowsReader は win32 x64 の Node 24 / 26 から Node-API 8 の小さなアドオンを呼ぶ。発表中の読込みは初期準備時、保存は明示操作時の同期 IO。大きい保存はイベントループを占有する。
 
 - Node の通常のパス API だけでは親ハンドル基準の相対 open と reparse 拒否を同一操作にできない。realpath と再 open の間の差替えを許容しない。
 - 別プロセス方式はクラッシュを分離できるが、能力の所有、IPC、起動と終了の管理が増える。今回は [Node-API](https://nodejs.org/api/n-api.html) の固定 ABI を選択した。C++の不具合は Node プロセスに及ぶため、OS境界に限定し、型タグ付きハンドル・明示解放・finalizer・RAII を併用する。
@@ -24,7 +24,7 @@ tools の RootReader.create は選択済みディレクトリを保持し、read
 
 ## C16 の検収
 
-Windows ネイティブ環境で依存準備、ビルド、validate・inspect、Preview、PNG、Presenter、独立 Audience、明示 LAN、QR、HTTPS/WSS、原稿・操作・分岐、停止・救済・復旧、Snapshot/Log、NTFS 安全 IO、認証・認可・原稿秘匿、終了・資源解放を確認する。Linux の回帰も必須。CI の仮想マシンと実環境の検収を分ける。
+Windows ネイティブ環境で依存準備、ビルド、validate・inspect、Preview、PNG、Presenter、独立 Audience、外部 Relay、QR、HTTPS/WSS、原稿・操作・分岐、停止・救済・復旧、Snapshot/Log、NTFS 安全 IO、認証・認可・原稿秘匿、終了・資源解放を確認する。Linux の回帰も必須。CI の仮想マシンと実環境の検収を分ける。
 
 ## Phase 4 の新規保存
 

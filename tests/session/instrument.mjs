@@ -1,5 +1,43 @@
 // Delay application delivery on one display. Preserve transport order, vary delay by message.
 export function instrument(delay) {
+  window.commands = 0;
+  if (location.pathname.startsWith("/remote/")) {
+    // Observe only in the isolated test page, at the authenticated plaintext boundary.
+    const api = crypto.subtle,
+      decrypt = api.decrypt.bind(api),
+      encrypt = api.encrypt.bind(api);
+    api.decrypt = async (...args) => {
+      const wire = window.wire;
+      const data = await decrypt(...args);
+      const message = JSON.parse(new TextDecoder().decode(data));
+      if (wire === window.wire && wire.readyState === 1) {
+        const m = message;
+        window.received.push([m.type, data.byteLength, performance.now() - window.began]);
+        if (m.type === "snapshot") window.snap = (window.snap || 0) + 1;
+        if (m.type === "pong")
+          window.rtts.push((performance.now() * 1000 - m.sent - (m.returned - m.received)) / 1000);
+        if (m.type === "result") window.latencies.push(performance.now() - window.submitted);
+        if (m.state) {
+          window.lastSeq = m.seq;
+          await window.observeRemote?.(m);
+          if (window.cutOnUpdate && m.type === "update") {
+            window.cutOnUpdate = false;
+            wire.close(4009);
+          }
+        }
+      }
+      return data;
+    };
+    api.encrypt = async (params, key, data) => {
+      const m = JSON.parse(new TextDecoder().decode(data));
+      if (m.type === "command") {
+        window.commands++;
+        window.submitted = performance.now();
+      }
+      if (m.type === "ack") await window.observeRemote?.(m);
+      return encrypt(params, key, data);
+    };
+  }
   const Native = window.WebSocket;
   window.WebSocket = class extends Native {
     constructor(url) {
@@ -7,6 +45,7 @@ export function instrument(delay) {
       window.received = [];
       super(url);
       window.wire = this;
+      if (location.pathname.startsWith("/remote/")) return;
       const send = super.send.bind(this);
       this.send = (bytes) => {
         if (JSON.parse(bytes).type === "command") window.submitted = performance.now();

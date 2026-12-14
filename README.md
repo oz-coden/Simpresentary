@@ -8,7 +8,7 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)で全67条件を受け入れました。Phase 6 は統合検証後の独立受入待ちです。
+Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)で全67条件を受け入れました。[Phase 6 正式完了](https://github.com/oz-coden/Simpresentary/pull/6#issuecomment-7703205714)で当初の全74条件を受け入れました。Remote の現行接続方式は [Relay 仕様](docs/specs/relay.md)を参照してください。
 
 ## 制作から本番まで通して試す
 
@@ -41,7 +41,7 @@ node packages/tools/dist/cli.js contact-sheet --manifest work/batch.json --out w
 
 ## 発表する
 
-主要環境は Windows 11 x64 と Node.js 24 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 と Chromium 系ブラウザーで実行できます。
+主要環境は Windows 11 x64 と Node.js 24 / 26 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 / 26 と Chromium 系ブラウザーで実行できます。
 
 ```bash
 npm ci --ignore-scripts
@@ -49,13 +49,13 @@ npm run build
 npm run present -- --project examples/phase3/project.json
 ```
 
-端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [LANと証明書の準備](docs/present.md)を済ませ、Presenter のQRを読み取ります。
+端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [Remote Relay の設置](docs/relay.md)と [PC の設定](docs/present.md)を済ませ、Presenter のQRを読み取ります。両端末から HTTPS/WSS で接続します。Relay 停止時も PC だけで進行できます。
 
 [日本語の発表例](examples/phase3/README.md) · [通信と役割](docs/specs/phase-3-session.md) · [検証結果と制約](docs/validation/phase-3-report.md)
 
 ## 開発・検証
 
-Node.js 24系（CI: 24.22.3）、npm、Python 3を使用します。
+Node.js 24 / 26（CI では 24.22.3 と 26.x）、npm、Python 3を使用します。
 
 ```bash
 npm ci --ignore-scripts
