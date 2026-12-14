@@ -98,3 +98,7 @@ Contact Sheet は成功した元 PNG のハッシュと寸法を確認し、16:9
 ## GUI との往復
 
 `npm run editor -- --project work/talk.json` で [Studio](editor.md) を開く。通常の ID Patch を貼り付けて適用できる。別名で保存後、inspect の projectHash を画面下端の hash（ホバーで全桁）と比較する。Studio は独立したローカルプロセスで、cli.js のサブコマンドには含めない。
+
+## 大きな静止画
+
+Capture は要求された論理寸法と DPR から Canvas を決める。ヘッドレスブラウザーのページは最大1280×720で、保存画像の寸法は変わらない。極端に細い画像も寸法と画素予算の両方を検査する。ブラウザー終了や描画失敗が出たら新しい保存先で標準の1280×720、DPR 1 から再確認し、PNG と metadata の両方が揃うまで採用しない。[統合計測](validation/phase-6-report.md)を参照。

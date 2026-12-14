@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 3 と Windows ネイティブ対応（C16）まで正式確定。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 5 まで正式確定。Phase 6 の[統合評価](validation/phase-6-report.md)は独立受入前。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
 
 ## 実行構成
 
@@ -32,7 +32,7 @@ flowchart TD
 |packages/tools|CLI、Node IO、HTTP/WS server、headless browser、静止画/視覚検査|studio 内部|CLI bin、限定した内部 API|
 |packages/browser/present|Audience/Presenter/原稿付きRemote|独自の実行器|アプリ、公開 npm SDK ではない|
 
-六単位を開始時から空パッケージにしない。Phase 1 は core/project、Phase 2 で browser/tools、Phase 3 で session、Phase 5 で本格 editor を拡張する。animation/protocol/notes を各々 npm パッケージに分けない。内部の責務/依存が複雑になった場合に再評価する。外部公開用の分割や互換性保証は要求しない。
+六単位を開始時から空パッケージにしない。Phase 1 は core/project、Phase 2 で browser/tools、Phase 3 で session、Phase 5 で Studio を browser/editor と tools/editor に加えた。animation/protocol/notes を各々 npm パッケージに分けない。内部の責務/依存が複雑になった場合に再評価する。外部公開用の分割や互換性保証は要求しない。
 
 ## 状態と評価
 

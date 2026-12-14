@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 0〜4確定。Phase 5は独立受入前。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 2026-12-03レビュー反映。Phase 0〜5確定。Phase 6は独立受入前。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
 
 ## Phase 0: 調査・設計・仕様確定
 
@@ -52,7 +52,7 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 検証: Playwright編集/履歴/drag/clipboard、DPR/camera、focus/日本語入力、save失敗、合成段階とscope/timePolicyを別項目として編集。
 - リスク: 巨大App/二重runtime/無制限履歴。役割を分け、bytesはhash共有する。
 
-[GUI 手順](editor.md)・[実装評価](validation/phase-5-report.md)・[引継ぎ](validation/phase-6-handoff.md)。
+[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)・[GUI 手順](editor.md)・[実装評価](validation/phase-5-report.md)・[引継ぎ](validation/phase-6-handoff.md)。
 
 ## Phase 6: 統合検証・実用性改善
 
@@ -60,6 +60,8 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 - 依存: Phase 1–5の適用部分。GUI前の実発表も先行検証する。受け入れ: 再接続hash、原稿秘匿、合成/復元fixture、Remote可読性/操作性、安全な接続手順、長時間資源の安定。
 - 検証: unit/contract/CLI/browser/実機/敵対入力。試した環境と未試験を明示。公開パッケージング/第三者互換試験を要求しない。
 - リスク: 実機差/文字差/ネットワーク運用。利用する環境での実用性を優先し、性能閾値・UIを結果から改善する。
+
+[統合報告と F01〜F07](validation/phase-6-report.md)・[経路変更の教材](../examples/phase6/README.md)・[74条件の自己評価](validation/phase6/acceptance.json)。製品の独立受入と、本人 PC・会場での[運用承認](validation/phase-6-device.md)を分けて記録する。
 
 ## 継続判断
 

@@ -1,5 +1,7 @@
 # Windows 11 x64 で発表する
 
+セットアップ後は[経路変更の教材](../examples/phase6/README.md)で通し練習し、[本人 PC・会場の検収票](validation/phase-6-device.md)に結果を記入する。Windows Server CI の成功だけで本番環境を承認しない。
+
 ローカル固定 NTFS にリポジトリを置く。Node.js 24 x64、npm、PowerShell 7、Edge または Chrome を用意する。管理者として発表を実行する必要はない。ネットワーク共有、junction、OneDrive のプレースホルダーは避ける。空白や日本語を含む親フォルダーを使える。以下はリポジトリ直下で実行する。
 
 ## 初回と更新時

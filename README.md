@@ -8,7 +8,13 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。Phase 5 は実装担当の検証段階です。
+Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)で全67条件を受け入れました。Phase 6 は統合検証後の独立受入待ちです。
+
+## 制作から本番まで通して試す
+
+[経路変更の作例](examples/phase6/README.md)で、AI・CLI での生成から Studio での編集、Capture、分岐を含む正式発表まで試せます。実際の会場では、先に [Windows 11・実機検収票](docs/validation/phase-6-device.md)で PC 単独とスマートフォン併用を別々に確認してください。
+
+[統合結果と制約](docs/validation/phase-6-report.md) · [全74条件の自己評価](docs/validation/phase6/acceptance.json)
 
 ## GUI で制作する
 

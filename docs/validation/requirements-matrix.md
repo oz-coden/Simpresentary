@@ -68,3 +68,7 @@ Phase 1のA01〜A11は第3回独立監査PASS・main受け入れ済み。[受け
 ## Phase 2第2回監査の残存経路
 
 N-M01/M04/B05は独立moveto・空geometry・零長segmentとbounds/hitの製品回帰、N-M02/M06/B07は型付きSVG参照・包含/参照循環・有限予算と実asset/CLI回帰に対応する。N-L01/H03/A02/B10は[ADR-003追補](../decisions/committed-rescue.md)と[events](../specs/events.md)で通常順序と限定救済を整合する。[残存3指摘対応報告](phase-2-residual-report.md)と機械可読結果を参照。既存104ケース/190項目の規範期待値・Phase 1対応表は変更しない。自己検証の回復と独立監査承認は別判定。
+
+## Phase 3〜6
+
+[発表と C16](phase-3-report.md)、[制作](phase-4-report.md)、[Studio](phase-5-report.md)、[統合](phase-6-report.md)を参照。A01〜F07 の全74条件と回帰根拠を[自己評価表](phase6/acceptance.json)に集約した。

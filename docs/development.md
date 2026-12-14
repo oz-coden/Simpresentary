@@ -200,3 +200,32 @@ plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 
 - stage は Core の resolveFrame で初期配置を解決し、共通 hitTest と screen の逆行列でポインターの差分を適用する。親の referenceSize、経路の接線、カメラを含める。操作中は候補だけ描画し、確定時に一括検証する。
 - preview は browser の runRoute / ViewController を再利用する。固定した発表は既存 serve を呼ぶ。CLI と GUI のチェックポイント保存を present/storage.mjs に切り出した。
 - [Scenistry](https://github.com/oz-coden/Scenistry/tree/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor) の Stage.tsx、edit.ts、Inspector.tsx、Timeline.tsx、App.tsx、storage.ts の責務を調査した。親座標への変換、pointer capture、操作単位の履歴、キーごとの属性編集を設計上再利用した。ソースの直接移植はない。対応試験は E02〜E05、E08。時間は個々の動きに閉じ、添字依存の選択を ID、独自保存を通常 Project の版管理に置き換えた。
+
+## Phase 6 の再現
+
+[統合報告](validation/phase-6-report.md)と[実機運用](validation/phase-6-device.md)は別判定。受入対象で npm ci --ignore-scripts と build を行い、リポジトリ直下から実行する。通常 CI の check、test:browser、test:session、example、Windows の test:windows、Linux の test:phase1-independent と test:phase2-independent は従来通り。過去の capture 出力先を使う試験は使い捨てコピーで行う。テスト用の CA や証明書を本人端末へ移さない。
+
+Linux、Node 24、OpenSSL 3、certutil、固定 Chromium を準備し、以下は新しい作業先で順に実行する。長時間の2コマンドはそれぞれ約10分。測定を比較するときは並行する別試験の有無も記録する。
+
+```bash
+set -eu
+umask 077
+OUT=$(mktemp -d)
+node scripts/phase6-probes.mjs "$OUT/surfaces.json"
+node scripts/phase6-journey.mjs "$OUT/show"
+node scripts/phase6-restart.mjs "$OUT/restart.json"
+node scripts/phase6-session.mjs race "$OUT/race.json" "$OUT/show"
+node scripts/phase6-session.mjs cycles "$OUT/cycles.json" "$OUT/show"
+node scripts/phase6-session.mjs loop "$OUT/loop.json" "$OUT/show"
+node scripts/phase6-phase.mjs "$OUT/phase.json"
+node scripts/benchmark-phase3.mjs "$OUT/perf.json"
+node --test tests/editor/budget.test.mjs > "$OUT/budget.log"
+node scripts/phase6-studio.mjs "$OUT/studio.json"
+node scripts/phase6-verify.mjs
+```
+
+最後のコマンドはリポジトリ内の保存済み測定と74条件の構造・整合検査。今回生成した測定は OUT 内で比較する。journey は非公開の通常 Project、分割ファイル、checkpoint を作る。共有用には計測 JSON だけを選び、作業先全体は転送しない。session の最終引数を省けば既存 Phase 3 作例を使用する。smoke は短縮確認専用。journey の --443 はそのポートを利用できる隔離環境専用で、使用不可なら既定の一時ポートで行う。実機での証明書・Firewall は Windows 手順に従う。
+
+修正前後の再現には基準 main と実装版を別々に展開する。基準側に scripts/phase6-probes.mjs と tests/phase6.test.mjs、examples/phase6/create.mjs だけを検査用に複製し、各版をビルドして別出力で probes を実行する。連番・依存・保存失敗は `node --test --test-name-pattern 'N04|AD01|F03' tests/phase6.test.mjs` で確認する。過去の期待値、規範 fixture、保存証拠を書き換えない。
+
+race は更新フレームを受け取った直後、アプリ処理の前に Remote の接続を切る。connections には接続単位の最終受信・ACK と切断時の未応答 seq を残す。通常の長時間試験にも同じ計数を追加した。集計しかない旧計測を後から接続別に分割することはできない。

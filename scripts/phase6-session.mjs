@@ -10,7 +10,7 @@ import { instrument } from "../tests/session/instrument.mjs";
 import { tls } from "../tests/session/tls.mjs";
 
 const [mode, file] = process.argv.slice(2);
-assert.ok(["loop", "cycles", "smoke"].includes(mode) && file);
+assert.ok(["loop", "cycles", "smoke", "race"].includes(mode) && file);
 const routing = process.argv[4];
 const bundle = routing
   ? await loadDirectory(routing, "show.json")
@@ -52,11 +52,16 @@ try {
     invalid = 0,
     errors = 0;
   function watch(page, role) {
-    const item = { states: 0, snapshots: 0, acks: 0 };
+    const item = { states: 0, snapshots: 0, acks: 0, connections: [] };
     records[role] = item;
-    const pending = new Map();
     page.on("pageerror", () => errors++);
     page.on("websocket", (ws) => {
+      const pending = new Map();
+      const connection = { states: 0, acks: 0, lastAck: null, unanswered: [] };
+      item.connections.push(connection);
+      ws.on("close", () => {
+        connection.unanswered = [...pending.keys()];
+      });
       ws.on("framereceived", ({ payload }) => {
         const raw = String(payload),
           m = JSON.parse(raw);
@@ -65,8 +70,10 @@ try {
         if (hash(m.state) !== m.digest) invalid++;
         if (m.type === "snapshot") item.snapshots++;
         item.states++;
+        connection.states++;
+        connection.lastReceived = m.seq;
         pending.set(m.seq, m.digest);
-        if (pending.size > 12) pending.delete(pending.keys().next().value);
+        if (pending.size > 12) invalid++;
         item.visit = m.state.visit;
         item.epoch = m.state.epoch;
         item.t = m.state.t;
@@ -77,6 +84,8 @@ try {
         if (pending.get(m.seq) !== m.digest) invalid++;
         pending.delete(m.seq);
         item.acks++;
+        connection.acks++;
+        connection.lastAck = m.seq;
         item.lastAck = m.seq;
       });
     });
@@ -153,10 +162,18 @@ try {
   const reconnect = async () => {
     const start = performance.now(),
       n = runtime.status().rootSeq;
-    const count = await phone.evaluate(() => {
-      window.wire.close();
+    const count = await phone.evaluate((race) => {
+      const ws = window.wire;
+      if (race) {
+        // Deliberately close at the delivery boundary before the application can ACK.
+        const receive = ws.onmessage;
+        ws.onmessage = function (event) {
+          if (JSON.parse(event.data).type === "update") ws.close(4009);
+          return receive.call(this, event);
+        };
+      } else ws.close();
       return window.snap;
-    });
+    }, mode === "race");
     await phone.waitForFunction(
       (k) => window.snap > k && document.querySelector("#connection.ok"),
       count,

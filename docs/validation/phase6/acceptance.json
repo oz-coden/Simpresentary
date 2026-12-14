@@ -1,0 +1,529 @@
+{
+  "type": "product-self-assessment",
+  "base": "9d4c5ff24a6c783fce2952d6357eb9d3c547d145",
+  "previous": "https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772",
+  "ci": "対象 HEAD と仮マージの結果・native 来歴は PR 本文で確定する",
+  "independentReview": "pending",
+  "deviceApproval": "unverified",
+  "total": 74,
+  "conditions": [
+    {
+      "id": "A01",
+      "criterion": "整数時刻・seed・観測頻度",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A02",
+      "criterion": "同時刻順・FIFO・成功prefix・rollback",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A03",
+      "criterion": "Snapshot 3・続行",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A04",
+      "criterion": "Back・再訪・epoch",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A05",
+      "criterion": "scope・UID・時間選択",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A06",
+      "criterion": "予約再構築・失効",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A07",
+      "criterion": "完全Log",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A08",
+      "criterion": "生存・予算・不変性",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A09",
+      "criterion": "型・ID・参照・正規化",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A10",
+      "criterion": "視覚要求と論理状態の分離",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "A11",
+      "criterion": "Core依存境界",
+      "assessment": "PASS",
+      "basis": "check / tests/*.test.mjs、test:phase1-independent、境界検査",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B01",
+      "criterion": "補間",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B02",
+      "criterion": "合成・constraint",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B03",
+      "criterion": "Retarget・slot・復元",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B04",
+      "criterion": "親変換・clip",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B05",
+      "criterion": "Camera・World／Screen・hit・fit",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B06",
+      "criterion": "Reverse・割込",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B07",
+      "criterion": "SVG・フォント・解放",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B08",
+      "criterion": "Live／headless",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B09",
+      "criterion": "validate・inspect・renderと出力保護",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B10",
+      "criterion": "境界yield・停止・救済",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B11",
+      "criterion": "Phase 1旧試験",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B12",
+      "criterion": "規範5群104ケース190項目",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "B13",
+      "criterion": "性能資料の保全",
+      "assessment": "PASS",
+      "basis": "check / fixture:check、test:browser、test:phase2-independent、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C01",
+      "criterion": "PC authority・確定順",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C02",
+      "criterion": "Presenter操作・原稿・復旧",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C03",
+      "criterion": "Audience",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C04",
+      "criterion": "招待・QR・TLS",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C05",
+      "criterion": "Remoteの原稿と操作",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C06",
+      "criterion": "競合・stale・救済",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C07",
+      "criterion": "受信検証",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C08",
+      "criterion": "公開投影",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C09",
+      "criterion": "再送・重複・接続交換",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C10",
+      "criterion": "Replica採用・ACK・復旧",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C11",
+      "criterion": "Clock・停止・外挿",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C12",
+      "criterion": "checkpoint",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C13",
+      "criterion": "HTTPS／WSS",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C14",
+      "criterion": "発表作例・分岐",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C15",
+      "criterion": "既存負荷・性能記録を保全",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "C16",
+      "criterion": "NTFSと発表",
+      "assessment": "PASS",
+      "basis": "test:session、phase6-session.mjs、phase6-restart.mjs、Windows test:windows",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D01",
+      "criterion": "通常Projectと共通API",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D02",
+      "criterion": "init単一／分割・日本語・素材・競合を再確認",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D03",
+      "criterion": "validate / inspect・入力復号",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D04",
+      "criterion": "外部TS作例の型検査、初回生成と再読込",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D05",
+      "criterion": "編集可能な5種のプリセット",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D06",
+      "criterion": "ID Patchの原子性",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D07",
+      "criterion": "新規確定・衝突・再読込",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D08",
+      "criterion": "単一／分割",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D09",
+      "criterion": "同一時刻rootのLog／JSONL／Snapshot一致、Backと演出回帰",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D10",
+      "criterion": "経路選択と予算",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D11",
+      "criterion": "一括描画・一覧・画素上限",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D12",
+      "criterion": "T-L01・文字枠・親・crop・警告を実描画で回帰",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D13",
+      "criterion": "初回の別題生成・1 ID修正・再撮影",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D14",
+      "criterion": "正式CLI・TLS・QR・保存／再起動と初回の2作例",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "D15",
+      "criterion": "両OSとファイル名",
+      "assessment": "PASS",
+      "basis": "test:author、phase6-journey.mjs、phase6-probes.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E01",
+      "criterion": "同一 Project と ID Patch で GUI / CLI の意味が一致する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E02",
+      "criterion": "画面座標から選択・移動・変形できる",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E03",
+      "criterion": "ツリーと属性から同じ定義を操作する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E04",
+      "criterion": "合成可能な属性、キー、補間、時間方針を別々に編集できる",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E05",
+      "criterion": "World と Screen を区別し Camera と親変換を反映する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E06",
+      "criterion": "状態に next・分岐・イベント・Action を設定して到達する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E07",
+      "criterion": "原稿、素材、フォント、プリセットを通常定義に保持する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E08",
+      "criterion": "ID・親子・参照を保って複製し、Undo 後の別編集で Redo を捨てる",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E09",
+      "criterion": "保存失敗時に旧版と作業中の内容を保護する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E10",
+      "criterion": "経路と論理状態を再現し、表示演出と区別する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E11",
+      "criterion": "発表は開始版に固定し、原稿は本人用画面だけに投影する",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "E12",
+      "criterion": "入力確定・履歴制限・OS 回帰を確認し負荷を測る",
+      "assessment": "PASS",
+      "basis": "test:editor、test:author、phase6-journey.mjs、phase6-studio.mjs",
+      "prior": "Phase 5 正式受入"
+    },
+    {
+      "id": "F01",
+      "criterion": "制作・編集・検証・正式発表の統合",
+      "assessment": "PASS",
+      "gate": "部分更新・編集後の再読込 hash 一致、GUI/CLI PNG 一致、13点と3役の実行",
+      "basis": "journey.json"
+    },
+    {
+      "id": "F02",
+      "criterion": "長時間運用・連続操作・決定性",
+      "assessment": "PASS",
+      "gate": "実時間600秒超と100往復、別訪問100件、再生・復元一致、観測頻度非依存",
+      "basis": "routing-loop.json / routing-cycles.json / tests/phase6.test.mjs"
+    },
+    {
+      "id": "F03",
+      "criterion": "端末同期・再接続・障害復旧",
+      "assessment": "PASS",
+      "gate": "再接続後の整合と無再送、重複・stale拒否、緊急停止と保存地点からの再開",
+      "basis": "journey.json / phase.json / restart.json / test:session"
+    },
+    {
+      "id": "F04",
+      "criterion": "原稿秘匿・認証・安全IO・入力保全",
+      "assessment": "PASS",
+      "gate": "公開面の検査語0件、権限・改変・競合の拒否、下書きと旧版の維持",
+      "basis": "journey.json / test:session / test:editor / test:windows / check"
+    },
+    {
+      "id": "F05",
+      "criterion": "性能・資源管理・終了処理",
+      "assessment": "PASS",
+      "gate": "通常・高負荷の実測、進行可能、終了時に接続と認証資源ゼロ、残る性能制約の明記",
+      "basis": "perf.json / studio.json / resources.json / routing-loop.json"
+    },
+    {
+      "id": "F06",
+      "criterion": "Windows/Linux対応・導入・実用性",
+      "assessment": "PASS",
+      "gate": "両OSの回帰とWindows nativeビルド・NTFS、セットアップ手順",
+      "basis": "PR CI / docs/windows.md / tests/browser/phase6.test.mjs"
+    },
+    {
+      "id": "F07",
+      "criterion": "利用手順・診断・実機検収・既知制約の明確化",
+      "assessment": "PASS",
+      "gate": "再現可能な教材と復旧手順、運用承認と未検収の明示、文書検査",
+      "basis": "examples/phase6/README.md / docs/validation/phase-6-device.md / check:docs"
+    }
+  ]
+}
