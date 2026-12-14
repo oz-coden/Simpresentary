@@ -1,5 +1,6 @@
 import { drawFrame, prepareResources, releaseDrawingCache } from "@simpresentary/browser";
 import QRCode from "qrcode";
+import { protectedLink } from "../../session/channel.mjs";
 import { checkFrameImages } from "../../session/display-validation.mjs";
 import { displayAt } from "../../session/projection.mjs";
 import { Clock, Replica, version as v } from "../../session/protocol.mjs";
@@ -69,7 +70,7 @@ function status(value, ok = false) {
 }
 function send(type, payload = {}) {
   if (socket?.readyState === 1)
-    socket.send(JSON.stringify({ type, v, session, connection, ...payload }));
+    socket.transmit(JSON.stringify({ type, v, session, connection, ...payload }));
 }
 function buttons() {
   if (publicOnly) return;
@@ -78,7 +79,7 @@ function buttons() {
   for (const button of main.querySelectorAll("button")) button.disabled = Boolean(blocked);
   for (const id of ["smaller", "larger", "wake"]) $(id).disabled = false;
   if (!s || blocked) return;
-  $("invite").disabled = !socket.lan;
+  $("invite").disabled = !socket.relay;
   $("recover").hidden = !s.stopped || !(s.fault || s.reason === "host.restored");
   $("release").hidden = !s.held;
   $("start").disabled = Boolean(s.fault);
@@ -384,6 +385,10 @@ function receive(m) {
     buttons();
     if (["gap", "conflict", "expired"].includes(m.status)) socket.close(4009);
   }
+  if (pc && m.type === "relay") {
+    text("invite", m.online ? "Remote 接続" : "Relay 再接続中");
+    return;
+  }
   if (pc && m.type === "audience") audienceLink = m.url;
   if (pc && m.type === "paired") clearQR();
   if (pc && m.type === "invite") {
@@ -402,7 +407,7 @@ async function welcome(ws, m) {
   connection = m.connection;
   token = m.token;
   last = m.last;
-  ws.lan = m.lan;
+  ws.relay = m.relay;
   try {
     sessionStorage.setItem(key, token);
   } catch {}
@@ -489,14 +494,15 @@ function connect() {
     };
   }
   const ws = new WebSocket(
-    (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws",
+    phone ? "wss://" + location.host + "/phone/" + session : "ws://" + location.host + "/ws",
   );
   socket = ws;
+  const ready = () => send("hello", { role, token });
   ws.onopen = () => {
     if (ws !== socket) return;
     status("認証中");
     seen = now();
-    send("hello", { role, token });
+    if (!phone) ready();
     heartbeat = setInterval(() => {
       if (now() - seen > 7000000) {
         ws.close(4009);
@@ -509,10 +515,10 @@ function connect() {
       if (connection) ping();
     }, 1500);
   };
-  ws.onmessage = async (e) => {
+  const handle = async (data) => {
     if (ws !== socket || ws.readyState !== 1) return;
     try {
-      const m = receiveFrame(e.data, {
+      const m = receiveFrame(data, {
         role,
         session,
         connection,
@@ -521,7 +527,7 @@ function connect() {
         synced: replica.seq >= 0,
         pending,
         op: pendingOp,
-        lan: ws.lan,
+        relay: ws.relay,
       });
       if (!connection) {
         seen = now();
@@ -534,6 +540,11 @@ function connect() {
       if (ws === socket) fail("同期不成立 · " + (error.code ?? "準備失敗"));
     }
   };
+  if (phone) ws.transmit = protectedLink(ws, session, { secret: token, ready, receive: handle });
+  else {
+    ws.transmit = (raw) => ws.send(raw);
+    ws.onmessage = (e) => handle(e.data);
+  }
   ws.onclose = (e) => {
     if (socket !== ws) return;
     clear();

@@ -25,7 +25,7 @@ const usage: Record<string, string> = {
   review: source + " plan limit",
   "contact-sheet": "manifest out columns rows tile-width gap",
   preview: "project port",
-  present: "project seed lan cert key restore port",
+  present: "project seed restore",
 };
 const descriptions: Record<string, string> = {
   init: "Create a new .json revision with the bundled Japanese subset. --seed applies to verification.",
@@ -40,7 +40,7 @@ const descriptions: Record<string, string> = {
   review: "--plan FILE. Report selected samples without writing images.",
   "contact-sheet": "--manifest DIR/batch.json --out EXISTING_DIRECTORY",
   preview: "Private loopback preview. Prints URL and stays running.",
-  present: "Use npm run present -- --project FILE. See docs/present.md for secure LAN options.",
+  present: "Use npm run present -- --project FILE. See docs/present.md for Remote relay settings.",
 };
 const flags = new Set(["dry-run", "split", "json", "help", "logical"]);
 const required = (v: string | undefined, key: string) =>

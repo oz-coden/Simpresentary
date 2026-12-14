@@ -1,13 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { X509Certificate } from "node:crypto";
+import { randomBytes, X509Certificate } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer as https } from "node:https";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launchBrowser } from "../../packages/tools/dist/index.js";
+import { relay } from "../../relay/server.mjs";
 
 // Trust only the ephemeral test CA in an isolated HOME. No certificate bypass flags.
-export async function tls() {
+export async function tls(preferred = 0) {
   const dir = mkdtempSync(join(tmpdir(), "simpresentary-ca-"));
   const run = (bin, ...args) =>
     execFileSync(bin, args, { cwd: dir, stdio: "pipe", timeout: 20000 });
@@ -57,17 +59,37 @@ export async function tls() {
     "-out",
     "cert.pem",
   );
-  const lan = "127.0.0.2";
+  const bind = "127.0.0.2";
   const probe = createServer();
-  await new Promise((resolve) => probe.listen(0, lan, resolve));
+  await new Promise((resolve) => probe.listen(preferred, bind, resolve));
   const port = probe.address().port;
   await new Promise((resolve) => probe.close(resolve));
   let thumbprint;
   const read = (file) => readFileSync(join(dir, file));
+  const origin = "https://" + bind + (port === 443 ? "" : ":" + port);
+  const secret = randomBytes(32).toString("base64url");
+  const start = () =>
+    relay({
+      origin,
+      secret,
+      assets: new URL("../../dist/relay/public/", import.meta.url),
+      server: https({ cert: read("cert.pem"), key: read("key.pem") }),
+      bind,
+      port,
+    });
+  let app = await start();
   return {
     dir,
+    port,
+    get server() {
+      return app.server;
+    },
+    stop: () => app.close(),
+    async restart() {
+      app = await start();
+    },
     ca: read("ca.pem"),
-    options: { lan, port, cert: read("cert.pem"), key: read("key.pem") },
+    options: { relay: { origin, secret, ca: read("ca.pem") } },
     async browser() {
       if (process.platform === "win32") {
         if (process.env.RUNNER_ENVIRONMENT !== "github-hosted")
@@ -93,7 +115,8 @@ export async function tls() {
         process.env.HOME = home;
       }
     },
-    dispose() {
+    async dispose() {
+      await app.close();
       if (thumbprint) run("certutil.exe", "-delstore", "Root", thumbprint);
       rmSync(dir, { recursive: true, force: true });
     },

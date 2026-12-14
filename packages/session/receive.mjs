@@ -21,7 +21,7 @@ import {
 import { version } from "./protocol.mjs";
 
 const roles = ["presenter", "remote", "audience"];
-function link(url, role, session) {
+function link(url, role, session, relay) {
   if (!str(url)) return false;
   const u = new URL(url);
   return (
@@ -36,9 +36,7 @@ function link(url, role, session) {
     token(u.hash.slice(1)) &&
     (role === "audience"
       ? u.protocol === "http:" && u.hostname === "127.0.0.1"
-      : u.protocol === "https:" &&
-        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname) &&
-        /^\d+(\.\d+){3}$/.test(u.hostname))
+      : u.protocol === "https:" && u.origin === relay)
   );
 }
 const common = { t: uint, c: uint, epoch: uint, visit, running: bool, paused: bool, anchor: uint };
@@ -129,7 +127,7 @@ function receipt(m, op) {
 // Audience ticket can arrive during preparation on an authenticated socket.
 export function receiveFrame(
   raw,
-  { role, session, connection, ready, synced, pending, op, lan, scene },
+  { role, session, connection, ready, synced, pending, op, relay, scene },
 ) {
   if (!str(raw) || !roles.includes(role) || !token(session)) throw Error("envelope");
   const m = parseJson(raw, 1048576, 524288, 128);
@@ -155,7 +153,15 @@ export function receiveFrame(
         client: token,
         last: uint,
         identity: digest,
-        ...(presenter ? { audience, lan: bool } : {}),
+        ...(presenter
+          ? {
+              audience,
+              relay: optional(
+                (x) =>
+                  str(x) && x.length <= 255 && x.startsWith("https://") && new URL(x).origin === x,
+              ),
+            }
+          : {}),
         ...(role === "remote" ? {} : { scene: record, media: token }),
       }) &&
       (role === "remote" || (hash(m.scene) === m.identity && registerScene(m.scene)))
@@ -197,12 +203,15 @@ export function receiveFrame(
       if (fields && match({ ...base, seq: positive, ...fields })) return m;
       break;
     }
+    case "relay":
+      if (presenter && relay && match({ online: bool })) return m;
+      break;
     case "invite":
-      if (synced && presenter && lan && match({ url: (x) => link(x, "remote", session) }))
+      if (synced && presenter && relay && match({ url: (x) => link(x, "remote", session, relay) }))
         return { ...m, url: new URL(m.url).href };
       break;
     case "paired":
-      if (presenter && lan && match({})) return m;
+      if (presenter && relay && match({})) return m;
       break;
     case "notice":
       if (synced && presenter && match({ code: (x) => x === "saved" || x === "revoked" })) return m;
