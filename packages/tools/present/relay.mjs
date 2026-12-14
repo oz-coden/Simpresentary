@@ -29,18 +29,31 @@ export function connectRelay(config, session, accept) {
     attempt = 0,
     lastPing = 0;
   const pairs = new Set();
-  function open(path, maxPayload) {
+  function open(path, maxPayload, connected) {
+    const deadline = performance.now() + 5000;
     const ws = new WebSocket(origin.replace(/^https/, "wss") + path, {
       headers: { Authorization: "Bearer " + secret },
       ca,
       rejectUnauthorized: true,
       minVersion: "TLSv1.2",
-      handshakeTimeout: 5000,
       perMessageDeflate: false,
       maxPayload,
       followRedirects: false,
     });
-    ws.on("error", () => ws.terminate());
+    // A socket inactivity timeout can restart between DNS, TLS and Upgrade.
+    // Check the clock on open too, in case the event loop delayed the timer.
+    const timer = setTimeout(() => ws.terminate(), Math.ceil(deadline - performance.now()));
+    const cancel = () => clearTimeout(timer);
+    ws.once("close", cancel);
+    ws.on("error", () => {
+      cancel();
+      ws.terminate();
+    });
+    ws.once("open", () => {
+      cancel();
+      if (closed || performance.now() >= deadline) return ws.terminate();
+      connected(ws);
+    });
     return ws;
   }
   function reconnect() {
@@ -49,12 +62,11 @@ export function connectRelay(config, session, accept) {
   function start() {
     if (closed) return;
     try {
-      const host = open("/host/" + session, 64);
-      control = host;
-      host.on("open", () => {
+      const host = open("/host/" + session, 64, () => {
         lastPing = performance.now();
         attempt = 0;
       });
+      control = host;
       host.on("ping", () => {
         lastPing = performance.now();
       });
@@ -68,13 +80,12 @@ export function connectRelay(config, session, accept) {
         }
         if (binary || !/^[\w-]{43}$/.test(data.toString()) || ++joins > 30) return host.terminate();
         if (pairs.size >= 12) return;
-        const ws = open("/pair/" + data, 65552);
+        const ws = open("/pair/" + data, 65552, (pair) => {
+          if (host !== control || host.readyState !== 1) return pair.terminate();
+          accept(pair);
+        });
         pairs.add(ws);
         ws.once("close", () => pairs.delete(ws));
-        ws.once("open", () => {
-          if (closed || host !== control || host.readyState !== 1) return ws.terminate();
-          accept(ws);
-        });
       });
       host.once("close", () => {
         control = null;
@@ -94,6 +105,7 @@ export function connectRelay(config, session, accept) {
       return control?.readyState === 1;
     },
     close() {
+      if (closed) return;
       closed = true;
       clearInterval(watchdog);
       clearTimeout(retry);

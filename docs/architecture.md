@@ -1,6 +1,6 @@
 # アーキテクチャ
 
-Status: Accepted — 非公開・開発者自身の利用を対象とする。Phase 5 まで正式確定。Phase 6 の[統合評価](validation/phase-6-report.md)は独立受入前。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
+Status: Accepted — 非公開・開発者自身の利用を対象とする。[Phase 6 まで正式確定](https://github.com/oz-coden/Simpresentary/pull/6#issuecomment-7703205714)。[統合評価](validation/phase-6-report.md)後の Remote 接続変更は [ADR-007 追補](decisions/remote-relay.md)に従う。Phase 3では session を内部 ESM モジュール、UI を browser/present、Node ホストを tools/present に置く。
 
 ## 実行構成
 

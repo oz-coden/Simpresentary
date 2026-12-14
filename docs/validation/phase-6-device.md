@@ -12,13 +12,16 @@
 
 ## 1　固定 NTFS と編集
 
-- [ ] 同期フォルダー、共有、junction を避けた固定 NTFS で通常権限の PowerShell 7.3 以降を開く。下記で win32 x64 v24、対象 SHA と clean な取得版を確認する。[Windows 手順](../windows.md)に従い同一 SHA の成功 push と native manifest、ソース・バイナリの SHA-256 を照合する。別版は退避する。
+- [ ] 同期フォルダー、共有、junction を避けた固定 NTFS で通常権限の PowerShell 7.3 以降を開く。下記で win32 x64 v24 または v26、対象 SHA と clean な取得版を確認する。[Windows 手順](../windows.md)に従い同一 SHA の成功 push と native manifest、ソース・バイナリの SHA-256 を照合する。初回は gh 不要の ZIP 指定を使う。配置済みの旧版はリポジトリ外へ退避する。同じ版を再利用する場合は `-NativeZip $zip` を `-OfflineNative` に替える。
 
 ```powershell
 git rev-parse HEAD
 git status --short
 node -p "process.platform + ' ' + process.arch + ' ' + process.version"
-pwsh -NoProfile -File scripts/setup-windows.ps1
+$zip = Join-Path $HOME 'Downloads/win32-x64.zip'
+Get-FileHash -LiteralPath $zip -Algorithm SHA256
+# Actions の ZIP の SHA-256 と一致することを確認してから実行する。
+pwsh -NoProfile -File scripts/setup-windows.ps1 -NativeZip $zip
 if ($LASTEXITCODE) { throw 'setup failed' }
 Get-FileHash packages/tools/native/win32-x64/ntfs.node -Algorithm SHA256
 ```
@@ -43,7 +46,7 @@ $LASTEXITCODE
 ## 3　物理スマートフォンと Relay
 
 - [ ] PC の外部通信を切って単独起動・投影・進行を確認する。[Relay の設定](../relay.md)後に別回線の PC と電話から公開名・証明書期限・WSS 疎通を確認する。
-- [ ] Presenter の QR を90秒以内に一度読み、原稿、縦横表示、最下行までのスクロール、文字サイズ、固定操作、分岐、Back を確認。再利用・失効後は拒否され、新しい QR で再参加できること。
+- [ ] Presenter の QR を90秒以内に一度読み、原稿、縦横表示、最下行までのスクロール、文字サイズ、固定操作、分岐、Back を確認。再利用・失効後は拒否され、新しい QR で新規タブと失効した同じタブの両方から再参加できること。各回、新券を発行し、URL から券が消えて旧操作が再送されないことを確認する。
 - [ ] 専用試験環境で Relay を停止しても PC の進行・投影が継続し、復旧後に電話が最新状態を表示する。
 
 - [ ] 「点灯を維持」を要求し許可・解除・拒否を確認する。画面ロック、別アプリ、低電力モードから復帰して最新状態と再要求を確認。拒否時は画面設定で対応し、利用後に戻す。

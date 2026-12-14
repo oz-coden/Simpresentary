@@ -120,6 +120,7 @@ export async function serve(
   function login(p, m) {
     if (m.session !== session || p.role !== m.role || m.type !== "hello") return drop(p);
     let lease = leases.get(m.token);
+    const pairing = !lease && p.role === "remote";
     if (!lease) {
       const t = tickets.get(m.token);
       if (!t || t.role !== p.role || t.expires <= now()) return drop(p);
@@ -144,7 +145,7 @@ export async function serve(
         if (current(presenter) && presenter.role === "presenter")
           send(presenter, "audience", { url: issue("audience") });
     }
-    if (p.role === "remote") {
+    if (pairing) {
       for (const presenter of peers)
         if (current(presenter) && presenter.role === "presenter") send(presenter, "paired");
     }

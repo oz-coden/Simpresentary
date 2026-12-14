@@ -18,8 +18,12 @@ const text = (id, value) => {
   if ($(id).textContent !== value) $(id).textContent = value;
 };
 const key = "device:" + session;
-let token = location.hash.slice(1);
-history.replaceState(null, "", location.pathname);
+function takeFragment() {
+  const value = location.hash.slice(1);
+  history.replaceState(null, "", location.pathname);
+  return value;
+}
+let token = takeFragment();
 try {
   token ||= sessionStorage.getItem(key);
 } catch {}
@@ -497,7 +501,9 @@ function connect() {
     phone ? "wss://" + location.host + "/phone/" + session : "ws://" + location.host + "/ws",
   );
   socket = ws;
-  const ready = () => send("hello", { role, token });
+  const ready = () => {
+    if (ws === socket) send("hello", { role, token });
+  };
   ws.onopen = () => {
     if (ws !== socket) return;
     status("認証中");
@@ -590,13 +596,28 @@ document.addEventListener("visibilitychange", () => {
     sync();
   }
 });
-window.addEventListener("pagehide", () => {
+function disconnect() {
   clearTimeout(retry);
   const old = socket;
   socket = null;
   clear();
   old?.close();
-});
+}
+window.addEventListener("pagehide", disconnect);
+// A new QR for the same Session can navigate only the fragment of this tab.
+if (phone)
+  window.addEventListener("hashchange", () => {
+    if (!location.hash) return;
+    const ticket = takeFragment();
+    disconnect();
+    try {
+      sessionStorage.removeItem(key);
+    } catch {}
+    token = ticket;
+    ended = false;
+    attempt = 0;
+    connect();
+  });
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) connect();
 });

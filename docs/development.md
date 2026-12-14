@@ -176,7 +176,7 @@ pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/brow
 
 ## Windows の継続検証
 
-Windows Server 2022 hosted runner で Node 24 / 26 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。scripts/build-windows.ps1 → ZIP 化 → setup-windows.ps1 -NativeZip（検証、clean install、build、Chromium 起動と validate） → test:windows → test:session → test:browser → example → check → benchmark の順。共通テスト中の Linux 専用 FIFO など1件は理由を出して除外し、NTFS 固有試験で補う。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。
+Windows Server 2022 hosted runner で Node 24 / 26 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。scripts/build-windows.ps1 → ZIP 化 → setup-windows.ps1 -NativeZip（検証、clean install、build、Chromium 起動と validate） → test:windows → test:session → test:browser → example → check → benchmark の順。Windows の共通テストでは Linux 固有の FIFO 等の試験と POSIX 割り込み時の保存失敗試験の2件を除外する。ファイル操作は NTFS 固有試験で補い、実機での Ctrl+C と復旧は検収票で確認する。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。
 
 ## Phase 4 の制作処理
 
@@ -228,4 +228,4 @@ node scripts/phase6-verify.mjs
 
 修正前後の再現には基準 main と実装版を別々に展開する。基準側に scripts/phase6-probes.mjs と tests/phase6.test.mjs、examples/phase6/create.mjs だけを検査用に複製し、各版をビルドして別出力で probes を実行する。連番・依存・保存失敗は `node --test --test-name-pattern 'N04|AD01|F03' tests/phase6.test.mjs` で確認する。過去の期待値、規範 fixture、保存証拠を書き換えない。
 
-race は更新フレームを受け取った直後、アプリ処理の前に Remote の接続を切る。connections には接続単位の最終受信・ACK と切断時の未応答 seq を残す。通常の長時間試験にも同じ計数を追加した。集計しかない旧計測を後から接続別に分割することはできない。
+race は更新フレームを受け取った直後、アプリ処理の前に Remote の接続を切る。connections には接続単位の最終受信・ACK と切断時の未応答 seq を残す。現行の計測 JSON の `ackObservation` は ACK の観測点を示す。Remote は暗号化直前の生成数、Presenter と Audience は Playwright の framesent による送信数を記録する。生成後に切断されると送信されない場合がある。PC の受理数は計測していない。集計しかない旧計測を後から接続別に分割することはできない。

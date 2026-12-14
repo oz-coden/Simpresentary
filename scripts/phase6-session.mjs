@@ -23,6 +23,7 @@ const report = {
   projectHash: bundle.project.hash,
   node: process.version,
   platform: process.platform,
+  ackObservation: { remote: "before-encryption", presenter: "framesent", audience: "framesent" },
   samples: [],
   reconnects: [],
   commands: [],

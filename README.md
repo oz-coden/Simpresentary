@@ -8,7 +8,7 @@ Simpresentary は、開発者自身が利用する非公開のプレゼンテー
 
 AIによる制作・部分編集・検証と、人間によるGUI編集を共通のデータで扱います。発表中はPCのPresenterと、**原稿表示とリモコンを統合したRemote**を使い、Audienceには発表内容だけを表示します。基本動作に特定クラウドやAIサービスを必要としません。
 
-Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)で全67条件を受け入れました。Phase 6 は統合検証後の独立受入待ちです。
+Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)で全67条件を受け入れました。[Phase 6 正式完了](https://github.com/oz-coden/Simpresentary/pull/6#issuecomment-7703205714)で当初の全74条件を受け入れました。Remote の現行接続方式は [Relay 仕様](docs/specs/relay.md)を参照してください。
 
 ## 制作から本番まで通して試す
 
