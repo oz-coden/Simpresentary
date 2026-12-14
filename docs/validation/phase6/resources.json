@@ -1,0 +1,60 @@
+{
+  "host": "linux",
+  "node": "24.24.0",
+  "editor": [
+    {
+      "commandMs": {
+        "samples": 90,
+        "p50": 5.318779999999833,
+        "p95": 10.848772000000054,
+        "max": 22.422238000000107
+      },
+      "undo": 80,
+      "projectBytes": 24909,
+      "process": {
+        "rss": 267096064,
+        "heapTotal": 197648384,
+        "heapUsed": 87572664,
+        "external": 5633925,
+        "arrayBuffers": 1073438
+      }
+    },
+    {
+      "browserMs": {
+        "samples": 24,
+        "p50": 15.20000000006985,
+        "p95": 26,
+        "max": 37.09999999997672
+      },
+      "heap": 10000000,
+      "dpr": 2
+    }
+  ],
+  "sessions": [
+    {
+      "handles": null,
+      "fd": 19,
+      "rss": 281415680
+    },
+    {
+      "handles": null,
+      "fd": 19,
+      "rss": 282202112
+    },
+    {
+      "handles": null,
+      "fd": 19,
+      "rss": 295440384
+    },
+    {
+      "handles": null,
+      "fd": 19,
+      "rss": 312610816
+    },
+    {
+      "handles": null,
+      "fd": 19,
+      "rss": 316542976
+    }
+  ]
+}

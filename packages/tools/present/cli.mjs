@@ -36,16 +36,17 @@ async function main() {
     cert: values.cert ? await read(values.cert) : undefined,
     key: values.key ? await read(values.key) : undefined,
   });
-  console.log("Presenter（本人専用・10分以内に開く）", app.presenter);
   for (const sig of ["SIGINT", "SIGTERM"])
     process.once(sig, () => {
       try {
         save(app.authority.checkpoint());
       } catch {
         console.error("checkpoint.failed");
+        process.exitCode = 1;
       }
       void app.close();
     });
+  console.log("Presenter（本人専用・10分以内に開く）", app.presenter);
 }
 main().catch((e) => {
   console.error("発表を開始できません", e.code ?? "", e.message);

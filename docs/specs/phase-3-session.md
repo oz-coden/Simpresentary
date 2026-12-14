@@ -90,3 +90,7 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 - 受信時は復元先、trace 先頭、Back 直前の端点に加え、公開時刻 T で実際に表示する標本を Replica 採用前に検査する。経過は整数の `T - effect.startT` で 0 以上 durationUs 未満。Reverse の標本位置は `cursorUs - 経過`。経過 0 では Back 直前の検査結果を使い、それ以外は同じ traceFrame で評価する。Content pause 中も表示演出は T に従う。
 - 画像の要否はその標本の親を含む実効 visible と opacity で決める。両端で透明でも途中で描く場合がある。画像を描く標本では合成後の assetId または定義への fallback が公開画像を指す必要がある。欠落したら採用・ACK・原稿更新を行わない。
 - 初回描画でも時計補正により受信時と表示位置が異なり得る。初回・再同期・後続の各描画で displayAt が返した同じフレームを使い、Canvas を変更する前に必要な画像が準備済みか確認する。未解決なら画素を保持し、操作と予測を停止して同期不成立・4010 とする。初回・再同期の描画失敗時は ACK しない。既に受理した正当な標本の ACK は将来の全予測位置の保証を含まない。予測値は論理状態に書き戻さない。
+
+## 発表用 checkpoint の整合性
+
+復元時に Snapshot と完全 Log の終端論理 hash を照合する。commitSeq は論理 hash の対象外。初期化と各 root が少なくとも1回ずつ commit するので、Log 起点で commitSeq > rootSeq、保存終端で commitSeq ≧ 完全再生の commitSeq を要求する。連続 advance が圧縮されるため上限や正確な元の回数は Log だけでは決められない。偽造検出・署名の機能は持たない。形式3のフィールドと Core の復元契約は維持する。

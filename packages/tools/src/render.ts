@@ -89,7 +89,9 @@ export async function openRenderer(
     browser = await launchBrowser(handleSignals);
     const version = browser.version();
     const page = await browser.newPage({
-      viewport: { width: options.width, height: options.height },
+      // The offscreen canvas receives the exact capture options. A matching
+      // oversized browser window can fail in the compositor before page load.
+      viewport: { width: Math.min(options.width, 1280), height: Math.min(options.height, 720) },
       deviceScaleFactor: options.dpr,
     });
     await page.route("**/*", (route) => {

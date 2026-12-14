@@ -1,0 +1,160 @@
+{
+  "platform": "linux",
+  "node": "v24.24.0",
+  "browser": "143.0.7499.0",
+  "source": "e4aa4648a169f71b99b9483306dba4451149da7b0502fb83e3babe36e07a7f6c",
+  "patched": "259b9e518905105e7adbf0accecd9903e72cb4814dfdc39c8132a062758823af",
+  "final": "91ee6d24ee0c1ee119bdabd1d8cf37157963b7fa4ce45e714b1460509ea8ec2b",
+  "logical": "368c5de9c9aa544f65e6d7a35f278ca5c12087c20bf38d5ba880e3d7430286b7",
+  "png": "7b622c8214f58cfb79786607839c665fc6989a26c04e3a63b7ebeba4decdbeae",
+  "diagnostics": [
+    [
+      "fault",
+      "render.offscreen",
+      "routerA"
+    ],
+    [
+      "fault",
+      "render.offscreen",
+      "nameA"
+    ],
+    [
+      "aside",
+      "render.offscreen",
+      "routerA"
+    ],
+    [
+      "aside",
+      "render.offscreen",
+      "nameA"
+    ]
+  ],
+  "tiles": [
+    {
+      "id": "start",
+      "file": "start.png",
+      "sha256": "d20866692d305f487956c26544741f7ebe8610ca1a130192cfedcd04d13b9de2",
+      "stateId": "intro",
+      "visitUid": "v1",
+      "sessionUs": 0,
+      "pathId": "normal"
+    },
+    {
+      "id": "p0",
+      "file": "p0.png",
+      "sha256": "9ca9d3334439a438142b1bd534d164768088d4613b0217aa2f68cc7d2359a985",
+      "stateId": "routing",
+      "visitUid": "v3",
+      "sessionUs": 0,
+      "pathId": "normal"
+    },
+    {
+      "id": "p500",
+      "file": "p500.png",
+      "sha256": "b7a16925bd54ad22327f4746625fa50cd09fcc9bafe65755f294b5b5db9829e7",
+      "stateId": "routing",
+      "visitUid": "v3",
+      "sessionUs": 500000,
+      "pathId": "normal"
+    },
+    {
+      "id": "p1500",
+      "file": "p1500.png",
+      "sha256": "d93b139fbd6d69867e8e0521af59b16367c489b8fb97da13268e74717fcd9ad1",
+      "stateId": "routing",
+      "visitUid": "v3",
+      "sessionUs": 1500000,
+      "pathId": "normal"
+    },
+    {
+      "id": "p2000",
+      "file": "p2000.png",
+      "sha256": "9ca9d3334439a438142b1bd534d164768088d4613b0217aa2f68cc7d2359a985",
+      "stateId": "routing",
+      "visitUid": "v3",
+      "sessionUs": 2000000,
+      "pathId": "normal"
+    },
+    {
+      "id": "p2500",
+      "file": "p2500.png",
+      "sha256": "b7a16925bd54ad22327f4746625fa50cd09fcc9bafe65755f294b5b5db9829e7",
+      "stateId": "routing",
+      "visitUid": "v3",
+      "sessionUs": 2500000,
+      "pathId": "normal"
+    },
+    {
+      "id": "fault",
+      "file": "fault.png",
+      "sha256": "294b16de5406cdacd568f643b9873eefcfa79ad2ea50c4f1667b07f37551bc20",
+      "stateId": "failure",
+      "visitUid": "v4",
+      "sessionUs": 2500000,
+      "pathId": "normal"
+    },
+    {
+      "id": "switch",
+      "file": "switch.png",
+      "sha256": "6a11b7a77a9533b3f5cef2cc9ed2dae735633fd5d91de76d42f2d64d73e1aa87",
+      "stateId": "rerouting",
+      "visitUid": "v5",
+      "sessionUs": 3750000,
+      "pathId": "normal"
+    },
+    {
+      "id": "restore",
+      "file": "restore.png",
+      "sha256": "411f54d524a2020d2a4896b7816694ec30d945dfac34c714503d9788e980216b",
+      "stateId": "recovery",
+      "visitUid": "v6",
+      "sessionUs": 4500000,
+      "pathId": "normal"
+    },
+    {
+      "id": "recap",
+      "file": "recap.png",
+      "sha256": "a6712a083ed504fcbdc8abf72f5b4e9c95168501c03a86c2042ee38a52675acb",
+      "stateId": "conclusion",
+      "visitUid": "v7",
+      "sessionUs": 5250000,
+      "pathId": "normal"
+    },
+    {
+      "id": "repeat",
+      "file": "repeat.png",
+      "sha256": "b7a16925bd54ad22327f4746625fa50cd09fcc9bafe65755f294b5b5db9829e7",
+      "stateId": "routing",
+      "visitUid": "v8",
+      "sessionUs": 6500000,
+      "pathId": "normal"
+    },
+    {
+      "id": "aside",
+      "file": "aside.png",
+      "sha256": "294b16de5406cdacd568f643b9873eefcfa79ad2ea50c4f1667b07f37551bc20",
+      "stateId": "detail",
+      "visitUid": "v5",
+      "sessionUs": 2750000,
+      "pathId": "detail"
+    },
+    {
+      "id": "merge",
+      "file": "merge.png",
+      "sha256": "6a11b7a77a9533b3f5cef2cc9ed2dae735633fd5d91de76d42f2d64d73e1aa87",
+      "stateId": "rerouting",
+      "visitUid": "v6",
+      "sessionUs": 3750000,
+      "pathId": "detail"
+    }
+  ],
+  "port": 40333,
+  "frames": 53,
+  "leaks": 0,
+  "outageMs": 10592.451565,
+  "recoveryMs": 838.1942659999986,
+  "remoteCommands": 2,
+  "epoch": 1,
+  "saved": "9f432926e05bc25a4845a02de9a3c47462449ada5ebb71c761db139310cd79ea",
+  "recoveredTo": "failure"
+}

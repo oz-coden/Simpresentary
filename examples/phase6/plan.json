@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "paths": {
+    "normal": [
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 0,
+          "rootSeq": 1
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 0,
+          "rootSeq": 2
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 2500000,
+          "rootSeq": 3
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 3000000,
+          "rootSeq": 4
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 4000000,
+          "rootSeq": 5
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 5000000,
+          "rootSeq": 6
+        }
+      },
+      {
+        "event": {
+          "type": "again",
+          "payload": {},
+          "timeUs": 6000000,
+          "rootSeq": 7
+        }
+      }
+    ],
+    "detail": [
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 0,
+          "rootSeq": 1
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 0,
+          "rootSeq": 2
+        }
+      },
+      {
+        "event": {
+          "type": "hint",
+          "payload": {},
+          "timeUs": 500000,
+          "rootSeq": 3
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 2500000,
+          "rootSeq": 4
+        }
+      },
+      {
+        "event": {
+          "type": "detail",
+          "payload": {},
+          "timeUs": 2750000,
+          "rootSeq": 5
+        }
+      },
+      {
+        "event": {
+          "type": "next",
+          "payload": {},
+          "timeUs": 3000000,
+          "rootSeq": 6
+        }
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "start",
+      "pathId": "normal",
+      "timeUs": 0,
+      "steps": 0,
+      "expect": {
+        "stateId": "intro"
+      }
+    },
+    {
+      "id": "p0",
+      "pathId": "normal",
+      "timeUs": 0,
+      "steps": 2,
+      "expect": {
+        "stateId": "routing"
+      }
+    },
+    {
+      "id": "p500",
+      "pathId": "normal",
+      "timeUs": 500000,
+      "steps": 2,
+      "expect": {
+        "stateId": "routing"
+      }
+    },
+    {
+      "id": "p1500",
+      "pathId": "normal",
+      "timeUs": 1500000,
+      "steps": 2,
+      "expect": {
+        "stateId": "routing"
+      }
+    },
+    {
+      "id": "p2000",
+      "pathId": "normal",
+      "timeUs": 2000000,
+      "steps": 2,
+      "expect": {
+        "stateId": "routing"
+      }
+    },
+    {
+      "id": "p2500",
+      "pathId": "normal",
+      "timeUs": 2500000,
+      "steps": 2,
+      "expect": {
+        "stateId": "routing"
+      }
+    },
+    {
+      "id": "fault",
+      "pathId": "normal",
+      "timeUs": 2500000,
+      "steps": 3,
+      "expect": {
+        "stateId": "failure"
+      }
+    },
+    {
+      "id": "switch",
+      "pathId": "normal",
+      "timeUs": 3750000,
+      "steps": 4,
+      "expect": {
+        "stateId": "rerouting"
+      }
+    },
+    {
+      "id": "restore",
+      "pathId": "normal",
+      "timeUs": 4500000,
+      "steps": 5,
+      "expect": {
+        "stateId": "recovery"
+      }
+    },
+    {
+      "id": "recap",
+      "pathId": "normal",
+      "timeUs": 5250000,
+      "steps": 6,
+      "expect": {
+        "stateId": "conclusion"
+      }
+    },
+    {
+      "id": "repeat",
+      "pathId": "normal",
+      "timeUs": 6500000,
+      "steps": 7,
+      "expect": {
+        "stateId": "routing"
+      }
+    },
+    {
+      "id": "aside",
+      "pathId": "detail",
+      "timeUs": 2750000,
+      "steps": 5,
+      "expect": {
+        "stateId": "detail"
+      }
+    },
+    {
+      "id": "merge",
+      "pathId": "detail",
+      "timeUs": 3750000,
+      "steps": 6,
+      "expect": {
+        "stateId": "rerouting"
+      }
+    }
+  ]
+}

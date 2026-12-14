@@ -75,8 +75,19 @@ export function boundaryErrors(source, file = "packages/core/src/probe.ts") {
       node.expression.text === "Math"
     )
       errors.push(`${file}: dynamic Math access`);
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      const module = node.moduleSpecifier;
+    if (
+      ts.isImportDeclaration(node) ||
+      ts.isExportDeclaration(node) ||
+      ts.isExternalModuleReference(node) ||
+      ts.isImportTypeNode(node)
+    ) {
+      const module = ts.isExternalModuleReference(node)
+        ? node.expression
+        : ts.isImportTypeNode(node)
+          ? ts.isLiteralTypeNode(node.argument)
+            ? node.argument.literal
+            : undefined
+          : node.moduleSpecifier;
       if (module && ts.isStringLiteral(module)) {
         const target = module.text;
         if (file.startsWith("packages/core/") && !/^\.\.?\//.test(target))
@@ -85,6 +96,12 @@ export function boundaryErrors(source, file = "packages/core/src/probe.ts") {
           const resolved = relative(root, resolve(root, dirname(file), target))
             .split(sep)
             .join("/");
+          if (
+            file.startsWith("packages/project/") &&
+            !resolved.startsWith("packages/project/src/") &&
+            !resolved.startsWith("packages/core/src/")
+          )
+            errors.push(`${file}: project relative dependency escape ${target}`);
           if (file.startsWith("packages/core/") && !resolved.startsWith("packages/core/src/"))
             errors.push(`${file}: core escape ${target}`);
           if (

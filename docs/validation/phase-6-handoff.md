@@ -1,6 +1,6 @@
 # Phase 6 への引継ぎ
 
-[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)と [Phase 5 実装評価](phase-5-report.md)を区別する。Phase 5 の独立判定、承認版・統合版の SHA と tree、Windows native の由来を確定してから次段の基準にする。
+[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)。第3回監査で承認した 8b1261ef と統合版 9d4c5ff2 は同一 tree。全67条件を基準にした[対応結果](phase-6-report.md)と[本人向け検収票](phase-6-device.md)を参照。以下は開始時の引継ぎ。
 
 - O01 は Presenter 再読込直後の画素差。復旧後に論理状態、初回表示、安定表示を別々に記録する。O02 は固定 Linux Chromium の 16384×2、DPR 1 での Skia surface 生成失敗。8192×1、DPR 2 との違いを保持する。
 - N03 は実443番での運用、N04 は checkpoint の commitSeq 下限、AD01 は静的依存検査の限界。既存監査の継続観測として扱う。

@@ -430,3 +430,19 @@ test("C16 CLI Preview HTTP, TLS input files, save and forced exit recovery", {
   fresh.send("finish");
   assert.equal((await done)[0], 0);
 });
+
+if (process.platform === "win32" && process.env.RUNNER_ENVIRONMENT === "github-hosted") {
+  test("N03 real default WSS port on hosted Windows loopback", async (t) => {
+    const env = await tls();
+    t.after(() => env.dispose());
+    const { pc, state } = await setup(t, { ...env.options, port: 443 });
+    pc.send("invite");
+    const url = (await pc.next("invite")).url;
+    assert.ok(new URL(url).origin === "https://127.0.0.2");
+    const remote = await open(url, env.ca);
+    await remote.next("welcome");
+    await remote.ready();
+    await pc.command(1, "start", state);
+    assert.equal((await remote.command(1, "next", state)).status, "executed");
+  });
+}

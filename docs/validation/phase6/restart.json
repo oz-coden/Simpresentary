@@ -1,0 +1,34 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "exits": [
+    [
+      null,
+      "SIGKILL"
+    ],
+    [
+      0,
+      null
+    ],
+    [
+      0,
+      null
+    ]
+  ],
+  "points": [
+    {
+      "logical": "1cb417f0abb96ad5ff3d911fd11a7ab86894d891b6334c6d4e331043fccea794",
+      "root": 1,
+      "t": 206469,
+      "state": "focus",
+      "sha256": "05eb05798b73dbb03a248c7e7ebb57a5a0a533e7a8c8382a96e29c6c6f9ee1f6"
+    },
+    {
+      "logical": "6f1fbb4e6af72b9a46e1971d610233e2f133f98bd31058ad9c6d66f0d6f8fc4f",
+      "root": 2,
+      "t": 307248,
+      "state": "flowing",
+      "sha256": "8414bb63bd342babf46cae8d50ded8d992179339890459f68fab85bc56961c24"
+    }
+  ]
+}

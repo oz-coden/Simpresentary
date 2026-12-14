@@ -1,6 +1,6 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。Phase 4は2382e4f23e7d0c7dc39b68f9cfb34ecddbe3b74fで正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
+Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。Phase 4は2382e4f23e7d0c7dc39b68f9cfb34ecddbe3b74fで正式確定。Phase 5は9d4c5ff24a6c783fce2952d6357eb9d3c547d145で正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
 
 ## 正本と範囲
 
@@ -90,3 +90,8 @@ Windows 11 x64 のネイティブ Node 24 を主要環境とし、Linux の回�
 
 - [操作手順](docs/editor.md)、[実装評価](docs/validation/phase-5-report.md)、[引継ぎ](docs/validation/phase-6-handoff.md)を参照。Phase 4 の通常 Project と Patch を使用する。
 - ビルド後の npm run test:browser に GUI 編集、npm run test:author に GUI 起動から TLS Remote までの試験を含む。既存の証明書試験と同じ環境要件を守る。
+
+## Phase 6 統合検証
+
+- [統合報告](docs/validation/phase-6-report.md)と[再現手順](docs/development.md)を参照。時刻を進めた試験と実時間計測を分ける。本人端末・会場の運用承認には[実機検収票](docs/validation/phase-6-device.md)を使う。
+- 既存証拠は保全し、測定は新しい非公開の作業先に出力する。公開投影と本人用の記録を分け、URL、鍵、原稿入り保存ファイルを証拠に含めない。
