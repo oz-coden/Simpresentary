@@ -23,6 +23,17 @@ test("E11 · Studio launches fixed Presenter, Audience and TLS Remote with priva
   const state = async (page, id) =>
     page.waitForFunction((id) => document.querySelector("#state")?.textContent === id, id);
   await state(pc, "start");
+  // The popup can open its WebSocket before click() returns. Observe the
+  // actual Audience page before its deferred client script can run.
+  const observing = Promise.withResolvers();
+  await pc.context().route(
+    "**/app.js",
+    async (route) => {
+      await observing.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   const opened = pc.context().waitForEvent("page");
   await pc.click("#open");
   const audience = await opened;
@@ -30,6 +41,7 @@ test("E11 · Studio launches fixed Presenter, Audience and TLS Remote with priva
   audience.on("websocket", (socket) =>
     socket.on("framereceived", (e) => frames.push(String(e.payload))),
   );
+  observing.resolve();
   await audience.waitForSelector("#wait", { state: "hidden" });
   const pixels = () => audience.evaluate(() => document.querySelector("canvas").toDataURL());
   const before = await pixels();
