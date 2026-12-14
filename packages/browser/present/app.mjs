@@ -329,17 +329,19 @@ function receive(m) {
       return false;
     }
     arrival = now();
+    // Settle Presenter layout before measuring the first canvas after a snapshot.
+    if (!publicOnly) refresh(m.state);
     if (!active) {
       paint();
       active = true;
       attempt = 0;
       status("接続済み", true);
+      buttons();
       frame = requestAnimationFrame(loop);
       if (phone) void wake();
     }
     send("ack", { seq: m.seq, digest: m.digest });
-    if (!publicOnly) refresh(m.state);
-    else channel?.postMessage({ type: "displayed", seq: m.seq });
+    if (publicOnly) channel?.postMessage({ type: "displayed", seq: m.seq });
     return;
   }
   if (m.type === "pong") {

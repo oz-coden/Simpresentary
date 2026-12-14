@@ -158,6 +158,17 @@ async function benchmark(name, bundle, delay, duration) {
       }
       row.reload = summary(reload);
     }
+    // Keep navigation separate from the fixed-duration animation samples.
+    await pc.evaluate(() => {
+      window.latencies = [];
+    });
+    for (let i = 0; i < 10; i++) {
+      await click(pc, "next");
+      await click(pc, "back");
+    }
+    const receipts = await pc.evaluate(() => window.latencies);
+    assert.equal(receipts.length, 20);
+    row.pc.receipt = summary(receipts);
     await Promise.all(pages.map((p) => p.close()));
     await app.close();
     row.closed = app.counts();

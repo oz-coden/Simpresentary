@@ -24,6 +24,14 @@ export class Authority {
     if (checkpoint) {
       const replayed = replayLogLines(project, checkpoint.lines);
       if (replayed.stateHash() !== runtime.stateHash()) throw Error("checkpoint.mismatch");
+      // commitSeq is outside the logical hash. A compressed advance may represent
+      // many commits, so replay supplies a lower bound, never an equality check.
+      const initial = JSON.parse(checkpoint.lines[0]).initial.state;
+      if (
+        initial.commitSeq <= initial.rootSeq ||
+        runtime.sessionInfo().commitSeq < replayed.sessionInfo().commitSeq
+      )
+        throw Error("checkpoint.commitSeq");
     }
     this.controller = new ViewController(project, runtime);
     this.runtime = runtime;
