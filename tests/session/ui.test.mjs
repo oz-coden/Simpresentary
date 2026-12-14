@@ -79,10 +79,25 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
       },
     });
   });
+  const wire = [];
+  r.on("websocket", (ws) => {
+    for (const kind of ["framesent", "framereceived"])
+      ws.on(kind, ({ payload }) => wire.push(payload));
+  });
   await r.goto(link);
   await online(r);
   assert.equal(await r.evaluate(() => isSecureContext), true);
   assert.equal(await r.textContent("#notes"), bundle.project.definition.notes[0].script);
+  assert.ok(wire.length >= 5 && wire.every(Buffer.isBuffer));
+  const transmitted = Buffer.concat(wire);
+  for (const privateValue of [
+    new URL(link).hash.slice(1),
+    bundle.project.definition.notes[0].script,
+    '"token"',
+    '"state"',
+    env.options.relay.secret,
+  ])
+    assert.ok(!transmitted.includes(privateValue));
   await r.click("#wake");
   assert.equal(await r.textContent("#wake"), "点灯中");
   await r.evaluate(() => {
@@ -215,6 +230,18 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   assert.equal(app.authority.runtime.sessionInfo().paused, false);
   await r.click("#choices button");
   await state(p, "detour");
+  await click(r, "back");
+  await state(p, "flowing");
+  await env.stop();
+  await r.waitForFunction(() => !document.querySelector("#connection.ok"));
+  assert.equal(await r.textContent("#notes"), "");
+  assert.ok(await r.isDisabled("#next"));
+  await click(p, "next");
+  await state(p, "summary");
+  await p.waitForFunction(() => document.querySelector("#invite").textContent.includes("再接続"));
+  await env.restart();
+  await online(r);
+  await state(r, "summary");
   await click(r, "back");
   await state(p, "flowing");
   await r.reload();

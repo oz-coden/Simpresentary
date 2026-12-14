@@ -50,7 +50,7 @@ if (!$OfflineNative -and !(Test-Path -LiteralPath $dest)) {
 Confirm-SimpresentaryArtifact $dest
 npm.cmd ci --ignore-scripts
 npm.cmd run build
-node packages/tools/dist/cli.js validate --project examples/phase4/project.json --json
+node packages/tools/dist/cli.js inspect --project examples/phase4/project.json --json | Out-Null
 if ($SkipBrowser) {
   Write-Warning 'Headless rendering and browser tests require a separate Chromium setup.'
 } else {
@@ -63,4 +63,5 @@ if ($SkipBrowser) {
     }
   }
   node --input-type=module -e "import {launchBrowser} from './packages/tools/dist/index.js'; const browser=await launchBrowser(); console.log('Chromium',browser.version()); await browser.close()"
+  node packages/tools/dist/cli.js validate --project examples/phase4/project.json --json
 }

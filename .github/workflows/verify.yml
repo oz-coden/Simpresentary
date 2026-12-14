@@ -22,12 +22,24 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - name: Install isolated Relay
+        run: |
+          cp -r dist/relay "$RUNNER_TEMP/relay"
+          cd "$RUNNER_TEMP/relay"
+          npm ci --omit=dev --ignore-scripts
+          node --input-type=module -e "import './server.mjs'"
       - run: npm run test:browser
       - run: npm run test:phase1-independent
       - run: npm run test:phase2-independent
       - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
       - run: npm run test:session
       - run: npm run example
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == '26.x'
+        with:
+          name: simpresentary-relay
+          path: dist/relay/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

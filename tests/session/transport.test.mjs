@@ -454,3 +454,32 @@ if (process.platform === "win32" && process.env.RUNNER_ENVIRONMENT === "github-h
     assert.equal((await remote.command(1, "next", state)).status, "executed");
   });
 }
+
+test("Relay unavailable at startup leaves local Presenter, Audience and Back operational", async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  await env.stop();
+  const app = await serve(bundle, env.options);
+  t.after(() => app.close());
+  assert.equal(app.counts().servers, 2);
+  const pc = await open(app.presenter);
+  const { audience } = await pc.next("welcome");
+  const { state } = await pc.ready();
+  assert.equal((await pc.next("relay")).online, false);
+  const viewer = await open(audience);
+  await viewer.next("welcome");
+  await viewer.ready();
+  await pc.command(1, "start", state);
+  assert.equal((await pc.command(2, "next", state)).status, "executed");
+  assert.equal(
+    (await pc.command(3, "back", { ...state, visit: "v2" }, { choice: "Instant" })).status,
+    "executed",
+  );
+  await env.restart();
+  assert.equal((await pc.next("relay")).online, true);
+  pc.send("invite");
+  const remote = await open((await pc.next("invite")).url, env.ca);
+  await remote.next("welcome");
+  assert.equal((await remote.ready()).state.stateId, "intro");
+  assert.equal(app.authority.runtime.status().rootSeq, 2);
+});

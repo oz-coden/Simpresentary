@@ -16,3 +16,19 @@ await writeFile(
     2,
   ),
 );
+// Preserve the repo's exact tarball integrity without deploying other workspaces.
+const { packages } = JSON.parse(await readFile("package-lock.json", "utf8"));
+const entry = packages["node_modules/ws"];
+if (entry.version !== ws || entry.dependencies || !entry.integrity) throw Error("relay.lock");
+await writeFile(
+  out + "/package-lock.json",
+  JSON.stringify(
+    {
+      lockfileVersion: 3,
+      requires: true,
+      packages: { "": { dependencies: { ws } }, "node_modules/ws": entry },
+    },
+    null,
+    2,
+  ),
+);
