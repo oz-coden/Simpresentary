@@ -1,6 +1,6 @@
 # Simpresentary Studio で制作する
 
-Windows 11 x64 と Node.js 24 が主要環境。まず [Windows の準備](windows.md)を済ませる。Linux ではリポジトリのルートで `npm ci --ignore-scripts` と `npm run build` を実行する。
+Windows 11 x64 と Node.js 24 / 26 が主要環境。まず [Windows の準備](windows.md)を済ませる。Linux ではリポジトリのルートで `npm ci --ignore-scripts` と `npm run build` を実行する。
 
 ```sh
 npm run editor -- --project examples/phase5/project.json
@@ -44,7 +44,7 @@ npm run editor -- --project examples/phase5/project.json
 
 ▶で再生し、停止して「診断」を開く。表示された対象 ID から定義へ移動できる。重なりや余白は意図を目視確認する。論理画面のみを選択すると表示演出を除外する。Capture は PNG と同名に .json を加えた来歴を新規保存する。どちらも発表者専用。再生は一回60秒まで、経路は最大256操作、256 visit、T は24時間まで。
 
-「発表する」でその時点の文書を固定し、本人用リンクから Presenter を開く。Audience を外部画面に移す。Remote を使う場合は起動時に [発表環境](present.md)と同じ `--lan`、`--cert`、`--key`、必要に応じ `--port` を指定し、Presenter の QR から接続する。編集中の変更を反映するには、必要なチェックポイントを保存してから発表を終了し、改めて開始する。
+「発表する」でその時点の文書を固定し、本人用リンクから Presenter を開く。Audience を外部画面に移す。Remote を使う場合は起動前に [発表環境](present.md)と同じ `SIMPRESENTARY_RELAY` と `SIMPRESENTARY_RELAY_KEY` を設定し、Presenter の QR から接続する。編集中の変更を反映するには、必要なチェックポイントを保存してから発表を終了し、改めて開始する。
 
 ## 保存と復旧
 

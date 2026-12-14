@@ -20,7 +20,6 @@ simpresentary preview my-presentation --capture plans/routing.json
 simpresentary render my-presentation --plan plans/review.json --output review/
 simpresentary review my-presentation --plan plans/review.json --json
 simpresentary serve my-presentation
-simpresentary serve my-presentation --lan --tls-cert cert.pem --tls-key key.pem
 ```
 
 `--state routing` のみはentryから一意のpathがある場合のsugar候補。一意性を証明できない場合は `capture.ambiguous` で候補を返し、任意に経路を選ばない。時間0でもentry/PRNG/来歴が異なるためstateだけで初期化しない。

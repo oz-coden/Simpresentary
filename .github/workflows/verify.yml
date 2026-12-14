@@ -68,7 +68,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: ./scripts/build-windows.ps1
-      - name: Verify native ZIP setup and launch Chromium
+      - name: Verify native ZIP setup
         shell: pwsh
         run: |
           $folder = 'packages/tools/native/win32-x64'
@@ -76,11 +76,14 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP 'win32-x64.zip'
           Move-Item $folder $stage
           Compress-Archive -Path "$stage/*" -DestinationPath $zip
-          ./scripts/setup-windows.ps1 -NativeZip $zip
+          ./scripts/setup-windows.ps1 -NativeZip $zip -SkipBrowser
+      - name: Install Chromium and check rendering
+        timeout-minutes: 6
+        run: ./scripts/setup-browser.ps1
         id: build
       - run: npm run test:windows
       - run: npm run test:session
-        timeout-minutes: 4
+        timeout-minutes: 7
         if: "!cancelled() && steps.build.outcome == 'success'"
       - run: npm run test:browser
         if: "!cancelled() && steps.build.outcome == 'success'"

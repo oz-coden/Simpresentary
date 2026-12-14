@@ -54,14 +54,5 @@ node packages/tools/dist/cli.js inspect --project examples/phase4/project.json -
 if ($SkipBrowser) {
   Write-Warning 'Headless rendering and browser tests require a separate Chromium setup.'
 } else {
-  if (!$env:SIMPRESENTARY_CHROMIUM) {
-    if (!$env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT) { $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = '120000' }
-    try {
-      node node_modules/playwright/cli.js install chromium --no-shell
-    } catch {
-      throw 'Chromium download failed. Check TLS/proxy settings or set SIMPRESENTARY_CHROMIUM. See docs/windows.md. Local presentation is available with -SkipBrowser.'
-    }
-  }
-  node --input-type=module -e "import {launchBrowser} from './packages/tools/dist/index.js'; const browser=await launchBrowser(); console.log('Chromium',browser.version()); await browser.close()"
-  node packages/tools/dist/cli.js validate --project examples/phase4/project.json --json
+  & (Join-Path $PSScriptRoot 'setup-browser.ps1')
 }

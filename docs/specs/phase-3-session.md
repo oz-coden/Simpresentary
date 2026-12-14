@@ -4,7 +4,7 @@
 
 ## 単一の書き手
 
-PC単独でもLAN接続時でも、PC内の Node プロセスだけが Runtime を更新する。入出力は tools/present、正規化・受付・投影は session、表示は browser/present に置く。Presenter は再接続可能なクライアント。表示タブに Runtime を生成しない。Presenter を閉じても時計は進む。PCの Node を終了すれば時計も停止する。
+PC単独でもRelay接続時でも、PC内の Node プロセスだけが Runtime を更新する。入出力は tools/present、正規化・受付・投影は session、表示は browser/present に置く。Presenter は再接続可能なクライアント。表示タブに Runtime を生成しない。Presenter を閉じても時計は進む。PCの Node を終了すれば時計も停止する。
 
 1. 25ms の起床要求と認証済み操作を Node のイベントループで直列化する。受信順に authority が単調時計の整数μsを読み、通常入力前に時刻までの予約を先に消化する。クライアントの時計をイベント時刻に採用しない。実行中の transaction に通信処理は割り込まない。
 2. Runtime.sessionInfo は epoch、commitSeq、pause/hold、現在の原稿ID、予定境界の最小Tを観測する。新規writerや保存fieldはない。epoch/visit は advance 後に照合し、現在の rootSeq + 1 を正規 Core 入力に割り当てる。PCとRemoteで共通。先行操作や同時刻の自動遷移で visit が変われば後続要求を stale とする。時計だけの進行では拒否しない。
@@ -18,7 +18,7 @@ PC単独でもLAN接続時でも、PC内の Node プロセスだけが Runtime �
 |---|---|---|---|
 |Audience|専用loopback origin|公開scene、描画素材、表示anchor、公開semantic|表示・再同期|
 |Presenter|別のloopback origin|公開描画、現在原稿、次候補、状態・診断、接続台数、招待|操作、時計、復旧、保存、招待、失効、終了|
-|Remote|明示したprivate IPv4のTLS listener|現在原稿、状態・分岐、経過・停止状態、結果|前後、分岐、pause/resume、緊急停止|
+|Remote|[外部 Relay](relay.md) への WSS|現在原稿、状態・分岐、経過・停止状態、結果|前後、分岐、pause/resume、緊急停止|
 
 原稿は常に非公開で textContent 表示。原稿・visit・epoch の変更時のみスクロールを戻す。次状態は確定前に推測しない。Remote のプレビューは省き、表示用の画像・フォント・sceneを転送しない。全クライアントに private Snapshot / Log、guard、PRNG、変数一覧、予約、履歴を送らない。
 
@@ -28,16 +28,17 @@ Project v1 の object、asset、variable に任意の access（public / presente
 
 ## WSの契約
 
-接続先は現在の origin の /ws。ローカルは HTTP/WS の 127.0.0.1 専用、LANは HTTPS/WSS 専用。Host（port込み）と Origin の両方を検査する。クロスオリジンの許可なし。CSP、no-store、no-referrer、noopenerを設定する。静的UIと認証済み描画用 /media のみ。/media は各描画接続に一度だけ発行した Bearer を要求し、ユーザーのパスを解決しない。判定はサーバーのlistenerと発行記録から行い、希望roleの自己申告では昇格できない。
+PC 表示面は HTTP/WS の 127.0.0.1 専用で /ws に接続する。Remote は [Relay 仕様](relay.md)の HTTPS/WSS と認証付き暗号を用いる。Host（port込み）と Origin の両方を検査する。クロスオリジンの許可なし。CSP、no-store、no-referrer、noopenerを設定する。静的UIと認証済み描画用 /media のみ。/media は各描画接続に一度だけ発行した Bearer を要求し、ユーザーのパスを解決しない。判定はサーバーのlistenerと発行記録から行い、希望roleの自己申告では昇格できない。
 
 Session ID、招待、再接続用資格、接続ID、client ID はそれぞれ32バイトの暗号学的乱数をbase64url化する。PCとAudienceの起動券は600秒、Remoteは90秒。fragmentから取り出して履歴のURLを置換し、hello本文で提示する。招待の消費と権限付与は同期処理。再発行で同じroleの未使用券を無効化。再接続用資格は発行から8時間、roleごと最大8件。タブの sessionStorage に保存するのは再認証用資格だけ。原稿の永続保存、Cookie、認証の BroadcastChannel 配信は行わない。再接続で旧socketを失効させ、新しいconnectionを割り当てる。資格の盗難は本人との区別ができない。Remoteは全失効可能。セッション終了で全権限を消去する。
 
-一つのJSONテキストに一つのメッセージ。全メッセージに v=1、type、session、hello以外はconnection。クライアントからの未知field、重複キー、型違い、binary、余分なpayloadを拒否する。対象はこのリポジトリ内の組み合わせに限る。
+暗号化の内側またはローカル接続では一つのJSONテキストに一つのメッセージ。全メッセージに v=1、type、session、hello以外はconnection。クライアントからの未知field、重複キー、型違い、binary、余分なpayloadを拒否する。対象はこのリポジトリ内の組み合わせに限る。
 
 |向き・type|追加fieldと意味|
 |---|---|
 |→ hello|role、token。初回券または既存資格を提示|
-|← welcome|role、token、client、last、identity。描画端末にはsceneとmedia、Presenterにaudience URLとlan可否。identity は公開定義のSHA-256|
+|← welcome|role、token、client、last、identity。描画端末にはsceneとmedia、Presenterにaudience URLと relay origin（未設定なら null）。identity は公開定義のSHA-256|
+|← relay|設定済み Presenter のみ。online は PC の制御接続の状態|
 |→ ready|素材検証・decode・FontFace準備完了。Remoteは原稿のみ|
 |← snapshot / update|seq、state、digest。role投影の完全置換、digest は canonical(state) のSHA-256|
 |→ ack / resync|ack は seq、digest。resync は引数なし。再送を待たず新しい全体投影を確定|
@@ -57,7 +58,7 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 - ready まで進んだ状態を単一イベントループで読み取り、同じ呼出しでsnapshotを送信バッファへ入れる。以後は連続したupdateを同じWebSocketで配送する。初回snapshotのack待ちでも後続updateを捨てない。巻戻ったT・epoch・同epoch内の古いvisit、重複seqを破棄し、欠番やhash不一致では操作と予測を止めresync。再接続は必ず再認証、現在の全体投影を採用。BroadcastChannelは同一SessionのAudience間の表示済みseqだけを伝え、遅れが続く場合の再同期要求に使う。
 - 直近8回の低RTT標本から offset = ((received−sent)+(returned−now))/2 を推定。RTTは往復時間からサーバー処理時間を引く。100ms超の差で低RTTなら窓を更新する。authorityの整数TとCに対し、表示端末では最大2秒だけ外挿し、停止・追い付きでは凍結、Content pause ではCを固定する。非表示からの復帰で標本を捨てて再同期する。確定したinstanceとtemporalから temporalAt、resolveFrame、resolveDisplay、drawFrame を使用する。Backのpolicyを再選択しない。画面の予測値は論理hashやイベント順に影響しない。
 - 1.5秒ごとのping。クライアント無応答判定7秒、サーバーは未認証5秒・認証後15秒。再接続待ちは400msから最大5秒。切断時は原稿と操作候補を消し、素材を解放する。終了4000、別接続4001、形式4002、認証や失効4003、予算4008では自動再接続しない。
-- 受信64KiB、深さ4、64ノード。投影1MiB、送信滞留2MiB超で切断。毎秒100メッセージ、制御系20回まで。1分あたり同一送信元・roleでupgrade試行60回、roleあたり16同時WS、HTTPサーバーごと40接続。再接続と実機の再読込を考慮した実装値。画面描画用素材は別HTTPで一括取得し、元バイトは既存の単体32MiB・合計256MiB以内。base64展開と一時メモリは別途必要。
+- 受信64KiB、深さ4、64ノード。投影1MiB、送信滞留2MiB超で切断。毎秒100メッセージ、制御系20回まで。PC のローカル接続は1分あたり同一送信元・roleでupgrade試行60回、roleあたり16同時WS、HTTPサーバーごと40接続。再接続と実機の再読込を考慮した実装値。画面描画用素材は別HTTPで一括取得し、元バイトは既存の単体32MiB・合計256MiB以内。base64展開と一時メモリは別途必要。
 - 保存時はNodeでSnapshotと完全Logを同じ確定地点から生成し、専用ディレクトリの一時ファイルに書いてrenameする。復元はRootReader、strict JSON、restore、replayLogLines、最終stateHashの一致を要求する。確認用Replayは外部接続前に終了し、発表中の書き手にはならない。
 
 ## 初回監査後の明確化
@@ -74,7 +75,7 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 - 公開定義の object は parentId も含める。公開 animation は描画周期に加えて targetId、fill、初期標本位置 captureUs、順序付き slots（property・composition・priority・初期位置の easing または null）と fixedKeys を含む。fixedKeys は track ごとに初期位置を除いた key 配列を並べた値の canonical SHA-256。未再生のキー値や private 定義を追加配布しない。Retarget の挿入時は直前の easing を引き継ぐ。送受とも同一ビルドを使用し、更新後はページを再読込する。
 - snapshot と update は全件検査。生存 object・UID・親・base、animation の対象・有理数・C アンカー・寿命・解放 slot、実効 track の型、両端・単調性・固定部分を照合する。加算・乗算の寄与と合成後の絶対属性は区別する。完了配送待ちの端点を許し、完了済みの restore は生存一覧に含めない。Reverse は trace の投影とカーソル、Custom は source と対象、Presenter では対応する演出表示情報も検査する。完全 Snapshot の非公開情報や発生履歴は再構成しない。
 - 意味検証が済んだ投影だけを Replica に渡す。古い順序は破棄し欠番・digest 不一致では再同期する。新状態を採用した場合だけ ACK する。形式・意味違反では操作と描画予測を止めて同期不成立を表示し、4010 で切断する。正常な資格が残っていれば再読込で再認証、素材準備、最新 snapshot の順に戻る。
-- 招待・Host・Origin は URL の正規形を使用する。HTTPS の既定ポートは省略し、受信時のみ同じ宛先の明示 :443 も正規化する。許可する IP、protocol、path、資格、Origin の照合は維持する。
+- 招待・Host・Origin は URL の正規形を使用する。HTTPS の既定ポートは省略し、受信時のみ同じ宛先の明示 :443 も正規化する。設定した Relay origin、protocol、path、資格、Origin の照合は維持する。
 
 ## 公開描画の検証段階（第3回監査対応）
 

@@ -206,6 +206,10 @@ test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-visit race, bounded idempote
 });
 test("C07 C13 no unconfigured LAN, no untrusted certificate, no implicit fallback", async (t) => {
   await assert.rejects(serve(bundle, { lan: "192.168.1.3" }));
+  await assert.rejects(
+    serve(bundle, { relay: { origin: "http://example.org", secret: "x".repeat(43) } }),
+    /relay.configuration/,
+  );
   const env = await tls();
   t.after(() => env.dispose());
   await assert.rejects(serve(bundle, { ...env.options, lan: "127.0.0.3" }));

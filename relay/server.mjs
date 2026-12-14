@@ -98,6 +98,9 @@ export async function relay({
         start = now;
       }
       const other = peer();
+      // A final encrypted hello or ACK can cross a PC close. Preserve the
+      // authority's close code (especially revocation) until the close event.
+      if (other && other.readyState !== 1) return;
       bytes += data.length;
       if (
         !binary ||

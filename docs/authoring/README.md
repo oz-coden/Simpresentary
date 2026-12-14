@@ -66,7 +66,7 @@ npm run present -- --project work/final.json
 
 一覧で読み順、焦点、余白、色、遷移の飛びを確認し、問題箇所は元 PNG で読む。例では caption の幅、カメラの移動量、Back 演出の対象、出入口の矢印を [7操作](../../examples/phase4/fix.json)で直す。自分の発表では inspect の projectHash を baseHash にし、対象の定義全体を set する。dry-run と適用後の afterHash が一致すること、未検査の分岐・途中時刻を残していないかを確認する。診断がゼロでも内容の正しさは保証されない。
 
-[正式発表](../present.md)では「観客画面を開く」→「発表開始」。Next で C を追加し、任意で quiz を選ぶ。次へ進めてから戻り、原稿と図を確認する。Remote には信頼済み証明書と LAN の設定が必要。Presenter URL、QR、checkpoint は共有しない。編集した版は新しい Session として起動する。
+[正式発表](../present.md)では「観客画面を開く」→「発表開始」。Next で C を追加し、任意で quiz を選ぶ。次へ進めてから戻り、原稿と図を確認する。Remote には[Relay の設定](../relay.md)が必要。Presenter URL、QR、checkpoint は共有しない。編集した版は新しい Session として起動する。
 
 詳細は [CLI](../cli.md)、[Schema](../specs/project.schema.json)、[制作仕様](../specs/authoring.md) の順で必要な箇所だけを参照する。
 

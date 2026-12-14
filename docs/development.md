@@ -4,7 +4,7 @@
 
 ## 再現手順
 
-検証環境はNode.js 24.22.3 / npm 11.19.1 / Python 3。Node enginesの下限は24、CIは24.22.3に固定する。Python checkerは標準libraryのみ。
+検証環境はNode.js 24.22.3 / npm 11.19.1 / Python 3。Node enginesの下限は24、現行 CI は 24.22.3 と 26.x の両方を使う。Python checkerは標準libraryのみ。
 
 ```bash
 npm ci --ignore-scripts
@@ -176,11 +176,11 @@ pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/brow
 
 ## Windows の継続検証
 
-Windows Server 2022 hosted runner で Node 24 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。clean install → scripts/build-windows.ps1 → Chromium 準備 → build → test:windows → test:session → test:browser → example → check → benchmark の順。共通テスト中の Linux 専用 FIFO など1件は理由を出して除外し、NTFS 固有試験で補う。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。
+Windows Server 2022 hosted runner で Node 24 / 26 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。scripts/build-windows.ps1 → ZIP 化 → setup-windows.ps1 -NativeZip（検証、clean install、build、Chromium 起動と validate） → test:windows → test:session → test:browser → example → check → benchmark の順。共通テスト中の Linux 専用 FIFO など1件は理由を出して除外し、NTFS 固有試験で補う。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。
 
 ## Phase 4 の制作処理
 
-[ガイド](authoring/README.md)と[CLI](cli.md)から始める。依存を準備した後に次を実行する。test:session は従来の61件の後で test:author を呼ぶ。両 OS の Actions で既存の Session と同じ一時 CA と Chromium の準備を利用する。制作だけを再試験する場合も同じ環境を用意する。
+[ガイド](authoring/README.md)と[CLI](cli.md)から始める。依存を準備した後に次を実行する。test:session はSession と [Relay](specs/relay.md) の検査後で test:author を呼ぶ。両 OS の Actions で既存の Session と同じ一時 CA と Chromium の準備を利用する。制作だけを再試験する場合も同じ環境を用意する。
 
 ```sh
 npm run build

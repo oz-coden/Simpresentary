@@ -1,6 +1,6 @@
 # 発表当日の手順
 
-主要環境は Windows 11 x64、Node.js 24、Chromium 系ブラウザー。[Windows の準備、発表、LAN 設定と検収](windows.md)から始める。Linux では次の bash 手順を利用できる。PC 単独で開始でき、操作は両環境共通。
+主要環境は Windows 11 x64、Node.js 24 / 26、Chromium 系ブラウザー。[Windows の準備、発表、Relay 設定と検収](windows.md)から始める。Linux では次の bash 手順を利用できる。PC 単独で開始でき、操作は両環境共通。
 
 ## 1. PCだけでリハーサル
 
@@ -28,27 +28,19 @@ XXXXXX を保存時の実際の値に置換する。同じ Project の hash と�
 
 ## 2. スマートフォンを追加する
 
-管理下のネットワークで、PC とスマートフォンが直接通信できることを確認する。ホスト名の自動探索はしない。PCのLAN側に実際に割り当てられたプライベート IPv4 を指定する。サンプルの 192.168.1.23 は自分の値に変更する。
-
-信頼済みのローカルCAから、その IP を SAN の IP Address として含むサーバー証明書を用意する。本人が管理する開発端末で [mkcert](https://github.com/FiloSottile/mkcert#mobile-devices) を使う場合の例を示す。秘密鍵の作成先はリポジトリ外に置く。
+[Relay の導入](relay.md)後、発表または Studio を起動するシェルで下記を設定する。Windows は [PowerShell 手順](windows.md)を参照。登録鍵を Project に書かず、PC とサーバーだけで管理する。設定なしで起動すると外部通信を行わない。旧 `--lan`、`--cert`、`--key`、発表用 `--port` は廃止した。
 
 ```bash
-umask 077
-IP=192.168.1.23
-TLS_DIR="$(mktemp -d "$HOME/simpresentary-tls-XXXXXX")"
-mkcert -cert-file "$TLS_DIR/cert.pem" -key-file "$TLS_DIR/key.pem" "$IP"
-openssl x509 -in "$TLS_DIR/cert.pem" -noout -dates -ext subjectAltName
-openssl x509 -in "$(mkcert -CAROOT)/rootCA.pem" -noout -fingerprint -sha256
+export SIMPRESENTARY_RELAY=https://remote.example.org
+read -rsp 'Relay 登録鍵: ' SIMPRESENTARY_RELAY_KEY
+echo
+export SIMPRESENTARY_RELAY_KEY
+npm run present -- --project examples/phase3/project.json
+unset SIMPRESENTARY_RELAY SIMPRESENTARY_RELAY_KEY
 ```
 
-信頼の追加は端末全体に影響する。自分が管理するCAに限定し、スマートフォンへは **公開CA証明書 rootCA.pem のみ** を信頼できる経路で移し、フィンガープリントを照合する。rootCA-key.pem と key.pem は送らない。端末の設定でCA証明書をインストールする。iOS はプロファイルのインストール後に「証明書信頼設定」でルートへの完全な信頼を設定する。[Apple の案内](https://support.apple.com/ja-jp/102390)と[Android 端末の証明書管理例](https://support.google.com/pixelphone/answer/2844832?hl=ja)を参照。機種、管理ポリシー、ブラウザーによりユーザーCAを利用できない場合はPCだけで使用する。不要になった信頼は削除する。
+PC と電話は別回線でもよい。両端から外向き TCP 443 の WSS が必要。電話は同じホストの HTTPS で画面を取得する。
 
-```bash
-npm run present -- --project examples/phase3/project.json \
-  --lan "$IP" --port 8443 --cert "$TLS_DIR/cert.pem" --key "$TLS_DIR/key.pem"
-```
-
-- PC画面は変わらずローカル専用。指定IPの8443番で Remote だけを HTTPS/WSS で提供する。必要な端末からの TCP 接続だけを許可する。外部ポート転送やインターネット公開は不要。
 - Presenter の「Remote 接続」で **90秒・1回限り** の QR を表示する。読み取った端末が原稿閲覧と操作の両方を得る。会場から見えない場所で提示し、追加の端末には再発行する。端末の承認はこの招待の直接提示で行う。発行し直すと古い未使用QRは無効。誤って見せた場合は同じダイアログの「全Remoteを失効」を押す。
 - カメラから通常のブラウザーで開き、「接続済み」、表示する原稿、PC側の接続台数を確認する。QRを第三者のオンライン変換サイトに送らない。スキャン履歴にURLが残る場合がある。
 - A−/A＋は15〜40px。文字サイズと読み位置はその画面の設定。原稿・訪問・epoch が変わると先頭に戻る。描画更新だけでは動かさない。下部の操作は原稿と別に固定する。
@@ -58,16 +50,16 @@ npm run present -- --project examples/phase3/project.json \
 
 |症状|確認と対応|
 |---|---|
-|Remote 接続が無効|PC単独起動か確認する。LAN起動には証明書と鍵の両方が必要。LAN開始で失敗したら明示的にPC単独コマンドで起動する。|
-|接続できない|同じSSIDでも端末間隔離の有無を確認する。IP、ポート、ファイアウォール、VPN経路、ブラウザーのローカルネットワーク許可を確認する。管理者の許可がある直通LANや個人用ルーターに切り替える。WSLのIPがスマホから到達できない場合は到達可能なLinuxホストを使う。|
-|証明書エラー|IP SAN、有効期限、端末時計、CAの信頼を確認する。IP変更時は再発行する。警告の無視や証明書検証の無効化は行わない。|
+|Remote 接続が無効|PC 単独設定で起動している。次回起動前に環境変数の名前、HTTPS origin と43文字の登録鍵を確認する。|
+|Relay 再接続中|PC 単独で続ける。サーバー稼働、鍵、両回線の WSS 許可、プロキシ転送を確認。表示が戻ると新しい QR を発行できる。待機中もボタンから失効可能。|
+|証明書エラー|公開名、有効期限、証明書チェーン、端末時計を確認する。警告の無視や検証の無効化は行わない。|
 |接続が切れた|PCで継続する。自動再接続後に最新の状態を確認する。「結果不明」の操作は自動再送されない。期限切れ・失効は新しいQRで接続する。Presenter のタブを閉じて資格を失ったときは端末で Ctrl+C、保存ファイルから再開する。|
 |時計停止・追い付き中|確定 T、C、target、pending、理由を確認する。通常の追い付きは自動継続する。障害停止は必要なら戻る・一時停止・緊急停止で救済し、原因確認後に復旧する。同じ失敗が残る場合は保存地点から戻す。|
 |素材エラー・同期不成立|検証用 CLI で素材の相対パス、リンク、hash、MIME、字形、SVG診断を確認する。タブを再読込する。Project を修正した場合は新規 Session でやり直す。|
 
 ## 4. 実機リハーサルの記録
 
-機種、OS、ブラウザー、DPR、画面解像度、LAN環境、開始時刻を記録する。証明書や招待URLは撮影しない。下記の各操作でPCとスマホの状態、観客画面の見え方、遅延・症状を記録する。
+機種、OS、ブラウザー、DPR、画面解像度、PC と電話の回線、開始時刻を記録する。証明書や招待URLは撮影しない。下記の各操作でPCとスマホの状態、観客画面の見え方、遅延・症状を記録する。
 
 - 外部画面を拡張し、全画面表示と解除を試す。原稿・QRが映らないことを第三者視点で確認する。
 - QRを読み取り、長い原稿の下端で文字サイズと縦横を切り替える。固定ボタンで分岐とBackを試す。点灯維持、画面ロック、別アプリからの復帰を確認する。

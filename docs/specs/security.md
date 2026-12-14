@@ -31,15 +31,15 @@ AI生成や外部素材を含むprojectを無条件に信頼しない。初期ru
 |command payload / wire / transport受信buffer|64KiB / 1MiB / 256|
 |asset単体 / decoded image|32MiB / 16 megapixels|
 |history frame / 総容量|100 / 64MiB|
-|control / join rate|20/s/client、5/min/source|
+|control / join rate|20/s/client、ローカル60/min/source/role、Relay 全体120/10秒|
 
 transport bufferは通信処理の上限であって演出終了待ちの操作queueではない。overflow/不正は最後の正常commit保持と診断、無制限化しない。loop周回でeventを必ず発火させず、terminal ledgerもhistoryから参照されなくなれば解放する。
 
 ## Remoteの安全な通常接続
 
-一つのRemote用QRから原稿+操作のroleをまとめて認証する。個別権限選択は不要でも内部検査は省略しない。Audienceへ同tokenを渡さず、mode変更で昇格させない。PCから不明端末を承認でき、token期限・一回使用・失効を管理する。
+一つのRemote用QRから原稿+操作のroleをまとめて認証する。個別権限選択は不要でも内部検査は省略しない。Audienceへ同tokenを渡さず、mode変更で昇格させない。PC で QR を直接提示し、token期限・一回使用・失効を管理する。
 
-TLS/共有network/browser LAN制約はPhase 3で実用手順を検証する。安全でない通信へ暗黙fallbackしない。接続失敗でもPC単独発表を継続できる。原稿が非表示だから安全という前提を置かない。
+Remote は [Relay の信頼境界と予算](relay.md)に従う。安全でない通信へ暗黙fallbackしない。接続失敗でもPC単独発表を継続できる。原稿が非表示だから安全という前提を置かない。
 
 ## 現在の要求外と受け入れ
 

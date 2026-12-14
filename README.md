@@ -41,7 +41,7 @@ node packages/tools/dist/cli.js contact-sheet --manifest work/batch.json --out w
 
 ## 発表する
 
-主要環境は Windows 11 x64 と Node.js 24 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 と Chromium 系ブラウザーで実行できます。
+主要環境は Windows 11 x64 と Node.js 24 / 26 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 / 26 と Chromium 系ブラウザーで実行できます。
 
 ```bash
 npm ci --ignore-scripts
@@ -49,13 +49,13 @@ npm run build
 npm run present -- --project examples/phase3/project.json
 ```
 
-端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [LANと証明書の準備](docs/present.md)を済ませ、Presenter のQRを読み取ります。
+端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [Remote Relay の設置](docs/relay.md)と [PC の設定](docs/present.md)を済ませ、Presenter のQRを読み取ります。両端末から HTTPS/WSS で接続します。Relay 停止時も PC だけで進行できます。
 
 [日本語の発表例](examples/phase3/README.md) · [通信と役割](docs/specs/phase-3-session.md) · [検証結果と制約](docs/validation/phase-3-report.md)
 
 ## 開発・検証
 
-Node.js 24系（CI: 24.22.3）、npm、Python 3を使用します。
+Node.js 24 / 26（CI では 24.22.3 と 26.x）、npm、Python 3を使用します。
 
 ```bash
 npm ci --ignore-scripts

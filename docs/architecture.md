@@ -30,6 +30,7 @@ flowchart TD
 |packages/browser|Canvas、assets/fonts、viewport/input、意味的 DOM|Node、authority 内部|prepareAssets/drawResolvedFrame/input adapter|
 |packages/session|protocol 型と検証、authority、再接続、公開/非公開投影、transport port|DOM/Node の直接 API|handleCommand/subscribe/resync/Transport|
 |packages/tools|CLI、Node IO、HTTP/WS server、headless browser、静止画/視覚検査|studio 内部|CLI bin、限定した内部 API|
+|relay|[外向き WSS の中継と静的 UI](specs/relay.md)|Project、Runtime、発表状態の保存|単体配備、Node.js と ws|
 |packages/browser/present|Audience/Presenter/原稿付きRemote|独自の実行器|アプリ、公開 npm SDK ではない|
 
 六単位を開始時から空パッケージにしない。Phase 1 は core/project、Phase 2 で browser/tools、Phase 3 で session、Phase 5 で Studio を browser/editor と tools/editor に加えた。animation/protocol/notes を各々 npm パッケージに分けない。内部の責務/依存が複雑になった場合に再評価する。外部公開用の分割や互換性保証は要求しない。

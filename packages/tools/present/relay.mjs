@@ -21,6 +21,8 @@ export function settings(
 // on the control socket, and a lost control connection retires every pair.
 export function connectRelay(config, session, accept) {
   const { origin, secret, ca } = config;
+  if (!origin || !secret || settings(origin, secret)?.origin !== origin)
+    throw Error("relay.configuration");
   let closed = false,
     control,
     retry,
@@ -56,12 +58,12 @@ export function connectRelay(config, session, accept) {
       host.on("ping", () => {
         lastPing = performance.now();
       });
-      let start = performance.now(),
+      let windowStart = performance.now(),
         joins = 0;
       host.on("message", (data, binary) => {
         if (closed || host.readyState !== 1) return;
-        if (performance.now() - start >= 10000) {
-          start = performance.now();
+        if (performance.now() - windowStart >= 10000) {
+          windowStart = performance.now();
           joins = 0;
         }
         if (binary || !/^[\w-]{43}$/.test(data.toString()) || ++joins > 30) return host.terminate();
