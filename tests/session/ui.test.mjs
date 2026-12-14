@@ -248,10 +248,27 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await online(r);
   await state(r, "flowing");
   const start = performance.now();
-  await r.evaluate(() => window.wire.close(4009));
-  await r.waitForFunction(() => document.querySelector("#connection").textContent.includes("切断"));
-  assert.equal(await r.textContent("#notes"), "");
-  assert.ok(await r.isDisabled("#next"));
+  // Read the UI after the app's close handler, before the 400 ms retry can
+  // replace the disconnected state between Playwright polling frames.
+  await r.evaluate(() => {
+    const wire = window.wire;
+    wire.addEventListener(
+      "close",
+      () => {
+        window.disconnected = {
+          status: document.querySelector("#connection").textContent,
+          cleared: document.querySelector("#notes").textContent === "",
+          disabled: document.querySelector("#next").matches(":disabled"),
+        };
+      },
+      { once: true },
+    );
+    wire.close(4009);
+  });
+  const disconnected = await (await r.waitForFunction(() => window.disconnected)).jsonValue();
+  assert.match(disconnected.status, /切断/);
+  assert.ok(disconnected.cleared);
+  assert.ok(disconnected.disabled);
   await click(p, "next");
   await online(r);
   await state(r, "summary");
