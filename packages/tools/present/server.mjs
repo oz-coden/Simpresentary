@@ -204,7 +204,8 @@ export async function serve(
     }
     if (p.role !== "presenter") return drop(p);
     if (++p.controls > 20) return drop(p, 4008);
-    if (m.type === "invite" && bridge) return send(p, "invite", { url: issue("remote") });
+    if (m.type === "invite" && bridge)
+      return send(p, "invite", { expiresAt: Date.now() + 90_000, url: issue("remote") });
     if (m.type === "revoke") {
       revoke();
       publish();

@@ -79,6 +79,8 @@ export function createStage(ui) {
     const b = stage.getBoundingClientRect();
     return { x: (e.clientX - b.left - left) / z, y: (e.clientY - b.top - top) / z };
   }
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  dark.addEventListener("change", () => ui.resources() && draw());
   function draw() {
     cancelAnimationFrame(raf);
     const d = drag?.draft ?? ui.doc();
@@ -107,7 +109,13 @@ export function createStage(ui) {
     });
     drawFrame(
       canvas,
-      { ...frame, width: W, height: H, background: "#edf0f6", nodes: display },
+      {
+        ...frame,
+        width: W,
+        height: H,
+        background: dark.matches ? "#121722" : "#edf0f6",
+        nodes: display,
+      },
       ui.resources(),
       { width: W, height: H, dpr },
     );
@@ -122,7 +130,7 @@ export function createStage(ui) {
     pen.lineWidth = 1 / z;
     pen.strokeStyle = "#16294b33";
     pen.strokeRect(0, 0, width, height);
-    pen.fillStyle = "rgba(237,240,246,.54)";
+    pen.fillStyle = dark.matches ? "rgba(18,23,34,.54)" : "rgba(237,240,246,.54)";
     pen.beginPath();
     pen.rect(-left / z, -top / z, W / z, H / z);
     pen.rect(0, 0, width, height);

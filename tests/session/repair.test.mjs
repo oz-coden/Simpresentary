@@ -56,7 +56,7 @@ const messages = [
   { ...snapshot, type: "update", seq: 2 },
   result,
   { type: "pong", sent: 1, received: 3, returned: 4 },
-  { type: "invite", url: `https://192.168.0.12:8443/remote/${session}#${token}` },
+  { type: "invite", expiresAt: 90000, url: `https://192.168.0.12:8443/remote/${session}#${token}` },
   { type: "audience", url: audience },
   { type: "paired" },
   { type: "notice", code: "saved" },

@@ -276,6 +276,7 @@ test("Studio home opens an unsaved sample, remembers a copy and clears the regis
   t.after(() => b.close());
   const p = await b.newPage();
   p.setDefaultTimeout(18000);
+  await p.emulateMedia({ colorScheme: "dark" });
   await p.goto(app.url);
   await p.click("#setup");
   await p.fill("#origin", "https://remote.example.org");
@@ -415,8 +416,12 @@ test("Studio renders constrained markup without executing input, saves the sourc
   );
   await p.click("#noteToggle");
   assert.equal(await p.inputValue("#notes"), raw);
+  const saveResponse = p.waitForResponse(
+    (r) => r.url().endsWith("/command") && r.request().postDataJSON().op === "save",
+  );
   await p.click("#save");
   await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+  assert.ok((await saveResponse).ok());
   const saved = await loadDirectory(join(dir, "deck"));
   assert.equal(saved.project.definition.scenes[0].notes, raw);
   const options = { width: 640, height: 360, dpr: 1 };
