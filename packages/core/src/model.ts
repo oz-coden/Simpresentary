@@ -49,10 +49,12 @@ export interface Animation {
   repeat?: number | "forever";
   cloneEveryMs?: number;
   to?: Partial<Transform>;
+  keyframes?: { atMs: number; to: Partial<Transform> }[];
   path?: Point[];
 }
 export interface Scene {
   id: string;
+  views?: { name: string; x: number; y: number; scale: number }[];
   camera?: Partial<Pick<Transform, "x" | "y" | "scale">>;
   objects: Element[];
   steps: { animations: Animation[]; name?: string }[];

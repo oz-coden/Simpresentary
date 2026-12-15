@@ -136,7 +136,8 @@ export function createStage(ui) {
     boxes.clear();
     nodes = [];
     if (pos.step || pos.ended) {
-      if (!pos.ended) raf = requestAnimationFrame(draw);
+      ui.tick(pos);
+      if (!pos.ended && !ui.paused()) raf = requestAnimationFrame(draw);
       return;
     }
     const list = d.scenes[pos.scene].objects,

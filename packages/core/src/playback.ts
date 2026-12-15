@@ -28,15 +28,34 @@ interface Track {
   keys: (keyof Transform)[];
   count: number | undefined;
 }
-function sample(track: Track, phase: number): Partial<Transform> {
-  const { from, animation: a } = track;
-  const t = ease(a.easing ?? "linear", phase);
+// localUs is the time within one cycle, including the exact final endpoint.
+export function trackValues(track: Track, localUs: number): Partial<Transform> {
+  const { animation: a, from, duration } = track;
+  const time = Math.max(0, Math.min(duration, localUs));
+  const keys = a.keyframes ?? [];
+  let lo = 0,
+    hi = keys.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((keys[mid]?.atMs ?? 0) * 1000 < time) lo = mid + 1;
+    else hi = mid;
+  }
+  const prev = keys[lo - 1],
+    next = keys[lo];
+  const start = prev ? prev.atMs * 1000 : 0,
+    end = next ? next.atMs * 1000 : duration;
+  const t = ease(a.easing ?? "linear", end === start ? 1 : (time - start) / (end - start));
   const values: Partial<Transform> = {};
   for (const key of track.keys) {
-    const end = a.to?.[key];
-    if (end !== undefined) values[key] = t === 1 ? end : finite(from[key] + (end - from[key]) * t);
+    const first = prev?.to[key] ?? from[key],
+      last = next?.to[key] ?? a.to?.[key];
+    if (last !== undefined) values[key] = t === 1 ? last : finite(first + (last - first) * t);
   }
-  if (a.path) Object.assign(values, samplePolyline(a.path, t).position);
+  if (a.path)
+    Object.assign(
+      values,
+      samplePolyline(a.path, ease(a.easing ?? "linear", duration ? time / duration : 1)).position,
+    );
   return values;
 }
 
@@ -48,6 +67,12 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
     const pose = { ...base };
     for (const key of properties) pose[key] = o[key] ?? base[key];
     poses.set(o.id, pose);
+  }
+  const names = new Set<string>();
+  for (const view of scene.views ?? []) {
+    if (!view.name.trim() || names.has(view.name))
+      fail("view.name", "Camera views need distinct names");
+    names.add(view.name);
   }
   return scene.steps.map(({ animations }) => {
     const tracks: Track[] = [];
@@ -69,6 +94,18 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
         fail("step.duration", "Repeat needs positive duration");
       const from = poses.get(a.target) ?? fail("step.target", `Unknown target ${a.target}`);
       const keys = properties.filter((k) => a.to?.[k] !== undefined);
+      let previous = 0;
+      for (const frame of a.keyframes ?? []) {
+        if (frame.atMs <= previous || frame.atMs >= a.durationMs)
+          fail("keyframe.time", "Keys must be ordered strictly inside the animation");
+        if (
+          !keys.length ||
+          Object.keys(frame.to).length !== keys.length ||
+          keys.some((k) => frame.to[k] === undefined)
+        )
+          fail("keyframe.keys", "Every key must match the endpoint properties");
+        previous = frame.atMs;
+      }
       if (a.path) {
         if (keys.includes("x") || keys.includes("y"))
           fail("step.path", "Path already controls position");
@@ -89,7 +126,7 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
       tracks.push(track);
       if (Number.isFinite(end)) {
         finiteEnd = Math.max(finiteEnd, end);
-        if (!a.cloneEveryMs) poses.set(a.target, { ...from, ...sample(track, 1) });
+        if (!a.cloneEveryMs) poses.set(a.target, { ...from, ...trackValues(track, duration) });
       }
     }
     return { tracks, finiteEnd };
@@ -150,13 +187,13 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
           clones.set(
             a.target,
             cloneSamples(time, duration, a.cloneEveryMs * 1000, limit, count).map(
-              ({ index, localUs }) => ({ index, pose: sample(tr, localUs / duration) }),
+              ({ index, localUs }) => ({ index, pose: trackValues(tr, localUs) }),
             ),
           );
         continue;
       }
-      const phase = !active || elapsedUs >= end ? 1 : (time % duration) / duration;
-      changes.set(a.target, { ...changes.get(a.target), ...sample(tr, phase) });
+      const localUs = !active || elapsedUs >= end ? duration : time % duration;
+      changes.set(a.target, { ...changes.get(a.target), ...trackValues(tr, localUs) });
     }
   }
   const { width, height } = d.viewport;
