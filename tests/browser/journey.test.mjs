@@ -513,3 +513,50 @@ test("Studio connects two shapes and preserves individual style overrides", asyn
   assert.ok(!after.styles.some((x) => x.id === "networkNode"));
   assert.deepEqual(errors, []);
 });
+
+test("Studio native picker keeps edits on cancel and opens a selected bundle in place", async (t) => {
+  const { recentProjects } = await import("../../packages/tools/editor/launch.mjs");
+  const dir = await temp(t),
+    external = await temp(t),
+    home = await temp(t);
+  const target = join(external, "資料 1");
+  await saveProject(bundle, target);
+  await saveProject(bundle, join(dir, "資料 1"));
+  const choices = [null, join(target, "other.json"), join(target, "project.simpresentary.json")];
+  const recentFor = (folder) => recentProjects(folder, home);
+  const app = await editor({
+    dir,
+    launcher: { home: true, recent: recentFor(dir), recentFor, pick: async () => choices.shift() },
+  });
+  const b = await launchBrowser();
+  try {
+    const p = await b.newPage();
+    p.setDefaultTimeout(8000);
+    await p.goto(app.url);
+    await p.click("#nativeOpen");
+    await p.waitForSelector("#waitingPick", { state: "hidden" });
+    assert.ok(await p.isVisible("#home"));
+    await p.click("#nativeOpen");
+    await p.waitForFunction(() =>
+      document.querySelector("#homeStatus").textContent.includes("project.simpresentary.json"),
+    );
+    await p.keyboard.press("Control+o");
+    await p.waitForSelector("#home", { state: "hidden" });
+    assert.equal(await p.textContent("#name"), "資料 1");
+    await p.fill("#notes", "changed");
+    await p.locator("#notes").blur();
+    await p.waitForFunction(() => document.querySelector("#name").textContent.endsWith("*"));
+    p.once("dialog", (d) => d.accept());
+    await p.keyboard.press("Control+o");
+    await p.waitForSelector("#waitingPick", { state: "hidden" });
+    assert.equal(await p.inputValue("#notes"), "changed");
+    await p.click("#save");
+    await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+    assert.equal((await loadDirectory(target)).project.definition.scenes[0].notes, "changed");
+    assert.equal((await loadDirectory(join(dir, "資料 1"))).project.hash, bundle.project.hash);
+    assert.deepEqual(await recentFor(external).list(), ["資料 1"]);
+  } finally {
+    await b.close();
+    await app.close();
+  }
+});

@@ -99,7 +99,9 @@ async function command(op, args = {}, target) {
   }
   const next = await res.json();
   if (!res.ok) throw Error(next.message);
-  const reset = ["new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
+  if (op === "pickFile" && next.cancelled) return false;
+  const reset =
+    ["pickFile", "new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
   const oldScene = state && scene().id;
   state = next;
   if (reset) {
@@ -689,6 +691,21 @@ $("file").onchange = () =>
   });
 document.onkeydown = (e) => {
   if (e.isComposing || !state) return;
+  if ($("waitingPick").open) {
+    e.preventDefault();
+    return;
+  }
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === "o" &&
+    !$("picker").open &&
+    !$("preferences").open
+  ) {
+    e.preventDefault();
+    e.target.blur();
+    openFile();
+    return;
+  }
   if ($("picker").open || $("preferences").open || $("home").open) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") e.preventDefault();
     return;
@@ -775,6 +792,7 @@ function openRecent(name) {
   });
 }
 function updateLauncher(op) {
+  $("listOpen").hidden = $("nativeOpen").hidden = !state.nativePicker;
   $("homeButton").hidden = !state.folder;
   $("remoteButton").hidden = !state.remote;
   if (state.remote) {
@@ -868,7 +886,26 @@ function pickProject() {
   });
 }
 $("cancelPick").onclick = () => $("picker").close();
-$("browse").onclick = $("open").onclick = $("reloadPick").onclick = pickProject;
+function openFile() {
+  if (!state.nativePicker) return pickProject();
+  if ($("waitingPick").open) return;
+  $("waitingPick").showModal();
+  run(async () => {
+    try {
+      if (
+        (modified || state.dirty) &&
+        !confirm("別の資料を開くと現在の未保存の変更が失われます。続けますか？")
+      )
+        return;
+      if ((await command("pickFile", { discard: true })) !== false) $("home").close();
+    } finally {
+      $("waitingPick").close();
+    }
+  });
+}
+$("waitingPick").oncancel = (e) => e.preventDefault();
+$("nativeOpen").onclick = $("open").onclick = openFile;
+$("browse").onclick = $("listOpen").onclick = $("reloadPick").onclick = pickProject;
 $("setup").onclick = $("remoteButton").onclick = preferences;
 $("closePrefs").onclick = () => $("preferences").close();
 $("preferences").onclose = () => {

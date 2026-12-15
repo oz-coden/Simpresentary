@@ -1,5 +1,5 @@
 import { lstat, opendir } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileProject, parseProject } from "@simpresentary/project";
 import { handout } from "../dist/handout.js";
@@ -11,6 +11,8 @@ import {
   loadAssets,
   loadBackup,
   loadDirectory,
+  localPath,
+  MANIFEST,
   saveProject,
   validatePacketFonts,
 } from "../dist/index.js";
@@ -102,7 +104,7 @@ function trim(current, past, future) {
 export async function workspace({ dir, name, presentation = {}, preferences, launcher }) {
   let current = revision(name ? await loadDirectory(join(dir, component(name))) : await blank());
   let prefs = await preferences?.read();
-  const recent = launcher?.recent;
+  let recent = launcher?.recent;
   let names = await recent?.list();
   async function remember() {
     if (recent && name) names = await recent.remember(name).catch(() => names);
@@ -169,17 +171,32 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
         if (saved !== hash) await autosave(draft, current);
         break;
       }
+      case "pickFile":
       case "open":
       case "new":
       case "recover": {
         if (saved !== hash && !q.discard) throw Error("未保存の変更があります");
         const recovering = q.op === "recover";
-        const source = q.op === "new" ? null : recovering && !q.name ? null : component(q.name);
+        let nextDir = dir;
+        let selected;
+        if (q.op === "pickFile") {
+          if (!launcher?.pick) throw Error("この環境ではファイル選択を利用できません");
+          const file = await launcher.pick(dir, lifetime.signal);
+          lifetime.signal.throwIfAborted();
+          if (!file) return { cancelled: true };
+          if (!isAbsolute(file) || basename(file).toLowerCase() !== MANIFEST)
+            throw Error("project.simpresentary.json を選択してください");
+          const root = dirname(localPath(file));
+          selected = component(basename(root));
+          nextDir = dirname(root);
+        }
+        const source =
+          selected ?? (q.op === "new" ? null : recovering && !q.name ? null : component(q.name));
         const fromDraft = recovering && q.source === "draft";
         const fresh = fromDraft
           ? await loadDirectory(draftPath(dir, source))
           : source
-            ? await (recovering ? loadBackup : loadDirectory)(join(dir, source))
+            ? await (recovering ? loadBackup : loadDirectory)(join(nextDir, source))
             : q.op === "new"
               ? q.example === true
                 ? await loadDirectory(
@@ -191,6 +208,12 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
         const base = fromDraft
           ? (await inputFile(join(draftPath(dir, source), "base.sha256"), 64)).toString()
           : undefined;
+        if (dir !== nextDir) {
+          const nextRecent = launcher.recentFor(nextDir);
+          names = await nextRecent.list();
+          recent = nextRecent;
+          dir = nextDir;
+        }
         // Retire our own discarded draft only after the replacement opened.
         if (!recovering && q.discard) await autosave(draft, null);
         // Only an already-open project has a trusted baseline for Ctrl+S.
@@ -298,12 +321,14 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
     if (["edit", "asset", "undo", "redo", "new", "recover"].includes(q.op))
       await autosave(draft, saved === current.project.hash ? null : current);
     if (q.op !== "read") version++;
-    if (q.op === "open" || q.op === "save") await remember();
+    if (q.op === "pickFile" || q.op === "open" || q.op === "save") await remember();
     trim(current, past, future);
     return {
       version,
       ...(prefs ? { remote: publicPreferences(prefs) } : {}),
-      ...(launcher ? { home: launcher.home, recent: names, folder: dir } : {}),
+      ...(launcher
+        ? { home: launcher.home, nativePicker: !!launcher.pick, recent: names, folder: dir }
+        : {}),
       project: current.project,
       packets: q.op === "read" || current.packets !== previousPackets ? current.packets : undefined,
       name,
