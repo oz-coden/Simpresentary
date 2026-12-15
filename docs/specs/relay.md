@@ -1,6 +1,6 @@
 # Remote Relay 通信仕様 v1
 
-[ADR-007 追補](../decisions/remote-relay.md)の実装契約。アプリケーションの認可、時刻、投影、入力重複排除は [Session v1](phase-3-session.md) に従う。PC と同じ版の配布物を使う。
+[Remote の接続設計](../decisions/remote-relay.md)の実装契約。アプリケーションの認可、時刻、投影、入力重複排除は [Session v1](session.md) に従う。PC と同じ版の配布物を使う。
 
 ## 信頼とデータの所在
 

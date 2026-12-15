@@ -1,14 +1,5 @@
-import {
-  multiply,
-  type RenderDiagnostic,
-  type ResolvedFrame,
-  type ResolvedNode,
-  scaling,
-  viewportMatrix,
-} from "@simpresentary/core";
+import { type Frame, multiply, scaling, viewportMatrix } from "@simpresentary/core";
 import type { PreparedResources } from "./resources.js";
-import { observation } from "./review.js";
-import { drawText } from "./text.js";
 export interface DrawOptions {
   width: number;
   height: number;
@@ -19,18 +10,12 @@ export interface DrawOptions {
 export function backingSize({ width, height, dpr }: DrawOptions) {
   return { width: Math.round(width * dpr), height: Math.round(height * dpr) };
 }
-/** Both public view validation and drawing use the composed value first. */
-export function effectiveImageId(n: ResolvedNode): string {
-  return String(n.properties.assetId || n.definition.assetId || "");
-}
-const pathCache = new Map<string, Path2D>();
 export function drawFrame(
   canvas: HTMLCanvasElement,
-  frame: ResolvedFrame,
+  frame: Frame,
   resources: PreparedResources,
   options: DrawOptions,
-  review = false,
-): RenderDiagnostic[] {
+) {
   if (!resources.ready) throw Error("asset.not-ready");
   const { width: backingWidth, height: backingHeight } = backingSize(options);
   if (
@@ -46,8 +31,8 @@ export function drawFrame(
     throw Error("viewport.budget");
   if (canvas.width !== backingWidth) canvas.width = backingWidth;
   if (canvas.height !== backingHeight) canvas.height = backingHeight;
-  canvas.style.width = options.width + "px";
-  canvas.style.height = options.height + "px";
+  canvas.style.width = `${options.width}px`;
+  canvas.style.height = `${options.height}px`;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw Error("canvas.unavailable");
   ctx.resetTransform();
@@ -60,112 +45,55 @@ export function drawFrame(
   ctx.fillStyle = options.background ?? "#f4f3ef";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   const view = viewportMatrix(frame, options, options.fit ?? "fit"),
-    backing = multiply(scaling(options.dpr), view.matrix),
-    diagnostics = [...frame.diagnostics],
-    byId = new Map(frame.nodes.map((n) => [n.id, n]));
-  const check = observation(frame, options, byId, canvas);
+    backing = multiply(scaling(options.dpr), view.matrix);
   ctx.save();
-  ctx.setTransform(...backing);
-  ctx.beginPath();
-  ctx.rect(0, 0, frame.width, frame.height);
-  ctx.clip();
-  for (const n of frame.nodes) {
-    if (!n.visible || n.opacity === 0 || n.kind === "group") continue;
-    ctx.save();
-    try {
-      for (const id of n.clipAncestors) {
-        const a = byId.get(id);
-        if (a) {
-          ctx.setTransform(...multiply(backing, a.screen));
-          ctx.beginPath();
-          ctx.rect(0, 0, a.properties.width as number, a.properties.height as number);
-          ctx.clip();
-        }
-      }
-      ctx.setTransform(...multiply(backing, n.screen));
-      ctx.globalAlpha = n.opacity;
-      const p = n.properties,
-        w = p.width as number,
-        h = p.height as number,
-        paint = n.definition.paint;
-      ctx.fillStyle = paint?.fill ?? String(p.color);
-      ctx.strokeStyle = paint?.stroke ?? String(p.color);
-      const strokeWidth = p.strokeWidth as number;
-      ctx.lineWidth = strokeWidth > 0 ? strokeWidth : 1;
-      if (n.kind === "text") diagnostics.push(...drawText(ctx, n, resources));
-      else if (n.kind === "image" || n.kind === "svg") {
-        const id = effectiveImageId(n),
-          image = resources.images.get(id);
-        if (!image) throw Error("asset.not-ready:" + id);
-        ctx.beginPath();
-        ctx.rect(0, 0, w, h);
-        ctx.clip();
-        const fit = paint?.fit ?? "contain",
-          s =
-            fit === "cover"
-              ? Math.max(w / image.naturalWidth, h / image.naturalHeight)
-              : Math.min(w / image.naturalWidth, h / image.naturalHeight),
-          dw = fit === "stretch" ? w : image.naturalWidth * s,
-          dh = fit === "stretch" ? h : image.naturalHeight * s;
+  try {
+    ctx.setTransform(...backing);
+    ctx.beginPath();
+    ctx.rect(0, 0, frame.width, frame.height);
+    ctx.clip();
+    ctx.fillStyle = frame.background;
+    ctx.fillRect(0, 0, frame.width, frame.height);
+    for (const { object: o, paint: p, screen, opacity } of frame.nodes) {
+      ctx.setTransform(...multiply(backing, screen));
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = p.fill ?? "#162944";
+      ctx.strokeStyle = p.stroke ?? "#162944";
+      ctx.lineWidth = p.strokeWidth ?? 2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      const w = o.width ?? 0,
+        h = o.height ?? 0;
+      if (o.kind === "text") {
+        const size = p.fontSize ?? 40;
+        const family = p.fontId ? resources.fonts.get(p.fontId)?.family : "system-ui, sans-serif";
+        if (!family) throw Error("font.not-ready");
+        ctx.font = `${p.weight ?? 400} ${size}px ${family}`;
+        ctx.textAlign = p.align ?? "left";
+        ctx.textBaseline = "middle";
+        for (const [i, line] of (o.text ?? "").split("\n").entries())
+          ctx.fillText(line, 0, i * size * 1.3);
+      } else if (o.kind === "image") {
+        const image = resources.images.get(o.asset ?? "");
+        if (!image) throw Error("asset.not-ready");
+        const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
+        const dw = image.naturalWidth * scale,
+          dh = image.naturalHeight * scale;
         ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
       } else {
         ctx.beginPath();
-        if (n.kind === "path" && paint?.path) {
-          let path = pathCache.get(paint.path);
-          if (!path) {
-            if (pathCache.size > 512) pathCache.clear();
-            path = new Path2D(paint.path);
-            pathCache.set(paint.path, path);
-          }
-          if (paint.fill) ctx.fill(path);
-          if (strokeWidth > 0) ctx.stroke(path);
-        } else {
-          if (paint?.points) {
-            paint.points.forEach((p, i) => {
-              if (i) ctx.lineTo(p.x, p.y);
-              else ctx.moveTo(p.x, p.y);
-            });
-          } else if (paint?.shape === "ellipse")
-            ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
-          else if (paint?.shape === "line" || paint?.shape === "arrow") {
-            ctx.moveTo(0, h / 2);
-            ctx.lineTo(w, h / 2);
-          } else ctx.roundRect(0, 0, w, h, Math.min(p.radius as number, w / 2, h / 2));
-          if (paint?.shape !== "line" && paint?.shape !== "arrow" && !paint?.points) ctx.fill();
-          if (strokeWidth > 0) ctx.stroke();
-          if (paint?.shape === "arrow") {
-            ctx.beginPath();
-            ctx.moveTo(w, h / 2);
-            ctx.lineTo(w - 12, h / 2 - 8);
-            ctx.lineTo(w - 12, h / 2 + 8);
-            ctx.closePath();
-            ctx.fill();
-          }
-        }
+        if (o.kind === "line")
+          o.points?.forEach(({ x, y }, i) => {
+            if (i) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+          });
+        else if (o.kind === "ellipse") ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+        else ctx.roundRect(0, 0, w, h, Math.min(o.radius ?? 0, w / 2, h / 2));
+        if (o.kind !== "line") ctx.fill();
+        if (o.kind === "line" || p.stroke) ctx.stroke();
       }
-      check.measure(n, diagnostics, review);
-    } catch (error) {
-      diagnostics.push({
-        code:
-          error && typeof error === "object" && "code" in error
-            ? String(error.code)
-            : "render.failed",
-        objectId: n.id,
-        severity: "error",
-        message: error instanceof Error ? error.message : String(error),
-      });
-    } finally {
-      ctx.restore();
     }
+  } finally {
+    ctx.restore();
   }
-  ctx.restore();
-  if (review) check.finish(diagnostics);
-  return diagnostics;
 }
-export function releaseDrawingCache(): void {
-  pathCache.clear();
-}
-export function cacheCounts() {
-  return { paths: pathCache.size };
-}
-export type Drawable = ResolvedNode;

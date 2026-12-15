@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { compileProject, projectJson } from "@simpresentary/project";
+import { compileProject } from "@simpresentary/project";
 import {
   loadBackup,
   loadDirectory,
@@ -23,6 +23,17 @@ import {
 } from "@simpresentary/tools";
 import { workspace } from "../packages/tools/editor/workspace.mjs";
 
+function projectJson(p) {
+  return structuredClone(p.definition);
+}
+async function change(w, id) {
+  const { project, version } = await w.command({ op: "read" });
+  return w.command({
+    op: "edit",
+    json: JSON.stringify({ ...project.definition, projectId: id }),
+    version,
+  });
+}
 async function folder(t) {
   const dir = await mkdtemp(join(tmpdir(), "bundle-発表 "));
   t.after(() => rm(dir, { recursive: true, force: true }));
@@ -35,17 +46,18 @@ test("CLI and Studio create, edit, save, reopen and start a local presentation w
   process.env.SIMPRESENTARY_CHROMIUM = join(dir, "missing-browser");
   const cli = (...args) =>
     JSON.parse(
-      execFileSync(process.execPath, ["packages/tools/dist/cli.js", ...args, "--json"], {
+      execFileSync(process.execPath, ["packages/tools/dist/cli.js", ...args], {
         encoding: "utf8",
       }),
     );
-  const initial = cli("init", "--out", source);
+  cli("copy", "--project", "examples/network", "--out", source);
+  const initial = cli("validate", "--project", source);
   const w = await workspace({ dir, name: "original", presentation: { save() {} } });
   t.after(() => w.close());
   const state = await w.command({ op: "read" });
-  assert.equal(state.project.hash, initial.projectHash);
-  const next = await w.command({ op: "preset", kind: "rect", id: "extra", version: state.version });
-  assert.notEqual(next.project.hash, initial.projectHash);
+  assert.equal(state.project.hash, initial.hash);
+  const next = await change(w, "extra");
+  assert.notEqual(next.project.hash, initial.hash);
   await assert.rejects(w.command({ op: "save", name: "original", version: next.version }), {
     code: "save.exists",
   });
@@ -53,9 +65,9 @@ test("CLI and Studio create, edit, save, reopen and start a local presentation w
   const saved = await w.command({ op: "save", name: "発表 2", version: next.version });
   assert.equal(saved.dirty, false);
   const copy = join(dir, "発表 2");
-  assert.equal(cli("inspect", "--project", copy).projectHash, next.project.hash);
+  assert.equal(cli("validate", "--project", copy).hash, next.project.hash);
   assert.equal((await openProject(join(copy, MANIFEST))).project.hash, next.project.hash);
-  assert.equal((await openProject(source)).project.hash, initial.projectHash);
+  assert.equal((await openProject(source)).project.hash, initial.hash);
   const live = await w.command({ op: "start", version: saved.version });
   assert.equal((await fetch(live.presenter)).status, 200);
   await w.command({ op: "stop", version: live.version });
@@ -63,7 +75,7 @@ test("CLI and Studio create, edit, save, reopen and start a local presentation w
 
 test("two IDs share one external asset and independent revisions survive corruption", async (t) => {
   const dir = await folder(t);
-  const bundle = await loadDirectory("examples/phase4");
+  const bundle = await loadDirectory("examples/network");
   const doc = projectJson(bundle.project);
   doc.assets.push({ ...doc.assets[0], id: "second", fontFamily: "Second" });
   const shared = {
@@ -89,12 +101,12 @@ test("two IDs share one external asset and independent revisions survive corrupt
 
 test("failed writes remove only the new revision and concurrent saves cannot replace each other", async (t) => {
   const dir = await folder(t);
-  const bundle = await loadDirectory("examples/phase2");
+  const bundle = await loadDirectory("examples/network");
   const root = join(dir, "same");
   const results = await Promise.allSettled([saveProject(bundle, root), saveProject(bundle, root)]);
   assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
   assert.equal(results.find((r) => r.status === "rejected").reason.code, "save.exists");
-  await access(join(root, "FONT-LICENSE.txt"));
+  await access(join(root, bundle.project.definition.assets[0].path));
   const before = await readFile(join(root, MANIFEST));
   const incomplete = join(dir, "partial");
   await assert.rejects(
@@ -120,7 +132,7 @@ test("reject linked directories and unsafe Studio names, distinguish missing inp
     code: "path.link",
   });
   await assert.rejects(loadDirectory(dest), { code: "ENOENT" });
-  await assert.rejects(saveProject(await loadDirectory("examples/phase3"), join(link, "new")), {
+  await assert.rejects(saveProject(await loadDirectory("examples/network"), join(link, "new")), {
     code: "path.link",
   });
   assert.deepEqual(await readdir(dest), []);
@@ -128,7 +140,7 @@ test("reject linked directories and unsafe Studio names, distinguish missing inp
 
 test("bundle limits reject excessive declarations before opening external resources", async (t) => {
   const dir = await folder(t);
-  const raw = projectJson((await loadDirectory("examples/phase3")).project);
+  const raw = projectJson((await loadDirectory("examples/network")).project);
   const path = join(dir, MANIFEST);
   for (const [count, bytes] of [
     [1025, 1],
@@ -136,24 +148,35 @@ test("bundle limits reject excessive declarations before opening external resour
   ]) {
     const assets = Array.from({ length: count }, (_, i) => ({
       ...raw.assets[0],
-      id: i === 0 ? "jp" : "font" + i,
+      id: i === 0 ? "mark" : `font${i}`,
       bytes,
     }));
     await writeFile(path, JSON.stringify({ ...raw, assets }));
-    await assert.rejects(loadDirectory(dir), { code: "asset.budget" });
+    await assert.rejects(loadDirectory(dir), {
+      code: count === 1025 ? "schema.invalid" : "asset.budget",
+    });
   }
   await writeFile(
     path,
     JSON.stringify({ ...raw, assets: [{ ...raw.assets[0], path: "../private.ttf" }] }),
   );
-  await assert.rejects(loadDirectory(dir), { code: "schema.pattern" });
+  await assert.rejects(loadDirectory(dir), { code: "schema.invalid" });
 });
 
 test("overwrite rotates one verified backup, rejects stale writers, and retains unused assets", async (t) => {
   const root = join(await folder(t), "deck");
-  const first = await loadDirectory("examples/phase3");
-  const second = await loadDirectory("examples/phase4");
-  const third = await loadDirectory("examples/phase5");
+  const first = await loadDirectory("examples/network");
+  const second = {
+    project: compileProject({
+      projectId: "second",
+      scenes: [{ id: "only", objects: [], steps: [] }],
+    }),
+    packets: [],
+  };
+  const third = {
+    project: compileProject({ ...second.project.definition, projectId: "third" }),
+    packets: [],
+  };
   const file = join(root, MANIFEST);
   const { revision } = await saveProject(first, root);
   const original = await readFile(file);
@@ -170,18 +193,18 @@ test("overwrite rotates one verified backup, rejects stale writers, and retains 
   );
   const winner = await loadDirectory(root);
   const next = winner.project.hash === second.project.hash ? third : second;
-  assert.deepEqual(await readFile(file + ".bak"), original);
+  assert.deepEqual(await readFile(`${file}.bak`), original);
   assert.deepEqual(await readFile(join(root, asset)), unused);
   assert.equal((await loadBackup(root)).project.hash, first.project.hash);
   await saveProject(winner, root, winner.revision);
-  assert.deepEqual(await readFile(file + ".bak"), original);
+  assert.deepEqual(await readFile(`${file}.bak`), original);
   const before = await readFile(file);
   await saveProject(next, root, winner.revision);
-  assert.deepEqual(await readFile(file + ".bak"), before);
+  assert.deepEqual(await readFile(`${file}.bak`), before);
   assert.equal((await loadBackup(root)).project.hash, winner.project.hash);
   assert.deepEqual((await readdir(root)).filter((f) => f.startsWith(MANIFEST)).sort(), [
     MANIFEST,
-    MANIFEST + ".bak",
+    `${MANIFEST}.bak`,
   ]);
   await assert.rejects(saveProject(first, root, winner.revision), { code: "save.conflict" });
   assert.equal((await loadDirectory(root)).project.hash, next.project.hash);
@@ -191,28 +214,28 @@ test("whitespace conflicts, unavailable backup and occupied temp never replace t
   const dir = await folder(t);
   const root = join(dir, "deck");
   const file = join(root, MANIFEST);
-  await saveProject(await loadDirectory("examples/phase4"), root);
+  await saveProject(await loadDirectory("examples/network"), root);
   const w = await workspace({ dir, name: "deck" });
   t.after(() => w.close());
-  const edit = await w.command({ op: "preset", kind: "rect", id: "extra", version: 0 });
+  const edit = await change(w, "extra");
   const save = () => w.command({ op: "save", version: edit.version });
   const before = await readFile(file);
-  await writeFile(file, before + " ");
+  await writeFile(file, `${before} `);
   await assert.rejects(save(), { code: "save.conflict" });
-  assert.equal(await readFile(file, "utf8"), before + " ");
+  assert.equal(await readFile(file, "utf8"), `${before} `);
   await writeFile(file, before);
-  await mkdir(file + ".bak");
+  await mkdir(`${file}.bak`);
   await assert.rejects(save(), { code: "path.link" });
-  await rm(file + ".bak", { recursive: true });
-  await assert.rejects(access(file + ".tmp"), { code: "ENOENT" });
-  await writeFile(file + ".tmp", "reserved");
+  await rm(`${file}.bak`, { recursive: true });
+  await assert.rejects(access(`${file}.tmp`), { code: "ENOENT" });
+  await writeFile(`${file}.tmp`, "reserved");
   await assert.rejects(save(), { code: "save.busy" });
-  assert.equal(await readFile(file + ".tmp", "utf8"), "reserved");
+  assert.equal(await readFile(`${file}.tmp`, "utf8"), "reserved");
   assert.deepEqual(await readFile(file), before);
   assert.equal((await w.command({ op: "read" })).dirty, true);
-  await rm(file + ".tmp");
+  await rm(`${file}.tmp`);
   assert.equal((await save()).dirty, false);
-  assert.deepEqual(await readFile(file + ".bak"), before);
+  assert.deepEqual(await readFile(`${file}.bak`), before);
 });
 
 test("Studio recovers a committed edit and its new external asset across restarts, including before first save", async (t) => {
@@ -252,12 +275,12 @@ test("Studio recovers a committed edit and its new external asset across restart
   const asset = project.definition.assets.find((a) => a.id === "art");
   assert.deepEqual(await readFile(join(root, asset.path)), svg);
   const a = await workspace({ dir, name: "art" });
-  const next = await a.command({ op: "preset", kind: "rect", id: "extra", version: 0 });
+  const next = await change(a, "extra");
   await a.close();
   assert.equal((await loadDirectory(root)).project.hash, project.hash);
   const b = await workspace({ dir, name: "art" });
   assert.equal((await b.command({ op: "read" })).pendingDraft, true);
-  await b.command({ op: "preset", kind: "rect", id: "other", version: 0 });
+  await change(b, "other");
   const review = await b.command({
     op: "recover",
     name: "art",
@@ -288,12 +311,12 @@ test("Studio recovers a committed edit and its new external asset across restart
 test("an edit on disk while Studio is closed cannot be overwritten by a recovered draft", async (t) => {
   const dir = await folder(t);
   const root = join(dir, "deck");
-  await saveProject(await loadDirectory("examples/phase4"), root);
+  await saveProject(await loadDirectory("examples/network"), root);
   const first = await workspace({ dir, name: "deck" });
-  const edit = await first.command({ op: "preset", kind: "rect", id: "extra", version: 0 });
+  const edit = await change(first, "extra");
   await first.close();
   const file = join(root, MANIFEST);
-  const external = (await readFile(file, "utf8")) + " ";
+  const external = `${await readFile(file, "utf8")} `;
   await writeFile(file, external);
   const reopened = await workspace({ dir, name: "deck" });
   const restored = await reopened.command({
@@ -313,7 +336,7 @@ test("an edit on disk while Studio is closed cannot be overwritten by a recovere
 test("failed open keeps the draft and confirmed New replaces only the discarded unsaved work", async (t) => {
   const dir = await folder(t);
   const w = await workspace({ dir });
-  const edit = await w.command({ op: "preset", version: 0, kind: "rect", id: "extra" });
+  const edit = await change(w, "extra");
   await assert.rejects(w.command({ op: "open", version: 1, name: "missing", discard: true }), {
     code: "ENOENT",
   });

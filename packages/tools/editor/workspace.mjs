@@ -1,32 +1,15 @@
 import { join } from "node:path";
-import { applyPatch, compileProject } from "@simpresentary/project";
+import { compileProject, parseProject } from "@simpresentary/project";
 import {
-  arrow,
-  assertCaptureViewport,
   assetTypes,
   bytesHash,
-  camera,
   component,
-  flow,
-  focus,
-  image,
   inputFile,
   loadAssets,
   loadBackup,
   loadDirectory,
-  minimal,
-  motion,
-  rect,
-  renderCapture,
-  reveal,
-  rootReader,
-  sampleRoot,
-  saveCapture,
   saveProject,
-  text,
 } from "../dist/index.js";
-import { operations, origin } from "../dist/plan.js";
-
 import { serve } from "../present/server.mjs";
 import { checkpointStore } from "../present/storage.mjs";
 import { autosave, clearDraft, draftPath, recovery } from "./recovery.mjs";
@@ -34,39 +17,21 @@ import { autosave, clearDraft, draftPath, recovery } from "./recovery.mjs";
 const MB = 1024 * 1024;
 const size = (x) => Buffer.byteLength(JSON.stringify(x));
 const revision = (b) => ({ ...b, size: size(b.project) });
-async function blank(options) {
-  const project = compileProject(minimal(options));
-  return { project, packets: await loadAssets(project, rootReader(sampleRoot)) };
-}
-function preset(def, { kind, id, target, property, from, to, durationUs, assetId, fontId }) {
-  const { width, height } = def.logicalViewport,
-    x = width * 0.32,
-    y = height * 0.42;
-  const factory = {
-    rect: () => rect(id, x, y, width * 0.28, height * 0.2, "#4169e1"),
-    arrow: () => arrow(id, x, y, width * 0.2, "#4169e1"),
-    text: () => text(id, "テキスト", x, y, width * 0.48, 42, "#15294a", fontId),
-    camera: () => camera(width / 2, height / 2),
-    image: () =>
-      image(
-        id,
-        assetId,
-        { x, y, width: 320, height: 180 },
-        def.assets.find((a) => a.id === assetId)?.mime === "image/svg+xml" ? "svg" : "image",
-      ),
-    reveal: () => reveal(id, target, durationUs),
-    focus: () => ({ ...focus(id, from, to, durationUs), targetId: target }),
-    flow: () => flow(id, target, from, to, durationUs),
-    motion: () => motion(id, target, property, from, to, durationUs),
+async function blank() {
+  return {
+    project: compileProject({
+      projectId: "presentation",
+      scenes: [
+        {
+          id: "intro",
+          objects: [{ id: "title", kind: "text", text: "タイトル", x: 120, y: 400, fontSize: 80 }],
+          steps: [],
+          notes: "",
+        },
+      ],
+    }),
+    packets: [],
   };
-  if (!Object.hasOwn(factory, kind)) throw Error("preset.unknown");
-  const value = factory[kind]();
-  const collection = value.tracks ? "animations" : "objects";
-  if (collection === "objects" && kind !== "camera") {
-    value.space = "screen";
-    value.order = def.objects.reduce((n, o) => Math.max(n, o.order ?? 0), 0) + 1;
-  }
-  return { op: "add", collection, id: value.id, value };
 }
 function assetOp({ suffix, data, id, license }) {
   if (suffix === "jpeg") suffix = "jpg";
@@ -77,14 +42,14 @@ function assetOp({ suffix, data, id, license }) {
   if (bytes.length > 32 * MB) throw Error("asset.budget");
   const value = {
     id,
-    path: "assets/" + sha256 + "." + suffix,
+    path: `assets/${sha256}.${suffix}`,
     mime,
     bytes: bytes.length,
     sha256,
-    license,
-    ...(mime.startsWith("font/") ? { fontFamily: "Studio " + id } : {}),
+    ...(license ? { license } : {}),
+    ...(mime.startsWith("font/") ? { fontFamily: `Studio ${id}` } : {}),
   };
-  return { bytes, operation: { op: "add", collection: "assets", id, value } };
+  return { bytes, value };
 }
 async function packetsFor(current, project, extra) {
   if (
@@ -147,27 +112,6 @@ export async function workspace({ dir, name, presentation = {} }) {
       liveHash = undefined;
     }
   }
-  async function routeInput(r) {
-    if (!["seed", "log", "snapshot"].includes(r.kind) || r.timeUs > 86400000000)
-      throw Error("route.invalid");
-    const source = await origin(
-      r.kind === "seed" ? { seed: String(r.seed) } : { [r.kind]: join(dir, component(r.file)) },
-    );
-    return {
-      source,
-      input: {
-        ...source,
-        operations: operations(r.operations),
-        timeUs: r.timeUs,
-        logicalOnly: !!r.logicalOnly,
-        throughRoot: r.throughRoot,
-        maxVisits: 256,
-        review: true,
-      },
-    };
-  }
-  // Studio owns SIGINT/SIGTERM. Playwright must not exit the process mid-drain.
-  const render = (input) => renderCapture(current, input, { handleSignals: false });
   async function command(q) {
     const { project } = current,
       hash = project.hash;
@@ -198,7 +142,7 @@ export async function workspace({ dir, name, presentation = {} }) {
           : source
             ? await (recovering ? loadBackup : loadDirectory)(join(dir, source))
             : q.op === "new"
-              ? await blank(q.options)
+              ? await blank()
               : null;
         if (!fresh) throw Error("バックアップ元のフォルダー名が必要です");
         const base = fromDraft
@@ -223,15 +167,15 @@ export async function workspace({ dir, name, presentation = {} }) {
         past.length = future.length = 0;
         break;
       }
-      case "patch":
-      case "preset":
+      case "edit":
       case "asset": {
         const asset = q.op === "asset" ? assetOp(q) : null;
-        const patch =
-          q.op === "patch"
-            ? q.patch
-            : { baseHash: hash, operations: [asset?.operation ?? preset(project.definition, q)] };
-        const next = applyPatch(project, patch).project;
+        const next = asset
+          ? compileProject({
+              ...project.definition,
+              assets: [...project.definition.assets, asset.value],
+            })
+          : parseProject(q.json);
         if (next.hash === hash) break;
         const packets = await packetsFor(current, next, asset?.bytes);
         const candidate = revision({ project: next, packets });
@@ -281,18 +225,6 @@ export async function workspace({ dir, name, presentation = {} }) {
         }
         break;
       }
-      case "route":
-        return { origin: (await routeInput(q.route)).source };
-      case "capture": {
-        if (typeof q.name !== "string" || !q.name.endsWith(".png")) throw Error("PNG 名が必要です");
-        const path = join(dir, component(q.name));
-        assertCaptureViewport(q.options);
-        const { source, input } = await routeInput(q.route);
-        if (source.originHash !== q.route.origin?.originHash) throw Error("route.conflict");
-        const { png, metadata } = await render({ ...input, options: q.options });
-        await saveCapture(path, png, metadata);
-        return { metadata };
-      }
       case "start": {
         if (live?.ended) await stop();
         if (live) throw Error("既に発表中です");
@@ -314,7 +246,7 @@ export async function workspace({ dir, name, presentation = {} }) {
       default:
         throw Error("editor.command");
     }
-    if (["patch", "preset", "asset", "undo", "redo", "new", "recover"].includes(q.op))
+    if (["edit", "asset", "undo", "redo", "new", "recover"].includes(q.op))
       await autosave(draft, saved === current.project.hash ? null : current);
     if (q.op !== "read") version++;
     trim(current, past, future);

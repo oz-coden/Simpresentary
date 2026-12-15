@@ -1,228 +1,168 @@
-import { CatchUpDriver, ViewController } from "@simpresentary/browser";
-import { createRuntime, replayLogLines, restore } from "@simpresentary/core";
+import { hash, initial, move, sequence } from "@simpresentary/core";
+import { validCursor } from "./display-validation.mjs";
+import { bool, shape, uint } from "./fields.mjs";
 import { publicScene } from "./projection.mjs";
 
-const rescue = new Set(["pause-content", "back", "emergency-stop"]);
-const internal = new Set([
-  "next",
-  "back",
-  "pause-content",
-  "resume-content",
-  "hold-progression",
-  "emergency-stop",
-  "animation.complete",
-]);
 export class Authority {
   seq = 0;
-  constructor(project, now, { checkpoint, seed = 1 } = {}) {
+  running = false;
+  reason = "host.ready";
+  state = { t: 0, c: 0, rootSeq: 0, epoch: 0, paused: false, held: false, view: initial() };
+  constructor(project, now, { checkpoint } = {}) {
     this.project = project;
     this.scene = publicScene(project);
     this.now = now;
-    const runtime = checkpoint
-      ? restore(project, checkpoint.snapshot)
-      : createRuntime(project, { seed });
-    if (checkpoint) {
-      const replayed = replayLogLines(project, checkpoint.lines);
-      if (replayed.stateHash() !== runtime.stateHash()) throw Error("checkpoint.mismatch");
-      // commitSeq is outside the logical hash. A compressed advance may represent
-      // many commits, so replay supplies a lower bound, never an equality check.
-      const initial = JSON.parse(checkpoint.lines[0]).initial.state;
+    this.anchor = now();
+    if (checkpoint !== undefined) {
+      const s = checkpoint?.state;
       if (
-        initial.commitSeq <= initial.rootSeq ||
-        runtime.sessionInfo().commitSeq < replayed.sessionInfo().commitSeq
+        !shape(checkpoint, {
+          projectHash: (x) => x === project.hash,
+          digest: (x) => x === hash(s),
+          state: (x) =>
+            shape(x, {
+              t: uint,
+              c: uint,
+              rootSeq: uint,
+              epoch: uint,
+              paused: bool,
+              held: bool,
+              view: (p) => validCursor(p, project.definition),
+            }),
+        }) ||
+        s.t < s.c ||
+        s.epoch > s.rootSeq ||
+        [s.t, s.rootSeq].some((n) => n > Number.MAX_SAFE_INTEGER / 2)
       )
-        throw Error("checkpoint.commitSeq");
+        throw Error("checkpoint.invalid");
+      this.state = structuredClone(s);
+      this.reason = "host.restored";
     }
-    this.controller = new ViewController(project, runtime);
-    this.runtime = runtime;
-    this.driver = new CatchUpDriver(this.controller);
-    this.driver.stop(checkpoint ? "host.restored" : "host.ready");
+  }
+  get visit() {
+    return `v${this.state.epoch + 1}`;
   }
   checkpoint() {
-    return { snapshot: this.runtime.snapshot(), lines: [...this.runtime.exportLogLines()] };
+    this.advance();
+    const state = structuredClone(this.state);
+    return { projectHash: this.project.hash, state, digest: hash(state) };
   }
-  get running() {
-    return !this.driver.stopped;
+  stop(reason) {
+    this.running = false;
+    this.reason = reason;
   }
   advance(now = this.now()) {
-    if (!this.running) return false;
-    const due = this.runtime.sessionInfo().nextDueUs;
-    const target = now - this.origin;
-    const before = this.driver.backlog;
-    try {
-      this.driver.advanceTo(target);
-    } catch {
-      return true;
-    } // CatchUpDriver holds the failed prefix and stops; no automatic retry.
-    return before || this.driver.backlog || (due !== null && due <= target);
-  }
-  resume(retain) {
-    this.driver.resume(retain);
-    this.origin = this.now() - this.driver.targetUs;
-    this.advance();
-  }
-  branches() {
-    const d = this.project.definition;
-    const state = d.states.find((s) => s.id === this.runtime.status().stateId);
-    return [...new Set(state.transitions.map((t) => t.event))].filter(
-      (event) =>
-        !internal.has(event) &&
-        d.events.some((e) => e.id === event && !Object.keys(e.fields).length),
-    );
-  }
-  candidate(branches) {
-    const { runtime, driver } = this;
-    if (driver.backlog || driver.failure || runtime.status().pendingAtCommitted) return "未確定";
-    const { unknown, targets } = runtime.navigationCandidates(["next", ...branches]);
-    if (unknown) return "未確定";
-    if (!targets.length) return "なし";
-    if (targets.length > 1)
-      return "未確定 · " + targets.slice(0, 4).join(" / ") + (targets.length > 4 ? " …" : "");
-    const d = this.project.definition;
-    const state = d.states.find((x) => x.id === targets[0]);
-    const note = d.notes.find((n) => n.id === state?.notesRef);
-    const preview = note?.script
-      .slice(0, 120)
-      .replace(/[\uD800-\uDBFF]$/, "")
-      .split("\n")[0];
-    return targets[0] + (preview ? " · 既定原稿 " + preview : "");
+    if (!this.running) return;
+    const delta = now - this.anchor;
+    if (delta <= 0) return;
+    const s = this.state;
+    s.t += delta;
+    if (!s.paused && !s.view.ended) {
+      s.c += delta;
+      s.view.elapsedUs += delta;
+    }
+    this.anchor = now;
   }
   command(m, role) {
     if (
       role !== "presenter" &&
-      (role !== "remote" || ["start", "stop", "recover", "release"].includes(m.op))
+      (role !== "remote" ||
+        !["next", "back", "pause-content", "resume-content", "emergency-stop"].includes(m.op))
     )
       return { status: "denied" };
-    const { driver, controller, runtime } = this;
-    const emergency = rescue.has(m.op);
-    if (this.running && !driver.backlog) this.advance();
-    const { epoch, held } = runtime.sessionInfo();
-    const { visitUid, sessionUs, rootSeq, historyVisits } = runtime.status();
-    if (m.epoch !== epoch || m.visit !== visitUid) return { status: "stale" };
-    if (m.op === "stop") {
-      driver.stop("host.stop");
-      return { status: "executed" };
-    }
-    if (m.op === "recover" || m.op === "start") {
-      if (this.running || (m.op === "start" && driver.failure)) return { status: "busy" };
-      this.resume(m.op === "recover");
-      return driver.failure
-        ? { status: "failed", code: driver.failure.code }
-        : { status: "executed" };
-    }
-    const atCommitted =
-      emergency && (!this.running || driver.backlog || runtime.status().pendingAtCommitted);
-    if (!atCommitted && (!this.running || driver.backlog)) return { status: "busy" };
-    if (m.op === "branch" && !this.branches().includes(m.choice)) return { status: "denied" };
-    if (m.op === "release" && !held) return { status: "busy" };
-    if (m.op === "back" && !historyVisits.length)
-      return { status: "unaccepted", code: "history.empty" };
-    let visual = { mode: "Instant" };
-    if (m.op === "back") {
-      if (m.choice === "Reverse") visual = { mode: "Reverse" };
-      else if (m.choice !== "Instant") {
-        if (
-          !m.choice.startsWith("custom:") ||
-          !this.project.definition.visuals.some((v) => v.id === m.choice.slice(7))
-        )
-          return { status: "denied" };
-        visual = { mode: "Custom", templateId: m.choice.slice(7) };
+    this.advance();
+    const s = this.state;
+    if (m.epoch !== s.epoch || m.visit !== this.visit) return { status: "stale" };
+    switch (m.op) {
+      case "start":
+      case "recover":
+        if (this.running) return { status: "busy" };
+        this.anchor = this.now();
+        this.running = true;
+        this.reason = null;
+        return { status: "executed" };
+      case "stop":
+        this.stop("host.stop");
+        return { status: "executed" };
+      case "next":
+      case "back": {
+        if (m.op === "next" && (!this.running || s.held || s.view.ended)) return { status: "busy" };
+        if (m.op === "back" && m.choice !== "Instant") return { status: "denied" };
+        const dest = move(this.project.definition, s.view, m.op);
+        if (dest === s.view) return { status: "unaccepted", code: "history.empty" };
+        s.view = dest;
+        s.epoch++;
+        break;
       }
+      case "emergency-stop":
+        s.held = true;
+        s.paused = true;
+        this.stop("control.emergency-stop");
+        break;
+      case "release":
+        s.held = false;
+        s.paused = false;
+        break;
+      case "pause-content":
+        s.paused = true;
+        break;
+      case "resume-content":
+        if (s.held) return { status: "busy" };
+        s.paused = false;
+        break;
+      default:
+        return { status: "denied" };
     }
-    const type = m.op === "branch" ? m.choice : m.op === "release" ? "hold-progression" : m.op;
-    const event = {
-      type,
-      timeUs: sessionUs,
-      expectedEpoch: epoch,
-      expectedVisit: visitUid,
-      rootSeq: rootSeq + 1,
-      payload: m.op === "release" ? { held: false } : {},
+    s.rootSeq++;
+    return {
+      status: "executed",
+      rootSeq: s.rootSeq,
+      commitSeq: s.rootSeq + 1,
+      display: "Instant",
+      t: s.t,
+      atCommitted: false,
     };
-    const wasRunning = this.running;
-    try {
-      const result = atCommitted
-        ? driver.dispatch(event, visual)
-        : controller.dispatch(event, visual);
-      // This receipt belongs to the root. Resume may immediately commit more boundaries.
-      const commitSeq = runtime.sessionInfo().commitSeq;
-      if (type === "emergency-stop") driver.stop("control.emergency-stop");
-      else if (wasRunning && atCommitted) this.resume(false);
-      const display = result.display.effectiveMode;
-      return {
-        status: "executed",
-        rootSeq: event.rootSeq,
-        display,
-        commitSeq,
-        t: sessionUs,
-        atCommitted,
-      };
-    } catch (e) {
-      if (e.code === "event.busy" || e.code === "event.stale") return { status: e.code.slice(6) };
-      driver.stop(e.code ?? "host.fault", true);
-      driver.failure = { code: e.code ?? "host.fault", message: "Operation failed" };
-      return { status: "failed", code: driver.failure.code, t: sessionUs };
-    }
   }
-  // A single immutable sample per publication. Remote deliberately omits canvas data.
   projectRoles() {
-    const { driver, controller, runtime, scene } = this;
-    const { epoch, commitSeq, paused, held, noteId } = runtime.sessionInfo();
-    const {
-      sessionUs: t,
-      contentUs: c,
-      visitUid: visit,
-      historyVisits,
-      rootSeq,
-      stateId,
-    } = runtime.status();
-    const running = this.running && !driver.backlog;
+    const { t, c, epoch, rootSeq, paused, held, view } = this.state;
+    const { scenes, projectId } = this.project.definition;
+    const scene = scenes[view.scene];
+    const next = sequence(scenes).move(view, "next");
     const common = {
       t,
       c,
       epoch,
-      visit,
-      running,
+      visit: this.visit,
+      running: this.running,
       paused,
-      anchor: running ? this.origin + t : this.now(),
+      anchor: this.running ? this.anchor : this.now(),
     };
-    const effect = controller.effectMetadata();
-    if (effect && effect.sessionOffsetUs >= effect.durationUs)
-      controller.complete(effect.viewEffectId);
-    const view = scene.view(runtime.evaluate());
-    const audience = {
-      ...common,
-      view,
-      effect: scene.effect(controller.presentationEffect(), view),
-    };
-    const d = this.project.definition;
+    const audience = { ...common, view: { ...view } };
+    // Keep the v1 Remote envelope for already deployed Relay clients.
     const remote = {
       ...common,
       held,
-      stateId,
+      stateId: view.ended ? "End" : `Scene${view.scene + 1}_Step${view.step}`,
       rootSeq,
-      commitSeq,
-      canBack: historyVisits.length > 0,
-      note: d.notes.find((n) => n.id === noteId) ?? null,
-      branches: this.branches(),
-      ...{
-        backlog: driver.backlog,
-        stopped: driver.stopped,
-        reason: driver.lastDiagnostic,
-        fault: driver.failure?.code ?? null,
-      },
+      commitSeq: rootSeq + 1,
+      canBack: !!(view.scene || view.step),
+      note: scene.notes
+        ? { id: scene.id, script: scene.notes, supplement: "", instructions: "" }
+        : null,
+      branches: [],
+      backlog: false,
+      stopped: !this.running,
+      reason: this.reason,
+      fault: null,
     };
     const presenter = {
       ...remote,
       ...audience,
-      candidate: this.candidate(remote.branches),
-      projectId: d.projectId,
-      target: driver.targetUs,
-      pending: runtime.status().pendingAtCommitted,
-      visuals: d.visuals.map((v) => v.id),
-      visual: controller.effectMetadata(),
-      fallback:
-        controller.diagnostics.find((x) => x.code === "restore.visual-fallback")?.reason ?? null,
+      projectId,
+      candidate: next
+        ? `${scenes[next.scene].id} / ${scenes[next.scene].steps[next.step - 1]?.name ?? `Step ${next.step}`}`
+        : "終了",
     };
-    return { audience, presenter, remote };
+    return { audience, remote, presenter };
   }
 }

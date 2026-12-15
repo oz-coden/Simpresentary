@@ -9,12 +9,12 @@ import { tls } from "./tls.mjs";
 const out = process.env.SESSION_EVIDENCE;
 if (out) mkdirSync(out, { recursive: true });
 const shot = async (page, name) => {
-  if (out) await page.screenshot({ path: out + "/" + name + ".png" });
+  if (out) await page.screenshot({ path: `${out}/${name}.png` });
 };
 const state = (page, id) =>
   page.waitForFunction((id) => document.querySelector("#state").textContent === id, id);
 const click = async (page, id) => {
-  await page.locator("#" + id).click();
+  await page.locator(`#${id}`).click();
   await page.waitForFunction(
     () => !document.querySelector("#receipt").textContent.includes("送信中"),
   );
@@ -40,7 +40,8 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
 }, async (t) => {
   const env = await tls();
   t.after(() => env.dispose());
-  const bundle = await loadDirectory("examples/phase3");
+  const bundle = await loadDirectory("examples/network");
+  bundle.project.definition.scenes[0].notes += "\n補足".repeat(80);
   const app = await serve(bundle, env.options);
   t.after(() => app.close());
   const b = await env.browser();
@@ -56,7 +57,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   const p = await newPage(1440, 900);
   await p.goto(app.presenter);
   await online(p);
-  assert.match(await p.textContent("#candidate"), /次候補 · focus/);
+  assert.match(await p.textContent("#candidate"), /次 · network/);
   assert.equal(new URL(p.url()).hash, "");
   const opened = p.context().waitForEvent("page", { timeout: 5000 });
   await p.click("#open");
@@ -64,7 +65,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await popup.waitForSelector("#wait", { state: "hidden" });
   assert.equal(await popup.evaluate(() => Boolean(window.opener)), false);
   const link = await qr(p);
-  assert.ok(link.startsWith(app.origins.remote + "/remote/"));
+  assert.ok(link.startsWith(`${app.origins.remote}/remote/`));
   const r = await newPage(390, 844);
   await r.addInitScript(() => {
     Object.defineProperty(navigator, "wakeLock", {
@@ -87,12 +88,12 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await r.goto(link);
   await online(r);
   assert.equal(await r.evaluate(() => isSecureContext), true);
-  assert.equal(await r.textContent("#notes"), bundle.project.definition.notes[0].script);
+  assert.equal(await r.textContent("#notes"), bundle.project.definition.scenes[0].notes);
   assert.ok(wire.length >= 5 && wire.every(Buffer.isBuffer));
   const transmitted = Buffer.concat(wire);
   for (const privateValue of [
     new URL(link).hash.slice(1),
-    bundle.project.definition.notes[0].script,
+    bundle.project.definition.scenes[0].notes,
     '"token"',
     '"state"',
     env.options.relay.secret,
@@ -130,7 +131,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await shot(r, "remote");
   await popup.reload();
   await popup.waitForSelector("#wait", { state: "hidden" });
-  assert.ok(!(await popup.content()).includes("友だち"));
+  assert.ok(!(await popup.content()).includes("経路制御の例"));
   assert.equal(await popup.locator("main").count(), 0);
   await popup.setViewportSize({ width: 1280, height: 720 });
   await popup.waitForFunction(() => document.querySelector("canvas").width === 1280);
@@ -138,8 +139,9 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
     () => document.querySelector("canvas").toDataURL().split(",")[1],
   );
   const capture = await renderCapture(bundle, {
-    timeUs: 0,
-    seed: 1,
+    scene: 0,
+    step: 0,
+    elapsedUs: 0,
     options: { width: 1280, height: 720, dpr: 1 },
   });
   assert.ok(
@@ -148,7 +150,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   );
   await shot(popup, "audience");
   const publicOnly = await popup.evaluate(async () => {
-    const b = new BroadcastChannel("public:" + location.pathname.split("/")[2]);
+    const b = new BroadcastChannel(`public:${location.pathname.split("/")[2]}`);
     const messages = [];
     b.onmessage = (e) => messages.push(e.data);
     b.postMessage({ type: "command", op: "next" });
@@ -157,9 +159,9 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
     return [messages, JSON.stringify(sessionStorage), JSON.stringify(localStorage)];
   });
   assert.ok(publicOnly[0].length > 0);
-  assert.ok(!JSON.stringify(publicOnly).includes("友だち"));
+  assert.ok(!JSON.stringify(publicOnly).includes("経路制御の例"));
   assert.ok(publicOnly[0].every((m) => m.type === "displayed" && Object.keys(m).length === 2));
-  assert.equal(app.authority.runtime.status().rootSeq, 0);
+  assert.equal(app.authority.state.rootSeq, 0);
   const snaps = await r.evaluate(() => window.snap);
   await r.evaluate(() => {
     Object.defineProperty(document, "hidden", { value: true, configurable: true });
@@ -172,81 +174,58 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await online(r);
   assert.equal(await r.textContent("#wake"), "点灯中");
   await click(r, "next");
-  await state(p, "focus");
-  assert.equal(app.authority.runtime.status().stateId, "focus");
-  // Observe the first Presenter commit for the restored visit. The finite
-  // overlay can finish while the test waits for the Remote round trip.
-  async function backWithVisual(mode, expected) {
-    await state(p, "focus");
-    await p.selectOption("#mode", mode);
-    if (mode === "Reverse") await p.waitForTimeout(350);
-    await p.evaluate(() => {
-      const label = document.querySelector("#state");
-      window.restoredVisual = null;
-      const observer = new MutationObserver(() => {
-        if (label.textContent !== "intro") return;
-        window.restoredVisual = document.querySelector("#visual").textContent;
-        observer.disconnect();
-      });
-      observer.observe(label, { childList: true, characterData: true, subtree: true });
-    });
-    await click(p, "back");
-    await state(r, "intro");
-    await state(p, "intro");
-    assert.match(await p.evaluate(() => window.restoredVisual), expected);
-  }
-  await backWithVisual("Reverse", /^Reverse/);
+  await state(p, "Scene2_Step0");
+  assert.equal(app.authority.projectRoles().remote.stateId, "Scene2_Step0");
+  await click(p, "back");
+  await state(r, "Scene1_Step0");
   await click(p, "next");
-  await state(r, "focus");
-  await backWithVisual("custom:glide", /^Custom/);
-  await click(r, "next");
-  await state(p, "focus");
+  await state(r, "Scene2_Step0");
   await click(p, "next");
-  await state(r, "flowing");
-  await shot(r, "branch");
+  await state(r, "Scene2_Step1");
+  await shot(r, "normal");
   for (const [width, height] of [
     [320, 568],
     [844, 390],
   ]) {
     await r.setViewportSize({ width, height });
     const boxes = await Promise.all(
-      ["next", "back", "notes", "choices"].map((id) => r.locator("#" + id).boundingBox()),
+      ["next", "back", "notes"].map((id) => r.locator(`#${id}`).boundingBox()),
     );
     for (const box of boxes)
       assert.ok(
         box.height > 35 && box.y + box.height <= height + 1 && box.x + box.width <= width + 1,
         JSON.stringify(box),
       );
-    assert.ok(boxes[2].y + boxes[2].height <= boxes[3].y + 1);
+    assert.ok(boxes[2].y + boxes[2].height <= boxes[0].y + 1);
   }
   await shot(r, "landscape");
   await r.setViewportSize({ width: 390, height: 844 });
   await click(r, "pause");
-  assert.equal(app.authority.runtime.sessionInfo().paused, true);
-  const c = app.authority.runtime.status().contentUs;
+  assert.equal(app.authority.state.paused, true);
+  const c = app.authority.state.c;
   await p.waitForTimeout(130);
-  assert.equal(app.authority.runtime.status().contentUs, c);
+  assert.equal(app.authority.state.c, c);
   await click(r, "pause");
-  assert.equal(app.authority.runtime.sessionInfo().paused, false);
-  await r.click("#choices button");
-  await state(p, "detour");
+  assert.equal(app.authority.state.paused, false);
+  await click(r, "next");
+  await state(p, "Scene2_Step2");
   await click(r, "back");
-  await state(p, "flowing");
+  await state(p, "Scene2_Step1");
   await env.stop();
   await r.waitForFunction(() => !document.querySelector("#connection.ok"));
   assert.equal(await r.textContent("#notes"), "");
   assert.ok(await r.isDisabled("#next"));
   await click(p, "next");
-  await state(p, "summary");
+  await state(p, "Scene2_Step2");
   await p.waitForFunction(() => document.querySelector("#invite").textContent.includes("再接続"));
   await env.restart();
   await online(r);
-  await state(r, "summary");
+  await state(r, "Scene2_Step2");
   await click(r, "back");
-  await state(p, "flowing");
+  await state(p, "Scene2_Step1");
   await r.reload();
   await online(r);
-  await state(r, "flowing");
+  await state(r, "Scene2_Step1");
   const start = performance.now();
   // Read the UI after the app's close handler, before the 400 ms retry can
   // replace the disconnected state between Playwright polling frames.
@@ -271,18 +250,16 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   assert.ok(disconnected.disabled);
   await click(p, "next");
   await online(r);
-  await state(r, "summary");
+  await state(r, "Scene2_Step2");
   const reconnectMs = performance.now() - start;
   await p.waitForTimeout(200);
-  assert.equal(app.authority.runtime.status().stateId, "summary");
+  assert.equal(app.authority.projectRoles().remote.stateId, "Scene2_Step2");
   await click(r, "emergency");
-  assert.ok(app.authority.driver.stopped && app.authority.runtime.sessionInfo().held);
+  assert.ok(!app.authority.running && app.authority.state.held);
   await click(p, "start");
   await click(p, "release");
-  await click(p, "pause");
-  assert.ok(
-    !app.authority.runtime.sessionInfo().held && !app.authority.runtime.sessionInfo().paused,
-  );
+
+  assert.ok(!app.authority.state.held && !app.authority.state.paused);
   const metrics = await Promise.all(
     [p, r].map((page) =>
       page.evaluate(() => ({ commands: window.latencies, frames: window.draws })),
@@ -298,7 +275,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   assert.deepEqual(errors, []);
   if (out)
     writeFileSync(
-      out + "/ui.json",
+      `${out}/ui.json`,
       JSON.stringify({
         browser: b.version(),
         metrics,
@@ -320,7 +297,7 @@ test("C04 same-tab rejoin consumes only the new QR and never resends pending inp
 }, async (t) => {
   const env = await tls();
   t.after(() => env.dispose());
-  const app = await serve(await loadDirectory("examples/phase3"), env.options);
+  const app = await serve(await loadDirectory("examples/network"), env.options);
   t.after(() => app.close());
   const browser = await env.browser();
   t.after(() => browser.close());
@@ -378,12 +355,12 @@ test("C04 same-tab rejoin consumes only the new QR and never resends pending inp
   const fresh = await qr(pc);
   await navigate(fresh);
   await online(phone);
-  await state(phone, "intro");
+  await state(phone, "Scene1_Step0");
   assert.equal(attempts, 3);
   assert.equal(await phone.evaluate(() => window.commands), 1);
-  assert.equal(app.authority.runtime.status().rootSeq, 0);
+  assert.equal(app.authority.state.rootSeq, 0);
   await click(phone, "next");
-  await state(pc, "focus");
+  await state(pc, "Scene2_Step0");
   await reject(fresh);
-  assert.equal(app.authority.runtime.status().rootSeq, 1);
+  assert.equal(app.authority.state.rootSeq, 1);
 });

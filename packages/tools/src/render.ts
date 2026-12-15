@@ -7,7 +7,7 @@ import { type CompiledProject, fail } from "@simpresentary/core";
 import { type Browser, chromium } from "playwright";
 import type { CaptureInput } from "../../browser/src/page.js";
 
-const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Simpresentary Preview</title><style>body{margin:20px;background:#e9e8e2;color:#202830;font:16px system-ui}nav{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}button,select{font:inherit;padding:6px 12px}canvas{display:block;max-width:100%;height:auto!important;box-shadow:0 8px 32px #0002}pre{white-space:pre-wrap;font-size:12px}</style><h1>Simpresentary Preview</h1><nav><button data-command="next">Next</button><button data-command="back">Back</button><button data-command="retarget">Retarget</button><button data-command="branch">Branch</button><button data-command="play">Play</button><button data-command="stop">Stop clock</button><button data-command="pause">Pause content</button><button data-command="resume">Resume content</button><button data-command="emergency-stop">Emergency stop</button><select id="mode"><option>Instant</option><option>Reverse</option><option>Custom</option></select><label>Width <input id="viewport-width" type="number" value="960" min="1" max="4096" size="5"></label><label>Height <input id="viewport-height" type="number" value="540" min="1" max="4096" size="5"></label><label>DPR <input id="viewport-dpr" type="number" value="1" min="0.25" max="4" step="0.25" size="3"></label><select id="viewport-fit"><option>fit</option><option>fill</option></select></nav><canvas id="frame"></canvas><pre id="status">Loading resources…</pre><script src="/bundle.js"></script></html>`;
+const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Simpresentary Preview</title><style>body{margin:20px;background:#e9e8e2;color:#202830;font:16px system-ui}nav{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}button,select{font:inherit;padding:6px 12px}canvas{display:block;max-width:100%;height:auto!important;box-shadow:0 8px 32px #0002}pre{white-space:pre-wrap;font-size:12px}</style><nav><button id="back">Back</button><button id="next">Next</button><output></output></nav><canvas></canvas><script src="/bundle.js"></script></html>`;
 export async function previewServer(
   bundle: { project: CompiledProject; packets: AssetPacket[] },
   port = 0,
@@ -94,9 +94,9 @@ export async function openRenderer(
     });
     await page.route("**/*", (route) => {
       const url = route.request().url();
-      return url.startsWith(server.url + "/") ? route.continue() : route.abort();
+      return url.startsWith(`${server.url}/`) ? route.continue() : route.abort();
     });
-    await page.goto(server.url + "/?capture=1");
+    await page.goto(`${server.url}/?capture=1`);
     await page.waitForFunction(() => Boolean(window.simpresentary));
     const prepared = await page.evaluate(async (bundle) => {
       const t = performance.now();

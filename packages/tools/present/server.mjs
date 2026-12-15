@@ -14,13 +14,13 @@ const second = 1000000;
 const maxWire = 1048576;
 export async function serve(
   bundle,
-  { relay, checkpoint, now = monotonic, save, onClose, seed, signal, ...unknown } = {},
+  { relay, checkpoint, now = monotonic, save, onClose, signal, ...unknown } = {},
 ) {
   signal?.throwIfAborted();
   if (Object.keys(unknown).length) throw Error("present.options");
   let bridge;
   const session = token(),
-    authority = new Authority(bundle.project, now, { checkpoint, seed });
+    authority = new Authority(bundle.project, now, { checkpoint });
   const publicIds = new Set(authority.scene.definition.assets.map((a) => a.id));
   const media = JSON.stringify(
     bundle.packets
@@ -58,7 +58,7 @@ export async function serve(
     for (const [k, t] of tickets) if (t.role === role) tickets.delete(k);
     const k = token();
     tickets.set(k, { role, expires: now() + (role === "remote" ? 90 : 600) * second });
-    return origins[role] + "/" + role + "/" + session + "#" + k;
+    return `${origins[role]}/${role}/${session}#${k}`;
   }
   function current(p) {
     return (
@@ -113,7 +113,7 @@ export async function serve(
         send(p, p === snapshot ? "snapshot" : "update", { seq, digest, state });
       }
     } catch {
-      authority.driver.stop("projection.failed");
+      authority.stop("projection.failed");
       for (const p of peers) if (current(p)) send(p, "error", { code: "projection.failed" });
     }
   }
@@ -301,7 +301,7 @@ export async function serve(
     server.requestTimeout = 10000;
     server.keepAliveTimeout = 3000;
     const assets = new Map([
-      ["/" + role + "/" + session, ["text/html; charset=utf-8", html]],
+      [`/${role}/${session}`, ["text/html; charset=utf-8", html]],
       ["/app.js", ["text/javascript", script]],
       ["/style.css", ["text/css", css]],
     ]);
@@ -330,7 +330,7 @@ export async function serve(
             current(p) &&
             p.role === role &&
             !p.usedMedia &&
-            req.headers.authorization === "Bearer " + p.media,
+            req.headers.authorization === `Bearer ${p.media}`,
         );
         if (!peer) return res.writeHead(404).end();
         peer.usedMedia = true;
@@ -343,7 +343,7 @@ export async function serve(
       res.end(resource[1]);
     });
     server.on("upgrade", (req, socket, head) => {
-      const source = role + "/" + req.socket.remoteAddress;
+      const source = `${role}/${req.socket.remoteAddress}`;
       const time = now();
       let counter = attempts.get(source);
       if (!counter || time - counter.time >= 60 * second) {
@@ -368,7 +368,7 @@ export async function serve(
       server.once("error", reject);
       server.listen(port, host, resolve);
     });
-    const endpoint = new URL("http://" + host + ":" + server.address().port);
+    const endpoint = new URL(`http://${host}:${server.address().port}`);
     authorityHost = endpoint.host;
     origins[role] = endpoint.origin;
   }
@@ -380,7 +380,7 @@ export async function serve(
   async function shutdown() {
     ended = true;
     clearInterval(clock);
-    authority.driver.stop("session.ended");
+    authority.stop("session.ended");
     for (const p of peers) {
       drop(p, 4000);
       const timer = setTimeout(() => p.ws.terminate(), 500);
@@ -391,7 +391,6 @@ export async function serve(
     tickets.clear();
     leases.clear();
     attempts.clear();
-    authority.controller.dispose();
     wss.close();
     await Promise.all(
       servers.splice(0).map(
@@ -427,8 +426,8 @@ export async function serve(
       for (const map of [leases, tickets])
         for (const [k, t] of map) if (t.expires <= time) map.delete(k);
       for (const [k, a] of attempts) if (time - a.time >= 60 * second) attempts.delete(k);
-      if (authority.advance(time) || time - publication >= (authority.running ? 350000 : second))
-        publish();
+      authority.advance(time);
+      if (time - publication >= (authority.running ? 350000 : second)) publish();
     }, 25);
     return {
       authority,

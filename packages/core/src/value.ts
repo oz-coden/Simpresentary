@@ -17,24 +17,12 @@ export class CoreError extends Error {
     this.diagnostics = [{ code, path, message }];
   }
 }
-/** Only thrown before a boundary transaction begins; the committed prefix is valid. */
-export class BoundaryYield extends CoreError {
-  constructor() {
-    super("runtime.budget", "Advance boundary budget reached");
-  }
-}
 export function fail(code: string, message: string, path = "/"): never {
   throw new CoreError(code, message, path);
 }
 export function integer(value: number, min = 0, label = "integer"): number {
   if (!Number.isSafeInteger(value) || value < min) fail("number.integer", `Invalid ${label}`);
   return value;
-}
-export function add(a: number, b: number): number {
-  return integer(a + b, 0, "sum");
-}
-export function signed(value: number): number {
-  return integer(value, -Number.MAX_SAFE_INTEGER);
 }
 export function finite(value: number): number {
   if (!Number.isFinite(value)) fail("number.nonfinite", "Expected finite number");
@@ -176,9 +164,6 @@ export function canonical(
   const result = visit(input, 0);
   if (utf8Length(result) > maxBytes) fail("json.budget", "JSON byte budget exceeded");
   return result;
-}
-export function copy<T>(value: T): T {
-  return JSON.parse(canonical(value)) as T;
 }
 /** Strict JSON parser: duplicate keys are detected before JSON.parse can erase them. */
 export function parseJson(
@@ -342,98 +327,4 @@ export function hash(value: unknown, cache?: CanonicalCache): string {
     for (const [j, v] of [a, b, c, d, e, f, g, z].entries()) h[j] = ((h[j] as number) + v) | 0;
   }
   return h.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
-}
-export type Rational = [number, number];
-function gcd(a: bigint, b: bigint): bigint {
-  a = a < 0n ? -a : a;
-  while (b) {
-    const t = a % b;
-    a = b;
-    b = t;
-  }
-  return a || 1n;
-}
-export function rational(n: bigint | number, d: bigint | number = 1): Rational {
-  if (typeof n === "number") signed(n);
-  if (typeof d === "number") integer(d, 1);
-  let a = BigInt(n),
-    b = BigInt(d);
-  if (b <= 0n) fail("time.rate", "Denominator must be positive");
-  const g = gcd(a, b);
-  a /= g;
-  b /= g;
-  const x = Number(a),
-    y = Number(b);
-  signed(x);
-  integer(y, 1);
-  return [x, y];
-}
-export function ratAdd(a: Rational, b: Rational): Rational {
-  return rational(
-    BigInt(a[0]) * BigInt(b[1]) + BigInt(b[0]) * BigInt(a[1]),
-    BigInt(a[1]) * BigInt(b[1]),
-  );
-}
-export function ratMultiply(a: Rational, b: Rational): Rational {
-  return rational(BigInt(a[0]) * BigInt(b[0]), BigInt(a[1]) * BigInt(b[1]));
-}
-export function ratCompare(a: Rational, b: Rational): number {
-  const x = BigInt(a[0]) * BigInt(b[1]) - BigInt(b[0]) * BigInt(a[1]);
-  return x < 0n ? -1 : x > 0n ? 1 : 0;
-}
-export function completionDelay(
-  remaining: Rational,
-  rate: Rational,
-  paused = false,
-): number | null {
-  if (paused || rate[0] === 0 || remaining[0] <= 0) return null;
-  const n = BigInt(remaining[0]) * BigInt(rate[1]),
-    d = BigInt(remaining[1]) * BigInt(Math.abs(rate[0]));
-  return integer(Number((n + d - 1n) / d));
-}
-
-/** Exact nonnegative integer expression, converted only after final range validation. */
-export function exactInteger(value: bigint, min = 0): number {
-  return integer(Number(value), min);
-}
-export function finiteSpan(durationUs: number, gapUs: number, count: number): number {
-  integer(durationUs, 1);
-  integer(gapUs);
-  integer(count, 1);
-  return exactInteger(BigInt(count) * (BigInt(durationUs) + BigInt(gapUs)) - BigInt(gapUs), 1);
-}
-export function eventIdentifier(id: string): string {
-  if (
-    typeof id !== "string" ||
-    !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(id) ||
-    ["__proto__", "prototype", "constructor"].includes(id)
-  )
-    fail("identifier.invalid", "Invalid event ID");
-  return id;
-}
-export const ROOT_ONLY_EVENTS = [
-  "back",
-  "pause-content",
-  "resume-content",
-  "emergency-stop",
-  "hold-progression",
-] as const;
-export const BUILTIN_EVENT_IDS: readonly string[] = [
-  "next",
-  ...ROOT_ONLY_EVENTS,
-  "animation.complete",
-];
-export function internalEvent(type: string): void {
-  if ((ROOT_ONLY_EVENTS as readonly string[]).includes(type) || type === "animation.complete")
-    fail(
-      "event.internal",
-      "Root-only controls and runtime completion cannot be raised or scheduled",
-    );
-}
-
-/** Deferred work is an already delivered automatic event, not a root control. */
-export function deferredEventClass(type: string): "event" | "animation" {
-  if ((ROOT_ONLY_EVENTS as readonly string[]).includes(type))
-    fail("event.deferred", "Root-only control cannot be deferred");
-  return type === "animation.complete" ? "animation" : "event";
 }

@@ -9,7 +9,7 @@ import { checkpointStore } from "./storage.mjs";
 
 async function main() {
   const { values } = parseArgs({
-    options: Object.fromEntries(["project", "restore", "seed"].map((k) => [k, { type: "string" }])),
+    options: Object.fromEntries(["project", "restore"].map((k) => [k, { type: "string" }])),
   });
   if (!values.project) throw Error("--project にバンドルフォルダーを指定してください");
   const bundle = await openProject(values.project);
@@ -17,15 +17,12 @@ async function main() {
   const checkpoint = values.restore
     ? parseJson(decodeJsonText(await inputFile(values.restore, limit)), limit, 4000000, 140)
     : undefined;
-  if (values.restore && (!checkpoint?.snapshot || !Array.isArray(checkpoint.lines)))
-    throw Error("checkpoint.invalid");
   const { save } = checkpointStore();
   const app = await serve(bundle, {
     save,
 
     checkpoint,
     relay: settings(),
-    seed: Number(values.seed ?? 1),
   });
   for (const sig of ["SIGINT", "SIGTERM"])
     process.once(sig, () => {
