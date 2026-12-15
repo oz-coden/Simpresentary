@@ -20,6 +20,8 @@ export function paste(objects, source) {
   const copies = structuredClone(source);
   for (const o of copies) {
     const id = fresh(objects, o.kind);
+    // Pasting copies objects without the animation that instantiates a template.
+    delete o.template;
     ids.set(o.id, id);
     o.id = id;
     objects.push(o);
