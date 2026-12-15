@@ -1,4 +1,4 @@
-import { prepareResources } from "@simpresentary/browser";
+import { prepareFormulas, prepareResources, renderNotes } from "@simpresentary/browser";
 import { initial, move } from "@simpresentary/core";
 import { createMotion } from "./motion.mjs";
 import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./objects.mjs";
@@ -138,7 +138,7 @@ async function command(op, args = {}, target) {
     const prepared = await prepareResources(next.project, next.packets);
     resources?.dispose();
     resources = prepared;
-  }
+  } else if (resources) await prepareFormulas(doc(), resources.formulas);
   refresh();
 }
 function send(d, target = { scene: pos.scene, step: pos.step, ids: selection }) {
@@ -303,6 +303,7 @@ function refresh() {
     const top = $("notes").scrollTop;
     $("notes").textContent = s.notes ?? "";
     $("notes").value = s.notes ?? "";
+    if (!$("notePreview").hidden) renderNotes($("notePreview"), $("notes").value);
     $("notes").scrollTop = top;
   }
   $("layers").replaceChildren();
@@ -563,6 +564,14 @@ function act(action) {
     } else arrange(items, stage.boxes, action);
   });
 }
+$("noteToggle").onclick = (e) => {
+  e.preventDefault();
+  const preview = $("notePreview");
+  preview.hidden = !preview.hidden;
+  $("notes").hidden = !preview.hidden;
+  $("noteToggle").textContent = preview.hidden ? "プレビュー" : "編集";
+  if (!preview.hidden) renderNotes(preview, $("notes").value);
+};
 $("notes").onchange = () => {
   const notes = $("notes").value;
   edit((_, s) => {

@@ -1,4 +1,4 @@
-import { drawFrame, prepareResources } from "@simpresentary/browser";
+import { drawFrame, prepareResources, renderNotes } from "@simpresentary/browser";
 import QRCode from "qrcode";
 import { protectedLink } from "../../session/channel.mjs";
 
@@ -182,14 +182,17 @@ function refresh(s) {
   const nk = s.note?.id ?? null;
   if (nk !== noteKey) {
     noteKey = nk;
-    text(
-      "notes",
+    renderNotes(
+      $("notes"),
       s.note
         ? [s.note.script, s.note.supplement, s.note.instructions].filter(Boolean).join("\n\n")
         : "原稿なし",
     );
     $("notes").scrollTop = 0;
   }
+  const step = Number(s.stateId.split("_Step")[1]);
+  for (const hr of $("notes").querySelectorAll("hr[data-step]"))
+    hr.classList.toggle("current", Number(hr.dataset.step) === step);
   text("state", s.stateId);
   text("pause", s.paused ? "再開" : "一時停止");
   text(

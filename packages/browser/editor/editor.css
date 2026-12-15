@@ -563,3 +563,26 @@ dialog.welcome {
 #motionProps[hidden] {
   display: none;
 }
+#notePreview {
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 20vh;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+#notes[hidden] {
+  display: none;
+}
+#noteToggle {
+  padding: 2px 8px;
+}
+#notePreview table {
+  border-collapse: collapse;
+  white-space: normal;
+  max-width: 100%;
+}
+#notePreview :is(td, th) {
+  padding: 0.1em 0.55em;
+  border-bottom: 1px solid #98a4bd;
+  text-align: left;
+}

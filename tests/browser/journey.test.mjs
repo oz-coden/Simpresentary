@@ -56,7 +56,7 @@ test("Studio validates edits, saves JSON, reloads, previews and opens synchroniz
   const doc = JSON.parse(raw);
   doc.scenes[0].notes = "";
   doc.scenes[1].id = "none";
-  doc.scenes[1].notes = `private rehearsal${"\nline".repeat(80)}`;
+  doc.scenes[1].notes = `private rehearsal **key**\n---${"\nline".repeat(80)}`;
   await p.fill("#json", JSON.stringify(doc));
   await p.press("#json", "Control+s");
   await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
@@ -98,6 +98,8 @@ test("Studio validates edits, saves JSON, reloads, previews and opens synchroniz
       });
     } else if (id === "Scene2_Step1") {
       assert.equal(await notes.evaluate((el) => el.scrollTop), 100);
+      assert.equal(await notes.locator("hr.current").count(), 1);
+      assert.ok((await notes.textContent()).startsWith("private rehearsal key"));
     } else if (id === "Scene1_Step0") {
       assert.equal(await notes.textContent(), "原稿なし");
     }
@@ -359,5 +361,65 @@ test("motion timeline creates keys, camera views and packet clones", async (t) =
   assert.equal(a.keyframes[1].to.x, 987);
   assert.equal(batch.cloneEveryMs, 400);
   assert.equal(cam.start, "with");
+  assert.deepEqual(errors, []);
+});
+test("Studio renders constrained markup without executing input, saves the source and captures math", async (t) => {
+  const dir = await temp(t);
+  await saveProject(bundle, join(dir, "deck"));
+  const app = await editor({ dir, name: "deck" });
+  t.after(() => app.close());
+  const b = await launchBrowser();
+  t.after(() => b.close());
+  const p = await b.newPage();
+  p.setDefaultTimeout(6000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.goto(app.url);
+  await p.waitForSelector("#position:not(:empty)");
+  const raw = [
+    "# Heading",
+    "**bold** and *italic* <color #ff0000>red</color>",
+    "<hr>",
+    "$\\frac{x^2}{2}$",
+    "```js",
+    "const answer = 42; // **literal**",
+    "```",
+    "| Name | Value |",
+    "| --- | --- |",
+    "| A | 1 |",
+    '<img src=x onerror="alert(1)">',
+  ].join("\n");
+  await p.fill("#notes", raw);
+  await p.click("#noteToggle");
+  const preview = p.locator("#notePreview");
+  await preview.waitFor();
+  assert.equal(await preview.locator("math mfrac").count(), 1);
+  assert.equal(await preview.locator("hr").count(), 1);
+  assert.equal(await preview.locator("td").count(), 2);
+  assert.equal(await preview.locator("img,script").count(), 0);
+  assert.match(await preview.textContent(), /bold and italic red/);
+  assert.match(await preview.textContent(), /\*\*literal\*\*/);
+  assert.equal(
+    await preview
+      .locator("code")
+      .first()
+      .evaluate((e) => e.style.color !== ""),
+    true,
+  );
+  await p.click("#noteToggle");
+  assert.equal(await p.inputValue("#notes"), raw);
+  await p.click("#save");
+  await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+  const saved = await loadDirectory(join(dir, "deck"));
+  assert.equal(saved.project.definition.scenes[0].notes, raw);
+  const options = { width: 640, height: 360, dpr: 1 };
+  const source = saved.project.definition.scenes[0].objects.find((o) => o.kind === "text");
+  source.text = "$\\frac{x^2}{2}$";
+  const r = await openRenderer(saved, options);
+  t.after(() => r.close());
+  const capture = async () => (await r.capture({ scene: 0, step: 0, elapsedUs: 0, options })).png;
+  const first = await capture();
+  assert.ok(first.length > 1000);
+  assert.ok(first.equals(await capture()));
   assert.deepEqual(errors, []);
 });

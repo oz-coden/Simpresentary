@@ -1,4 +1,4 @@
-import { drawFrame } from "@simpresentary/browser";
+import { drawFrame, layoutText } from "@simpresentary/browser";
 import { frameAt, inverse, point } from "@simpresentary/core";
 
 const $ = (id) => document.getElementById(id),
@@ -22,25 +22,19 @@ const extent = (points) => {
     { x: Math.max(...xs), y: Math.max(...ys) },
   );
 };
-function bounds({ object: o, paint: p }, fonts) {
+function bounds({ object: o, paint: p }, { fonts, formulas }) {
   if (o.kind === "line") return extent(o.points);
   if (o.kind !== "text") return { x: 0, y: 0, w: o.width, h: o.height };
-  const size = p.fontSize ?? 40,
-    lines = o.text.split("\n");
-  pen.font =
-    (p.weight ?? 400) +
-    " " +
-    size +
-    "px " +
-    (fonts.get(p.fontId)?.family ?? "system-ui, sans-serif");
-  let w = 12;
-  for (const line of lines) w = Math.max(w, pen.measureText(line).width);
-  return {
-    x: p.align === "right" ? -w : p.align === "center" ? -w / 2 : 0,
-    y: -size * 0.6,
-    w,
-    h: size * (1.2 + 1.3 * (lines.length - 1)),
-  };
+  return layoutText(
+    pen,
+    o.text ?? "",
+    p.fontSize ?? 40,
+    fonts.get(p.fontId)?.family ?? "system-ui, sans-serif",
+    p.weight ?? 400,
+    p.align ?? "left",
+    p.fill ?? "#162944",
+    formulas,
+  );
 }
 function hit(n, p, z) {
   const inv = inverse(n.screen);
@@ -146,7 +140,7 @@ export function createStage(ui) {
       if (map.get(n.object.id) !== n.object) continue;
       let root = n.object;
       while (root.parent) root = map.get(root.parent);
-      const b = bounds(n, ui.resources().fonts),
+      const b = bounds(n, ui.resources()),
         prev = boxes.get(root.id);
       const pts = [0, b.w].flatMap((x) =>
         [0, b.h].map((y) => point(n.screen, { x: x + b.x, y: y + b.y })),

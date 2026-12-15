@@ -1,5 +1,6 @@
 import { type CompiledProject, fail } from "@simpresentary/core";
 import { create as decodeFont } from "fontkit";
+import { type Formulas, prepareFormulas } from "./markup.js";
 import { validateSvg } from "./svg.js";
 export interface AssetPacket {
   id: string;
@@ -12,6 +13,7 @@ export interface AssetPacket {
 export interface PreparedResources {
   images: Map<string, HTMLImageElement>;
   fonts: Map<string, { family: string; glyphs: Set<number> }>;
+  formulas: Formulas;
   ready: boolean;
   dispose(): void;
 }
@@ -23,10 +25,12 @@ export async function prepareResources(
     fonts = new Map<string, { family: string; glyphs: Set<number> }>(),
     urls: string[] = [],
     faces: FontFace[] = [];
+  const formulas: Formulas = new Map();
   let ready = false;
   const dispose = () => {
     ready = false;
     for (const image of images.values()) image.src = "";
+    formulas.clear();
     images.clear();
     fonts.clear();
     for (const f of faces) document.fonts.delete(f);
@@ -90,9 +94,11 @@ export async function prepareResources(
         if (o.kind === "text" && fontId) checkGlyphs(fonts, fontId, o.text ?? "");
       }
     await document.fonts.ready;
+    await prepareFormulas(project.definition, formulas);
     ready = true;
     return {
       images,
+      formulas,
       fonts,
       get ready() {
         return ready;

@@ -314,7 +314,7 @@ export async function serve(
       res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
       res.setHeader(
         "Content-Security-Policy",
-        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob:; font-src blob:; connect-src 'self' " +
+        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; font-src blob:; connect-src 'self' " +
           origins[role].replace(/^http/, "ws") +
           "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       );
