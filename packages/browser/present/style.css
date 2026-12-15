@@ -459,3 +459,24 @@ dialog::backdrop {
     grid-column: 1 / -1;
   }
 }
+#notes hr {
+  margin: 0;
+  border: 0;
+  border-top: 2px solid #8892a4;
+  opacity: 0.4;
+}
+#notes hr.current {
+  opacity: 1;
+  border-color: #7363ff;
+  box-shadow: 0 0 0 1px #7363ff;
+}
+#notes table {
+  border-collapse: collapse;
+  white-space: normal;
+  max-width: 100%;
+}
+#notes :is(td, th) {
+  padding: 0.1em 0.55em;
+  border-bottom: 1px solid #98a4bd;
+  text-align: left;
+}

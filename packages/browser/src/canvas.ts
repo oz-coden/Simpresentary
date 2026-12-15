@@ -1,4 +1,5 @@
 import { type Frame, multiply, scaling, viewportMatrix } from "@simpresentary/core";
+import { layoutText } from "./markup.js";
 import type { PreparedResources } from "./resources.js";
 export interface DrawOptions {
   width: number;
@@ -68,11 +69,17 @@ export function drawFrame(
         const size = p.fontSize ?? 40;
         const family = p.fontId ? resources.fonts.get(p.fontId)?.family : "system-ui, sans-serif";
         if (!family) throw Error("font.not-ready");
-        ctx.font = `${p.weight ?? 400} ${size}px ${family}`;
-        ctx.textAlign = p.align ?? "left";
-        ctx.textBaseline = "middle";
-        for (const [i, line] of (o.text ?? "").split("\n").entries())
-          ctx.fillText(line, 0, i * size * 1.3);
+        layoutText(
+          ctx,
+          o.text ?? "",
+          size,
+          family,
+          p.weight ?? 400,
+          p.align ?? "left",
+          p.fill ?? "#162944",
+          resources.formulas,
+          true,
+        );
       } else if (o.kind === "image") {
         const image = resources.images.get(o.asset ?? "");
         if (!image) throw Error("asset.not-ready");

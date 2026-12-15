@@ -21,7 +21,7 @@ export async function previewServer(
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src blob:; font-src blob:; connect-src 'self'",
+      "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src blob: data:; font-src blob:; connect-src 'self'",
     );
     if (req.headers.host !== `127.0.0.1:${(server.address() as { port: number }).port}`) {
       res.writeHead(403).end();

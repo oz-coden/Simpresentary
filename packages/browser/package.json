@@ -12,6 +12,8 @@
   "dependencies": {
     "@simpresentary/core": "0.1.0",
     "fontkit": "2.0.4",
+    "highlight.js": "11.11.1",
+    "katex": "0.19.1",
     "saxes": "6.0.0"
   }
 }
