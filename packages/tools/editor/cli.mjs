@@ -1,6 +1,5 @@
 import { mkdir } from "node:fs/promises";
-import { homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { bundleRoot, localPath } from "../dist/index.js";
 import { relayPreferences } from "../present/preferences.mjs";
@@ -19,11 +18,7 @@ const { values: v } = parseArgs({
 if (v.dir && v.project) throw Error("options");
 const path = v.project && bundleRoot(v.project);
 const defaultHome = v.home && !path && v.dir === undefined;
-const dir = path
-  ? dirname(path)
-  : localPath(
-      v.dir ?? (defaultHome ? join(homedir(), "Simpresentary", "projects") : process.cwd()),
-    );
+const dir = path ? dirname(path) : localPath(v.dir ?? (defaultHome ? "projects" : process.cwd()));
 if (defaultHome) await mkdir(dir, { recursive: true, mode: 0o700 });
 const app = await editor({
   dir,

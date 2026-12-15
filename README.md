@@ -12,7 +12,7 @@ Windows または Linux で Node.js 24 / 26 とブラウザーを使用する。
 npm start
 ```
 
-ホームで「サンプルを試す」を押すと、経路図のコピーを開ける。「発表を開く」で試写する。新規資料の保存先は既定でホームディレクトリの `Simpresentary/projects`。Windows では「ファイルを開く…」で展開済みの資料の `project.simpresentary.json` を直接選択できる。別の場所にある資料は [Studio の起動オプション](docs/editor.md) で指定する。
+ホームで「サンプルを試す」を押すと、経路図のコピーを開ける。「発表を開く」で試写する。新規資料の保存先は既定でリポジトリ直下の `./projects`。Windows では「ファイルを開く…」で展開済みの資料の `project.simpresentary.json` を直接選択できる。別の場所にある資料は [Studio の起動オプション](docs/editor.md) で指定する。
 
 聴衆向けのコピーは「ファイル → HTML Handout をダウンロード」で書き出す。ブラウザーだけでアニメーションを再生し、自由に先読み・復習できる。[配布前の確認](docs/editor.md)
 

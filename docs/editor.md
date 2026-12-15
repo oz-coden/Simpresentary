@@ -6,11 +6,11 @@
 
 Windows では「ファイルを開く…」、編集中の「ファイル → 開く」、または Ctrl+O で標準ダイアログを表示する。ZIP を展開して資料内の `project.simpresentary.json` を選ぶ。素材は同じ資料の `assets` から読み、Ctrl+S は選んだ資料に保存する。作業フォルダーと履歴は資料を含む親フォルダーに切り替わる。キャンセル時は編集を維持する。Windows PowerShell が使えない場合は「一覧から開く」を使用する。
 
-以前の `~/Simpresentary/資料名` は移動せず直接選択できる。Linux では `npm start -- --dir ~/Simpresentary` で以前の一覧を開ける。既存資料の自動移動は行わない。
+初回の `npm start` でリポジトリ直下に `projects/` を作成する。ここに置いた資料は Git の追跡対象外になるため、必要に応じて別途バックアップを取る。以前の `~/Simpresentary/projects` や `~/Simpresentary` の資料は自動移動しない。Windows ではそのまま「ファイルを開く…」で選択できる。標準の一覧に表示するには、各資料のフォルダーを素材ごと `./projects/` に置く。
 
 |起動コマンド|動作|
 |---|---|
-|`npm start`|ホームディレクトリの Simpresentary/projects を作業フォルダーとして起動|
+|`npm start`|リポジトリ直下の `./projects` を作業フォルダーとして起動|
 |`npm start -- --dir .`|現在のディレクトリを作業フォルダーに指定|
 |`npm start -- --project examples/network`|指定資料を直接編集。上書きに注意|
 |`npm start -- --no-browser`|ブラウザーの自動起動を省略|

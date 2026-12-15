@@ -84,3 +84,44 @@ test("pasting a clone template without its track creates a visible ordinary copy
     [id],
   );
 });
+
+test("Studio home uses ./projects and respects an explicit working directory", {
+  timeout: 30000,
+}, async (t) => {
+  const { spawn } = await import("node:child_process");
+  const { once } = await import("node:events");
+  const { mkdtemp, mkdir, rm, stat } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join, resolve } = await import("node:path");
+  const { createInterface } = await import("node:readline");
+  const root = await mkdtemp(join(tmpdir(), "studio-path-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const cwd = join(root, "資料 作成");
+  await mkdir(cwd);
+  await mkdir(join(cwd, "custom"));
+  for (const custom of [true, false]) {
+    const child = spawn(
+      process.execPath,
+      [
+        resolve("packages/tools/editor/cli.mjs"),
+        "--home",
+        "--offline",
+        "--no-browser",
+        ...(custom ? ["--dir", "custom"] : []),
+      ],
+      { cwd, env: { ...process.env, HOME: root, USERPROFILE: root } },
+    );
+    const closed = once(child, "close");
+    try {
+      const lines = createInterface({ input: child.stdout });
+      const [line] = await Promise.race([once(lines, "line"), closed.then(() => [null])]);
+      assert.equal(line, "作業フォルダー " + join(cwd, custom ? "custom" : "projects"));
+      if (custom) await assert.rejects(stat(join(cwd, "projects")), { code: "ENOENT" });
+      else assert.ok((await stat(join(cwd, "projects"))).isDirectory());
+      await assert.rejects(stat(join(root, "Simpresentary")), { code: "ENOENT" });
+    } finally {
+      child.kill();
+      await closed;
+    }
+  }
+});

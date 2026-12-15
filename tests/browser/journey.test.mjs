@@ -575,3 +575,28 @@ test("Studio native picker keeps edits on cancel and opens a selected bundle in 
     await app.close();
   }
 });
+
+test("Studio rejects missing credentials, accepts the original URL in the same tab and reports empty responses", async (t) => {
+  const dir = await temp(t);
+  const app = await editor({ dir });
+  const b = await launchBrowser();
+  try {
+    const p = await b.newPage();
+    p.setDefaultTimeout(5000);
+    await p.goto(new URL(app.url).origin);
+    await p.waitForSelector("#startup[open]");
+    assert.match(await p.textContent("#startupMessage"), /編集 URL.*403/);
+    await p.goto(app.url);
+    await p.waitForSelector("#position:not(:empty)");
+    assert.equal(new URL(p.url()).hash, "");
+    await p.route("**/command", (route) => route.fulfill({ status: 409, body: "" }), { times: 1 });
+    await p.reload();
+    await p.waitForSelector("#startup[open]");
+    assert.match(await p.textContent("#startupMessage"), /409/);
+    await p.click("#retryStudio");
+    await p.waitForSelector("#position:not(:empty)");
+  } finally {
+    await b.close();
+    await app.close();
+  }
+});

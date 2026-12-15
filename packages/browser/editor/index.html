@@ -48,6 +48,11 @@
 <footer><output ></output><span>ホイールで拡大縮小　中ボタンで移動　Shift で複数選択</span></footer>
 <dialog id="code"><nav><b>プロジェクト JSON</b><button type="button" id="apply" class="primary">変更を反映</button><button type="button" id="closeCode">閉じる</button></nav>
 <textarea id="json" spellcheck="false" aria-label="プロジェクト JSON"></textarea><p id="problem"></p></dialog>
+<dialog id="startup" class="welcome" aria-labelledby="startupTitle">
+  <h1 id="startupTitle">Studio を開けませんでした</h1>
+  <p role="alert" id="startupMessage"></p>
+  <button type="button" id="retryStudio">再試行</button>
+</dialog>
 <dialog id="home" class="welcome">
   <nav><strong><span class="mark">S</span> Simpresentary</strong><button id="resume" type="button">編集画面へ →</button></nav>
   <h1>資料を開く</h1>
