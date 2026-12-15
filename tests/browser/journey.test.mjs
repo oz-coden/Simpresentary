@@ -230,3 +230,29 @@ test("Studio edits a slide on canvas, navigates and persists a scene without JSO
   assert.equal(s.objects.filter((o) => o.text === "発表の見出し").length, 2);
   assert.deepEqual(errors, []);
 });
+
+test("a rejected property edit prevents the queued Ctrl+S from saving stale data", async (t) => {
+  const dir = await temp(t);
+  await saveProject(bundle, join(dir, "deck"));
+  const app = await editor({ dir, name: "deck" });
+  t.after(() => app.close());
+  const b = await launchBrowser();
+  t.after(() => b.close());
+  const p = await b.newPage();
+  p.setDefaultTimeout(4000);
+  const actions = [];
+  p.on("request", (r) => {
+    if (r.url().endsWith("/command")) actions.push(r.postDataJSON().op);
+  });
+  await p.goto(app.url);
+  await p.waitForSelector("#position:not(:empty)");
+  const id = p.getByLabel("シーン ID");
+  await id.fill("invalid/id");
+  const rejected = p.waitForResponse((r) => r.url().endsWith("/command") && r.status() === 400);
+  await id.press("Control+s");
+  await rejected;
+  await p.waitForFunction(() => !document.querySelector("#json").readOnly);
+  await p.waitForLoadState("networkidle");
+  assert.deepEqual(actions, ["read", "edit"]);
+  assert.ok(await p.locator("output.error").count());
+});

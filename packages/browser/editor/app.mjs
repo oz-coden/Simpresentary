@@ -50,13 +50,19 @@ function status(message, error = false) {
   output.classList.toggle("error", error);
   $("problem").textContent = error ? message : "";
 }
+// A blur can enqueue an edit immediately before Save or Present. A failed edit
+// must invalidate commands submitted against that uncommitted revision.
+let generation = 0;
 function run(fn) {
+  const expected = generation;
   pending = pending.then(async () => {
+    if (expected !== generation) return;
     busy = true;
     $("json").readOnly = true;
     try {
       await fn();
     } catch (e) {
+      generation++;
       status(e.message, true);
       if (state && resources) refresh();
     } finally {
