@@ -52,7 +52,7 @@ Previewのloopback URLをブラウザで開く。Next/Back、Play/Stop clock、C
 |contact-sheet|--manifest DIR/batch.json --out DIR。--columns 1〜6、--rows 1〜8、--tile-width 240〜1200、--gap 0〜96。既定 2、3、480、16。|
 |preview|--port 既定4173。認証なしのローカル制作専用。|
 
---project 省略時は現在のディレクトリ。互換性のため validate / inspect の --out は受け付けるが保存しない。指定フォルダーの目録と、その中で指定された定義・素材を読む。出力先の親ディレクトリは事前に作成する。
+--in-place を使う場合を除き、--project 省略時は現在のディレクトリ。互換性のため validate / inspect の --out は受け付けるが保存しない。指定フォルダーの定義ファイルと、その中で指定された素材を読む。出力先の親ディレクトリは事前に作成する。
 
 ### 診断
 

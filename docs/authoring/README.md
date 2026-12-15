@@ -31,14 +31,14 @@ Preview の URL は制作PCで開き、終了は Ctrl+C。単一の状態とタ�
 
 ## TypeScript で組み立てる
 
-Node 24 で外部ファイルを実行し、通常の JSON を一度生成する。実行する TS は自分が信頼するコードに限る。以下をリポジトリ直下の `make.ts` に置き、`node make.ts` で実行できる。
+Node 24 で外部ファイルを実行し、通常の JSON を一度生成する。実行する TS は自分が信頼するコードに限る。作業フォルダー work を用意し、以下をリポジトリ直下の `make.ts` に置き、`node make.ts` で実行できる。
 
 ```ts
 import {compileProject} from "@simpresentary/project"
 import {minimal,initialize,saveProject} from "@simpresentary/tools"
 const doc = minimal({id:"demo",title:"キューの仕組み",script:"まず図を見てください。"})
 const {bundle} = await initialize(compileProject(doc),1)
-await saveProject(bundle,"work/demo",true)
+await saveProject(bundle,"work/demo")
 ```
 
 [Helper 一覧と型](../../packages/tools/src/helper.ts) は通常の定義を返す。node / rect / text / path / group / image / camera / screen は ObjectDefinition、key / track / animate はキー、Track、AnimationDefinition、state / transition / play / change は State、Transition、Action に対応する。note は原稿、project は検証した ProjectDocument を返す。us は非負安全整数、ms は非負整数を1000倍し再検査する。小数、負数、桁あふれは拒否する。ID は呼び出し側で決め、intro は接頭辞に -paper と -title を付ける。

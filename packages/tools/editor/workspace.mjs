@@ -204,6 +204,8 @@ export async function workspace({ dir, name, presentation = {} }) {
         const base = fromDraft
           ? (await inputFile(join(draftPath(dir, source), "base.sha256"), 64)).toString()
           : undefined;
+        // Retire our own discarded draft only after the replacement opened.
+        if (!recovering && q.discard) await autosave(draft, null);
         // Only an already-open project has a trusted baseline for Ctrl+S.
         if (!recovering || source !== (name ?? null)) {
           name = recovering ? null : source;

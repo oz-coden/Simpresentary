@@ -309,3 +309,29 @@ test("an edit on disk while Studio is closed cannot be overwritten by a recovere
   assert.equal((await loadDirectory(join(dir, "rescued"))).project.hash, edit.project.hash);
   await reopened.close();
 });
+
+test("failed open keeps the draft and confirmed New replaces only the discarded unsaved work", async (t) => {
+  const dir = await folder(t);
+  const w = await workspace({ dir });
+  const edit = await w.command({ op: "preset", version: 0, kind: "rect", id: "extra" });
+  await assert.rejects(w.command({ op: "open", version: 1, name: "missing", discard: true }), {
+    code: "ENOENT",
+  });
+  const current = await w.command({ op: "read" });
+  assert.equal(current.project.hash, edit.project.hash);
+  assert.equal(current.autosaved, true);
+  const fresh = await w.command({ op: "new", version: 1, options: { id: "other" }, discard: true });
+  assert.equal(fresh.pendingDraft, false);
+  assert.equal(fresh.autosaved, true);
+  await w.close();
+  const reopened = await workspace({ dir });
+  const restored = await reopened.command({
+    op: "recover",
+    source: "draft",
+    version: 0,
+    discard: true,
+  });
+  assert.equal(restored.project.hash, fresh.project.hash);
+  await reopened.command({ op: "save", version: 1, name: "saved" });
+  await reopened.close();
+});
