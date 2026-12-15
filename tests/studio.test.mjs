@@ -109,7 +109,7 @@ test("Studio home uses ./projects and respects an explicit working directory", {
         "--no-browser",
         ...(custom ? ["--dir", "custom"] : []),
       ],
-      { cwd, env: { ...process.env, HOME: root, USERPROFILE: root } },
+      { cwd, env: { ...process.env, HOME: root, LOCALAPPDATA: root, USERPROFILE: root } },
     );
     const closed = once(child, "close");
     try {

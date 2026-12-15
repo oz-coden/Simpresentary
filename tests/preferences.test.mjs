@@ -32,7 +32,11 @@ test("saved credentials stay paired, clearable, protected and outside Studio res
   await assert.rejects(prefs.change("setRelay", "http://remote.example.org", secret));
   assert.deepEqual((await prefs.read()).config, { origin, secret });
   const windows = process.platform === "win32";
-  const path = join(home, ".simpresentary-studio", windows ? "relay.dpapi" : "relay.json");
+  const path = join(
+    home,
+    windows ? "Simpresentary" : ".simpresentary-studio",
+    windows ? "relay.dpapi" : "relay.json",
+  );
   if (windows) assert.ok(!(await readFile(path)).includes(secret));
   else {
     assert.equal((await stat(path)).mode & 0o077, 0);
@@ -65,4 +69,23 @@ test("recent folders are scoped, ordered and capped; browser opener rejects exte
   assert.equal(new Set(names).size, 8);
   await assert.rejects(recent.remember("../other"));
   assert.throws(() => openStudio("https://remote.example.org"), /studio.url/);
+});
+
+test("Windows stores device data under local app data", async () => {
+  const { dataParent, studioRoot } = await import("../packages/tools/user-data.mjs");
+  const home = "C:/Users/Test";
+  const env = { LOCALAPPDATA: "D:/LocalData" };
+  assert.equal(
+    studioRoot(dataParent("win32", env, home), "win32"),
+    join(env.LOCALAPPDATA, "Simpresentary"),
+  );
+  for (const local of [undefined, "", "relative"])
+    assert.equal(
+      dataParent("win32", { LOCALAPPDATA: local }, home),
+      String.raw`C:\Users\Test\AppData\Local`,
+    );
+  assert.equal(
+    studioRoot(dataParent("linux", env, home), "linux"),
+    join(home, ".simpresentary-studio"),
+  );
 });

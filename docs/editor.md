@@ -4,6 +4,8 @@
 
 ホームから新規作成、サンプルのコピー、一覧から開く、最近使った資料の選択ができる。「ファイル → ホーム」で戻れる。保存または開いた資料名を作業フォルダーごとに最大 8 件、ユーザーの `.simpresentary-studio` に記録する。資料を移動した場合は「一覧から開く」または「ファイル → 開く」で作業フォルダー直下の資料を検索して選ぶ。ZIP は展開し、各資料フォルダーの直下に project.simpresentary.json がある状態にする。追加後は「一覧を更新」を押す。
 
+最近使った資料の履歴、復旧用下書き、Remote 設定は Windows では `%LOCALAPPDATA%\Simpresentary`、Linux では `~/.simpresentary-studio` に保存する。Windows の旧保存先からの自動移行は行わない。更新後は Remote 設定を再登録する。
+
 Windows では「ファイルを開く…」、編集中の「ファイル → 開く」、または Ctrl+O で標準ダイアログを表示する。ZIP を展開して資料内の `project.simpresentary.json` を選ぶ。素材は同じ資料の `assets` から読み、Ctrl+S は選んだ資料に保存する。作業フォルダーと履歴は資料を含む親フォルダーに切り替わる。キャンセル時は編集を維持する。Windows PowerShell が使えない場合は「一覧から開く」を使用する。
 
 初回の `npm start` でリポジトリ直下に `projects/` を作成する。ここに置いた資料は Git の追跡対象外になるため、必要に応じて別途バックアップを取る。以前の `~/Simpresentary/projects` や `~/Simpresentary` の資料は自動移動しない。Windows ではそのまま「ファイルを開く…」で選択できる。標準の一覧に表示するには、各資料のフォルダーを素材ごと `./projects/` に置く。

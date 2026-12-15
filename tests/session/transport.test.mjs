@@ -236,7 +236,7 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
     const child = spawn(
       process.execPath,
       ["packages/tools/present/cli.mjs", "--project", "examples/network", ...args],
-      { env: { ...process.env, HOME: dir, USERPROFILE: dir } },
+      { env: { ...process.env, HOME: dir, LOCALAPPDATA: dir, USERPROFILE: dir } },
     );
     t.after(() => {
       if (child.exitCode === null) child.kill();
@@ -257,7 +257,8 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   await first.pc.command(2, "next", first.state);
   first.pc.send("save");
   assert.equal((await first.pc.next("notice")).code, "saved");
-  const saved = join(dir, readdirSync(dir)[0], "checkpoint.json");
+  const parent = process.platform === "win32" ? join(dir, "Simpresentary") : dir;
+  const saved = join(parent, readdirSync(parent)[0], "checkpoint.json");
   if (process.platform !== "win32") assert.equal(statSync(saved).mode & 0o777, 0o600);
   const exit = once(first.child, "exit");
   first.pc.send("finish");
@@ -337,6 +338,7 @@ test("C16 CLI Preview HTTP, outbound TLS, save and forced exit recovery", {
         SIMPRESENTARY_RELAY_KEY: ca.options.relay.secret,
         NODE_EXTRA_CA_CERTS: join(ca.dir, "ca.pem"),
         HOME: ca.dir,
+        LOCALAPPDATA: ca.dir,
         USERPROFILE: ca.dir,
       },
     });

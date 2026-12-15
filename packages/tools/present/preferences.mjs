@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, rename, unlink } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { directory, inputFile, publish } from "../dist/index.js";
+import { dataParent, studioRoot } from "../user-data.mjs";
 import { settings } from "./relay.mjs";
 
 // Keep both fields in a single encrypted record. PowerShell receives the
@@ -37,8 +37,8 @@ function validate(origin, secret) {
   if (typeof origin !== "string" || typeof secret !== "string" || secret.length !== 43) return;
   return settings(origin, secret);
 }
-export function relayPreferences({ home = homedir(), env = process.env, offline = false } = {}) {
-  const root = join(home, ".simpresentary-studio");
+export function relayPreferences({ home = dataParent(), env = process.env, offline = false } = {}) {
+  const root = studioRoot(home);
   const file = join(root, windows ? "relay.dpapi" : "relay.json");
   const external =
     env.SIMPRESENTARY_RELAY !== undefined || env.SIMPRESENTARY_RELAY_KEY !== undefined;
