@@ -11,6 +11,7 @@ import {
   loadBackup,
   loadDirectory,
   saveProject,
+  validatePacketFonts,
 } from "../dist/index.js";
 import { publicPreferences } from "../present/preferences.mjs";
 import { serve } from "../present/server.mjs";
@@ -57,8 +58,10 @@ function assetOp({ suffix, data, id, license }) {
 async function packetsFor(current, project, extra) {
   if (
     JSON.stringify(current.project.definition.assets) === JSON.stringify(project.definition.assets)
-  )
+  ) {
+    validatePacketFonts(project, current.packets);
     return current.packets;
+  }
   const bytes = new Map(current.packets.map((p) => [p.sha256, p.base64]));
   const paths = new Map(project.definition.assets.map((a) => [a.path, a.sha256]));
   if (extra) bytes.set(bytesHash(extra), extra.toString("base64"));

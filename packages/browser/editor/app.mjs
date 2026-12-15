@@ -233,7 +233,14 @@ function listChange(type, op) {
       list = isScene ? d.scenes : s.steps;
     let i = isScene ? t.scene : t.step - 1;
     if (op === "remove") {
-      list.splice(i, 1);
+      const [removed] = list.splice(i, 1);
+      if (!isScene) {
+        const released = new Set(
+          removed.animations.filter((a) => a.cloneEveryMs).map((a) => a.target),
+        );
+        for (const step of s.steps) for (const a of step.animations) released.delete(a.target);
+        for (const item of s.objects) if (released.has(item.id)) delete item.template;
+      }
       i = Math.min(i, list.length - 1);
     } else if (op === "new" || op === "duplicate") {
       const copy =
@@ -728,6 +735,7 @@ document.onkeydown = (e) => {
     e.preventDefault();
     edit((_, _s, _t, items) => {
       for (const o of items) {
+        if (o.connection) continue;
         const axis = ["arrowleft", "arrowright"].includes(k) ? "x" : "y";
         o[axis] =
           (o[axis] ?? 0) + (["arrowleft", "arrowup"].includes(k) ? -1 : 1) * (e.shiftKey ? 10 : 1);

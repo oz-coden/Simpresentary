@@ -5,3 +5,4 @@ export * from "./path.js";
 export * from "./playback.js";
 export * from "./sequence.js";
 export * from "./value.js";
+export * from "./visible.js";
