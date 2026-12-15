@@ -99,6 +99,8 @@ test("Studio and CLI produce the same standalone HTML, safe on file URLs with no
   assert.equal(file.suggestedFilename(), "deck.html");
   const result = await readFile(out);
   assert.ok(result.equals(await readFile(await file.path())));
+  for (const notice of ["Copyright (c) 2026 oz-coden", "highlight.js@", "Apache License", "saxes@"])
+    assert.ok(result.includes(notice), notice);
   assert.ok(!result.includes("SPEAKER_ONLY_SECRET"));
   assert.ok(!result.includes(new URL(app.url).hash.slice(1)));
   await page.close();

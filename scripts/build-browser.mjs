@@ -1,4 +1,12 @@
-import { build } from "esbuild";
+import { appendFile } from "node:fs/promises";
+import { build as bundle } from "esbuild";
+import { notices } from "./notices.mjs";
+
+async function build(options) {
+  const { metafile } = await bundle({ ...options, metafile: true });
+  const { inputs } = metafile.outputs[options.outfile];
+  await appendFile(options.outfile, await notices(inputs));
+}
 
 await build({
   entryPoints: ["packages/browser/src/page.ts"],

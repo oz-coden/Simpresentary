@@ -12,7 +12,7 @@ PC とスマートフォンが異なる回線から、同じ専用ホスト名�
 
 ## 2. 同じコミットの配布物を置く
 
-成功した push の Actions から `simpresentary-relay` をダウンロードする。ローカルで作る場合は PC のリポジトリ直下で `npm ci` → `npm run pack:relay` → `tar -czf simpresentary-relay.tgz -C dist/relay package.json package-lock.json server.mjs start.mjs public/index.html public/style.css public/present.js`。転送前に SHA-256 を記録し、SSH/SCP でサーバーの一般ユーザーのホームへ送り、照合する。リポジトリ全体、Project、原稿、checkpoint、秘密情報を転送用アーカイブに含めない。
+成功した push の Actions から `simpresentary-relay` をダウンロードする。ローカルで作る場合は PC のリポジトリ直下で `npm ci` → `npm run pack:relay` → `tar -czf simpresentary-relay.tgz -C dist/relay package.json package-lock.json server.mjs start.mjs LICENSE public/index.html public/style.css public/present.js`。転送前に SHA-256 を記録し、SSH/SCP でサーバーの一般ユーザーのホームへ送り、照合する。リポジトリ全体、Project、原稿、checkpoint、秘密情報を転送用アーカイブに含めない。
 
 サーバー上で空のディレクトリへ展開し、一般ユーザーで依存を復元する。下記は初回用。更新時は新しい release ディレクトリを使う。
 
