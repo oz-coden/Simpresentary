@@ -4,12 +4,23 @@
 
 ![ネットワーク経路の迂回](docs/screenshots/detour.png)
 
-## 最初の発表
+## Studio を起動する
 
-Windows または Linux、Node.js 24 / 26 と現行ブラウザーを使用する。リポジトリ直下で次を実行する。
+Windows または Linux で Node.js 24 / 26 とブラウザーを使用する。リポジトリ直下で初回に `npm ci` を実行する。次回からは次の 1 行でビルドと起動ができる。
 
 ```sh
-npm ci
+npm start
+```
+
+ホームで「サンプルを試す」を押すと、経路図のコピーを開ける。「発表を開く」で試写する。新規資料の保存先は既定でホームディレクトリ直下の `Simpresentary`。別の場所にある資料は [Studio の起動オプション](docs/editor.md) で指定する。
+
+スマートフォンを使う場合は「Remote 設定」に接続先と登録鍵を一度入力する。[端末設定と保管方法](docs/present.md)を参照。
+
+## 端末から直接発表する
+
+Studio を経由せずに発表する場合は、初回セットアップ後に以下を実行する。
+
+```sh
 npm run build
 npm run present -- --project examples/network
 ```

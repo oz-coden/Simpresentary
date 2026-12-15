@@ -3,13 +3,17 @@ import { parseJson } from "@simpresentary/core";
 import { inputFile } from "../dist/files.js";
 import { openProject } from "../dist/io.js";
 import { decodeJsonText } from "../dist/json.js";
-import { settings } from "./relay.mjs";
+import { relayPreferences } from "./preferences.mjs";
 import { serve } from "./server.mjs";
 import { checkpointStore } from "./storage.mjs";
 
 async function main() {
   const { values } = parseArgs({
-    options: Object.fromEntries(["project", "restore"].map((k) => [k, { type: "string" }])),
+    options: {
+      project: { type: "string" },
+      restore: { type: "string" },
+      offline: { type: "boolean" },
+    },
   });
   if (!values.project) throw Error("--project にバンドルフォルダーを指定してください");
   const bundle = await openProject(values.project);
@@ -18,11 +22,13 @@ async function main() {
     ? parseJson(decodeJsonText(await inputFile(values.restore, limit)), limit, 4000000, 140)
     : undefined;
   const { save } = checkpointStore();
+  const prefs = await relayPreferences({ offline: values.offline }).read();
+  if (prefs.invalid) console.warn("Relay 設定を読み込めません。PC 単独で動作します。");
   const app = await serve(bundle, {
     save,
 
     checkpoint,
-    relay: settings(),
+    relay: prefs.config,
   });
   for (const sig of ["SIGINT", "SIGTERM"])
     process.once(sig, () => {

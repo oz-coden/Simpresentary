@@ -10,6 +10,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "prestart": "npm run build",
+    "start": "node packages/tools/editor/cli.mjs --home",
     "build": "tsc -b && node scripts/build-browser.mjs && node scripts/pack-relay.mjs",
     "typecheck": "tsc -b --pretty false",
     "test": "npm run build && node --test tests/*.test.mjs",

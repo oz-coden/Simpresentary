@@ -1,24 +1,37 @@
-import { basename, dirname } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
+import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { bundleRoot, localPath } from "../dist/index.js";
-import { settings } from "../present/relay.mjs";
+import { relayPreferences } from "../present/preferences.mjs";
+import { openStudio, recentProjects } from "./launch.mjs";
 import { editor } from "./server.mjs";
 
 const { values: v } = parseArgs({
-  options: Object.fromEntries(["dir", "project"].map((k) => [k, { type: "string" }])),
+  options: {
+    dir: { type: "string" },
+    project: { type: "string" },
+    home: { type: "boolean" },
+    "no-browser": { type: "boolean" },
+    offline: { type: "boolean" },
+  },
 });
 if (v.dir && v.project) throw Error("options");
 const path = v.project && bundleRoot(v.project);
-const dir = path ? dirname(path) : localPath(v.dir ?? process.cwd());
+const defaultHome = v.home && !path && v.dir === undefined;
+const dir = path
+  ? dirname(path)
+  : localPath(v.dir ?? (defaultHome ? join(homedir(), "Simpresentary") : process.cwd()));
+if (defaultHome) await mkdir(dir, { recursive: true, mode: 0o700 });
 const app = await editor({
   dir,
   name: path && basename(path),
-  presentation: {
-    relay: settings(),
-  },
+  preferences: relayPreferences({ offline: v.offline }),
+  launcher: { home: !!v.home && !path, recent: recentProjects(dir) },
 });
 console.log("作業フォルダー", dir);
 console.log("編集 URL（本人専用・共有不可）", app.url);
+if (v.home && !v["no-browser"]) openStudio(app.url);
 function shutdown() {
   app.close().catch((e) => {
     console.error("Studio 終了時の保存または解放に失敗しました", e.code ?? "", e.message);

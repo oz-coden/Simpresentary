@@ -49,6 +49,8 @@ function status(message, error = false) {
   output.textContent = message;
   output.classList.toggle("error", error);
   $("problem").textContent = error ? message : "";
+  if ($("preferences").open) $("prefsError").textContent = error ? message : "";
+  else if ($("home").open) $("homeStatus").textContent = error ? message : "";
 }
 // A blur can enqueue an edit immediately before Save or Present. A failed edit
 // must invalidate commands submitted against that uncommitted revision.
@@ -110,8 +112,9 @@ async function command(op, args = {}, target) {
   $("start").disabled = !!state.liveHash;
   status(
     state.draftWarning ??
-      (state.autosaved ? "下書き保存済み" : state.dirty ? "未保存" : "保存済み"),
+      (state.autosaved ? "下書き保存済み" : state.dirty || !state.name ? "未保存" : "保存済み"),
   );
+  updateLauncher(op);
   if (next.presenter) window.open(next.presenter, "_blank", "noopener,noreferrer");
   if (next.packets) {
     const prepared = await prepareResources(next.project, next.packets);
@@ -628,6 +631,10 @@ $("file").onchange = () =>
   });
 document.onkeydown = (e) => {
   if (e.isComposing || !state) return;
+  if ($("preferences").open || $("home").open) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") e.preventDefault();
+    return;
+  }
   const ctrl = e.ctrlKey || e.metaKey,
     k = e.key.toLowerCase();
   if (ctrl && k === "s") {
@@ -689,4 +696,105 @@ window.onbeforeunload = (e) => {
     e.returnValue = true;
   }
 };
+
+function home() {
+  $("folder").textContent = state.folder;
+  $("recent").replaceChildren();
+  if (!state.recent.length)
+    element($("recent"), "p", "ここに開いた資料や保存した資料が表示されます。");
+  for (const name of state.recent) button($("recent"), name, () => openRecent(name));
+  $("homeStatus").textContent = state.pendingDraft
+    ? "復旧できる下書きがあります。「編集画面へ」から確認してください。"
+    : "";
+  $("home").showModal();
+}
+function openRecent(name) {
+  run(async () => {
+    if ((modified || state.dirty) && !confirm("現在の変更を破棄して開きますか？")) return;
+    await command("open", { name, discard: true });
+    $("home").close();
+  });
+}
+function updateLauncher(op) {
+  $("homeButton").hidden = !state.folder;
+  $("remoteButton").hidden = !state.remote;
+  if (state.remote) {
+    const r = state.remote;
+    $("remoteButton").textContent = r.invalid
+      ? "Remote 要確認"
+      : r.origin
+        ? "Remote 設定済み"
+        : "Remote 設定";
+    if (r.invalid) status("Relay 設定が無効です。PC 単独で使用できます。", true);
+  }
+  if (op === "read" && state.home) home();
+}
+function preferences() {
+  const r = state.remote;
+  const disabled = r.source !== "device" || !!state.liveHash;
+  $("origin").value = r.origin ?? "";
+  $("secret").value = "";
+  $("remoteStatus").textContent =
+    r.source === "offline"
+      ? "PC 単独モードです。設定を変更するには --offline を外して再起動してください。"
+      : r.source === "environment"
+        ? "環境変数を使用中です。端末設定を使うには両方の環境変数を解除して再起動してください。"
+        : state.liveHash
+          ? "変更するには発表を終了してください。"
+          : r.origin
+            ? "登録済みです。変更時は接続先と登録鍵を両方入力してください。"
+            : "スマートフォンで操作する場合だけ設定します。";
+  $("prefsError").textContent = r.invalid ? "設定を読み込めません。PC 単独で動作します。" : "";
+  $("storage").textContent =
+    r.storage === "dpapi"
+      ? "この Windows ユーザーの DPAPI で暗号化します。資料には含まれません。"
+      : "このユーザーだけが読み書きできる設定ファイルに平文で保存します（権限 600）。資料には含まれません。";
+  for (const id of ["origin", "secret", "setRelay", "clearRelay"]) $(id).disabled = disabled;
+  $("clearRelay").disabled = disabled || (!r.origin && !r.invalid);
+  $("preferences").showModal();
+}
+$("homeButton").onclick = home;
+$("resume").onclick = () => $("home").close();
+$("blank").onclick = () => {
+  if (!state.name && !state.dirty && !modified) {
+    $("home").close();
+    return;
+  }
+  $("home").close();
+  $("new").click();
+};
+$("example").onclick = () =>
+  run(async () => {
+    if ((modified || state.dirty) && !confirm("現在の変更を破棄してサンプルを開きますか？")) return;
+    await command("new", { example: true, discard: true });
+    $("home").close();
+  });
+$("browse").onclick = () => {
+  const name = prompt("作業フォルダー内の資料名");
+  if (name) openRecent(name);
+};
+$("setup").onclick = $("remoteButton").onclick = preferences;
+$("closePrefs").onclick = () => $("preferences").close();
+$("preferences").onclose = () => {
+  $("secret").value = "";
+};
+for (const op of ["setRelay", "clearRelay"])
+  $(op).onclick = () => {
+    if (busy) return;
+    if (op === "clearRelay" && !confirm("この端末から接続先と登録鍵を削除しますか？")) return;
+    const args =
+      op === "setRelay"
+        ? { origin: $("origin").value.trim(), secret: $("secret").value.trim() }
+        : {};
+    $("secret").value = "";
+    run(async () => {
+      await command(op, args);
+      $("preferences").close();
+      const message =
+        op === "setRelay"
+          ? "接続設定を保存しました。次回の発表から使用します。"
+          : "接続設定を削除しました。";
+      status(message);
+    });
+  };
 run(() => command("read"));
