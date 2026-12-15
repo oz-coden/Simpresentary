@@ -890,18 +890,15 @@ function openFile() {
   if (!state.nativePicker) return pickProject();
   if ($("waitingPick").open) return;
   $("waitingPick").showModal();
+  // A rejected blur edit can invalidate the queued command before its callback runs.
   run(async () => {
-    try {
-      if (
-        (modified || state.dirty) &&
-        !confirm("別の資料を開くと現在の未保存の変更が失われます。続けますか？")
-      )
-        return;
-      if ((await command("pickFile", { discard: true })) !== false) $("home").close();
-    } finally {
-      $("waitingPick").close();
-    }
-  });
+    if (
+      (modified || state.dirty) &&
+      !confirm("別の資料を開くと現在の未保存の変更が失われます。続けますか？")
+    )
+      return;
+    if ((await command("pickFile", { discard: true })) !== false) $("home").close();
+  }).finally(() => $("waitingPick").close());
 }
 $("waitingPick").oncancel = (e) => e.preventDefault();
 $("nativeOpen").onclick = $("open").onclick = openFile;

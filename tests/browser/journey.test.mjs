@@ -550,10 +550,25 @@ test("Studio native picker keeps edits on cancel and opens a selected bundle in 
     await p.keyboard.press("Control+o");
     await p.waitForSelector("#waitingPick", { state: "hidden" });
     assert.equal(await p.inputValue("#notes"), "changed");
+    choices.push(join(dir, "missing", "project.simpresentary.json"));
+    p.once("dialog", (d) => d.accept());
+    const missing = p.waitForResponse((r) => r.url().endsWith("/command") && r.status() === 400);
+    await p.keyboard.press("Control+o");
+    await missing;
+    await p.waitForSelector("#waitingPick", { state: "hidden" });
+    assert.equal(await p.inputValue("#notes"), "changed");
     await p.click("#save");
     await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
     assert.equal((await loadDirectory(target)).project.definition.scenes[0].notes, "changed");
     assert.equal((await loadDirectory(join(dir, "資料 1"))).project.hash, bundle.project.hash);
+    const id = p.getByLabel("シーン ID");
+    await id.fill("invalid/id");
+    const failed = p.waitForResponse((r) => r.url().endsWith("/command") && r.status() === 400);
+    await id.press("Control+o");
+    await failed;
+    await p.waitForSelector("output.error");
+    await p.waitForSelector("#waitingPick", { state: "hidden", timeout: 2000 });
+    assert.equal(await p.inputValue("#notes"), "changed");
     assert.deepEqual(await recentFor(external).list(), ["資料 1"]);
   } finally {
     await b.close();
