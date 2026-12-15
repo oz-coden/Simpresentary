@@ -1,6 +1,6 @@
 # 設計判断台帳
 
-2026-12-03レビュー反映後。ADR-001〜008は全て **Accepted**。ADR-008で「採否を決めず現在要求から除外する」ことを採択し、HTML/PDF/ZIP/npm/OSS/自体licenseの個々の採否は **Deferred**。Acceptedは実装済み・実装開始の承認を意味しない。
+ADR-001〜008 はすべて **Accepted**。
 
 |ADR|確定した判断|
 |---|---|
@@ -11,7 +11,7 @@
 |[005](005-rendering.md)|Canvas、意味DOM、camera/world/screen、過剰抽象化なし|
 |[006](006-project-and-extensions.md)|ディレクトリバンドル、ID/Patch、任意runtime JSなし、外部TS制作可|
 |[007](007-session-authority.md)|単一authority/WS、Audience/Presenter/原稿付きRemote、一つのQR|
-|[008](008-export-reuse-license.md)|自由な合理的再利用、公開/配布/自体licenseを現在要求外へ|
+|[008](008-export-reuse-license.md)|実装方式の選定と出力範囲|
 
 ## 初回15論点の現状
 
@@ -31,11 +31,11 @@
 |静的配布|008|Deferred、現在の条件に含めない|
 |PDF|008|Deferred、形式やpage対応も確定しない|
 |renderer交換|005|内部境界のみ、外部互換framework不要|
-|再利用|008|方式自由、技術合理性と第三者条件|
+|実装方式|008|責務、依存関係、保守コストを比較|
 
 ## 残る事項
 
-Phase 1を妨げる重大な仕様未決はない。TLS等の運用はPhase 3、性能閾値は実測で調整。実ライブラリ版・内部API/JSON schema詳細はAccepted契約とfixtureに従ってPhase 1で具体化する。公開/配布/licenseはDeferredのまま。変更する場合は根拠・影響仕様・fixtureを一緒に更新する。
+Phase 1を妨げる重大な仕様未決はない。TLS等の運用はPhase 3、性能閾値は実測で調整。実ライブラリ版・内部API/JSON schema詳細はAccepted契約とfixtureに従ってPhase 1で具体化する。変更する場合は根拠・影響仕様・fixtureを一緒に更新する。
 
 [レビュー記録](../validation/design-review.md)、[Phase 1引継ぎ](../validation/phase-1-handoff.md)。
 

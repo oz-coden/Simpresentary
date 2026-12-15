@@ -1,6 +1,6 @@
 # Simpludify コード調査
 
-本書の固定SHA・実装事実・初回検証範囲は維持する。設計への含意は初回調査時の評価で、現行仕様/再利用の自由度は [採用ADR](../decisions/README.md) と [現行再利用方針](reuse-strategy.md) を優先する。
+以下は調査時点の実装と評価をまとめたもの。設計判断は[設計決定一覧](../decisions/README.md)と[実装方式の比較](reuse-strategy.md)を参照。
 
 ## 調査入力
 
@@ -28,11 +28,9 @@
 
 パスは断りなければ packages/core/src/、テストは tests/unit/ を基点とする。
 
-## 依存・権利
+## 依存関係
 
 Core の package.json に runtime dependencies はない。Web は @simpludify/core 0.3.0 と pixi.js 8.22.0 に依存。root は private、Core/Web は publishable。TypeScript/Vite/Vitest/Playwright/Biome の構成と lockfile を確認した。Core の型設定は DOM/Node ambient を避け、import方向も検査する。
-
-ルート・Core LICENSE は MIT、Copyright (c) 2026 oz-coden。所有者作成コードには利用・移植許可もある。第三者依存の全配布物まで今回審査済みとはしない。
 
 ## 設計への含意
 

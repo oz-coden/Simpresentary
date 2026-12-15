@@ -2,7 +2,7 @@
 
 Status: Accepted — 2026-12-03設計レビュー。
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。発表者が進行を制御する動的表現エンジンとして設計し、ページを必須にしない。公開・OSS・製品化・外部SDKのための抽象化や互換性保証は前提にしない。
+Simpresentary は、発表者が図やアニメーションの進行を操作できるプレゼンテーション基盤。ページの切り替えに加え、同じ図を表示したまま説明を進められる。
 
 論理stateは説明の進行、graphは持続object、animationは時間による属性、notesはstate/eventに対応する原稿。これらを独立に変えられる。図を保ちpacketを無期限loopさせ、障害表示、camera、原稿を個別に制御する。専用演出を増やすより汎用primitiveを組み合わせる。
 
@@ -19,6 +19,6 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。�
 
 2D、単一authority、宣言的projectを初期範囲にする。3D/共同編集/分散合意/任意runtime JSを追加しない。将来の拡張は妨げないがABI/sandbox基盤を今作らない。外部TS等で通常projectを生成する制作は認める。
 
-HTML/PDF/ZIP、npm/OSS公開、プロジェクトライセンスは未決定で現在の要求外。静止画生成と検査は制作上の必須機能として維持する。
+静止画の生成と検査は、制作中の表示を確認するために使用する。
 
 Acceptedは実装契約、具体的ライブラリ版/細かな内部APIは実装裁量、性能・TLS・実機範囲は後続検証。設計上Phase 1へ引継ぎ可能でも、現在の依頼は文書確定まで。[ADR](decisions/README.md)、[引継ぎ](validation/phase-1-handoff.md)に従う。

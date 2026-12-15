@@ -1,6 +1,6 @@
 # Scenistry コード調査
 
-本書の固定SHA・実装事実・初回検証範囲は維持する。設計への含意は初回調査時の評価で、現行仕様/再利用の自由度は [採用ADR](../decisions/README.md) と [現行再利用方針](reuse-strategy.md) を優先する。
+以下は調査時点の実装と評価をまとめたもの。設計判断は[設計決定一覧](../decisions/README.md)と[実装方式の比較](reuse-strategy.md)を参照。
 
 ## 調査入力
 
@@ -28,11 +28,9 @@ main のコミット `59c3d3c237dc1ecc824952595b5203fee2d87294`、package versio
 |CLI/画像|server/author-cli.ts/render-page.ts、src/render/page.ts|patch --dry-run、inspect、frames、sheet。Playwrightのlocal render pageで画像生成。timeは秒→frame|authoring.test.ts, authoring.spec.ts, workflow.test.ts|
 |視覚検査|src/render/review.ts: inspectLayout/sampleLayer/planContactSheet/contactSheet、server/audit.ts|offscreen/clipped/overlap/禁則/safe-zone等。キー・周期境界・中点の有限サンプル。全時刻/全経路の証明ではない。warnings/omittedを返す|authoring.spec.ts, production-motion.spec.ts（未実行）|
 
-## 依存・権利
+## 依存関係
 
-package はprivate、Node >=24。runtimeにTypeBox/Ajv/fflate/saxes/React/React DOM/lucide-react、Noto Sans/Serif JPのfontsource。開発時にVite/TypeScript/Biome/Playwright/pngjs等。package/lockfileを取得した。ルートLICENSEとpackage license宣言はツリーにない。
-
-所有者作成コードについて利用・移植の明示許可があるため、licenseファイル不存在を停止理由にはしない。第三者ライブラリ・フォント・アイコン・素材には各条件が適用される。Simpresentaryの公開license確定とは別問題である。
+package はprivate、Node >=24。runtimeにTypeBox/Ajv/fflate/saxes/React/React DOM/lucide-react、Noto Sans/Serif JPのfontsource。開発時にVite/TypeScript/Biome/Playwright/pngjs等。package/lockfileを取得した。
 
 ## 設計への含意
 

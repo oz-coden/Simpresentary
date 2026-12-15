@@ -1,6 +1,6 @@
 # セキュリティと拡張境界
 
-Status: Accepted — 個人利用でも入力・権限境界を検証する。将来の公開配布・汎用sandboxの実装は要求しない。
+Status: Accepted — 入力と権限の境界を検証する。
 
 ## 信頼モデル
 
@@ -43,9 +43,9 @@ transport bufferは通信処理の上限であって演出終了待ちの操作q
 
 Remote は [Relay の信頼境界と予算](relay.md)に従う。安全でない通信へ暗黙fallbackしない。接続失敗でもPC単独発表を継続できる。原稿が非表示だから安全という前提を置かない。
 
-## 現在の要求外と受け入れ
+## 出力範囲
 
-ZIP/HTML/PDF/公開SDK/自体licenseは [Deferred](export.md)。その実装・攻撃fixture・公開notice作成を現在のphase条件にしない。既存のpath/asset/通信の安全性は維持する。
+[エクスポートの範囲](export.md)にかかわらず、ファイルパス、素材、通信の検証を行う。
 
 上表の敵対入力、予算rollback、role/URL/socket、Back予約・所有権、Audience canary、外部通信なしのlocal運用、保存失敗復旧を検証する。公開配布物の検査とlive Audience秘匿を混同しない。
 

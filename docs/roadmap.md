@@ -1,6 +1,6 @@
 # 開発ロードマップ
 
-Status: Accepted — 2026-12-03レビュー反映。Phase 0〜5確定。Phase 6は独立受入前。公開/配布/自体licenseはどのphaseの必須条件にも含めない。
+Status: Accepted — 各段階の実装範囲と検証項目を示す。
 
 ## Phase 0: 調査・設計・仕様確定
 

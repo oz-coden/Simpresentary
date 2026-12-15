@@ -1,13 +1,13 @@
 # Contributor instructions
 
-Simpresentaryは開発者自身の非公開プレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。Phase 4は2382e4f23e7d0c7dc39b68f9cfb34ecddbe3b74fで正式確定。Phase 5は9d4c5ff24a6c783fce2952d6357eb9d3c547d145で正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
+Simpresentaryはプレゼンテーション基盤。Phase 0設計、Phase 1とPhase 2は独立監査を経て確定済み。Phase 3発表環境とWindows対応は31b509f1c894aabae47d9a2de80445ae2d407bf7で正式確定。Phase 4は2382e4f23e7d0c7dc39b68f9cfb34ecddbe3b74fで正式確定。Phase 5は9d4c5ff24a6c783fce2952d6357eb9d3c547d145で正式確定。監査済みのPhase 2起点は04824957410b7fa317ffcf433204e50eef041caf。
 
 ## 正本と範囲
 
 - README、docs/architecture.md、docs/decisions/README.md、担当仕様、docs/validation/phase-1-handoff.mdを読む。
 - Acceptedの契約、実装裁量、将来の未決事項、実測待ちを区別する。実装済みと誤記しない。
 - 日本語文書・識別子英語を基本に、このrepoだけで理解可能にする。過去の実験結果を現在の仕様に合わせて書き換えない。
-- 公開SDK、外部consumer互換、HTML/PDF/ZIP、npm/OSS公開、プロジェクトライセンスの決定は現在の要求外。実装開始条件にしない。LICENSEは作成しない。
+
 - 最新mainから実装ブランチを作成し、forceなし・expected SHA付きで反映してPRを提出する。自動マージしない。
 
 ## 必須境界
@@ -31,10 +31,9 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 - docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。Phase 1の123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
 - macrostep失敗と既に成功したadvance prefixを区別する。logのboundary記録はrootとして二重配送しない。commitSeqは完全snapshotに含み、論理hashからだけ除外する。
 
-## 再利用・検証
+## 文書と設計の検証
 
-- Simpludify/Scenistry所有者コードは自由に利用・改変・移植・依存・共通化できる。再利用は目的にせず保守性と境界で判断。第三者条件は遵守する。
-- 調査元repoは別指示がなければ読み取り専用。実移植の出典SHA/変更点/対応testを記録する。
+- 調査対象のリポジトリは読み取り専用として扱う。
 - `python3 tools/check_docs.py` と `python3 experiments/design-review/check_contracts.py` を実行する。後者は設計算術/選択fixtureの検査であり製品runtimeのtestではない。
 - 初回source実験は `node --experimental-transform-types experiments/phase-0/source-probes.mjs <source parent>`。元結果は変更しない。
 - 境界fixture、snapshot、同時刻順、Back、render頻度非依存、秘匿、再接続を検証。実施/未実施/限界を明記する。

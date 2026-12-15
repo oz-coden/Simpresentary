@@ -1,8 +1,8 @@
-# エクスポート・公開の扱い
+# エクスポートの範囲
 
-Status: Deferred / 現在の要求外 — ADR-008で確定。
+Status: Deferred — [ADR-008](../decisions/008-export-reuse-license.md)
 
-HTMLエクスポート、PDFエクスポート、ZIP配布、npm公開、OSS公開、Simpresentary自体のライセンスは採否未決定。必須機能、Phase 1開始条件、Phase 0–6の受け入れに含めない。ここでは形式・拡張子・コマンド・配布方式を確定しない。将来の追加は別の作業範囲として判断する。
+Phase 0〜6 の受け入れ範囲には HTML・PDF への書き出しと ZIP 配布を含めない。
 
 ## 現在必要なものとの境界
 

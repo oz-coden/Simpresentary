@@ -28,7 +28,7 @@ ScenistryはTypeBox/Static/Ajv、直接frame評価、Bézier、loop/phase/revers
 
 小単位で行列、補間、文字layout/paint、SVG allowlist、安全IO、hash bundle、ID編集、視覚検査を移植/改修候補とする。固定stepとPRNGは意味の変更とrestoreを追加する。ECS/game Host/有限動画pipeline全体への直接依存は推奨しない。共通lib抽出は必須にしない。
 
-state/visit/history、Content時計、完全snapshot/replay/seek、notes selector、role投影、session/protocol、capture/export planは新規設計。所有者作成コードの利用・移植許可は明示されており、Scenistryのlicenseファイル不存在はblockerではない。第三者依存・フォント・素材の条件は別。SimpresentaryのMIT採用は正式決定待ち。
+state/visit/history、Content時計、完全snapshot/replay/seek、notes selector、role投影、session/protocol、capture/export planは新規設計。
 
 ## 推奨アーキテクチャと判断
 

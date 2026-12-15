@@ -1,4 +1,4 @@
-# Phase 2 再利用・第三者条件
+# Phase 2 描画設計と依存関係
 
 Status: Implemented — 選定したsourceと製品差分の記録。
 
@@ -11,7 +11,7 @@ Status: Implemented — 選定したsourceと製品差分の記録。
 |同commit `src/render/path-draw.ts` / `src/render/page.ts` / `src/render/review.ts` / `server/render.ts`|path/PNG/review境界の参照|独立の最小Canvas/Preview/CLIと来歴metadataを実装、既存appへの依存は追加しない|browser/CLI|
 |Simpludify `805bfd1e653d375c257d85421366d36045a77cce`|Phase 0のgeometry/host境界調査とtreeを再確認|直接移植なし。既存の描画modelを依存関係化しない|Core境界test|
 
-開発者所有sourceを参照し、両既存repositoryへの変更は行っていない。Scenistryの旧loop/frame挙動を現行仕様と誤認せず、Accepted規範fixtureを独立期待値として使う。
+描画の期待値には設計時に確定した fixture を使う。Scenistry のループ処理やフレーム境界の挙動は期待値に含めない。
 
 追加依存はfontkit 2.0.4（MIT）、Saxes 6.0.0（ISC）、esbuild 0.28.2（MIT）、Playwright 1.57.0（Apache-2.0）、@sparticuz/chromium 143.0.4（MITの包装とChromiumの第三者条件）。package-lockで固定し、installed packageのlicense/noticesを保持する。Chromium等は第三者runtimeで、project自体のライセンス決定とは分離する。
 

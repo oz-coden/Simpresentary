@@ -5,7 +5,7 @@
 |今回の要求|反映先|受け入れ・後続条件|
 |---|---|---|
 |1 最新main/基準|design-review、review-publication.json|基準045cdb3を取得、最新HEADを照合、forceなし|
-|2 非公開個人利用|README/AGENTS/vision/architecture|外部SDK/公開互換工程を要求しない|
+|2 制作・発表環境|README/AGENTS/vision/architecture|ローカルでの制作・発表|
 |3 ADR-001|time/runtime/events/determinism|整数時計、直接/固定tick、T/C、順序|
 |4 ADR-002|state/history-restoration|snapshot Back、三責務分離、Instant/Reverse/Custom、Phase分担|
 |5 ADR-003|state/events/session|即commit/Retarget、有限Gate、例外、操作待機queueなし|
@@ -15,8 +15,8 @@
 |7 ADR-005|renderer/camera/scene-graph|Canvas/意味DOM、world/screen、logical/pixel、過剰抽象化なし|
 |8 ADR-006|project-format/authoring/security|単一/分割/外部assets、ID/schema/ref/Patch/migration、生成TS可/実行JS不可|
 |9 ADR-007|session/notes/editor/integration I10/I22|原稿付きRemote、一つのQR、capability内部化、sleep/切断/経過/branch|
-|10.1 再利用|research/reuse-strategy/ADR-008|方式自由、合理性と第三者条件|
-|10.2 未決定|export/ADR-008/roadmap|HTML/PDF/ZIP/npm/OSS/自体licenseはDeferred、LICENSEなし|
+|10.1 実装方式|research/reuse-strategy/ADR-008|責務、依存関係、保守コストを比較|
+|10.2 エクスポート|export/ADR-008/roadmap|HTML/PDF/ZIP は Deferred|
 |11 roadmap|roadmap/phase-1-handoff|0〜6、CLI/画像検査と公開配布を分離、GUI前に実発表|
 |12 全文書/旧結果|全spec/ADR/報告、初回report保存|全体整合、初回source/probe結果bytes不変|
 |13 検証|check_docs/check_contracts、review結果|fixture、順序/clock/UID、残存、リンク、ADR状態|

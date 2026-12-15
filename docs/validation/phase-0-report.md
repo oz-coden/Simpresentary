@@ -6,11 +6,11 @@ Status: Design accepted / ready for Phase 1 handoff。2026-12-03レビューを�
 
 取得した最新mainは `045cdb3779ef30a91e39d1b9cf6ff5bb34d47fe0` で指定基準と一致した。初回の調査SHA、取得222blob、既存ソースの25 assertions/9group、当時の文書検査/反映結果は [初回報告](phase-0-report-initial.md) と元の結果fileを変更せず保存した。
 
-調査元Simpludify `805bfd1e653d375c257d85421366d36045a77cce`、Scenistry `59c3d3c237dc1ecc824952595b5203fee2d87294` の事実と公開API/依存/権利の根拠は [source manifest](../research/source-manifest.json) と各researchを参照。新たな上流全suite実行や実機確認として再報告しない。
+調査元Simpludify `805bfd1e653d375c257d85421366d36045a77cce`、Scenistry `59c3d3c237dc1ecc824952595b5203fee2d87294` の事実と公開API/依存の根拠は [source manifest](../research/source-manifest.json) と各researchを参照。新たな上流全suite実行や実機確認として再報告しない。
 
 ## 反映した判断
 
-- 非公開の開発者自身の利用。公開SDK/外部互換保証/公開配布工程を前提から除外。
+- ローカルでの制作・発表を対象とし、外部 SDK との互換性保証は対象外とした。
 - ADR-001〜008をAccepted。ホスト非依存Core、整数T/C、直接評価と必要時固定step、flat graph/経路依存、Canvas/意味DOMを採用。
 - Backは離脱直前snapshotの論理復元→animation時間選択→表示演出。T/通しseq/allocatorは非巻戻し。Instant既定、条件付きReverse/CustomはPhase 2以降の表示。
 - Replace/Add/Multiply、base→Replace→Add→Multiply→constraint、固定fold、Retarget captureの段階を確定。
@@ -18,7 +18,7 @@ Status: Design accepted / ready for Phase 1 handoff。2026-12-03レビューを�
 - 即commit/Retarget、有限GateとBack/pause/緊急停止例外。内部FIFOは維持し演出待ち操作queueは置かない。
 - 単一/分割JSON・外部assets・ID/schema/ref/Patch/migration、任意runtime JSなし、外部TS生成は可。
 - Audience/Presenter/**原稿付きRemote**、一つのQRと内部role一括認証、文字サイズ/固定操作/branch/経過/sleep/再接続。
-- 所有者コードの利用方式は自由に合理的選択、第三者条件は維持。HTML/PDF/ZIP/npm/OSS/自体licenseは採否未決で現在要求外、LICENSEは作成しない。
+- HTML・PDF への書き出しと ZIP 配布は対象外とした。
 
 ## 文書とロードマップ
 
@@ -45,4 +45,4 @@ Phase 1はCoreと復元/合成定義・視覚要求の契約、Phase 2で実描�
 
 **設計上Phase 1へ移行可能。重大な仕様未決はない。** 実装担当はAccepted仕様と規範fixture、A01〜A11を引き継ぐ。API名、生成schemaの具体化、ライブラリ版/内部lock、初期予算の調整は実装作業で扱う。
 
-TLS/phone browser/sleep/共有network/LAN隔離はPhase 3の実機検証、Canvas/文字/pixel/性能はPhase 2/6。これらは未検証であり成功を断定しない。HTML/PDF/ZIP/npm/OSS/自体licenseはDeferredで着手条件ではない。今回は仕様確定までで、次の実装作業は別途開始する。
+TLS/phone browser/sleep/共有network/LAN隔離はPhase 3の実機検証、Canvas/文字/pixel/性能はPhase 2/6。これらは未検証であり成功を断定しない。

@@ -26,7 +26,7 @@ npm run example
 
 TypeScript 7.0.2では従来Compiler APIのroot exportが利用できなかったため、AST検査に必要なAPIを備える6.0.3を採用した。新しい不安定APIの導入は不要。選定版でstrict/ESM/Composite、TypeBox/Ajvの型とschemaの一致を実行検証する。解決版とintegrityはpackage-lock.jsonを正本とする。
 
-第三者条件: TypeScript Apache-2.0、Biome MIT OR Apache-2.0、TypeBox/Ajvとfast-deep-equal/json-schema-traverse/require-from-string MIT、fast-uri BSD-3-Clause。各installed packageのpackage.jsonと同梱licenseを確認した。開発者所有コードの再利用は[実装記録](validation/phase-1-report.md)を参照する。
+第三者条件: TypeScript Apache-2.0、Biome MIT OR Apache-2.0、TypeBox/Ajvとfast-deep-equal/json-schema-traverse/require-from-string MIT、fast-uri BSD-3-Clause。各installed packageのpackage.jsonと同梱licenseを確認した。
 
 ## Project API
 
@@ -92,7 +92,6 @@ Logは初期完全snapshotとdispatch/advance/boundary記録。boundary記録は
 
 snapshotの外部copyと内部candidateを区別する。内部はcopy-on-writeと検証済み不変履歴の共有を利用する。監査前後の性能・資源測定は[性能報告](validation/phase-1-performance.md)を参照する。描画/画像/実機/ネットワークの品質は未検証で、それぞれ後続phaseの受け入れで確認する。
 
-
 ## 監査対応後の内部APIと実装規約
 
 - object/base、animation/temporal、PRNG streamを変更するときはrecordを置換する。履歴/予約/projectから共有したrecordへ直接書き込まない。map/配列/clock/simulationはtransaction-owned。
@@ -145,7 +144,7 @@ npm run benchmark:phase2
 
 CIはクリーンnpm ci→check→browser/CLI→exampleを実行し、PNGをartifactに保存する。性能測定と実画像の目視はローカル記録。独立Phase 1 runnerの再実行は追加コマンドであり、Phase 2独立レビューとは呼ばない。
 
-[CLI手順](cli.md)・[サンプル](../examples/phase2/README.md)・[Phase 2検証](validation/phase-2-report.md)・[再利用と第三者条件](research/phase-2-reuse.md)を参照。現在のSnapshotは3、Logは3。以下のPhase 1記述にあるSnapshot 2は過去の保存形式で、暗黙変換しない。
+[CLI手順](cli.md)・[サンプル](../examples/phase2/README.md)・[Phase 2検証](validation/phase-2-report.md)・[描画設計と依存関係](research/phase-2-reuse.md)を参照。現在のSnapshotは3、Logは3。以下のPhase 1記述にあるSnapshot 2は過去の保存形式で、暗黙変換しない。
 
 ## Phase 2監査指摘への修正後
 
@@ -199,7 +198,7 @@ plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 
 - project の compileProject / applyPatch と tools の loadAssets / saveProject を共有する。操作数、旧版と素材の大きさを制限する。サーバーは単一ワークスペース。loopback の固定 Host、同一 Origin、本人用トークン、世代番号を確認し、変更中の重複リクエストを拒否する。
 - stage は Core の resolveFrame で初期配置を解決し、共通 hitTest と screen の逆行列でポインターの差分を適用する。親の referenceSize、経路の接線、カメラを含める。操作中は候補だけ描画し、確定時に一括検証する。
 - preview は browser の runRoute / ViewController を再利用する。固定した発表は既存 serve を呼ぶ。CLI と GUI のチェックポイント保存を present/storage.mjs に切り出した。
-- [Scenistry](https://github.com/oz-coden/Scenistry/tree/59c3d3c237dc1ecc824952595b5203fee2d87294/src/editor) の Stage.tsx、edit.ts、Inspector.tsx、Timeline.tsx、App.tsx、storage.ts の責務を調査した。親座標への変換、pointer capture、操作単位の履歴、キーごとの属性編集を設計上再利用した。ソースの直接移植はない。対応試験は E02〜E05、E08。時間は個々の動きに閉じ、添字依存の選択を ID、独自保存を通常 Project の版管理に置き換えた。
+- Stage では親座標への変換と pointer capture を使う。編集履歴は操作単位で記録し、選択対象は ID で識別する。キーごとの属性編集を含む対応試験は E02〜E05、E08。
 
 ## Phase 6 の再現
 
