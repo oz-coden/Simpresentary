@@ -61,13 +61,13 @@ export async function gui(t, { dir, name, env } = {}) {
   };
   const save = async (name, split = false, check = true) => {
     await p.click("#save");
-    await input("新しいファイル名").fill(name);
+    await input("新しいフォルダー名").fill(name);
     if (split) await input("分割して保存").check();
     await submit(check);
   };
   const open = async (name) => {
     await p.click("#open");
-    await input("ファイル名").fill(name);
+    await input("フォルダー名").fill(name);
     await submit();
   };
   const patch = async (obj) => {

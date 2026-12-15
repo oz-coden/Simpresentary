@@ -5,12 +5,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { promisify } from "node:util";
-import { RootReader } from "../packages/tools/dist/index.js";
+import { directory, rootReader } from "../packages/tools/dist/index.js";
 
 const run = promisify(execFile);
 test("M05 real FIFO, directory, device, symlink and intermediate links reject with fd cleanup", {
-  skip:
-    process.platform === "win32" && "Linux /proc, FIFO, socket and /dev only. See test:windows.",
+  skip: process.platform === "win32" && "Linux /proc, FIFO, socket and /dev only. ",
 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "simpresentary-nonregular-"));
   try {
@@ -24,25 +23,19 @@ test("M05 real FIFO, directory, device, symlink and intermediate links reject wi
     await writeFile(join(root, "file"), "ok");
     await symlink("file", join(root, "link"));
     await symlink("dir", join(root, "middle"));
-    const reader = await RootReader.create(root),
+    const reader = rootReader(root),
       fdCount = (await readdir("/proc/self/fd")).length;
-    try {
-      for (let i = 0; i < 20; i++)
-        for (const path of ["pipe", "socket", "dir", "link", "middle/child"])
-          await assert.rejects(reader.read(path));
-      assert.equal((await reader.read("file")).toString(), "ok");
-      assert.equal((await readdir("/proc/self/fd")).length, fdCount);
-    } finally {
-      await reader.close();
-    }
-    const dev = await RootReader.create("/dev");
-    try {
-      await assert.rejects(dev.read("null"));
-    } finally {
-      await dev.close();
-    }
-    await assert.rejects(RootReader.create(join(root, "middle")));
-    await assert.rejects(RootReader.create(join(root, "middle", "child")));
+    for (let i = 0; i < 20; i++)
+      for (const path of ["pipe", "socket", "dir", "link", "middle/child"])
+        await assert.rejects(reader.read(path));
+    assert.equal((await reader.read("file")).toString(), "ok");
+    assert.equal((await readdir("/proc/self/fd")).length, fdCount);
+
+    const dev = rootReader("/dev");
+    await assert.rejects(dev.read("null"));
+
+    await assert.rejects(directory(join(root, "middle")));
+    await assert.rejects(directory(join(root, "middle", "child")));
     await assert.rejects(
       run(
         process.execPath,
@@ -65,7 +58,7 @@ test("M06 CLI rejects malformed SVG geometry and leaves no PNG/metadata", async 
     await mkdir(join(root, "assets"));
     await writeFile(join(root, "assets", `${sha}.svg`), svg);
     await writeFile(
-      join(root, "project.json"),
+      join(root, "project.simpresentary.json"),
       JSON.stringify({
         schemaVersion: 1,
         projectId: "svg",
@@ -91,7 +84,7 @@ test("M06 CLI rejects malformed SVG geometry and leaves no PNG/metadata", async 
           resolve("packages/tools/dist/cli.js"),
           "render",
           "--project",
-          join(root, "project.json"),
+          join(root, "project.simpresentary.json"),
           "--out",
           out,
         ],

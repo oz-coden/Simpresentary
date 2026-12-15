@@ -56,12 +56,14 @@ project={'schemaVersion':1,'projectId':'phase2-network','entryStateId':'intro','
  {'id':'detail','transitions':[{'id':'merge','event':'next','target':'focus','guard':{'op':'eq','left':{'variable':'choice'},'right':{'literal':0}}}]},
  {'id':'recovery','entry':[{'op':'set-object','id':'osaka','property':'color','value':{'literal':'#ffffff'}}],'transitions':[{'id':'again','event':'next','target':'focus'}]}],
  'visuals':[{'id':'return','durationUs':500000,'targets':['tokyo','osaka','camera']}],'budget':{'boundaries':64}}
-(root/'project.json').write_text(json.dumps(project,ensure_ascii=False,indent=2)+'\n')
+(root/'project.simpresentary.json').write_text(json.dumps(project,ensure_ascii=False,indent=2)+'\n')
 # A pure finite trace demonstrates the positive Reverse case separately from the infinite Session loop.
 reverse={'schemaVersion':1,'projectId':'phase2-reverse','entryStateId':'a','logicalViewport':{'width':640,'height':360},'objects':[shape('box',80,130,100,100,'#e16a37')],'animations':[anim('move','box','x',80,460,1000000,count=1,scope='State')],'states':[{'id':'a','transitions':[{'id':'ab','event':'next','target':'b'}]},{'id':'b','entry':[{'op':'start','id':'move'}]}],'visuals':[{'id':'return','durationUs':500000,'targets':['box']}]}
-(root/'reverse.json').write_text(json.dumps(reverse,indent=2)+'\n')
+(root/'reverse').mkdir(exist_ok=True)
+(root/'reverse'/'project.simpresentary.json').write_text(json.dumps(reverse,indent=2)+'\n')
 lifecycle={'schemaVersion':1,'projectId':'phase2-lifecycle','entryStateId':'a','logicalViewport':{'width':640,'height':360},'objects':[shape('template',80,130,100,100,'#458773'),shape('created',300,130,100,100,'#458773',initial=False)],'states':[{'id':'a','transitions':[{'id':'ab','event':'next','target':'b'}]},{'id':'b','entry':[{'op':'create','id':'created','templateId':'template'},{'op':'set-object','id':'created','property':'x','value':{'literal':300}}],'transitions':[{'id':'bc','event':'next','target':'c'}]},{'id':'c','entry':[{'op':'remove','id':'created'}]}]}
-(root/'lifecycle.json').write_text(json.dumps(lifecycle,indent=2)+'\n')
+(root/'lifecycle').mkdir(exist_ok=True)
+(root/'lifecycle'/'project.simpresentary.json').write_text(json.dumps(lifecycle,indent=2)+'\n')
 # Keep labels inside their animated card group.
 for card in ['tokyo','osaka','fukuoka']:
  obj=next(o for o in project['objects'] if o['id']==card);color=obj['base'].pop('color');obj['kind']='group';obj['referenceSize']={'width':240,'height':170};obj.pop('paint',None)
@@ -74,7 +76,7 @@ next(o for o in project['objects'] if o['id']=='picture')['base'].update(x=80,y=
 for state in project['states']:
  for action in state.get('entry',[]):
   if action.get('op')=='set-object' and action.get('id')=='osaka':action['id']='osaka-body'
-(root/'project.json').write_text(json.dumps(project,ensure_ascii=False,indent=2)+'\n')
+(root/'project.simpresentary.json').write_text(json.dumps(project,ensure_ascii=False,indent=2)+'\n')
 for path in (root/'assets').iterdir():
  if path.name not in {a['path'].split('/')[-1]for a in assets}:path.unlink()
 provenance={'generator':'fontTools 4.61.1 / brotli 1.2.1','sourceFiles':{str(p):hashlib.sha256(Path(p).read_bytes()).hexdigest()for p in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf']},'subset':'Sample corpus + ASCII + Hiragana/Katakana/Japanese punctuation; emoji U+1F600/U+1F44D. Unsupported glyphs are errors. Internal names renamed; no OS fallback is used.','assets':assets}

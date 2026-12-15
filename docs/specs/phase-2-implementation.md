@@ -28,7 +28,7 @@ shapeはrect/ellipse/line/arrow、pathは静的SVG pathまたはpolyline、pathB
 
 文字は明示box、font family/weight/size/lineHeight、align、改行、UTF-16 span範囲、grapheme単位の日本語禁則と結合文字/emojiを扱う。box overflow/cropを診断する。projectに列挙したfontのcmapがgrapheme全codepointを満たす場合だけ選び、FontFace準備後に描画する。OSの暗黙fallbackは使わない。cmap検証は全ての複雑なshaping/emoji ZWJ表示の正しさを証明しない。実際のpixelと対応環境は別に検証する。
 
-Node IOはrootのdirectory fdに固定して各path componentをNOFOLLOWで開く。symlink/hardlink、traversal、非regular、途中差替えを拒否。bytes/hash/MIME/type/budgetを検査し、画像はbrowser decodeとpixel budget、fontはfontkit decode/cmapとFontFace readinessを検証。SVGはSaxes allowlistで静的geometryとtitle/descのみ。DOCTYPE/PI/CDATA、script、外部参照、foreignObject、event/styleを拒否する。browser trust boundaryでもbytes/hash/SVGとfont cmapを実bytesから再検証。
+[共通入出力](local-io.md)を通し、bytes/hash/MIME/type/budgetを検査し、画像はbrowser decodeとpixel budget、fontはfontkit decode/cmapとFontFace readinessを検証。SVGはSaxes allowlistで静的geometryとtitle/descのみ。DOCTYPE/PI/CDATA、script、外部参照、foreignObject、event/styleを拒否する。browser trust boundaryでもbytes/hash/SVGとfont cmapを実bytesから再検証。
 
 ## Back表示演出とhost進行
 
@@ -70,7 +70,7 @@ path boundsは描画座標のlocal boundsを使う。線分・polylineは点のm
 
 SVGは既存Saxes構造allowlistに加えてd/points、数値・単位・寸法/viewBox、transformのarityと合成、paint/enums/local参照を検証する。lengthはunitlessまたはpx、offsetはunitlessまたは%、他のCSS長さ/任意CSS色/未対応文法は拒否。paintはhex3/4/6/8桁、none/transparent、列挙した基本色、local url(#id)のみ。数値絶対値1e9、viewBoxの幅高さは1e-6以上、transformは最大64個/合成係数絶対値1e12、数値list最大20000個、属性合計2MiB、source4MiB/5000要素/深さ32。外部参照・style/script/event/foreignObject/DOCTYPE等は引き続き拒否する。正常geometryでも透明/clip/viewport外の意図的な空画像まではエラーとしない。
 
-Linux RootReaderは/から選択rootの各componentもdirectory fd/NOFOLLOWで開き、中間symlinkを拒否する。ファイルはO_RDONLY|O_NOFOLLOW|O_NONBLOCKで開き、fd自身のfstatでregular/nlink/byte予算を確定する。FIFO待機を防ぎ、事前statだけによるTOCTOU判定へ置換しない。失敗時も全fdを閉じる。未対応OSは明示拒否を維持する。
+特殊ファイルの拒否とファイルの解放は [共通入出力](local-io.md) に従う。
 
 ## 第2回監査残存指摘の具体化
 

@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
 import type { AssetPacket } from "@simpresentary/browser";
 import { type CompiledProject, fail } from "@simpresentary/core";
-import packedChromium from "@sparticuz/chromium";
+
 import { type Browser, chromium } from "playwright";
 import type { CaptureInput } from "../../browser/src/page.js";
 
@@ -59,24 +59,22 @@ export async function previewServer(
 export async function launchBrowser(handleSignals = true): Promise<Browser> {
   const signals = { handleSIGINT: handleSignals, handleSIGTERM: handleSignals };
   const custom = process.env.SIMPRESENTARY_CHROMIUM;
-  if (custom) return chromium.launch({ ...signals, executablePath: custom, headless: true });
-  if (process.platform === "win32")
-    return chromium.launch({ ...signals, channel: "chromium", headless: true });
-  // The npm-pinned Linux build is used in CI and capture; no implicit browser download.
-  return chromium.launch({
-    ...signals,
-    executablePath: await packedChromium.executablePath(),
-    args: packedChromium.args.filter(
-      (a) =>
-        ![
-          "--single-process",
-          "--disable-web-security",
-          "--allow-running-insecure-content",
-          "--disable-site-isolation-trials",
-        ].includes(a),
-    ),
-    headless: true,
-  });
+  try {
+    return await chromium.launch({
+      ...signals,
+      ...(custom ? { executablePath: custom } : { channel: "chromium" }),
+      headless: true,
+    });
+  } catch (cause) {
+    throw Object.assign(
+      new Error(
+        "Chromium の起動に失敗しました。npm run setup:browser または SIMPRESENTARY_CHROMIUM を確認してください。 " +
+          (cause instanceof Error ? cause.message.split("\n")[0] : String(cause)),
+        { cause },
+      ),
+      { code: "browser.launch" },
+    );
+  }
 }
 export async function openRenderer(
   bundle: { project: CompiledProject; packets: AssetPacket[] },
@@ -160,9 +158,7 @@ export async function openRenderer(
             browserVersion: version,
             browserPackage: process.env.SIMPRESENTARY_CHROMIUM
               ? "explicit SIMPRESENTARY_CHROMIUM override"
-              : process.platform === "win32"
-                ? "playwright@1.57.0 chromium"
-                : "@sparticuz/chromium@143.0.4",
+              : "playwright@1.57.0 chromium",
             platform: process.platform,
           },
         };

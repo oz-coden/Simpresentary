@@ -1,13 +1,13 @@
 # 東京から大阪へ。 パケットの旅
 
-友だちに送った写真を題材に、時間が短いときは要点だけ、質問が出たら経路の障害まで説明する。1つの通常の [Project](project.json) で5状態を使う。図と説明をページごとに切り替える短い進行と、図を動かしたまま話す進行を両方試せる。
+友だちに送った写真を題材に、時間が短いときは要点だけ、質問が出たら経路の障害まで説明する。1つの通常の [Project](project.simpresentary.json) で5状態を使う。図と説明をページごとに切り替える短い進行と、図を動かしたまま話す進行を両方試せる。
 
 ## リハーサル
 
-リポジトリ直下で `npm ci --ignore-scripts` と `npm run build` を実行し、次のコマンドで起動する。
+リポジトリ直下で `npm ci` と `npm run build` を実行し、次のコマンドで起動する。
 
 ```bash
-npm run present -- --project examples/phase3/project.json
+npm run present -- --project examples/phase3
 ```
 
 PCに表示されたURLを開き、観客画面を別モニターに移して開始する。[RelayとQRの準備](../../docs/present.md)を行った場合は「Remote 接続」を押してスマートフォンで読み取る。PCでも同じ進行が可能。

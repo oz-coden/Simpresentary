@@ -57,6 +57,32 @@ try {
       adaptedSha256: createHash("sha256").update(updated).digest("hex"),
     });
   }
+  // Only adapt the temporary runner copies. Preserve the original fixtures and assertions.
+  for (const [suite] of suites) {
+    const path = join(temp, "audit", suite + ".mjs");
+    const before = readFileSync(path, "utf8");
+    const after = before
+      .replaceAll("project.json", "project.simpresentary.json")
+      .replaceAll("phase2/reverse.json", "phase2/reverse/project.simpresentary.json")
+      .replaceAll(
+        "phase2',import.meta.url).pathname,'reverse.json'",
+        "phase2/reverse',import.meta.url).pathname",
+      )
+      .replaceAll("phase2'),'reverse.json'", "phase2/reverse')")
+      .replaceAll("RootReader.create(", "rootReader(")
+      .replaceAll("RootReader", "rootReader")
+      .replaceAll("await root.close();", "")
+      .replaceAll("await r.close()", "");
+    if (before !== after) {
+      writeFileSync(path, after);
+      patches.push({
+        file: suite,
+        reason: "directory bundle paths and stateless file reads",
+        originalSha256: createHash("sha256").update(before).digest("hex"),
+        adaptedSha256: createHash("sha256").update(after).digest("hex"),
+      });
+    }
+  }
   // The constant is now rejected earlier, as required. Keep the same rejection oracle.
   adapt(
     "core-independent",

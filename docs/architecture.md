@@ -97,4 +97,4 @@ WSを受け取るPCのプロセス内で一組の Authority、CatchUpDriver、Vi
 
 ## 発表用ホスト
 
-Node 24 の tools が Linux の directory fd と [Windows の NTFS ハンドル](specs/windows-io.md)を切り替える。安全な相対読込みと保存の責務はホスト境界に置く。共通の Core が現在の変数を参照して遷移候補を観測し、Session は Presenter 専用の文字列に制限する。表示側は Session v1 の受信検証と Replica の整合確認後にだけ投影を使用する。
+Windows と Linux の tools は Node.js 標準 API で[ディレクトリバンドル](specs/project-format.md)を読み書きする。[入出力の保証範囲](specs/local-io.md)は同一。ブラウザーは Node が検証した定義と素材を受け取り、表示前に再検証する。

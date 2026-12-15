@@ -2,4 +2,3 @@ node_modules/
 **/dist/
 *.tsbuildinfo
 __pycache__/
-/packages/tools/native/win32-x64/

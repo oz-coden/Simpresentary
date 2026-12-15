@@ -58,7 +58,7 @@ const measure = (fn, n = 60, warm = 10) => {
   return samples;
 };
 const raw = JSON.parse(
-  await readFile(new URL("../examples/phase2/project.json", import.meta.url), "utf8"),
+  await readFile(new URL("../examples/phase2/project.simpresentary.json", import.meta.url), "utf8"),
 );
 // Retain text/PNG/SVG/camera/HUD and add a deterministic heavy diagram through normal project data.
 raw.objects.push({
@@ -212,7 +212,7 @@ const normal = await loadDirectory(new URL("../examples/phase2", import.meta.url
   browser = await launchBrowser();
 try {
   report.environment.browser = browser.version();
-  report.environment.browserPackage = "@sparticuz/chromium@143.0.4";
+  report.environment.browserPackage = "playwright@1.57.0 chromium";
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto(server.url + "/?capture=1");
   await page.waitForFunction(() => window.simpresentary);

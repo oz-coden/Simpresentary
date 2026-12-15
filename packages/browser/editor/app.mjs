@@ -204,7 +204,7 @@ async function request(op, data, query) {
 }
 const discard = () => !dirty || confirm("未保存の変更と編集履歴を破棄しますか？");
 function save() {
-  const name = field("新しいファイル名", ctx.def.projectId + "-" + Date.now() + ".json"),
+  const name = field("新しいフォルダー名", ctx.def.projectId + "-" + Date.now()),
     split = field("分割して保存", false),
     fork = field("元ファイルの変更を確認済み・別名退避", false);
   return dialog(
@@ -214,7 +214,7 @@ function save() {
       split,
       fork,
       hint(
-        "作業フォルダーに保存します。既存ファイルは上書きしません。失敗時は履歴を残し、作成済みの参照片は再利用しません。",
+        "作業フォルダー内に新しいフォルダーを作り、定義と素材をまとめて保存します。既存の版は上書きしません。",
       ),
     ],
     () => send("save", { name: read(name), split: read(split), fork: read(fork) }),
@@ -251,10 +251,10 @@ $("#new").onclick = () => {
   );
 };
 $("#open").onclick = () => {
-  const name = field("ファイル名", "project.json");
+  const name = field("フォルダー名", ctx.def.projectId);
   dialog(
     "保存した版を開く",
-    [name, hint("作業フォルダー内の通常 Project または分割 manifest を指定します。")],
+    [name, hint("作業フォルダー内の project.simpresentary.json があるフォルダー名を指定します。")],
     () => {
       if (discard()) return send("open", { name: read(name), discard: true });
     },

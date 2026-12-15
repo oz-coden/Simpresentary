@@ -94,9 +94,9 @@ test("E09 · pending input, composition and sequential Ctrl+S use fresh fields",
   assert.equal(await p.locator("dialog").isVisible(), false);
   second.release();
   await p.waitForSelector("dialog[open]");
-  await input("新しいファイル名").fill("both.json");
+  await input("新しいフォルダー名").fill("both");
   await submit();
-  const { project } = await openProject(join(dir, "both.json"));
+  const { project } = await openProject(join(dir, "both"));
   assert.equal(project.hash, await hash());
   assert.equal(project.definition.objects.find((o) => o.id === "intro-title").base.text, "DEF");
   assert.equal(project.definition.notes[0].script, "同時に保存");
@@ -181,9 +181,9 @@ test("E10 · direct Preview waits for blur and matches Capture RGBA and hash", a
 
 test("E10 · throughRoot stops before next dispatch and at end, invalid seek stops playback", async (t) => {
   const { p, dir, click, input, select, submit, open, idle } = await gui(t);
-  await cp("examples/phase5", dir, { recursive: true });
-  await open("project.json");
-  const { project } = await openProject(join(dir, "project.json"));
+  await cp("examples/phase5", join(dir, "project"), { recursive: true });
+  await open("project");
+  const { project } = await openProject(join(dir, "project"));
   const r = createRuntime(project, { seed: 1 });
   r.advanceTo(25000);
   r.dispatch({ timeUs: 100000, rootSeq: 1, type: "next", payload: {} });
@@ -221,9 +221,9 @@ test("E10 · throughRoot stops before next dispatch and at end, invalid seek sto
 });
 
 test("E10 · scheduled transitions change presenter notes while running", async (t) => {
-  const dir = "examples/phase5";
-  const { p, patch, hash, idle } = await gui(t, { dir, name: "project.json" });
-  const s = (await openProject(join(dir, "project.json"))).project.definition.states.find(
+  const dir = "examples";
+  const { p, patch, hash, idle } = await gui(t, { dir, name: "phase5" });
+  const s = (await openProject(join(dir, "phase5"))).project.definition.states.find(
     (s) => s.id === "start",
   );
   const timer = {

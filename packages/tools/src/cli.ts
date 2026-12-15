@@ -1,15 +1,16 @@
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { fail, integer, parseJson } from "@simpresentary/core";
 import { compileProject } from "@simpresentary/project";
-import { initialize, inputFile, inspect, openProject, revision, saveProject } from "./author.js";
+import { initialize, inspect, revision, saveProject } from "./author.js";
 import { assertCaptureViewport, batch, contactSheet, diagnostic, saveCapture } from "./batch.js";
+import { inputFile, localPath } from "./files.js";
 import { minimal, presets } from "./helper.js";
+import { bundleRoot, loadDirectory } from "./io.js";
 import { decodeJsonText } from "./json.js";
 import { candidates, operations, origin, plan } from "./plan.js";
 import { previewServer, renderCapture } from "./render.js";
-import { localPath } from "./windows.js";
 
 const source = "project seed snapshot log width height fit dpr";
 const capture = source + " time-us path state visit epoch content-us through-root logical";
@@ -28,19 +29,20 @@ const usage: Record<string, string> = {
   present: "project seed restore",
 };
 const descriptions: Record<string, string> = {
-  init: "Create a new .json revision with the bundled Japanese subset. --seed applies to verification.",
+  init: "Create a new directory bundle with the bundled Japanese subset. --seed applies to verification.",
   presets: "TypeScript generators available in helper.ts",
   validate: "Compile, verify assets and draw the selected sample.",
   inspect:
     "--kind summary|objects|states|animations|assets|notes|graph|camera|variables|visuals|events [--id ID], paths or runtime",
-  patch: "--patch FILE and either --dry-run or --out NEW.json",
-  convert: "--out NEW.json [--split]. Existing assets are checked by digest.",
+  patch: "--patch FILE and either --dry-run or --out NEW_DIRECTORY",
+  convert: "--out NEW_DIRECTORY [--split]. Existing assets are checked by digest.",
   render: "--out NEW.png. --time-us is absolute T. State and visit assert an explicit route.",
   batch: "--plan FILE --out EXISTING_DIRECTORY. At most 64 independent samples.",
   review: "--plan FILE. Report selected samples without writing images.",
   "contact-sheet": "--manifest DIR/batch.json --out EXISTING_DIRECTORY",
   preview: "Private loopback preview. Prints URL and stays running.",
-  present: "Use npm run present -- --project FILE. See docs/present.md for Remote relay settings.",
+  present:
+    "Use npm run present -- --project DIRECTORY. See docs/present.md for Remote relay settings.",
 };
 const flags = new Set(["dry-run", "split", "json", "help", "logical"]);
 const required = (v: string | undefined, key: string) =>
@@ -136,8 +138,8 @@ export async function cli(args = process.argv.slice(2)) {
       outputs: await saveProject(bundle, path, !!v.split),
     });
   }
-  const manifest = localPath(v.project ?? "project.json"),
-    bundle = await openProject(manifest),
+  const root = bundleRoot(v.project ?? "."),
+    bundle = await loadDirectory(root),
     { project } = bundle;
   if (command === "preview") {
     const server = await previewServer(bundle, num(v.port, 4173));
@@ -148,13 +150,13 @@ export async function cli(args = process.argv.slice(2)) {
   if (command === "patch" || command === "convert") {
     const dry = !!v["dry-run"];
     if (dry === !!v.out || (dry && v.split))
-      fail("cli.output", "Use either --dry-run or --out new.json");
+      fail("cli.output", "Use either --dry-run or --out NEW_DIRECTORY");
     const patch =
       command === "patch"
         ? ((await read(required(v.patch, "patch"))) as unknown as Parameters<typeof revision>[1])
         : undefined;
-    const result = await revision(project, patch, dirname(manifest), dry, seed);
-    if (!dry && (await openProject(manifest)).project.hash !== project.hash)
+    const result = await revision(project, patch, root, dry, seed);
+    if (!dry && (await loadDirectory(root)).project.hash !== project.hash)
       fail("patch.conflict", "Input revision changed");
     return emit({
       ...result.report,

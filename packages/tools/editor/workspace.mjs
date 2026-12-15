@@ -3,8 +3,10 @@ import { applyPatch, compileProject } from "@simpresentary/project";
 import {
   arrow,
   assertCaptureViewport,
+  assetTypes,
   bytesHash,
   camera,
+  component,
   flow,
   focus,
   image,
@@ -12,36 +14,26 @@ import {
   loadDirectory,
   minimal,
   motion,
-  RootReader,
   rect,
   renderCapture,
   reveal,
+  rootReader,
   sampleRoot,
   saveCapture,
   saveProject,
   text,
 } from "../dist/index.js";
 import { operations, origin } from "../dist/plan.js";
-import { component } from "../dist/windows.js";
+
 import { serve } from "../present/server.mjs";
 import { checkpointStore } from "../present/storage.mjs";
 
 const MB = 1024 * 1024;
 const size = (x) => Buffer.byteLength(JSON.stringify(x));
 const revision = (b) => ({ ...b, size: size(b.project) });
-const manifest = (name) => {
-  if (typeof name !== "string" || !name.endsWith(".json"))
-    throw Error("Project 名には .json が必要です");
-  return component(name);
-};
 async function blank(options) {
   const project = compileProject(minimal(options));
-  const root = await RootReader.create(sampleRoot);
-  try {
-    return { project, packets: await loadAssets(project, root) };
-  } finally {
-    await root.close();
-  }
+  return { project, packets: await loadAssets(project, rootReader(sampleRoot)) };
 }
 function preset(def, { kind, id, target, property, from, to, durationUs, assetId, fontId }) {
   const { width, height } = def.logicalViewport,
@@ -74,19 +66,10 @@ function preset(def, { kind, id, target, property, from, to, durationUs, assetId
   return { op: "add", collection, id: value.id, value };
 }
 function assetOp({ suffix, data, id, license }) {
-  const types = {
-    otf: "font/otf",
-    ttf: "font/ttf",
-    woff2: "font/woff2",
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    webp: "image/webp",
-    svg: "image/svg+xml",
-  };
-  if (!Object.hasOwn(types, suffix)) throw Error("asset.type");
-  const mime = types[suffix],
-    bytes = Buffer.from(data, "base64"),
+  if (suffix === "jpeg") suffix = "jpg";
+  const mime = assetTypes.get(suffix);
+  if (!mime) throw Error("asset.type");
+  const bytes = Buffer.from(data, "base64"),
     sha256 = bytesHash(bytes);
   if (bytes.length > 32 * MB) throw Error("asset.budget");
   const value = {
@@ -142,7 +125,7 @@ function trim(current, past, future) {
   }
 }
 export async function workspace({ dir, name, presentation = {} }) {
-  let current = revision(name ? await loadDirectory(dir, manifest(name)) : await blank());
+  let current = revision(name ? await loadDirectory(join(dir, component(name))) : await blank());
   let saved = name ? current.project.hash : null,
     version = 0,
     live,
@@ -195,7 +178,9 @@ export async function workspace({ dir, name, presentation = {} }) {
       case "new": {
         if (saved !== hash && !q.discard) throw Error("未保存の変更があります");
         const fresh =
-          q.op === "open" ? await loadDirectory(dir, manifest(q.name)) : await blank(q.options);
+          q.op === "open"
+            ? await loadDirectory(join(dir, component(q.name)))
+            : await blank(q.options);
         current = revision(fresh);
         name = q.op === "open" ? q.name : null;
         saved = name ? current.project.hash : null;
@@ -228,17 +213,17 @@ export async function workspace({ dir, name, presentation = {} }) {
         break;
       }
       case "save": {
-        const path = join(dir, manifest(q.name));
-        await render({
-          seed: 1,
-          timeUs: 0,
-          options: { width: 960, height: 540, dpr: 1 },
-        });
+        const path = join(dir, component(q.name));
         if (name && !q.fork) {
           let external;
           try {
-            external = (await loadDirectory(dir, name)).project.hash;
-          } catch {}
+            external = (await loadDirectory(join(dir, name))).project.hash;
+          } catch (cause) {
+            throw Object.assign(
+              new Error("競合 • 元のプロジェクトを確認できません。" + cause.message, { cause }),
+              { code: cause.code },
+            );
+          }
           if (external !== saved)
             throw Error("競合 • 元の版が変更・削除されました。内容を確認し別名退避してください");
         }
@@ -262,11 +247,6 @@ export async function workspace({ dir, name, presentation = {} }) {
       case "start": {
         if (live?.ended) await stop();
         if (live) throw Error("既に発表中です");
-        await render({
-          timeUs: 0,
-          seed: 1,
-          options: { width: 960, height: 540, dpr: 1 },
-        });
         lifetime.signal.throwIfAborted();
         store = { ...checkpointStore(), ...presentation, signal: lifetime.signal };
         const candidate = await serve(current, store);

@@ -26,7 +26,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
     );
   const cli = (cmd, name, ...args) =>
     run("packages/tools/dist/cli.js", cmd, "--project", file(name), ...args, "--json");
-  const source = run("examples/phase6/create.mjs", file("base.json")).hash;
+  const source = run("examples/phase6/create.mjs", file("base")).hash;
   const note = "非公開メモ6";
   write("patch.json", {
     baseHash: source,
@@ -34,10 +34,10 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
       { op: "set", collection: "notes", id: "intro", value: { id: "intro", script: note } },
     ],
   });
-  const patch = ["patch", "base.json", "--patch", file("patch.json")];
+  const patch = ["patch", "base", "--patch", file("patch.json")];
   assert.ok(cli(...patch, "--dry-run").valid);
-  assert.equal((await loadDirectory(dir, "base.json")).project.hash, source);
-  assert.ok(cli(...patch, "--out", file("edited.json")).valid);
+  assert.equal((await loadDirectory(file("base"))).project.hash, source);
+  assert.ok(cli(...patch, "--out", file("edited")).valid);
   const env = await tls(process.argv.includes("--443") ? 443 : 0);
   t.after(() => env.dispose());
 
@@ -48,7 +48,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
   };
   const { p, b, hash, idle, edit, click, save, open, submit } = await gui(t, {
     dir,
-    name: "edited.json",
+    name: "edited",
     env,
   });
   const patched = await hash();
@@ -64,7 +64,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
     await idle();
     assert.equal(await hash(), expected);
   }
-  const name = "show.json";
+  const name = "show";
   await save(name, true);
   await open(name);
   assert.equal(await hash(), final);
@@ -207,7 +207,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
   await idle();
   const checkpoint = JSON.parse(readFileSync(file("checkpoint.json")));
   assert.ok(checkpoint.snapshot.state.epoch > 0);
-  const restored = await serve(await loadDirectory(dir, name), { checkpoint });
+  const restored = await serve(await loadDirectory(file(name)), { checkpoint });
   try {
     assert.equal(restored.authority.runtime.stateHash(), saved);
     assert.ok(!restored.authority.running);

@@ -94,7 +94,7 @@ for (const [name, mutate] of [
   });
 test("D02/D03 init and select, private notes withheld, no overwrite", async (t) => {
   const d = await dir(t),
-    out = join(d, "new.json");
+    out = join(d, "new");
   const result = await cli(
     "init",
     "--out",
@@ -108,9 +108,9 @@ test("D02/D03 init and select, private notes withheld, no overwrite", async (t) 
     "17",
   );
   assert.equal(result.valid, true);
-  const bytes = await readFile(out);
+  const bytes = await readFile(join(out, "project.simpresentary.json"));
   assert.equal((await cli("init", "--out", out)).valid, false);
-  assert.deepEqual(await readFile(out), bytes);
+  assert.deepEqual(await readFile(join(out, "project.simpresentary.json")), bytes);
   const info = await cli("inspect", "--project", out, "--kind", "notes", "--id", "intro");
   assert.ok(info.entries[0].hasScript);
   assert.doesNotMatch(JSON.stringify(info), /Never print/);
@@ -120,11 +120,11 @@ test("D02/D03 init and select, private notes withheld, no overwrite", async (t) 
 });
 test("D06/D07 patch dry run, stale, broken transaction, collision and apply", async (t) => {
   const d = await dir(t),
-    source = join(d, "source.json"),
-    output = join(d, "new.json"),
+    source = join(d, "source"),
+    output = join(d, "new"),
     file = join(d, "patch.json");
   await saveProject({ ...example, project: draft }, source);
-  const bytes = await readFile(source),
+  const bytes = await readFile(join(source, "project.simpresentary.json")),
     args = ["patch", "--project", source, "--patch", file];
   await writeFile(file, JSON.stringify(patch));
   const initial = await readdir(d);
@@ -147,7 +147,7 @@ test("D06/D07 patch dry run, stale, broken transaction, collision and apply", as
   }
   await writeFile(file, JSON.stringify(patch));
   assert.equal((await cli(...args, "--out", output, "--split")).afterHash, preview.afterHash);
-  assert.deepEqual(await readFile(source), bytes);
+  assert.deepEqual(await readFile(join(source, "project.simpresentary.json")), bytes);
   assert.equal((await openProject(output)).project.hash, preview.afterHash);
   assert.ok(!(await readdir(d)).some((p) => p.endsWith(".tmp")));
 });
@@ -161,18 +161,12 @@ test("D08 split-single retains access, notes, asset hash and stable IDs", async 
     ],
   });
   const bundle = { ...example, project: compiled };
-  await saveProject(bundle, join(d, "split.json"), true);
-  const reloaded = await loadDirectory(d, "split.json");
+  await saveProject(bundle, join(d, "split"), true);
+  const reloaded = await loadDirectory(join(d, "split"));
   assert.equal(reloaded.project.hash, compiled.hash);
-  const report = await cli(
-    "convert",
-    "--project",
-    join(d, "split.json"),
-    "--out",
-    join(d, "flat.json"),
-  );
+  const report = await cli("convert", "--project", join(d, "split"), "--out", join(d, "flat"));
   assert.equal(report.afterHash, compiled.hash);
-  assert.deepEqual((await loadDirectory(d, "flat.json")).project.definition, compiled.definition);
+  assert.deepEqual((await loadDirectory(join(d, "flat"))).project.definition, compiled.definition);
   assert.equal((await serialize(compiled, false)).files.size, 0);
 });
 const base = { seed: 1, timeUs: 0, options: { width: 960, height: 540, dpr: 1 } };
@@ -209,7 +203,7 @@ for (const [name, captures] of Object.entries({
 test("D11/D12 real batch, partial failure, review, bounded sheet and hashes", async (t) => {
   const d = await dir(t),
     p = join(d, "plan.json"),
-    args = ["--project", "examples/phase4/project.json", "--plan", p];
+    args = ["--project", "examples/phase4/project.simpresentary.json", "--plan", p];
   await writeFile(
     p,
     JSON.stringify({
@@ -247,7 +241,7 @@ test("D11/D12 real batch, partial failure, review, bounded sheet and hashes", as
   const clean = await cli(
     "review",
     "--project",
-    "examples/phase4/project.json",
+    "examples/phase4/project.simpresentary.json",
     "--plan",
     "examples/phase4/plan.json",
   );
@@ -258,7 +252,7 @@ test("D11/D12 real batch, partial failure, review, bounded sheet and hashes", as
 });
 test("D02/D07 font override and repeated split conflict", async (t) => {
   const d = await dir(t),
-    file = join(d, "talk.json");
+    file = join(d, "talk");
   const font = example.project.definition.assets[0].path;
   const args = [
     "init",
@@ -279,7 +273,13 @@ test("D09 CLI refuses contradictory origins, ambiguous state and incomplete runt
   const d = await dir(t),
     bad = join(d, "bad.json");
   await writeFile(bad, "null");
-  const args = ["inspect", "--project", "examples/phase2/reverse.json", "--kind", "runtime"];
+  const args = [
+    "inspect",
+    "--project",
+    "examples/phase2/reverse/project.simpresentary.json",
+    "--kind",
+    "runtime",
+  ];
   assert.equal((await cli(...args, "--state", "b")).code, "capture.ambiguous");
   assert.equal((await cli(...args, "--seed", "0", "--log", bad)).code, "capture.ambiguous");
   assert.equal((await cli(...args, "--snapshot", bad)).code, "capture.origin");
@@ -291,7 +291,7 @@ test("D15 shared Phase 3 invocation accepts --out for read-only commands without
     const res = await cli(
       op,
       "--project",
-      "examples/phase3/project.json",
+      "examples/phase3/project.simpresentary.json",
       "--out",
       join(d, "結果 1.png"),
     );
@@ -302,9 +302,9 @@ test("D15 shared Phase 3 invocation accepts --out for read-only commands without
 
 test("D03/D06 reject malformed JSON bytes before editing, preserve literal U+FFFD", async (t) => {
   const d = await dir(t),
-    source = join(d, "source.json"),
+    source = join(d, "project.simpresentary.json"),
     file = join(d, "edit.json"),
-    out = join(d, "out.json");
+    out = join(d, "out");
   const note = { id: "n1", script: "AAA_\uFFFD_BBB" };
   const doc = {
     schemaVersion: 1,
@@ -346,11 +346,11 @@ test("D03/D06 reject malformed JSON bytes before editing, preserve literal U+FFF
 
 test("D15 outer filenames round-trip independently of internal path restrictions", async (t) => {
   const d = await dir(t),
-    file = join(d, "発表 1.json");
+    file = join(d, "発表 1");
   const init = await cli("init", "--out", file, "--split");
   assert.equal(init.valid, true);
   assert.equal((await openProject(file)).project.hash, init.projectHash);
-  const copy = join(d, "my talk.json");
+  const copy = join(d, "my talk");
   assert.equal(
     (await cli("convert", "--project", file, "--out", copy)).afterHash,
     init.projectHash,
@@ -361,10 +361,12 @@ test("D15 outer filenames round-trip independently of internal path restrictions
   for (const name of ["CON.json", "com¹.json", "aux .json", "bad:name.json"]) {
     await assert.rejects(saveProject(bundle, join(d, name)), { code: "path.invalid" });
   }
-  const manifest = JSON.parse(await readFile(file));
+  const manifest = JSON.parse(await readFile(join(file, "project.simpresentary.json")));
   manifest.notes.files = ["発表 1.json"];
-  await writeFile(join(d, "invalid.json"), JSON.stringify(manifest));
-  await assert.rejects(openProject(join(d, "invalid.json")), { code: "path.invalid" });
+  await writeFile(join(file, "project.simpresentary.json"), JSON.stringify(manifest));
+  await assert.rejects(openProject(join(file, "project.simpresentary.json")), {
+    code: "path.invalid",
+  });
 });
 
 test("D10 only explicit references among selected samples consume named paths", () => {
@@ -393,7 +395,7 @@ test("D11 use rounded canvas pixels for batch admission and sheet input", async 
     cli(
       "batch",
       "--project",
-      "examples/phase2/reverse.json",
+      "examples/phase2/reverse/project.simpresentary.json",
       "--plan",
       file,
       "--out",

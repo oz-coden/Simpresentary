@@ -82,7 +82,7 @@ test("D12 real canvas bounds: camera, screen, clip, parent, fill, empty, zero, s
 });
 test("D12 canary small, overflow, safe margin, overlap and opacity", async () => {
   const ds = (
-    await renderCapture(await loadDirectory("examples/phase4", "canary.json"), {
+    await renderCapture(await loadDirectory("examples/phase4/canary"), {
       ...base,
       review: true,
     })
@@ -105,7 +105,7 @@ const step = (type, timeUs, rootSeq, visual) => ({
 });
 const path = [step("next", 0, 1), step("back", 800000, 2, { mode: "Reverse" })];
 test("D09 deterministic Back, Reverse, logical, Custom, epoch and revisits", async (t) => {
-  const b = await loadDirectory("examples/phase2", "reverse.json");
+  const b = await loadDirectory("examples/phase2/reverse");
   const r = await openRenderer(b, options);
   t.after(() => r.close());
   const at = { ...base, timeUs: 1100000, operations: path };
@@ -135,7 +135,7 @@ test("D09 deterministic Back, Reverse, logical, Custom, epoch and revisits", asy
   });
 });
 test("D09 complete log, same-time root position, Snapshot, truncation and seed", async (t) => {
-  const bundle = await loadDirectory("examples/phase2", "reverse.json");
+  const bundle = await loadDirectory("examples/phase2/reverse");
   const r = await openRenderer(bundle, options);
   t.after(() => r.close());
   const runtime = createRuntime(bundle.project, { seed: 77 });

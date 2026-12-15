@@ -7,14 +7,14 @@
 検証環境はNode.js 24.22.3 / npm 11.19.1 / Python 3。Node enginesの下限は24、現行 CI は 24.22.3 と 26.x の両方を使う。Python checkerは標準libraryのみ。
 
 ```bash
-npm ci --ignore-scripts
+npm ci
 npm run check
 npm run example
 ```
 
 `check`はbuild/typecheck、Biome、AST依存境界、生成schema一致、node:test、文書と規範fixtureの順に検査する。`npm test`だけでも先にbuildする。`npm run format`は書換え、`npm run lint`は読取り検査。schemaを変えた場合は`npm run build`後に`node scripts/schema.mjs`を実行する。dist/node_modules/tsbuildinfoはcommitしない。
 
-[最小project](../examples/minimal/project.json)と[実行例](../examples/minimal/run.mjs)は描画を必要としない。next→Back→Replayの実行結果を表示し、Session animationが800,000μsの再生位置を維持することをassertする。
+[最小project](../examples/minimal/project.simpresentary.json)と[実行例](../examples/minimal/run.mjs)は描画を必要としない。next→Back→Replayの実行結果を表示し、Session animationが800,000μsの再生位置を維持することをassertする。
 
 ## 依存と配置
 
@@ -41,7 +41,7 @@ migration(input, fromVersion, toVersion)
 
 型と[生成JSON Schema](specs/project.schema.json)の唯一の源は`packages/project/src/schema.ts`。文字列入力はduplicate key、不正Unicode、非finite、単体4MiB/depth64を検査する。in-memory入力にもJSON値、schema、16MiB正規化予算を適用する。
 
-collectionはinline配列または`{ "files": ["states/a.json"] }`。fileは一entityまたはentity配列。参照先を明示順に読み、normalized collectionをID順に並べる。actions/handlers/transitions/keysの意味順は保持する。split resolverは正規化相対pathだけを受ける**IO capability**であり、自身ではファイルを開かない。呼出側の安全なrealpath/NOFOLLOW/link検査、asset bytes/hash/MIME検査、atomic保存はPhase 2/4のIO側で実装する。
+collectionはinline配列または`{ "files": ["states/a.json"] }`。fileは一entityまたはentity配列。参照先を明示順に読み、normalized collectionをID順に並べる。actions/handlers/transitions/keysの意味順は保持する。内部参照の検査、通常ファイルの判定、上限付き読込みは [共通入出力](specs/local-io.md) に従う。
 
 初期schemaのentityはvariables/events/objects/states/animations/notes/assets/visuals。必須はschemaVersion=1/projectId/entryStateId/states。`sequence`は各隣接stateにnext edgeを展開する補助記法で、明示nextとの競合を拒否する。components/themes/plans、任意metadata/extension、公開・非公開投影はまだ追加しない。未知fieldは拒否する。
 
@@ -131,17 +131,18 @@ Log format 3の詳細は[記録仕様](specs/determinism.md)。objectには必�
 ## Phase 2の開発・再現
 
 ```bash
-npm ci --ignore-scripts
+npm ci
 npm run check
 npm run example
+npm run setup:browser
 npm run test:browser
 npm run test:phase1-independent
 npm run benchmark:phase2
 ```
 
-追加workspaceは`@simpresentary/browser`と`@simpresentary/tools`。Core/ProjectはstrictのままDOM/Node型を含めない。browser/toolsもstrictで、Saxes 6の外部宣言とTS6の差異に限り`skipLibCheck`を使う。TypeBox/Ajvとlockfileは継続する。Node 24.22.3、Playwright 1.57.0、Chromium package 143.0.4（browser 143.0.7499.0）、esbuild 0.28.2を固定。ブラウザはnpm package内の圧縮binaryを展開するためPlaywright CDN downloadは不要。
+追加workspaceは`@simpresentary/browser`と`@simpresentary/tools`。Core/ProjectはstrictのままDOM/Node型を含めない。browser/toolsもstrictで、Saxes 6の外部宣言とTS6の差異に限り`skipLibCheck`を使う。TypeBox/Ajvとlockfileは継続する。Node 24.22.3、Playwright 1.57.0、esbuild 0.28.2 を使用する。描画試験は Playwright の Chromium 143.0.7499.4 を使う。
 
-Node IOはLinux `/proc/self/fd`、`O_NOFOLLOW`、directory fdとinode/size/time確認を使う。Windows 11 x64 は [NTFS 仕様](specs/windows-io.md)と [準備手順](windows.md)を参照。`SIMPRESENTARY_CHROMIUM=/absolute/path`で別binaryを指定できるが、その結果は固定環境のpixel保証対象外。通常Chromeの手動Previewは可能。実端末の性能は別途測定が必要。
+ファイル操作は [共通入出力](specs/local-io.md)を参照。既存ブラウザーを使う場合は `SIMPRESENTARY_CHROMIUM` に実行ファイルを指定する。固定環境のピクセル比較は別ブラウザーに適用しない。
 
 CIはクリーンnpm ci→check→browser/CLI→exampleを実行し、PNGをartifactに保存する。性能測定と実画像の目視はローカル記録。独立Phase 1 runnerの再実行は追加コマンドであり、Phase 2独立レビューとは呼ばない。
 
@@ -158,7 +159,7 @@ npm run test:phase1-independent
 npm run test:phase2-independent
 ```
 
-第2コマンドは監査ZIPを一時領域へ展開し、実IO rootと単一Core buildを使う。定数色の早期compile拒否とStop後の明示再開だけをadapterで変更し、from/to・hashを結果へ保存する。出力先は既定でdocs/validation/phase-2-fixes/independent、別出力先はscriptの第1引数で指定できる。原本PNGや過去生値を上書きしない。
+第2コマンドは監査ZIPを一時領域へ展開し、実IO rootと単一Core buildを使う。定数色の早期compile拒否とStop後の明示再開、バンドルのパスとファイル読込 API を一時コピーで変更し、変更前後の hashを結果へ保存する。出力先は既定でdocs/validation/phase-2-fixes/independent、別出力先はscriptの第1引数で指定できる。原本PNGや過去生値を上書きしない。
 
 ## 第2回Phase 2監査の残存指摘回帰
 
@@ -169,14 +170,14 @@ pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/brow
 ## Phase 3 開発と回帰
 
 1. Linux で過去 runner を再実行する場合は Node 24、npm、Python 3、OpenSSL 3、certutil（Debian/Ubuntuは libnss3-tools）を用意する。
-2. `npm ci --ignore-scripts` と `npm run check` を実行する。ビルドでは発表用browser bundleも生成する。Phase 3 のESMモジュールはBiomeとテストで確認する。TypeScriptのstrict検査範囲は既存workspaceのTSソース。
+2. `npm ci` と `npm run check` を実行する。ビルドでは発表用browser bundleも生成する。Phase 3 のESMモジュールはBiomeとテストで確認する。TypeScriptのstrict検査範囲は既存workspaceのTSソース。
 3. `npm run test:browser`、`npm run test:session`、`npm run example`、`npm run test:phase1-independent`、`npm run test:phase2-independent` を順に実行する。保存済みの検証出力が変わるため新しい作業コピーを使う。
 4. `SESSION_EVIDENCE=/tmp/phase3-shots npm run test:session` でUI画像と測定記録を取得し、`npm run benchmark:phase3 -- /tmp/phase3-perf.json` で描画・同期・資源測定を行う。テスト用CAを一時HOMEに隔離し、終了時に削除する。実利用の信頼ストアは変更しない。
 5. [発表手順](present.md)と[検証報告](validation/phase-3-report.md)に沿って再確認する。jsQR 1.4.0（Apache-2.0）はQR画像の復号試験のみ、qrcode 1.5.4 と ws 8.23.2（MIT）は発表時に利用する。
 
 ## Windows の継続検証
 
-Windows Server 2022 hosted runner で Node 24 / 26 x64、PowerShell 7、Python 3.12、MSVC、OpenSSL、Playwright Chromium を使用する。scripts/build-windows.ps1 → ZIP 化 → setup-windows.ps1 -NativeZip（検証、clean install、build、Chromium 起動と validate） → test:windows → test:session → test:browser → example → check → benchmark の順。Windows の共通テストでは Linux 固有の FIFO 等の試験と POSIX 割り込み時の保存失敗試験の2件を除外する。ファイル操作は NTFS 固有試験で補い、実機での Ctrl+C と復旧は検収票で確認する。テスト用 CA の追加と削除は使い捨ての Windows hosted runner に限定する。個人 PC での一時ルート登録は行わない。保存済み過去 runner は Linux 上で実行する。CI の生成物は win32-x64 と windows-performance に分けて保存する。
+Windows Server 2022 と Ubuntu の各 Node 24 / 26 で npm ci、build、check、example の後に Chromium を取得し、ブラウザーと Session を検証する。Windows のテスト用 CA は使い捨ての hosted runner だけで追加・削除する。Linux 専用の特殊ファイルと POSIX 終了シグナルの試験は Linux で実行する。Windows の性能記録と Linux の Relay 配布物は別々に保存する。
 
 ## Phase 4 の制作処理
 
@@ -188,7 +189,7 @@ npm run test:author
 node scripts/benchmark-phase4.mjs
 ```
 
-tools/src/helper.ts は制作時だけの定義ビルダー。author.ts は openProject / inspect / initialize / revision / serialize / saveProject を提供する。読み込み・正規化は Project、素材の解決は RootReader と loadAssets に任せる。revision は Patch 候補を通常の実行経路で検証し、保存を呼出側に分ける。出力対象に関しても全分割を再検査する。GUI から値を直接渡せる。
+tools/src/helper.ts は制作時だけの定義ビルダー。io.ts は openProject、author.ts は inspect / initialize / revision / serialize / saveProject を提供する。読み込み・正規化は Project、素材の解決は rootReader と loadAssets に任せる。revision は Patch 候補を通常の実行経路で検証し、保存を呼出側に分ける。出力対象に関しても全分割を再検査する。GUI から値を直接渡せる。
 
 plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 成果物を担当する。browser/src/route.ts が既存 Replay / Restore / ViewController を呼び、Canvas の描画時に review.ts が補助診断を計算する。CommonJS の動的コードや制作スクリプトを Project に入れない。T-L01 の画素比較は固定 Linux 上で行う。検証結果の種類と残る実機作業は [自己評価](validation/phase-4-report.md)に記載する。
 
@@ -203,7 +204,7 @@ plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 
 
 ## Phase 6 の再現
 
-[統合報告](validation/phase-6-report.md)と[実機運用](validation/phase-6-device.md)は別判定。受入対象で npm ci --ignore-scripts と build を行い、リポジトリ直下から実行する。通常 CI の check、test:browser、test:session、example、Windows の test:windows、Linux の test:phase1-independent と test:phase2-independent は従来通り。過去の capture 出力先を使う試験は使い捨てコピーで行う。テスト用の CA や証明書を本人端末へ移さない。
+[統合報告](validation/phase-6-report.md)と[実機運用](validation/phase-6-device.md)は別判定。受入対象で npm ci と build を行い、リポジトリ直下から実行する。通常 CI の check、test:browser、test:session、example、Windows の test:windows、Linux の test:phase1-independent と test:phase2-independent は従来通り。過去の capture 出力先を使う試験は使い捨てコピーで行う。テスト用の CA や証明書を本人端末へ移さない。
 
 Linux、Node 24、OpenSSL 3、certutil、固定 Chromium を準備し、以下は新しい作業先で順に実行する。長時間の2コマンドはそれぞれ約10分。測定を比較するときは並行する別試験の有無も記録する。
 

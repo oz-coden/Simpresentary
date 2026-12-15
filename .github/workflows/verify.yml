@@ -11,54 +11,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-2022]
         node: ['24.22.3', '26.x']
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run check
-      - name: Install isolated Relay
-        run: |
-          cp -r dist/relay "$RUNNER_TEMP/relay"
-          cd "$RUNNER_TEMP/relay"
-          npm ci --omit=dev --ignore-scripts
-          node --input-type=module -e "import './server.mjs'"
-      - run: npm run test:browser
-      - run: npm run test:phase1-independent
-      - run: npm run test:phase2-independent
-      - run: sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
-      - run: npm run test:session
-      - run: npm run example
-      - uses: actions/upload-artifact@v4
-        if: matrix.node == '26.x'
-        with:
-          name: simpresentary-relay
-          path: dist/relay/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: phase2-captures-${{ matrix.node }}
-          path: |
-            docs/validation/phase2-captures/
-            docs/validation/phase-2-fixes/independent/
-            docs/validation/phase-2-residual/
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ['24.22.3', '26.x']
-    runs-on: windows-2022
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
       PYTHONUTF8: '1'
     steps:
-      - run: git config --global core.autocrlf false
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -67,38 +28,54 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: ./scripts/build-windows.ps1
-      - name: Verify native ZIP setup
-        shell: pwsh
-        run: |
-          $folder = 'packages/tools/native/win32-x64'
-          $stage = Join-Path $env:RUNNER_TEMP 'native'
-          $zip = Join-Path $env:RUNNER_TEMP 'win32-x64.zip'
-          Move-Item $folder $stage
-          Compress-Archive -Path "$stage/*" -DestinationPath $zip
-          ./scripts/setup-windows.ps1 -NativeZip $zip -SkipBrowser
-      - name: Install Chromium and check rendering
-        timeout-minutes: 6
-        run: ./scripts/setup-browser.ps1
-        id: build
-      - run: npm run test:windows
-      - run: npm run test:session
-        timeout-minutes: 7
-        if: "!cancelled() && steps.build.outcome == 'success'"
-      - run: npm run test:browser
-        if: "!cancelled() && steps.build.outcome == 'success'"
-      - run: npm run example
-        if: "!cancelled() && steps.build.outcome == 'success'"
+      - run: npm ci
+      - run: npm run build
       - run: npm run check
-        if: "!cancelled() && steps.build.outcome == 'success'"
-      - run: node scripts/benchmark-phase3.mjs windows-performance.json
+      - run: npm run example
+      - name: Install isolated Relay
+        if: runner.os == 'Linux'
+        run: |
+          cp -r dist/relay "$RUNNER_TEMP/relay"
+          cd "$RUNNER_TEMP/relay"
+          npm ci --omit=dev --ignore-scripts
+          node --input-type=module -e "import './server.mjs'"
+      # Keep the Playwright downloader on Node 24. Run all tests on the matrix runtime.
+      - if: matrix.node == '26.x'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - run: npm run setup:browser
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '120000'
+      - if: matrix.node == '26.x'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm run test:browser
+      - if: runner.os == 'Linux'
+        run: |
+          npm run test:phase1-independent
+          npm run test:phase2-independent
+          sudo apt-get update -qq && sudo apt-get install -y libnss3-tools
+      - run: npm run test:session
+      - if: runner.os == 'Windows'
+        run: node scripts/benchmark-phase3.mjs windows-performance.json
       - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
         with:
           name: windows-performance-${{ matrix.node }}
           path: windows-performance.json
       - uses: actions/upload-artifact@v4
-        if: matrix.node == '24.22.3'
+        if: runner.os == 'Linux' && matrix.node == '26.x'
         with:
-          name: win32-x64
-          path: packages/tools/native/win32-x64/
+          name: simpresentary-relay
+          path: dist/relay/
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: phase2-captures-${{ matrix.node }}
+          path: |
+            docs/validation/phase2-captures/
+            docs/validation/phase-2-fixes/independent/
+            docs/validation/phase-2-residual/

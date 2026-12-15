@@ -211,7 +211,7 @@ async function benchmark(name, bundle, delay, duration) {
 try {
   const normal = await loadDirectory("examples/phase3");
   await benchmark("sample", normal, 9, 15000);
-  const d = JSON.parse(readFileSync("examples/phase3/project.json", "utf8"));
+  const d = JSON.parse(readFileSync("examples/phase3/project.simpresentary.json", "utf8"));
   d.animations = d.animations.filter((a) => a.id === "flow");
   d.states[1].entry = [];
   for (let i = 0; d.objects.length < 300; i++) {

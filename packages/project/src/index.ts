@@ -86,6 +86,8 @@ export async function loadProject(
       for (const file of c.files) {
         safeRelativePath(file);
         if (seen.has(file)) fail("path.duplicate", "Repeated entity file");
+        if (!file.endsWith(".json")) fail("path.invalid", "Expected a JSON collection");
+        if (seen.size >= 256) fail("project.budget", "Too many collection files");
         seen.add(file);
         const text = await readText(file);
         bytes += utf8(text).length;

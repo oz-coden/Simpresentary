@@ -69,4 +69,4 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 
 ## Phase 3 追加受け入れ条件 C16
 
-[Windows ネイティブの正式発表](specs/windows-io.md)を必須とする。Windows 11 x64、Node 24、ローカル NTFS が主要対象。Linux の継続回帰と両 OS の CI 成功が前提。会場への投入には [本人の端末と会場での確認](windows.md)を別に行う。
+[共通入出力](specs/local-io.md)を使い、Windows 11 と Linux で通常権限による制作、発表、保存と復元を確認する。

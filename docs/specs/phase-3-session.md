@@ -59,14 +59,14 @@ opは next / branch / back / pause-content / resume-content / emergency-stop と
 - 直近8回の低RTT標本から offset = ((received−sent)+(returned−now))/2 を推定。RTTは往復時間からサーバー処理時間を引く。100ms超の差で低RTTなら窓を更新する。authorityの整数TとCに対し、表示端末では最大2秒だけ外挿し、停止・追い付きでは凍結、Content pause ではCを固定する。非表示からの復帰で標本を捨てて再同期する。確定したinstanceとtemporalから temporalAt、resolveFrame、resolveDisplay、drawFrame を使用する。Backのpolicyを再選択しない。画面の予測値は論理hashやイベント順に影響しない。
 - 1.5秒ごとのping。クライアント無応答判定7秒、サーバーは未認証5秒・認証後15秒。再接続待ちは400msから最大5秒。切断時は原稿と操作候補を消し、素材を解放する。終了4000、別接続4001、形式4002、認証や失効4003、予算4008では自動再接続しない。
 - 受信64KiB、深さ4、64ノード。投影1MiB、送信滞留2MiB超で切断。毎秒100メッセージ、制御系20回まで。PC のローカル接続は1分あたり同一送信元・roleでupgrade試行60回、roleあたり16同時WS、HTTPサーバーごと40接続。再接続と実機の再読込を考慮した実装値。画面描画用素材は別HTTPで一括取得し、元バイトは既存の単体32MiB・合計256MiB以内。base64展開と一時メモリは別途必要。
-- 保存時はNodeでSnapshotと完全Logを同じ確定地点から生成し、専用ディレクトリの一時ファイルに書いてrenameする。復元はRootReader、strict JSON、restore、replayLogLines、最終stateHashの一致を要求する。確認用Replayは外部接続前に終了し、発表中の書き手にはならない。
+- 保存時はNodeでSnapshotと完全Logを同じ確定地点から生成し、専用ディレクトリの一時ファイルに書いてrenameする。復元は共通の上限付き読込、strict JSON、restore、replayLogLines、最終stateHashの一致を要求する。確認用Replayは外部接続前に終了し、発表中の書き手にはならない。
 
 ## 初回監査後の明確化
 
 - result の rootSeq、commitSeq、t と atCommitted は root 自身が確定した時の値を保持する。後続の予約再開で変化する最新の commitSeq は状態投影で扱い、配信 seq と区別する。再送は同じ結果を新しい接続の envelope で返す。
 - Presenter 投影の candidate は現時点の Next と引数なし分岐を対象とする。イベントごとに優先度と宣言順で現変数の guard を読む。単一なら到達先と任意の既定原稿の抜粋、複数なら候補を最大4件、候補なしなら「なし」を表示する。時刻、payload、handler、障害、未処理境界などに依存する場合は「未確定」。将来の原稿変更や自動遷移を確約しない。Audience と Remote には送らない。
 - クライアント受信は最大 1 MiB、524288 node、深さ128で重複キーを拒否する。接続・role・準備段階と type ごとの field を検証する。digest と seq の飛びは Replica が再同期し、不正形式は同期不成立として切断する。notice の成功表示は saved、revoked だけ。pong は接続中の送信標本に一度だけ対応し、不正または古い時刻は補正に使用しない。
-- Windows 環境の必須条件は [C16](windows-io.md) に従う。
+- ローカル保存と復元は [共通入出力](local-io.md) に従う。
 
 ## 公開投影の受理契約（第2回監査対応）
 

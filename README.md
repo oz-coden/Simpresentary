@@ -10,6 +10,20 @@ AIによる制作・部分編集・検証と、人間によるGUI編集を共通
 
 Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Simpresentary/pull/3#issuecomment-7672478346)を完了しました。[Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)により全55条件が正式受入済みです。[Phase 5 正式完了](https://github.com/oz-coden/Simpresentary/pull/5#issuecomment-7695966772)で全67条件を受け入れました。[Phase 6 正式完了](https://github.com/oz-coden/Simpresentary/pull/6#issuecomment-7703205714)で当初の全74条件を受け入れました。Remote の現行接続方式は [Relay 仕様](docs/specs/relay.md)を参照してください。
 
+## 発表する
+
+Windows 11・Linux 共通で Node.js 24 または 26 と npm、最新の Edge または Chrome を用意します。[Windows の操作と復旧](docs/windows.md)も参照してください。
+
+```bash
+npm ci
+npm run build
+npm run present -- --project examples/phase3
+```
+
+端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [Remote Relay の設置](docs/relay.md)と [PC の設定](docs/present.md)を済ませ、Presenter のQRを読み取ります。両端末から HTTPS/WSS で接続します。Relay 停止時も PC だけで進行できます。
+
+[日本語の発表例](examples/phase3/README.md) · [通信と役割](docs/specs/phase-3-session.md) · [検証結果と制約](docs/validation/phase-3-report.md)
+
 ## 制作から本番まで通して試す
 
 [経路変更の作例](examples/phase6/README.md)で、AI・CLI での生成から Studio での編集、Capture、分岐を含む正式発表まで試せます。実際の会場では、先に [Windows 11・実機検収票](docs/validation/phase-6-device.md)で PC 単独とスマートフォン併用を別々に確認してください。
@@ -18,11 +32,15 @@ Phase 0〜3は[独立監査と正式受け入れ](https://github.com/oz-coden/Si
 
 ## GUI で制作する
 
-[Windows の準備](docs/windows.md)または Linux でビルド後、`npm run editor -- --project examples/phase5/project.json` を実行して端末の本人専用リンクを開きます。
+[Windows の準備](docs/windows.md)または Linux でビルド後、`npm run editor -- --project examples/phase5` を実行して端末の本人専用リンクを開きます。
 
 [操作手順](docs/editor.md) · [スタックのしくみ](examples/phase5/README.md) · [検証記録](docs/validation/phase-5-report.md)
 
 ![Studio で見出しを編集](docs/validation/phase5/workspace.png)
+
+## プロジェクトを持ち運ぶ
+
+1 つのフォルダーが 1 つの版です。`project.simpresentary.json` に定義、`assets/` に SHA-256 で命名した素材を保存します。原稿を含むため保管・共有先に注意してください。コピーや Git 管理の単位はフォルダー全体です。[形式と保存手順](docs/specs/project-format.md) · [ファイルの安全性](docs/specs/local-io.md)
 
 ## AI・CLIで制作する
 
@@ -32,33 +50,20 @@ Windows の初期設定または Linux のビルド後、次の操作で通常�
 
 ```sh
 mkdir work
-node packages/tools/dist/cli.js init --out work/talk.json --title キューの仕組み
-node packages/tools/dist/cli.js batch --project examples/phase4/project.json --plan examples/phase4/plan.json --out work
+node packages/tools/dist/cli.js init --out work/talk --title キューの仕組み
+npm run setup:browser
+node packages/tools/dist/cli.js batch --project examples/phase4 --plan examples/phase4/plan.json --out work
 node packages/tools/dist/cli.js contact-sheet --manifest work/batch.json --out work --rows 2
 ```
 
 ![FIFOの操作とカメラ移動](docs/validation/phase4/after/sheet-01.png)
-
-## 発表する
-
-主要環境は Windows 11 x64 と Node.js 24 / 26 です。[Windows初期設定と発表手順](docs/windows.md)で専用バイナリと Chromium を準備してください。Linux でも Node.js 24 / 26 と Chromium 系ブラウザーで実行できます。
-
-```bash
-npm ci --ignore-scripts
-npm run build
-npm run present -- --project examples/phase3/project.json
-```
-
-端末に表示される本人専用リンクを開き、Presenter の「観客画面を開く」から Audience を外部画面へ移します。原稿と素材を確認して「発表開始」を押します。スマートフォンを使う場合は [Remote Relay の設置](docs/relay.md)と [PC の設定](docs/present.md)を済ませ、Presenter のQRを読み取ります。両端末から HTTPS/WSS で接続します。Relay 停止時も PC だけで進行できます。
-
-[日本語の発表例](examples/phase3/README.md) · [通信と役割](docs/specs/phase-3-session.md) · [検証結果と制約](docs/validation/phase-3-report.md)
 
 ## 開発・検証
 
 Node.js 24 / 26（CI では 24.22.3 と 26.x）、npm、Python 3を使用します。
 
 ```bash
-npm ci --ignore-scripts
+npm ci
 npm run check
 npm run example
 ```
@@ -67,12 +72,13 @@ private npm workspacesは`core`、`project`、`browser`、`tools`です。[開�
 
 ```bash
 npm run build
+npm run setup:browser
 npm run test:browser
 npm run preview
-npm run cli -- render --project examples/phase2/project.json --time-us 750000 --out /tmp/network.png
+npm run cli -- render --project examples/phase2 --time-us 750000 --out /tmp/network.png
 ```
 
-Linux x64/arm64の固定Chromiumをnpm lockで取得します。安全なファイル参照に Linux は directory fd、Windows は [NTFS の親ハンドル](docs/specs/windows-io.md)を使用します。詳細は開発手順を参照してください。
+画像出力と描画試験では Playwright の Chromium を使用します。取得できない環境では、信頼できる Chromium 系ブラウザーの実行パスを環境変数 `SIMPRESENTARY_CHROMIUM` で指定できます。
 
 ## 設計文書
 

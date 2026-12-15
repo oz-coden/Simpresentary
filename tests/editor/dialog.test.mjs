@@ -68,9 +68,9 @@ for (const mode of ["button", "shortcut", "blur"]) {
     }
     assert.equal(await p.textContent("#save"), "保存を続ける");
     await p.click("#save");
-    await input("新しいファイル名").fill("resumed.json");
+    await input("新しいフォルダー名").fill("resumed");
     await submit();
-    const { project } = await openProject(join(dir, "resumed.json"));
+    const { project } = await openProject(join(dir, "resumed"));
     assert.equal(project.hash, await hash());
     assert.equal(project.definition.notes[0].script, "先行原稿");
     assert.ok(project.definition.objects.some((o) => o.id === "intro-title"));
@@ -110,7 +110,7 @@ test("E09/E12 · failed earlier edit cannot steal a dialog error or its fields",
 test("E11/E12 · open the original Presenter after finishing another dialog", {
   timeout: 90000,
 }, async (t) => {
-  const { p, b, input, idle } = await gui(t, { dir: "examples/phase5", name: "project.json" });
+  const { p, b, input, idle } = await gui(t, { dir: "examples", name: "phase5" });
   const gate = await pending(t, p);
   await p.click("#live");
   await gate.waiting;

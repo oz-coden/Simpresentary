@@ -10,20 +10,21 @@
 
 ```sh
 mkdir rehearsal
-node examples/phase6/create.mjs rehearsal/project.json
-node packages/tools/dist/cli.js inspect --project rehearsal/project.json
-npm run editor -- --project rehearsal/project.json
+node examples/phase6/create.mjs rehearsal/project
+node packages/tools/dist/cli.js inspect --project rehearsal/project
+npm run editor -- --project rehearsal/project
 ```
 
-最初の状態の原稿を変更し、取り消しとやり直しの後、新しい名前 show.json で分割保存して開き直す。見出しを変える場合、付属フォントは部分集合なので不足文字を診断で確認する。AI から変更するなら [ID Patch](../../docs/cli.md)で notes の intro を対象に inspect の projectHash を指定し、dry-run 後に別名保存する。原稿入りのデータを外部に渡す必要はない。
+最初の状態の原稿を変更し、取り消しとやり直しの後、新しい名前 show で分割保存して開き直す。見出しを変える場合、付属フォントは部分集合なので不足文字を診断で確認する。AI から変更するなら [ID Patch](../../docs/cli.md)で notes の intro を対象に inspect の projectHash を指定し、dry-run 後に別名保存する。原稿入りのデータを外部に渡す必要はない。
 
 ```sh
 mkdir rehearsal/images
-node packages/tools/dist/cli.js validate --project rehearsal/show.json
-node packages/tools/dist/cli.js review --project rehearsal/show.json --plan examples/phase6/plan.json
-node packages/tools/dist/cli.js batch --project rehearsal/show.json --plan examples/phase6/plan.json --out rehearsal/images
+npm run setup:browser
+node packages/tools/dist/cli.js validate --project rehearsal/show
+node packages/tools/dist/cli.js review --project rehearsal/show --plan examples/phase6/plan.json
+node packages/tools/dist/cli.js batch --project rehearsal/show --plan examples/phase6/plan.json --out rehearsal/images
 node packages/tools/dist/cli.js contact-sheet --manifest rehearsal/images/batch.json --out rehearsal/images --columns 3 --rows 5 --tile-width 300
-npm run present -- --project rehearsal/show.json
+npm run present -- --project rehearsal/show
 ```
 
 ## 進行と見どころ

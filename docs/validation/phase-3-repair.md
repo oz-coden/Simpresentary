@@ -6,7 +6,7 @@
 
 |ID|変更と検収|
 |---|---|
-|[H01](https://github.com/oz-coden/Simpresentary/pull/3#discussion_r4903071465)|[Windows NTFS 境界](../specs/windows-io.md)、Node-API 8、専用 DACL、ハンドル相対置換、Windows 版 Chromium、CLI、両 OS の CI と [PowerShell 手順](../windows.md)。テストは tests/windows、tests/session、tests/browser と共通製品試験。|
+|[H01](https://github.com/oz-coden/Simpresentary/pull/3#discussion_r4903071465)|[Windows NTFS 境界](https://github.com/oz-coden/Simpresentary/blob/735752f0928adccd282ed644e2f1c8ec2b356747/docs/specs/windows-io.md)、Node-API 8、専用 DACL、ハンドル相対置換、Windows 版 Chromium、CLI、両 OS の CI と [PowerShell 手順](../windows.md)。テストは tests/windows、tests/session、tests/browser と共通製品試験。|
 |[M01](https://github.com/oz-coden/Simpresentary/pull/3#discussion_r4903071469)|dispatch 直後に commitSeq を確保する。予約34件中32件の prefix が34、救済が35、後続2件で37。実 WS で receipt 35、再送と接続更新後も35、Replay と最新状態の一致を検証。|
 |[M02](https://github.com/oz-coden/Simpresentary/pull/3#discussion_r4903071471)|Core は guard の読取り専用観測だけを提供し、候補と既定原稿の抜粋を Presenter に限定。intro→focus、分岐、不成立、遷移なし、自動予約、pause、Back、状態不変と実画面を検証。|
 |[M03](https://github.com/oz-coden/Simpresentary/pull/3#discussion_r4903071474)|receiveFrame で v1 の型、役割、接続、準備段階、ID、時刻と結果を検証。Replica が状態 digest と順序を検査。送信した ping と対応する標本だけを一度採用。未知 notice は切断し、保存・失効の成功を誤表示しない。|

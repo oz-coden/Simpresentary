@@ -10,7 +10,7 @@ const cases = [
   ["retarget", bundle, { timeUs: 1250000, operations: [event("retarget", 500000)] }],
   [
     "custom",
-    await loadDirectory(new URL("../examples/phase2", import.meta.url).pathname, "reverse.json"),
+    await loadDirectory(new URL("../examples/phase2/reverse", import.meta.url).pathname),
     {
       timeUs: 1250000,
       operations: [
