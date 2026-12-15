@@ -100,6 +100,12 @@ export async function revision(
   };
 }
 export const sampleRoot = fileURLToPath(new URL("../../../examples/phase4/", import.meta.url));
+// The shipped font subsets use the same bundled OFL notice.
+const sampleFonts = new Set([
+  japanese.sha256,
+  "be613093b629b3f678cf83e0fa8d8d3420dec847b331421b685ea2627555bccb",
+  "dd8ccd4f4d3fadc1917f006c412e724e9b6d4c381fe0b373439822096f382490",
+]);
 export async function initialize(project: CompiledProject, seed: number, fontPath?: string) {
   if (fontPath === undefined) return revision(project, undefined, sampleRoot, false, seed);
   const suffix = extname(fontPath).slice(1).toLowerCase();
@@ -214,9 +220,9 @@ export async function saveProject(
         fail("asset.hash", "Invalid packet: " + a.id);
       await write(a.path, bytes);
       written.add(a.path);
-      if (a.sha256 === japanese.sha256)
-        await write("FONT-LICENSE.txt", await inputFile(join(sampleRoot, "FONT-LICENSE.txt")));
     }
+    if (bundle.project.definition.assets.some((a) => sampleFonts.has(a.sha256)))
+      await write("FONT-LICENSE.txt", await inputFile(join(sampleRoot, "FONT-LICENSE.txt")));
     for (const [key, value] of files) await write(key, Buffer.from(value));
     await loadAssets(bundle.project, rootReader(root));
     const temp = join(root, MANIFEST + ".tmp");

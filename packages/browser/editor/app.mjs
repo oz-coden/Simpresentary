@@ -251,7 +251,7 @@ $("#new").onclick = () => {
   );
 };
 $("#open").onclick = () => {
-  const name = field("フォルダー名", ctx.def.projectId);
+  const name = field("フォルダー名", $("#file").textContent);
   dialog(
     "保存した版を開く",
     [name, hint("作業フォルダー内の project.simpresentary.json があるフォルダー名を指定します。")],

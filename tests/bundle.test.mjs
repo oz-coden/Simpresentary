@@ -91,6 +91,7 @@ test("failed writes remove only the new revision and concurrent saves cannot rep
   ]);
   assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
   assert.equal(results.find((r) => r.status === "rejected").reason.code, "save.exists");
+  await access(join(root, "FONT-LICENSE.txt"));
   const before = await readFile(join(root, MANIFEST));
   const incomplete = join(dir, "partial");
   await assert.rejects(
@@ -120,4 +121,27 @@ test("reject linked directories and unsafe Studio names, distinguish missing inp
     code: "path.link",
   });
   assert.deepEqual(await readdir(dest), []);
+});
+
+test("bundle limits reject excessive declarations before opening external resources", async (t) => {
+  const dir = await folder(t);
+  const raw = projectJson((await loadDirectory("examples/phase3")).project);
+  const path = join(dir, MANIFEST);
+  for (const [count, bytes] of [
+    [1025, 1],
+    [9, 32 * 1024 * 1024],
+  ]) {
+    const assets = Array.from({ length: count }, (_, i) => ({
+      ...raw.assets[0],
+      id: i === 0 ? "jp" : "font" + i,
+      bytes,
+    }));
+    await writeFile(path, JSON.stringify({ ...raw, assets }));
+    await assert.rejects(loadDirectory(dir), { code: "asset.budget" });
+  }
+  await writeFile(
+    path,
+    JSON.stringify({ ...raw, assets: [{ ...raw.assets[0], path: "../private.ttf" }] }),
+  );
+  await assert.rejects(loadDirectory(dir), { code: "schema.pattern" });
 });

@@ -15,6 +15,6 @@ npm run present -- --project examples/phase4
 ![導入、移動途中、追加、クイズ](../../docs/validation/phase4/after/sheet-01.png)
 ![異なる訪問、Back途中、まとめ](../../docs/validation/phase4/after/sheet-02.png)
 
-`node examples/phase4/create.ts work/new` は最終版、末尾に --draft を加えると修正前を生成する。両者を混ぜない。canary.json は視覚診断のために故意に文字を重ね、枠を小さくしている。静的な例は CLI の init で生成できる。
+`node examples/phase4/create.ts work/new` は最終版、末尾に --draft を加えると修正前を生成する。両者を混ぜない。[canary](canary/project.simpresentary.json) は視覚診断のために故意に文字を重ね、枠を小さくしている。静的な例は CLI の init で生成できる。
 
 Queue Sans は Noto Sans CJK JP Regular の一部を切り出し、改名した OTF。欧文、仮名、作例用の漢字を含む。元の著作権表示と SIL Open Font License は [FONT-LICENSE.txt](FONT-LICENSE.txt) に収録。

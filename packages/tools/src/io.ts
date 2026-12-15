@@ -31,11 +31,11 @@ function assertMime(bytes: Buffer, mime: string) {
       : mime === "image/jpeg"
         ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
         : mime === "image/webp"
-          ? bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP"
+          ? bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP"
           : mime === "font/woff2"
-            ? bytes.toString("ascii", 0, 4) === "wOF2"
+            ? bytes.toString("latin1", 0, 4) === "wOF2"
             : mime === "font/otf"
-              ? bytes.toString("ascii", 0, 4) === "OTTO"
+              ? bytes.toString("latin1", 0, 4) === "OTTO"
               : mime === "font/ttf"
                 ? bytes.subarray(0, 4).equals(Buffer.from([0, 1, 0, 0]))
                 : mime === "image/svg+xml";
@@ -82,13 +82,12 @@ export async function loadAssets(
       sha256: a.sha256,
     };
     if (a.mime.startsWith("font/")) {
-      if (!a.fontFamily) fail("font.descriptor", "Font family required");
       try {
         const font = fontkit.create(bytes);
         if (!("characterSet" in font))
           fail("font.collection", "Use a single font rather than a collection");
         packet.glyphs = [...font.characterSet];
-        packet.fontFamily = a.fontFamily;
+        if (a.fontFamily) packet.fontFamily = a.fontFamily;
       } catch (error) {
         if (error instanceof Error && "code" in error) throw error;
         fail("font.decode", "Font could not be decoded");

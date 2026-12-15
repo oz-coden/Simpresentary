@@ -16,7 +16,7 @@ Win+P で「拡張」を選ぶ。本人専用 URL を開き、素材とフォン
 
 ## スマートフォンを使う場合
 
-先に [Relay を設置](relay.md)して PC と同じ版を使う。専用の PowerShell で URL を実際の HTTPS origin に置き換え、登録鍵をマスク入力する。PC の着信許可、同一 LAN、スマートフォンへの証明書追加は不要。
+先に [Relay を設置](relay.md)して PC と同じ版を使う。登録鍵のマスク入力に対応する PowerShell 7.1 以降で URL を実際の HTTPS origin に置き換え、登録鍵をマスク入力する。PC の着信許可、同一 LAN、スマートフォンへの証明書追加は不要。
 
 ```powershell
 $env:SIMPRESENTARY_RELAY = 'https://remote.example.org'
@@ -32,7 +32,7 @@ Studio から使う場合は起動行を `npm.cmd run editor -- --project exampl
 
 ## 復旧と実機検収
 
-「復元用に保存」を押し、保存済み表示と端末の Checkpoint 行を確認する。「終了」で停止する。直接 `node packages/tools/present/cli.mjs --project examples/phase3` を実行した場合も Ctrl+C の保存完了を待つ。端末ごと閉じる、強制終了する操作では保存を期待しない。io.busy や io.replace の場合はファイルを開いたアプリを閉じて再保存する。
+「復元用に保存」を押し、保存済み表示と端末の Checkpoint 行を確認する。「終了」で停止する。直接 `node packages/tools/present/cli.mjs --project examples/phase3` を実行した場合も Ctrl+C の保存完了を待つ。端末ごと閉じる、強制終了する操作では保存を期待しない。EBUSY、EPERM、EACCES の場合はファイルを開いたアプリと保存先のアクセス権を確認し、再保存する。
 
 ```powershell
 $cp = Read-Host 'checkpoint.json の絶対パス（引用符なし）'

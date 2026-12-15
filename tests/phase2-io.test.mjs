@@ -106,7 +106,7 @@ for (const mutation of ["bytes", "hash", "mime", "corrupt-font"])
       await assert.rejects(loadAssets(project, reader));
     }),
   );
-test("B07 split JSON uses the same Node capability and preserves hash", () =>
+test("B07 split JSON uses the same bounded reader and preserves hash", () =>
   temp(async (root) => {
     const doc = { schemaVersion: 1, projectId: "split", entryStateId: "a", states: [{ id: "a" }] };
     await writeFile(join(root, "states.json"), JSON.stringify(doc.states));

@@ -142,7 +142,7 @@ npm run benchmark:phase2
 
 追加workspaceは`@simpresentary/browser`と`@simpresentary/tools`。Core/ProjectはstrictのままDOM/Node型を含めない。browser/toolsもstrictで、Saxes 6の外部宣言とTS6の差異に限り`skipLibCheck`を使う。TypeBox/Ajvとlockfileは継続する。Node 24.22.3、Playwright 1.57.0、esbuild 0.28.2 を使用する。描画試験は Playwright の Chromium 143.0.7499.4 を使う。
 
-ファイル操作は [共通入出力](specs/local-io.md)を参照。既存ブラウザーを使う場合は `SIMPRESENTARY_CHROMIUM` に実行ファイルを指定する。固定環境のピクセル比較は別ブラウザーに適用しない。
+ファイル操作は [共通入出力](specs/local-io.md)を参照。既存ブラウザーを使う場合は `SIMPRESENTARY_CHROMIUM` に実行ファイルを指定する。Playwright 1.57 がブラウザーを取得できない環境（Ubuntu 26.04 など）でもこの方法を利用できる。固定環境のピクセル比較は別ブラウザーに適用しない。
 
 CIはクリーンnpm ci→check→browser/CLI→exampleを実行し、PNGをartifactに保存する。性能測定と実画像の目視はローカル記録。独立Phase 1 runnerの再実行は追加コマンドであり、Phase 2独立レビューとは呼ばない。
 
@@ -177,7 +177,7 @@ pathの空geometry/SVG参照意味はtests/phase2-residual.test.mjsとtests/brow
 
 ## Windows の継続検証
 
-Windows Server 2022 と Ubuntu の各 Node 24 / 26 で npm ci、build、check、example の後に Chromium を取得し、ブラウザーと Session を検証する。Windows のテスト用 CA は使い捨ての hosted runner だけで追加・削除する。Linux 専用の特殊ファイルと POSIX 終了シグナルの試験は Linux で実行する。Windows の性能記録と Linux の Relay 配布物は別々に保存する。
+Windows Server 2022 と Ubuntu 24.04 の各 Node 24 / 26 で npm ci、build、check、example の後に Chromium を取得し、ブラウザーと Session を検証する。Windows のテスト用 CA は使い捨ての hosted runner だけで追加・削除する。Linux 専用の特殊ファイルと POSIX 終了シグナルの試験は Linux で実行する。Windows の性能記録と Linux の Relay 配布物は別々に保存する。
 
 ## Phase 4 の制作処理
 

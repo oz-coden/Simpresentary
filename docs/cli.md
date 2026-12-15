@@ -29,7 +29,7 @@ Previewのloopback URLをブラウザで開く。Next/Back、Play/Stop clock、C
 
 `--snapshot state.json`または`--log run.json`/`run.jsonl`で継続できる。同時指定は拒否。Snapshot 3、完全Log 3の終端まで検証し、任意のstate IDへ経路を推測しない。`--time-us`は復元時刻以上の明示Session時刻。元の保存入力は変更せず新Runtimeを作る。capture後のmetadataはproject/logical hash、seed、state/visit、Session/Content、path/保存範囲、effect ID/offset、論理画面/viewport/DPR/fit/background、renderer/browser、assets/fonts hash、readiness、diagnostics、未検査範囲を含む。
 
-Linux IOと固定ブラウザの準備・環境保証範囲は[開発手順](development.md)。[サンプル](../examples/phase2/README.md)と[検証報告](validation/phase-2-report.md)を参照する。制作の手順は[AI制作ガイド](authoring/README.md)を参照する。
+共通の入出力と固定ブラウザの準備・環境保証範囲は[開発手順](development.md)。[サンプル](../examples/phase2/README.md)と[検証報告](validation/phase-2-report.md)を参照する。制作の手順は[AI制作ガイド](authoring/README.md)を参照する。
 
 ## 発表用コマンド
 
@@ -41,9 +41,9 @@ Linux IOと固定ブラウザの準備・環境保証範囲は[開発手順](dev
 
 |コマンド|引数と効果|
 |---|---|
-|init|--out 新規フォルダー。--id、--title、--entry、--width、--height、--background、--script、--font、--seed、--split。既定 talk、発表タイトル、start、1280×720、#f6f4ed、はじめに、同梱日本語、1、単一。seed は初期検証に使う。|
+|init|--out 新規フォルダー。--id、--title、--entry、--width、--height、--background、--script、--font、--seed、--split。既定 talk、発表タイトル、start、1280×720、#f6f4ed、はじめに、同梱日本語、1、目録内の配列。seed は初期検証に使う。|
 |presets|生成名と呼び方。展開は外部 TypeScript で行う。|
-|validate|--project FILE。選択した経路の最終画面で実素材を検証。|
+|validate|--project DIRECTORY。選択した経路の最終画面で実素材を検証。|
 |inspect|--kind summary または objects / animations / states / camera / assets / variables / events / visuals / notes / graph と任意の --id。notes は有無のみ。paths は静的候補、runtime は実行した標本。|
 |patch|--patch FILE に --dry-run または --out NEW_DIRECTORY。保存時のみ --split 可。|
 |convert|--out NEW_DIRECTORY。--split があれば分割、省略は目録内の配列。|
@@ -65,7 +65,7 @@ diagnosticVersion 1。valid、diagnostics、outputs を確認する。失敗時�
 |patch.conflict / patch.target|編集元を inspect し直し、最新の定義に変更を移す。hash だけを置き換えない。|
 |capture.ambiguous / capture.position / capture.mismatch|起点を1つにし、操作列、T、rootSeq、期待した visit を照合する。|
 |asset.hash / font.glyph|使用条件を確認した素材とハッシュ、対象文字を収録したフォントを揃える。|
-|save.exists / EEXIST / io.replace|空の新しい出力名を選び、残った成果物は outputs で確認する。|
+|save.exists / EEXIST|未使用の出力名を選び、残った成果物は outputs で確認する。|
 
 ### Patch と保存
 
