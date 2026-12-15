@@ -171,18 +171,22 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
       const o = s.objects.find((x) => x.id === target.value);
       const modes = !o
         ? [["camera", "カメラ移動"]]
-        : o.template
-          ? []
-          : [
-              ["move", "移動"],
-              ["rotate", "回転"],
-              ["zoom", "拡大縮小"],
-              ["fade", "フェード"],
-              ["path", "経路"],
-            ];
+        : o.connection
+          ? [["fade", "フェード"]]
+          : o.template
+            ? []
+            : [
+                ["move", "移動"],
+                ["rotate", "回転"],
+                ["zoom", "拡大縮小"],
+                ["fade", "フェード"],
+                ["path", "経路"],
+              ];
       if (
         o &&
         !o.parent &&
+        !o.connection &&
+        !s.objects.some((x) => x.connection?.from === o.id || x.connection?.to === o.id) &&
         (o.template || !s.steps.some((step) => step.animations.some((m) => m.target === o.id)))
       )
         modes.push(["clone", "クローン経路"]);

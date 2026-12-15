@@ -25,6 +25,12 @@ export function paste(objects, source) {
     objects.push(o);
   }
   for (const o of copies) {
+    if (o.connection) {
+      for (const end of ["from", "to"])
+        o.connection[end] = ids.get(o.connection[end]) ?? o.connection[end];
+      roots.push(o.id);
+      continue;
+    }
     if (o.parent) o.parent = ids.get(o.parent);
     else {
       roots.push(o.id);
@@ -36,6 +42,9 @@ export function paste(objects, source) {
 }
 export function remove(scene, ids) {
   const deleted = new Set(subtree(scene.objects, ids).map((o) => o.id));
+  for (const o of scene.objects)
+    if (o.connection && (deleted.has(o.connection.from) || deleted.has(o.connection.to)))
+      deleted.add(o.id);
   scene.objects = scene.objects.filter((o) => !deleted.has(o.id));
   for (const step of scene.steps) {
     step.animations = step.animations.filter((a) => !deleted.has(a.target));
@@ -58,12 +67,13 @@ export function group(scene, items) {
 export function ungroup(scene, g) {
   const children = scene.objects.filter((o) => o.parent === g.id);
   if (
+    scene.objects.some((o) => o.connection?.from === g.id || o.connection?.to === g.id) ||
     g.template ||
     scene.steps.some((s) =>
       s.animations.some((a) => a.target === g.id || children.some((o) => o.id === a.target)),
     )
   )
-    throw Error("演出が設定されたグループは解除できません");
+    throw Error("接続先や演出に使われているグループは解除できません");
   const angle = ((g.rotation ?? 0) * Math.PI) / 180,
     k = g.scale ?? 1;
   for (const o of children) {

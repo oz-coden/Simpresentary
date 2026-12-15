@@ -22,7 +22,7 @@ ID は英数字で始まる 80 字以内の英数字・ハイフン・アンダ�
 
 - viewport は論理幅・高さ。省略時は 1600 × 900。画面に収まるように等比拡縮し、余白は投影範囲外。World にキャンバス端はなく、負座標も使用できる。camera の x、y は画面中央に置く World 座標。既定は論理画面中央、scale は 1。space が screen のルートは左上原点でカメラの影響を受けない。
 - objects は配列順に描く。parent には同じ配列の group の ID を指定し、子は親の座標系に従う。深さは 32 まで。各ローカル原点を中心に正の scale、時計回りの rotation（度）、x、y の平行移動を適用する。opacity は 0〜1 で祖先の値と掛け合わせる。
-- rect、ellipse、image は左上と width、height で指定する。rect の radius は角丸。image は asset で参照し、枠内に等比で収める。line は points に 2 点以上の {x,y} を並べる。text は最初の行の縦中央を y に合わせ、改行ごとに 1.3 倍の行間隔を取る。align は left、center、right。fontId 省略時はシステムフォントを使うため環境差がある。明示したフォントが必要な文字を含まない場合は素材準備時にエラーとする。
+- rect、ellipse、image は左上と width、height で指定する。rect の radius は角丸。image は asset で参照し、枠内に等比で収める。通常の line は points に 2 点以上の {x,y} を並べる。text は最初の行の縦中央を y に合わせ、改行ごとに 1.3 倍の行間隔を取る。align は left、center、right。fontId 省略時はシステムフォントを使うため環境差がある。明示したフォントが必要な文字を含まない場合は素材準備時にエラーとする。
 - styles は ID 付きの塗り fill、線 stroke、strokeWidth、fontSize、fontId、weight、align の集合。オブジェクトの style で参照し、個別設定を優先する。色は #RRGGBB または #RRGGBBAA。
 - layers は id、placement（back / front）、objects、任意の visible を持つ画面固定の共有レイヤー。Scene の layers 配列で {id,visible} を上書きできる。既定では表示する。
 - assets は id、path、mime、bytes、sha256 を持つ。素材本体は assets/ 以下に SHA-256 小文字 64 桁と拡張子で保存する。png、jpg、webp、静的 SVG、ttf、otf、woff2 に対応し、フォントは fontFamily も指定する。最大 1024 件、1 件 32 MiB、合計 256 MiB。利用許諾と必要な表示・同梱物は制作者が確認する。
@@ -40,3 +40,15 @@ ID は英数字で始まる 80 字以内の英数字・ハイフン・アンダ�
 Animation の任意の `keyframes` は最大 1,024 個の `{atMs, to}`。各時刻は一周期の開始・終了を除く整数ミリ秒で、厳密な昇順に並べる。各キーには終点の `to` と同じプロパティをすべて指定する。区間ごとに同じ easing を適用し、経路の位置は一周期全体で補間する。反復と各クローンは同じキー列を使用する。
 
 Scene の任意の `views` は `{name, x, y, scale}` の配列。名前はシーン内で一意。Studio でカメラ終点を再利用するための記録で、発表時の進行や描画に影響しない。
+
+### 接続線
+
+line には points または connection の一方を指定する。例えば次の定義では同じシーン内の routerA と routerB を曲線で結ぶ。
+
+```json
+{"id":"link1","kind":"line","connection":{"from":"routerA","to":"routerB","route":"curve","bend":60}}
+```
+
+- route は straight、elbow、curve。bend は折れ線の中央区間の水平移動量、曲線では始点から終点への法線方向の中央の変位。曲線は二次曲線を 32 分割して描く。
+- fromPort、toPort は center、left、right、top、bottom。省略時は相手の中心方向の境界を使う。座標はグループとカメラの変換を反映してフレームごとに算出し、算出結果は保存しない。
+- 接続線は最上位に置き、平行移動・回転・倍率を既定値にする。両端には同じオブジェクト一覧・同じ座標系にある異なる図を指定する。線とクローンおよびその子は指定できない。

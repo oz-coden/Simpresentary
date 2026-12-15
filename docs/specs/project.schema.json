@@ -328,6 +328,94 @@
                     }
                   }
                 },
+                "connection": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "to",
+                    "route"
+                  ],
+                  "properties": {
+                    "from": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+                      "type": "string"
+                    },
+                    "to": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+                      "type": "string"
+                    },
+                    "fromPort": {
+                      "anyOf": [
+                        {
+                          "const": "center",
+                          "type": "string"
+                        },
+                        {
+                          "const": "left",
+                          "type": "string"
+                        },
+                        {
+                          "const": "right",
+                          "type": "string"
+                        },
+                        {
+                          "const": "top",
+                          "type": "string"
+                        },
+                        {
+                          "const": "bottom",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "toPort": {
+                      "anyOf": [
+                        {
+                          "const": "center",
+                          "type": "string"
+                        },
+                        {
+                          "const": "left",
+                          "type": "string"
+                        },
+                        {
+                          "const": "right",
+                          "type": "string"
+                        },
+                        {
+                          "const": "top",
+                          "type": "string"
+                        },
+                        {
+                          "const": "bottom",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "route": {
+                      "anyOf": [
+                        {
+                          "const": "straight",
+                          "type": "string"
+                        },
+                        {
+                          "const": "elbow",
+                          "type": "string"
+                        },
+                        {
+                          "const": "curve",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "bend": {
+                      "minimum": -10000000,
+                      "maximum": 10000000,
+                      "type": "number"
+                    }
+                  }
+                },
                 "text": {
                   "maxLength": 100000,
                   "type": "string"
@@ -572,6 +660,94 @@
                       "y": {
                         "type": "number"
                       }
+                    }
+                  }
+                },
+                "connection": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "to",
+                    "route"
+                  ],
+                  "properties": {
+                    "from": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+                      "type": "string"
+                    },
+                    "to": {
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+                      "type": "string"
+                    },
+                    "fromPort": {
+                      "anyOf": [
+                        {
+                          "const": "center",
+                          "type": "string"
+                        },
+                        {
+                          "const": "left",
+                          "type": "string"
+                        },
+                        {
+                          "const": "right",
+                          "type": "string"
+                        },
+                        {
+                          "const": "top",
+                          "type": "string"
+                        },
+                        {
+                          "const": "bottom",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "toPort": {
+                      "anyOf": [
+                        {
+                          "const": "center",
+                          "type": "string"
+                        },
+                        {
+                          "const": "left",
+                          "type": "string"
+                        },
+                        {
+                          "const": "right",
+                          "type": "string"
+                        },
+                        {
+                          "const": "top",
+                          "type": "string"
+                        },
+                        {
+                          "const": "bottom",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "route": {
+                      "anyOf": [
+                        {
+                          "const": "straight",
+                          "type": "string"
+                        },
+                        {
+                          "const": "elbow",
+                          "type": "string"
+                        },
+                        {
+                          "const": "curve",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "bend": {
+                      "minimum": -10000000,
+                      "maximum": 10000000,
+                      "type": "number"
                     }
                   }
                 },

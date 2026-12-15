@@ -26,6 +26,15 @@ export interface Transform {
   rotation: number;
   opacity: number;
 }
+type Port = "center" | "left" | "right" | "top" | "bottom";
+export interface Connection {
+  from: string;
+  to: string;
+  fromPort?: Port;
+  toPort?: Port;
+  route: "straight" | "elbow" | "curve";
+  bend?: number;
+}
 export interface Element extends Partial<Transform>, Style {
   id: string;
   kind: "rect" | "ellipse" | "line" | "image" | "text" | "group";
@@ -37,6 +46,7 @@ export interface Element extends Partial<Transform>, Style {
   height?: number;
   radius?: number;
   points?: Point[];
+  connection?: Connection;
   text?: string;
   asset?: string;
 }

@@ -19,6 +19,15 @@ const style = {
   fontId: opt(id),
   align: opt(T.Union([T.Literal("left"), T.Literal("center"), T.Literal("right")])),
 };
+const port = opt(
+  T.Union([
+    T.Literal("center"),
+    T.Literal("left"),
+    T.Literal("right"),
+    T.Literal("top"),
+    T.Literal("bottom"),
+  ]),
+);
 const objects = T.Array(
   obj({
     id,
@@ -40,6 +49,16 @@ const objects = T.Array(
     height: opt(length),
     radius: opt(T.Number({ minimum: 0 })),
     points: opt(path),
+    connection: opt(
+      obj({
+        from: id,
+        to: id,
+        fromPort: port,
+        toPort: port,
+        route: T.Union([T.Literal("straight"), T.Literal("elbow"), T.Literal("curve")]),
+        bend: opt(T.Number({ minimum: -1e7, maximum: 1e7 })),
+      }),
+    ),
     text: opt(T.String({ maxLength: 100000 })),
     asset: opt(id),
   }),
