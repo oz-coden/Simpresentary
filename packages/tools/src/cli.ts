@@ -1,5 +1,7 @@
 import { parseArgs } from "node:util";
 import { fail, frameAt, integer } from "@simpresentary/core";
+import { publish } from "./files.js";
+import { handout } from "./handout.js";
 import {
   assertCaptureViewport,
   diagnostic,
@@ -23,7 +25,7 @@ async function main() {
     },
   });
   if (positionals.length !== 1 || !v.project)
-    throw Error("validate | preview | capture | copy --project DIR");
+    throw Error("validate | preview | capture | handout | copy --project DIR");
   const bundle = await openProject(v.project);
   const { definition: d, hash } = bundle.project;
   switch (positionals[0]) {
@@ -36,6 +38,12 @@ async function main() {
     case "preview": {
       const server = await previewServer(bundle, integer(Number(v.port ?? 0)));
       return server.url;
+    }
+    case "handout": {
+      if (!v.out?.endsWith(".html")) throw Error("Specify --out FILE.html");
+      const html = await handout(bundle);
+      await publish(v.out, html);
+      return { out: v.out, bytes: html.length };
     }
     case "copy":
       return saveProject(bundle, v.out ?? fail("output.required", "Specify --out DIR"));

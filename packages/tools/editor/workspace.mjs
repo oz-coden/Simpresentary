@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileProject, parseProject } from "@simpresentary/project";
+import { handout } from "../dist/handout.js";
 import {
   assetTypes,
   bytesHash,
@@ -130,6 +131,8 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
     const previousPackets = current.packets;
     let result = {};
     switch (q.op) {
+      case "handout":
+        return handout(current);
       case "read":
         break;
       case "setRelay":

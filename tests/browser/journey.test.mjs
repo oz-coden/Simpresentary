@@ -99,6 +99,8 @@ test("Studio validates edits, saves JSON, reloads, previews and opens synchroniz
     } else if (id === "Scene2_Step1") {
       assert.equal(await notes.evaluate((el) => el.scrollTop), 100);
       assert.equal(await notes.locator("hr.current").count(), 1);
+      assert.equal(await pc.isVisible("#cue"), true);
+      assert.match(await pc.textContent("#visual"), /Scene 2\/3.*Step 1\/4/);
       assert.ok((await notes.textContent()).startsWith("private rehearsal key"));
     } else if (id === "Scene1_Step0") {
       assert.equal(await notes.textContent(), "原稿なし");

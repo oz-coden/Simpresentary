@@ -86,6 +86,16 @@ async function command(op, args = {}, target) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ op, version: state?.version, ...args }),
   });
+  if (op === "handout" && res.ok) {
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (/^[a-zA-Z0-9_-]+$/.test(state.name ?? "") ? state.name : "handout") + ".html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status("Handout を作成しました");
+    return;
+  }
   const next = await res.json();
   if (!res.ok) throw Error(next.message);
   const reset = ["new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
@@ -592,6 +602,14 @@ for (const side of ["Left", "Right"]) {
 }
 $("editBase").onclick = () => jump(pos.scene);
 for (const op of ["back", "next"]) $(op).onclick = () => go(move(doc(), cursor(), op));
+$("handout").onclick = () => {
+  $("menu").open = false;
+  run(async () => {
+    if (modified) throw Error("JSON の変更を反映してください");
+    status("Handout を作成中…");
+    await command("handout", { projectHash: state.project.hash });
+  });
+};
 $("source").onclick = () => {
   $("code").showModal();
   $("menu").open = false;

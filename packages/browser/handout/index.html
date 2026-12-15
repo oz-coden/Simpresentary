@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; img-src blob: data:; font-src blob:; base-uri 'none'; form-action 'none'">
+<title>Simpresentary Handout</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101521;color:#edf2ff;font:14px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header,footer,nav{display:flex;align-items:center;gap:10px}
+header,footer{padding:12px max(14px,env(safe-area-inset-left));justify-content:space-between}
+header{padding-top:max(12px,env(safe-area-inset-top))}
+strong{font-size:15px;letter-spacing:.02em}
+small{color:#aebbd0;margin-left:8px}
+main{min-height:0;flex:1;position:relative;display:grid;place-items:center;background:#090d16}
+canvas{position:absolute;inset:0;touch-action:pan-y pinch-zoom}
+footer{padding-bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap}
+button,select{font:inherit;color:inherit;border:1px solid #38445a;background:#1d2638;border-radius:9px;padding:0 14px;height:42px;cursor:pointer}
+button:hover,select:hover{background:#303c55}
+button:disabled{opacity:.4;cursor:default}
+#next{background:#614fd9;border-color:#897ce9}
+#progress{font-variant-numeric:tabular-nums;color:#dbe2fa}
+#seek{width:100%;accent-color:#9988ff;margin:0;height:18px}
+#loading{position:relative;max-width:85%}
+@media(max-width:620px){strong{font-size:13px}small{display:none}button,select{padding:0 9px}footer,nav{gap:6px}#progress{width:100%;text-align:center}nav{width:100%}nav button{flex:1}header,footer{padding-inline:8px}}
+@media(max-height:480px){header{display:none}footer{padding:4px 12px;gap:2px}button{height:32px}#seek{height:12px}}
+</style></head>
+<body>
+<header><strong>Simpresentary<small>HANDOUT</small></strong><select id="scene" aria-label="シーンを選択"></select><button id="full" type="button">全画面</button></header>
+<main><canvas aria-label="配布資料"></canvas><div id="loading" role="status">資料を読み込んでいます…</div></main>
+<footer><input id="seek" type="range" min="0" step="1" value="0" aria-label="ステップを選択">
+<span id="progress" aria-live="polite"></span>
+<nav><button id="back" type="button">← 戻る</button><button id="replay" type="button" title="このステップを最初から再生">もう一度</button><button id="play" type="button">一時停止</button><button id="next" type="button">次へ →</button></nav></footer>
+<script id="data" type="application/octet-stream">HANDOUT_DATA</script>
+<script>/*PLAYER*/</script></body></html>

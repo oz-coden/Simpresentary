@@ -27,3 +27,13 @@ await build({
   target: "es2022",
   outfile: "packages/browser/dist/editor.js",
 });
+
+await build({
+  entryPoints: ["packages/browser/handout/player.mjs"],
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2022",
+  minify: true,
+  outfile: "packages/browser/dist/handout.js",
+});
