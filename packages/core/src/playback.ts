@@ -1,3 +1,4 @@
+import { type Anchor, connectorPoints, groupAnchor } from "./connector.js";
 import { ease } from "./evaluation.js";
 import {
   type Matrix,
@@ -211,6 +212,9 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
   const styles = new Map(d.styles.map((s) => [s.id, s]));
   const nodes: NodeSample[] = [];
   function draw(objects: Element[], fixed: boolean) {
+    const connected = objects.some((o) => o.connection);
+    const anchors = new Map<string, Anchor>(),
+      links: number[] = [];
     const children = new Map<string, Element[]>();
     for (const o of objects) {
       const key = o.parent ?? "";
@@ -236,8 +240,13 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
         parent,
         multiply(translation(p.x, p.y), multiply(rotation(p.rotation), scaling(p.scale))),
       );
+      if (o.connection) links.push(nodes.length);
+      else if (connected && clone === undefined && o.kind !== "group")
+        anchors.set(o.id, { object: o, screen });
       if (o.kind === "group") {
-        for (const child of children.get(o.id) ?? []) visit(child, screen, opacity, clone);
+        const members = children.get(o.id) ?? [];
+        for (const child of members) visit(child, screen, opacity, clone);
+        if (connected && clone === undefined) groupAnchor(o, screen, members, anchors);
       } else
         nodes.push({
           object: o,
@@ -249,6 +258,13 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
     }
     for (const o of children.get("") ?? [])
       visit(o, fixed || o.space === "screen" ? scaling(1) : world, 1);
+    for (let i = links.length - 1; i >= 0; i--) {
+      const index = links[i]!,
+        n = nodes[index]!;
+      const points = connectorPoints(n.object.connection!, anchors, n.screen);
+      if (points) n.object = { ...n.object, points };
+      else nodes.splice(index, 1);
+    }
   }
   const overrides = new Map(scene.layers?.map((x) => [x.id, x.visible]));
   const layers = d.layers.filter((l) => overrides.get(l.id) ?? l.visible ?? true);

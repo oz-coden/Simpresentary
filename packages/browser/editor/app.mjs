@@ -1,5 +1,6 @@
 import { prepareFormulas, prepareResources, renderNotes } from "@simpresentary/browser";
 import { initial, move } from "@simpresentary/core";
+import { appearance } from "./appearance.mjs";
 import { createMotion } from "./motion.mjs";
 import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./objects.mjs";
 import { createStage } from "./stage.mjs";
@@ -335,7 +336,7 @@ function properties() {
     items = selected(scene()),
     o = items[0];
   p.replaceChildren();
-  function field(label, value, update, kind = "text", half = false) {
+  function field(label, value, update, kind = "text", half = false, clearable = false) {
     const wrap = element(p, "label", label, half ? "half" : "");
     const el = element(
       wrap,
@@ -350,14 +351,14 @@ function properties() {
     el.value = value ?? "";
     el.setAttribute("aria-label", label);
     el.onchange = () => {
-      if (kind === "number" && !el.value) {
+      if (kind === "number" && !el.value && !clearable) {
         el.value = value;
         return;
       }
-      const v = kind === "number" ? Number(el.value) : el.value;
+      const v = kind === "number" && el.value ? Number(el.value) : el.value;
       edit((d, s, t, chosen) => update(v, s, chosen[0], d, t));
     };
-    if (["背景色", "塗り", "線の色"].includes(label)) {
+    if (["背景色", "塗り", "線の色", "共有の塗り", "共有の線色"].includes(label)) {
       const picker = element(p, "input");
       picker.type = "color";
       picker.value = value?.slice(0, 7) || "#162944";
@@ -431,14 +432,16 @@ function properties() {
         },
         "area",
       );
-    prop("x", "X", 0);
-    prop("y", "Y", 0);
-    if (o.width) {
-      prop("width", "幅", o.width);
-      prop("height", "高さ", o.height);
+    if (!o.connection) {
+      prop("x", "X", 0);
+      prop("y", "Y", 0);
+      if (o.width) {
+        prop("width", "幅", o.width);
+        prop("height", "高さ", o.height);
+      }
+      prop("scale", "拡大率", 1);
+      prop("rotation", "回転 °", 0);
     }
-    prop("scale", "拡大率", 1);
-    prop("rotation", "回転 °", 0);
     prop("opacity", "不透明度", 1);
     if (o.kind === "rect") prop("radius", "角丸", 0);
     if (o.kind === "text") {
@@ -458,9 +461,8 @@ function properties() {
         prop("stroke", "線の色", "", "text");
         prop("strokeWidth", "線幅", 2);
       }
-      prop("style", "スタイル", "", ["", ...doc().styles.map((s) => s.id)]);
     }
-    prop("space", "座標系", "world", ["world", "screen"]);
+    if (!o.connection) prop("space", "座標系", "world", ["world", "screen"]);
     if (o.kind === "group")
       for (const child of scene().objects.filter((c) => c.parent === o.id && c.kind === "text")) {
         field(
@@ -473,6 +475,7 @@ function properties() {
         );
       }
   }
+  appearance({ doc: doc(), current: scene(), edit, field, button, element, p, items });
   const nav = element(p, "nav");
   for (const [label, action] of [
     ["複製", "duplicate"],
@@ -486,7 +489,7 @@ function properties() {
     button(nav, o.opacity === 0 ? "表示" : "非表示", () => act("hide"));
     if (o.kind === "group") button(nav, "グループ解除", () => act("ungroup"));
   } else {
-    button(nav, "グループ化", () => act("group"));
+    if (!items.some((x) => x.connection)) button(nav, "グループ化", () => act("group"));
     for (const [label, action] of [
       ["左揃え", "leftX"],
       ["上揃え", "topY"],
@@ -495,7 +498,8 @@ function properties() {
       ["横等間隔", "spaceX"],
       ["縦等間隔", "spaceY"],
     ])
-      button(nav, label, () => act(action), action.startsWith("space") && items.length < 3);
+      if (!items.some((x) => x.connection))
+        button(nav, label, () => act(action), action.startsWith("space") && items.length < 3);
   }
 }
 function add(kind, asset) {

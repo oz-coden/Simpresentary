@@ -69,7 +69,7 @@ export function compileProject(input: unknown): CompiledProject {
       font(o.fontId);
       if (
         (o.kind === "text") !== (o.text !== undefined) ||
-        (o.kind === "line") !== !!o.points ||
+        (o.kind === "line") !== !!(o.points || o.connection) ||
         (o.kind === "image") !== !!o.asset
       )
         fail("object.kind", `Missing or incompatible content for ${o.id}`);
@@ -86,6 +86,28 @@ export function compileProject(input: unknown): CompiledProject {
         p = parent.parent;
       }
     }
+    for (const o of objects) {
+      const c = o.connection;
+      if (!c) continue;
+      if (
+        o.points ||
+        o.parent ||
+        o.template ||
+        c.from === c.to ||
+        o.x ||
+        o.y ||
+        o.rotation ||
+        (o.scale ?? 1) !== 1
+      )
+        fail("connection.shape", "Connect two distinct objects with a top-level line");
+      for (const id of [c.from, c.to]) {
+        let target = all.get(id);
+        if (!target || target.kind === "line") fail("connection.target", "Invalid endpoint");
+        while (target.parent) target = all.get(target.parent)!;
+        if (target.template || (target.space ?? "world") !== (o.space ?? "world"))
+          fail("connection.space", "Endpoints must share the connector space and have no clones");
+      }
+    }
     return all;
   }
   for (const l of d.layers) check(l.objects, true);
@@ -95,6 +117,11 @@ export function compileProject(input: unknown): CompiledProject {
     const objects = check(scene.objects, false);
     for (const step of scene.steps)
       for (const a of step.animations) {
+        if (
+          objects.get(a.target)?.connection &&
+          (a.path || Object.keys(a.to ?? {}).some((k) => k !== "opacity"))
+        )
+          fail("connection.animation", "Animate the endpoints or the line opacity");
         if (!!objects.get(a.target)?.template !== !!a.cloneEveryMs)
           fail("clone.template", "Clone animations require a template root");
       }

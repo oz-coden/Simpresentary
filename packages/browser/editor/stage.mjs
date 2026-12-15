@@ -137,7 +137,11 @@ export function createStage(ui) {
     const list = d.scenes[pos.scene].objects,
       map = new Map(list.map((o) => [o.id, o]));
     for (const n of frame.nodes) {
-      if (map.get(n.object.id) !== n.object) continue;
+      if (
+        map.get(n.object.id) !== n.object &&
+        !(n.object.connection && map.get(n.object.id)?.connection === n.object.connection)
+      )
+        continue;
       let root = n.object;
       while (root.parent) root = map.get(root.parent);
       const b = bounds(n, ui.resources()),
@@ -155,7 +159,7 @@ export function createStage(ui) {
       const b = boxes.get(id);
       if (!b) continue;
       pen.strokeRect(b.x, b.y, b.w, b.h);
-      if (ui.selected().length === 1) {
+      if (ui.selected().length === 1 && !map.get(id)?.connection) {
         pen.fillStyle = "white";
         pen.fillRect(b.x + b.w - 5 / z, b.y + b.h - 5 / z, 10 / z, 10 / z);
         pen.strokeRect(b.x + b.w - 5 / z, b.y + b.h - 5 / z, 10 / z, 10 / z);
@@ -182,7 +186,7 @@ export function createStage(ui) {
   function handle(p) {
     const ids = ui.selected(),
       b = boxes.get(ids[0]);
-    if (ids.length !== 1 || !b) return;
+    if (ids.length !== 1 || !b || nodes.some((n) => n.id === ids[0] && n.object.connection)) return;
     if (Math.hypot(p.x - b.x - b.w, p.y - b.y - b.h) * z < 10) return "scale";
     if (Math.hypot(p.x - b.x - b.w / 2, p.y - b.y + 22 / z) * z < 10) return "rotate";
   }
@@ -264,7 +268,7 @@ export function createStage(ui) {
       dx = e.ctrlKey ? p.x - from.x : snap("x", p.x - from.x),
       dy = e.ctrlKey ? p.y - from.y : snap("y", p.y - from.y);
     for (const o of d.scenes[ui.cursor().scene].objects) {
-      if (!ui.selected().includes(o.id)) continue;
+      if (o.connection || !ui.selected().includes(o.id)) continue;
       const b = drag.start.get(o.id);
       if (!b) continue;
       if (kind === "move") {
