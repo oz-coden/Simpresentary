@@ -18,7 +18,7 @@ body {
 [hidden],
 .mobile,
 body.remote .pc {
-  display: none !important;
+  display: none;
 }
 #wait {
   position: fixed;
@@ -59,7 +59,6 @@ footer,
 .line,
 nav,
 .row,
-#choices,
 .result,
 strong {
   display: flex;
@@ -276,14 +275,6 @@ footer {
 #progress {
   color: var(--green);
 }
-#choices {
-  overflow: auto;
-}
-#choices button {
-  color: var(--green);
-  background: #eef8f4;
-  min-height: 48px;
-}
 .controls button {
   min-height: 56px;
 }
@@ -319,7 +310,7 @@ dialog::backdrop {
   border-radius: 0;
 }
 .remote .mobile {
-  display: block !important;
+  display: block;
 }
 .remote header strong {
   display: none;
@@ -376,9 +367,6 @@ dialog::backdrop {
 .remote .result {
   font-size: 13px;
 }
-#choices:empty {
-  display: none;
-}
 @media (max-width: 1140px) {
   .presenter footer {
     flex-wrap: wrap;
@@ -432,19 +420,6 @@ dialog::backdrop {
     gap: 4px;
     padding: 4px 12px;
   }
-  .remote #choices {
-    position: absolute;
-    right: 12px;
-    bottom: 55px;
-    max-width: 55vw;
-  }
-  .remote #choices button {
-    min-height: 40px;
-    padding: 4px 10px;
-  }
-  .remote footer:has(#choices:not(:empty)) {
-    padding-top: 25px;
-  }
   .remote header {
     padding: 3px 12px;
   }
@@ -457,17 +432,13 @@ dialog::backdrop {
 .remote footer,
 .remote #deck,
 .remote article,
-.remote .controls,
-.remote #choices {
+.remote .controls {
   min-width: 0;
   max-width: 100vw;
 }
 .remote main,
 .remote footer {
   grid-template-columns: minmax(0, 1fr);
-}
-.remote footer #choices {
-  min-width: 0;
 }
 .remote article .line {
   gap: 4px;
@@ -483,14 +454,6 @@ dialog::backdrop {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: center;
-  }
-  .remote footer:has(#choices:not(:empty)) {
-    padding-top: 4px;
-  }
-  .remote #choices {
-    position: static;
-    justify-self: end;
-    max-width: 44vw;
   }
   .remote .controls {
     grid-column: 1 / -1;

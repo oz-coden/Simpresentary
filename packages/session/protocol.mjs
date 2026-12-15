@@ -28,11 +28,11 @@ export function decode(raw) {
         if (fields(m, common)) return m;
         break;
       case "ping":
-        if (fields(m, common + " sent") && num(m.sent)) return m;
+        if (fields(m, `${common} sent`) && num(m.sent)) return m;
         break;
       case "ack":
         if (
-          fields(m, common + " seq digest") &&
+          fields(m, `${common} seq digest`) &&
           num(m.seq) &&
           typeof m.digest === "string" &&
           /^[a-f0-9]{64}$/.test(m.digest)
@@ -41,7 +41,7 @@ export function decode(raw) {
         break;
       case "command":
         if (
-          fields(m, common + " id epoch visit op choice") &&
+          fields(m, `${common} id epoch visit op choice`) &&
           num(m.id) &&
           m.id > 0 &&
           num(m.epoch) &&
@@ -49,7 +49,6 @@ export function decode(raw) {
           /^v[1-9]\d{0,15}$/.test(m.visit) &&
           [
             "next",
-            "branch",
             "back",
             "pause-content",
             "resume-content",
@@ -61,7 +60,7 @@ export function decode(raw) {
           ].includes(m.op) &&
           typeof m.choice === "string" &&
           m.choice.length <= 150 &&
-          (["branch", "back"].includes(m.op) ? m.choice.length > 0 : m.choice === "")
+          (m.op === "back" ? m.choice === "Instant" : m.choice === "")
         )
           return m;
     }

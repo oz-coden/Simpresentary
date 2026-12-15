@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { frameAt, initial, inverse, move, point, viewportMatrix } from "@simpresentary/core";
+import { compileProject, parseProject } from "@simpresentary/project";
+import { loadDirectory } from "@simpresentary/tools";
+import { Authority } from "../packages/session/authority.mjs";
+import { registerScene, validCursor } from "../packages/session/display-validation.mjs";
+import { displayAt, publicScene } from "../packages/session/projection.mjs";
+
+const { project } = await loadDirectory("examples/network");
+const deck = project.definition;
+const box = { id: "box", kind: "rect", width: 40, height: 20 };
+const click = { target: "box", start: "click", durationMs: 100, to: { x: 100 } };
+function make(steps = [], objects = [box]) {
+  return compileProject({
+    projectId: "test",
+    scenes: [{ id: "intro", objects, steps: steps.map((animations) => ({ animations })) }],
+  }).definition;
+}
+function at(d, step, ms) {
+  return frameAt(d, { scene: 0, step }, ms * 1000).nodes[0];
+}
+test("one static scene, start/end and no phantom click", () => {
+  const d = make(),
+    p = initial();
+  assert.deepEqual(d.viewport, { width: 1600, height: 900 });
+  assert.equal(move(d, p, "back"), p);
+  const end = move(d, p, "next");
+  assert.ok(end.ended);
+  assert.deepEqual(move(d, end, "next"), end);
+  assert.equal(frameAt(d, end, 0).nodes.length, 1);
+});
+test("click / with / after use the immediate predecessor including delay and finite repeats", () => {
+  const d = make([
+    [
+      { ...click, delayMs: 50, repeat: 2 },
+      { ...click, start: "with", delayMs: 25, to: { y: 70 }, durationMs: 50 },
+      { ...click, start: "after", to: { scale: 2 }, durationMs: 25 },
+    ],
+    [{ ...click, to: { x: 200 } }],
+  ]);
+  for (const [ms, x, y, scale] of [
+    [0, 0, 0, 1],
+    [50, 0, 0, 1],
+    [100, 50, 35, 1],
+    [125, 75, 70, 1],
+    [150, 0, 70, 2],
+    [250, 100, 70, 2],
+  ]) {
+    const n = at(d, 1, ms);
+    assert.deepEqual(n.screen, [scale, 0, 0, scale, x, y]);
+  }
+  const skipped = move(d, { ...initial(), step: 1, elapsedUs: 95000 }, "next");
+  assert.equal(skipped.step, 2);
+  assert.equal(at(d, skipped.step, 0).screen[4], 100);
+  assert.equal(at(d, 2, 50).screen[4], 150);
+  assert.equal(move(d, skipped, "next").elapsedUs, 100000);
+  assert.equal(move(d, skipped, "back").elapsedUs, 250000);
+});
+test("loop exit discards transient pose, finite values survive; repeated seeks are independent", () => {
+  const d = make([
+    [
+      { ...click, repeat: "forever" },
+      { ...click, start: "with", to: { y: 20 }, durationMs: 150 },
+    ],
+    [],
+  ]);
+  assert.equal(at(d, 1, 250).screen[4], 50);
+  assert.equal(at(d, 2, 0).screen[4], 0);
+  assert.equal(at(d, 2, 0).screen[5], 20);
+  const back = move(d, { ...initial(), step: 2 }, "back");
+  assert.equal(back.elapsedUs, 150000);
+  const ref = at(d, 1, 150);
+  for (const fps of [30, 60, 144])
+    for (let i = 0; i <= fps; i++) frameAt(d, back, Math.round((1000000 * i) / fps));
+  assert.deepEqual(at(d, 1, 150), ref);
+});
+test("camera, nested group, easing, rotation, opacity and screen coordinates", () => {
+  const d = make(
+    [
+      [
+        { target: "camera", start: "click", durationMs: 100, to: { x: 820, scale: 2 } },
+        {
+          ...click,
+          target: "g",
+          start: "with",
+          easing: "ease-in",
+          to: { rotation: 90, opacity: 0.5, scale: 2 },
+        },
+      ],
+    ],
+    [
+      { id: "g", kind: "group", x: 820, y: 450 },
+      { ...box, parent: "g", x: 10, opacity: 0.5 },
+      { ...box, id: "label", space: "screen", x: -900000 },
+    ],
+  );
+  assert.equal(at(d, 1, 50).opacity, 0.46875);
+  const [child, label] = frameAt(d, { scene: 0, step: 1 }, 100000).nodes;
+  assert.equal(child.opacity, 0.25);
+  assert.deepEqual(point(child.screen, { x: 0, y: 0 }), { x: 800, y: 490 });
+  assert.equal(label.screen[4], -900000);
+  const m = viewportMatrix(d.viewport, { width: 800, height: 800 }).matrix;
+  assert.deepEqual(point(m, { x: 0, y: 0 }), { x: 0, y: 175 });
+  assert.deepEqual(point(inverse(m), { x: 400, y: 400 }), { x: 800, y: 450 });
+});
+test("exact clone lifetimes, path and linear motion, group members and finite tail", () => {
+  for (const group of [false, true]) {
+    const objects = group
+      ? [
+          { id: "box", kind: "group", template: true },
+          { ...box, id: "a", parent: "box" },
+          { ...box, id: "b", x: 5, parent: "box" },
+        ]
+      : [{ ...box, template: true }];
+    const d = make([[{ ...click, durationMs: 2000, cloneEveryMs: 400, repeat: 6 }]], objects);
+    for (const ms of [0, 399, 400, 1999.999, 2000, 2000.001, 3600, 3999.999, 4000]) {
+      const nodes = frameAt(d, { scene: 0, step: 1 }, Math.round(ms * 1000)).nodes;
+      const ids = Array.from({ length: 6 }, (_, i) => i).filter(
+        (i) => ms >= 400 * i && ms < 400 * i + 2000,
+      );
+      assert.deepEqual(
+        nodes.map((n) => n.clone),
+        ids.flatMap((i) => (group ? [i, i] : [i])),
+      );
+      for (const n of nodes)
+        assert.ok(
+          Math.abs(n.screen[4] - (ms - 400 * n.clone) / 20 - (n.object.id === "b" ? 5 : 0)) < 1e-9,
+        );
+    }
+  }
+  const packets = frameAt(deck, { scene: 1, step: 1 }, 2280000).nodes.filter(
+    (n) => n.object.id === "outer",
+  );
+  assert.deepEqual(
+    packets.map((n) => n.clone),
+    [1, 2, 3, 4, 5],
+  );
+  assert.deepEqual(packets.at(-1).screen.slice(4), [193, 493]);
+});
+test("all sample boundaries, early Next, settled Back, paused projection and checkpoint", () => {
+  let time = 0;
+  const a = new Authority(project, () => time);
+  const act = (op) => {
+    const { epoch, visit } = a.projectRoles().remote;
+    return a.command({ epoch, visit, op, choice: op === "back" ? "Instant" : "" }, "presenter")
+      .status;
+  };
+  assert.equal(act("back"), "unaccepted");
+  assert.equal(act("start"), "executed");
+  const positions = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [1, 2],
+    [1, 3],
+    [1, 4],
+    [2, 0],
+  ];
+  for (const [i, [scene, step]] of positions.entries()) {
+    if (i) assert.equal(act("next"), "executed");
+    time += 10000;
+    a.advance();
+    const { audience, presenter, remote } = a.projectRoles();
+    assert.deepEqual([presenter.view.scene, presenter.view.step], [scene, step]);
+    assert.deepEqual(
+      displayAt({ definition: a.scene.definition }, audience, 5000),
+      displayAt(project, presenter, 5000),
+    );
+    assert.equal(remote.note.script, deck.scenes[scene].notes);
+    assert.ok(!("view" in remote));
+  }
+  assert.equal(act("next"), "executed");
+  assert.equal(a.projectRoles().remote.stateId, "End");
+  for (const [scene, step] of positions.slice(0, -1).reverse()) {
+    assert.equal(act("back"), "executed");
+    const view = a.state.view;
+    assert.deepEqual([view.scene, view.step], [scene, step]);
+    if (step) assert.equal(view.elapsedUs, 550000);
+    if (step === 4) {
+      assert.equal(act("pause-content"), "executed");
+      const before = a.checkpoint();
+      time += 100000;
+      a.advance();
+      assert.deepEqual(a.state.view, before.state.view);
+      const restored = new Authority(project, () => time, { checkpoint: before });
+      assert.deepEqual(restored.state, before.state);
+      assert.equal(restored.running, false);
+      assert.throws(
+        () => new Authority(project, () => time, { checkpoint: { ...before, projectHash: "bad" } }),
+      );
+      before.state.view.scene = -1;
+      assert.throws(() => new Authority(project, () => time, { checkpoint: before }));
+      assert.equal(act("resume-content"), "executed");
+    }
+  }
+});
+test("presentation payload excludes script, unused media, metadata and step names", () => {
+  const publicData = publicScene(project).definition;
+  assert.ok(registerScene(publicData));
+  for (const scene of deck.scenes) assert.ok(!JSON.stringify(publicData).includes(scene.notes));
+  assert.ok(!JSON.stringify(publicData).includes("障害発生"));
+  assert.ok(!JSON.stringify(publicData).includes("assets/"));
+  assert.equal(registerScene({ ...publicData, projectId: "leak" }), false);
+  for (const patch of [
+    { scene: 3 },
+    { step: 1 },
+    { ended: true },
+    { secret: 1 },
+    { elapsedUs: -1 },
+  ])
+    assert.equal(validCursor({ ...initial(), ...patch }, deck), false);
+});
+test("reject ambiguous, unbounded and invalid definitions before playback", () => {
+  assert.throws(() => parseProject('{"scenes":[],"scenes":[]}'));
+  assert.throws(() => compileProject({ projectId: "a", states: [] }));
+  assert.throws(() => make([], [{ id: "g", kind: "group", parent: "g" }]));
+  assert.throws(() => make([], [box, box]));
+  for (const steps of [
+    [{ ...click, start: "after" }],
+    [click, click],
+    [
+      { ...click, repeat: "forever" },
+      { ...click, start: "after" },
+    ],
+    [click, { ...click, start: "with" }],
+    [{ ...click, target: "missing" }],
+    [{ ...click, to: { opacity: 2 } }],
+    [{ ...click, to: { scale: 0 } }],
+    [{ ...click, cloneEveryMs: 2 }],
+    [{ ...click, durationMs: 1.5 }],
+    [{ ...click, easing: "unknown" }],
+    [
+      {
+        ...click,
+        to: {},
+        path: [
+          { x: 1, y: 2 },
+          { x: 1, y: 2 },
+        ],
+      },
+    ],
+  ])
+    assert.throws(() => make([steps]));
+  assert.throws(
+    () =>
+      make(
+        [[{ ...click, cloneEveryMs: 1, durationMs: 257, repeat: "forever" }]],
+        [{ ...box, template: true }],
+      ),
+    { code: "clone.budget" },
+  );
+});

@@ -1,45 +1,36 @@
-# プロジェクト形式
+# Project 形式
 
-Status: Accepted — [ADR-006](../decisions/006-project-and-extensions.md)。Studio、Presenter、CLI は同一のディレクトリバンドルを使う。
-
-## 定義ファイル
-
-1 フォルダーが 1 プロジェクト。入口は UTF-8 の `project.simpresentary.json`。コマンドの `--project` にはフォルダーまたはこの目録を指定する。新規出力はフォルダー名を指定する。最小の目録は次のとおり。
+バンドル直下の `project.simpresentary.json` が唯一の制作定義。UTF-8、重複キー不可、16 MiB まで。未知のフィールドはエラー。構造は [JSON Schema](project.schema.json)、具体例は [network](../../examples/network/project.simpresentary.json) を参照。最小例を示す。
 
 ```json
 {
-  "schemaVersion": 1,
-  "projectId": "talk",
-  "entryStateId": "intro",
-  "states": [{ "id": "intro" }]
+  "projectId": "example",
+  "scenes": [{
+    "id": "first",
+    "objects": [{"id":"label","kind":"text","x":100,"y":450,"text":"Hello"}],
+    "steps": [{"animations":[
+      {"target":"label","start":"click","durationMs":500,"to":{"x":800}}
+    ]}],
+    "notes": "右へ移動します。"
+  }]
 }
 ```
 
-[生成スキーマ](project.schema.json)に従い、状態、オブジェクト、原稿、素材記述子などはすべてこの JSON 内の配列に置く。別ファイルからの定義の取り込み、素材の Base64 埋め込み、フォルダーの自動走査は行わない。
+ID は英数字で始まる 80 字以内の英数字・ハイフン・アンダースコア。各コレクション内で一意にする。オブジェクト ID は Scene または共有レイヤーごとに独立する。camera は予約済み。
 
-## 外部素材と入力制限
+## 空間と素材
 
-- 素材の実体は `assets/<sha256>.<拡張子>`。SHA-256 は小文字の十六進数 64 桁。許可する拡張子は png、jpg、webp、svg、ttf、otf、woff2。同じ内容を複数の ID で参照できる。保存時は同一パスに一度だけ書き、別名保存先には必要な素材をコピーする。同梱フォントを含むプロジェクトには FONT-LICENSE.txt を出力する。持ち込む素材のライセンスや関連文書は別途管理する。実例は[ネットワーク教材](../../examples/phase2/project.simpresentary.json)を参照。
-- ファイルと記述子の長さ、SHA-256、MIME、ファイル形式を照合する。SVG は静的な許可要素と内部参照に限定し、スクリプト、外部 URL、イベント属性、DOCTYPE 等を拒否する。フォントは fontkit で解析する。ネットワークからの自動取得やデータの埋め込みを行わない。
-- 定義は UTF-8 で空白を含め 16 MiB、深さ 64、200 万ノードまで。正規化時にも 16 MiB を適用する。旧来の合計予算を 1 ファイルに充て、保存時は整形で超過する場合のみ空白を省く。上限内に収まらない場合は確定しない。素材は 1,024 件、単体 32 MiB、参照の合計 256 MiB まで。同じ素材の複数 ID も合計に算入する。画像は描画時に 1,600 万画素まで。
-- 内部参照は英数字と `_ . -` を使った相対名を `/` で区切る。絶対パス、親参照、空成分、URL、リンクは拒否する。ブラウザーへのデータ転送は保存形式に含めない。
+- viewport は論理幅・高さ。省略時は 1600 × 900。画面に収まるように等比拡縮し、余白は投影範囲外。World にキャンバス端はなく、負座標も使用できる。camera の x、y は画面中央に置く World 座標。既定は論理画面中央、scale は 1。space が screen のルートは左上原点でカメラの影響を受けない。
+- objects は配列順に描く。parent には同じ配列の group の ID を指定し、子は親の座標系に従う。深さは 32 まで。各ローカル原点を中心に正の scale、時計回りの rotation（度）、x、y の平行移動を適用する。opacity は 0〜1 で祖先の値と掛け合わせる。
+- rect、ellipse、image は左上と width、height で指定する。rect の radius は角丸。image は asset で参照し、枠内に等比で収める。line は points に 2 点以上の {x,y} を並べる。text は最初の行の縦中央を y に合わせ、改行ごとに 1.3 倍の行間隔を取る。align は left、center、right。fontId 省略時はシステムフォントを使うため環境差がある。
+- styles は ID 付きの塗り fill、線 stroke、strokeWidth、fontSize、fontId、weight、align の集合。オブジェクトの style で参照し、個別設定を優先する。色は #RRGGBB または #RRGGBBAA。
+- layers は id、placement（back / front）、objects、任意の visible を持つ画面固定の共有レイヤー。Scene の layers 配列で {id,visible} を上書きできる。既定では表示する。
+- assets は id、path、mime、bytes、sha256 を持つ。素材本体は assets/ 以下に SHA-256 小文字 64 桁と拡張子で保存する。png、jpg、webp、静的 SVG、ttf、otf、woff2 に対応し、フォントは fontFamily も指定する。最大 1024 件、1 件 32 MiB、合計 256 MiB。利用許諾と必要な表示・同梱物は制作者が確認する。
 
-## 編集と検証
+## 時間規則
 
-[共通入出力](local-io.md)に従って既存の版を保護する。Git では目録と参照ファイル、必要なライセンスをまとめて管理する。ファイル名や JSON の空白は実行意味に含まれない。原稿と非公開素材を含むため、表示範囲は[セッションの投影](phase-3-session.md)で制限する。
-
-Patchは内部APIの`baseHash/operations`で具体化し、operationはcollection/id/set-add-remove/value。setはentity全体の置換でIDは不変。index依存操作や自動cascadeはまだ提供せず、参照切れは拒否する。dry-runでも候補全体の検証を行い、入力を変更しない。詳細は[開発手順](../development.md)、製品検証は[Phase 1報告](../validation/phase-1-report.md)。
-
-## event IDと組み込み予約
-
-custom event IDは`[A-Za-z0-9][A-Za-z0-9_.-]{0,79}`とし、compileとID Patchで共通に検証する。prototype/constructor等の禁止名は拒否する。他collectionの既存ID文法は変えない。組み込みeventのschemaは固定し、Patchでadd/removeできない。同一schemaのsetは許容し、変更したschemaはevent.reservedで拒否する。
-
-内部配送の可否は[events](events.md)の分類に従い、compileで検証する。型が一致するだけでroot専用操作を内部配送可能とは扱わない。
-
-## Phase 2の製品対応
-
-[Phase 2内部契約](phase-2-implementation.md)に実装API・保存形式・描画保証範囲を記録する。Acceptedの数値期待値と規範fixtureは維持する。
-
-## Phase 3 での具体化
-
-[Session v1](phase-3-session.md)と[運用手順](../present.md)を参照する。Project v1 は object、asset、variable の任意 access を追加し、発表環境は role ごとに投影する。発表用の実装範囲、制約と未検証領域は[検証報告](../validation/phase-3-report.md)に記載する。
+1. Scene の初期表示は Step 0。各 Step は任意の name と animations 配列を持つ。空の Step も 1 操作を消費する。notes は Scene ごとのプレーンテキスト。
+2. 先頭の start は click、続きは with（直前の実開始時刻基準）または after（反復を含む直前の終了基準）。各基準に delayMs を加える。無限反復の直後の after はエラー。時刻は整数 ms で記述し内部で整数 μs に換算する。
+3. target に対して durationMs で to の各属性へ補間する。Camera は x、y、scale に限定する。path で折れ線上の距離に従って x、y を制御できる。easing は linear、hold、ease-in、ease-out、ease-in-out または 0〜1 の制御点 4 数による cubic Bézier。同じ属性の期間重複を禁止する。長さ 0 の単発変更は即時確定する。
+4. repeat は最初を含む回数（既定 1）または forever。通常は毎回始点から再生する。cloneEveryMs を指定すると template が true のルートまたはグループを期間中だけ描く。各個体の寿命は開始を含み終了を含まない。Step 内で各列の最大同時数を合計して 256 以下にする。network のパケットは寿命 2000 ms、間隔 400 ms。生成開始の 2000 ms 後には番号 1〜5 の 5 個が生存する。
+5. Next は先行 Step の有限終値をすべて適用し、新しい位置を時刻 0 で始める。クローンと無限反復は Step を離れると消える。別 Scene に値を持ち越さない。Back は直前位置の有限演出の最終終了時刻（なければ 0）へ移り、同じ時刻の反復を再開する。先頭での Back は無操作。最後の Next は有限演出を完了して終了表示のまま静止し、それ以降の Next は無操作。Back で直前位置に戻れる。

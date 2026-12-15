@@ -1,0 +1,1533 @@
+{
+  "projectId": "network",
+  "assets": [
+    {
+      "id": "mark",
+      "mime": "image/svg+xml",
+      "bytes": 246,
+      "sha256": "e6503933880a096a1f605772235acc4e8034e101b67edd5f3f82cdaf53bded57",
+      "path": "assets/e6503933880a096a1f605772235acc4e8034e101b67edd5f3f82cdaf53bded57.svg"
+    }
+  ],
+  "styles": [
+    {
+      "id": "title",
+      "fontSize": 56,
+      "weight": 730,
+      "fill": "#12243B"
+    }
+  ],
+  "layers": [
+    {
+      "id": "header",
+      "placement": "front",
+      "objects": [
+        {
+          "id": "band",
+          "kind": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 94,
+          "radius": 0,
+          "fill": "#101D30"
+        },
+        {
+          "id": "symbol",
+          "kind": "image",
+          "x": 68,
+          "y": 19,
+          "width": 56,
+          "height": 56,
+          "asset": "mark"
+        },
+        {
+          "id": "brand",
+          "kind": "text",
+          "x": 144,
+          "y": 48,
+          "text": "NETWORK  /  FIELD NOTES",
+          "fontSize": 24,
+          "fill": "#FFFFFF",
+          "weight": 700
+        },
+        {
+          "id": "lesson",
+          "kind": "text",
+          "x": 1520,
+          "y": 48,
+          "text": "01     ROUTING",
+          "fontSize": 23,
+          "fill": "#52E6C1",
+          "weight": 650,
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "background": "#101D30",
+      "objects": [
+        {
+          "id": "eyebrow",
+          "kind": "text",
+          "x": 86,
+          "y": 254,
+          "text": "LINK FAILURE   /   A WALKTHROUGH",
+          "fontSize": 25,
+          "fill": "#52E6C1",
+          "weight": 650
+        },
+        {
+          "id": "title",
+          "kind": "text",
+          "x": 80,
+          "y": 380,
+          "text": "When a link",
+          "fontSize": 104,
+          "fill": "#FFFFFF",
+          "weight": 750
+        },
+        {
+          "id": "title2",
+          "kind": "text",
+          "x": 80,
+          "y": 496,
+          "text": "goes down",
+          "fontSize": 104,
+          "fill": "#FFFFFF",
+          "weight": 750
+        },
+        {
+          "id": "sub",
+          "kind": "text",
+          "x": 87,
+          "y": 655,
+          "text": "Two paths connect the same hosts.\nOnly one carries traffic at a time.",
+          "fontSize": 35,
+          "fill": "#A9C1D2",
+          "weight": 500
+        },
+        {
+          "id": "index",
+          "kind": "text",
+          "x": 88,
+          "y": 825,
+          "text": "01   /   03",
+          "fontSize": 22,
+          "fill": "#52E6C1",
+          "weight": 700
+        },
+        {
+          "id": "wire0",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 402
+            },
+            {
+              "x": 1150,
+              "y": 152
+            },
+            {
+              "x": 1300,
+              "y": 152
+            },
+            {
+              "x": 1530,
+              "y": 382
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 1.0
+        },
+        {
+          "id": "spare0",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 402
+            },
+            {
+              "x": 1150,
+              "y": 652
+            },
+            {
+              "x": 1300,
+              "y": 652
+            },
+            {
+              "x": 1530,
+              "y": 422
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.5
+        },
+        {
+          "id": "wire1",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 418
+            },
+            {
+              "x": 1150,
+              "y": 168
+            },
+            {
+              "x": 1300,
+              "y": 168
+            },
+            {
+              "x": 1530,
+              "y": 398
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 0.9
+        },
+        {
+          "id": "spare1",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 418
+            },
+            {
+              "x": 1150,
+              "y": 668
+            },
+            {
+              "x": 1300,
+              "y": 668
+            },
+            {
+              "x": 1530,
+              "y": 438
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.5700000000000001
+        },
+        {
+          "id": "wire2",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 434
+            },
+            {
+              "x": 1150,
+              "y": 184
+            },
+            {
+              "x": 1300,
+              "y": 184
+            },
+            {
+              "x": 1530,
+              "y": 414
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 0.8
+        },
+        {
+          "id": "spare2",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 434
+            },
+            {
+              "x": 1150,
+              "y": 684
+            },
+            {
+              "x": 1300,
+              "y": 684
+            },
+            {
+              "x": 1530,
+              "y": 454
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.64
+        },
+        {
+          "id": "wire3",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 450
+            },
+            {
+              "x": 1150,
+              "y": 200
+            },
+            {
+              "x": 1300,
+              "y": 200
+            },
+            {
+              "x": 1530,
+              "y": 430
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 0.7
+        },
+        {
+          "id": "spare3",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 450
+            },
+            {
+              "x": 1150,
+              "y": 700
+            },
+            {
+              "x": 1300,
+              "y": 700
+            },
+            {
+              "x": 1530,
+              "y": 470
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.71
+        },
+        {
+          "id": "wire4",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 466
+            },
+            {
+              "x": 1150,
+              "y": 216
+            },
+            {
+              "x": 1300,
+              "y": 216
+            },
+            {
+              "x": 1530,
+              "y": 446
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 0.6
+        },
+        {
+          "id": "spare4",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 466
+            },
+            {
+              "x": 1150,
+              "y": 716
+            },
+            {
+              "x": 1300,
+              "y": 716
+            },
+            {
+              "x": 1530,
+              "y": 486
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.78
+        },
+        {
+          "id": "wire5",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 482
+            },
+            {
+              "x": 1150,
+              "y": 232
+            },
+            {
+              "x": 1300,
+              "y": 232
+            },
+            {
+              "x": 1530,
+              "y": 462
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 0.5
+        },
+        {
+          "id": "spare5",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 482
+            },
+            {
+              "x": 1150,
+              "y": 732
+            },
+            {
+              "x": 1300,
+              "y": 732
+            },
+            {
+              "x": 1530,
+              "y": 502
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.8500000000000001
+        },
+        {
+          "id": "wire6",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 498
+            },
+            {
+              "x": 1150,
+              "y": 248
+            },
+            {
+              "x": 1300,
+              "y": 248
+            },
+            {
+              "x": 1530,
+              "y": 478
+            }
+          ],
+          "stroke": "#52E6C1",
+          "strokeWidth": 4,
+          "opacity": 0.3999999999999999
+        },
+        {
+          "id": "spare6",
+          "kind": "line",
+          "points": [
+            {
+              "x": 900,
+              "y": 498
+            },
+            {
+              "x": 1150,
+              "y": 748
+            },
+            {
+              "x": 1300,
+              "y": 748
+            },
+            {
+              "x": 1530,
+              "y": 518
+            }
+          ],
+          "stroke": "#678BA6",
+          "strokeWidth": 4,
+          "opacity": 0.92
+        },
+        {
+          "id": "node0",
+          "kind": "ellipse",
+          "x": 866,
+          "y": 416,
+          "width": 68,
+          "height": 68,
+          "fill": "#101D30",
+          "stroke": "#FFFFFF",
+          "strokeWidth": 5
+        },
+        {
+          "id": "pin0",
+          "kind": "ellipse",
+          "x": 888,
+          "y": 438,
+          "width": 24,
+          "height": 24,
+          "fill": "#52E6C1"
+        },
+        {
+          "id": "node1",
+          "kind": "ellipse",
+          "x": 1191,
+          "y": 166,
+          "width": 68,
+          "height": 68,
+          "fill": "#101D30",
+          "stroke": "#FFFFFF",
+          "strokeWidth": 5
+        },
+        {
+          "id": "pin1",
+          "kind": "ellipse",
+          "x": 1213,
+          "y": 188,
+          "width": 24,
+          "height": 24,
+          "fill": "#52E6C1"
+        },
+        {
+          "id": "node2",
+          "kind": "ellipse",
+          "x": 1191,
+          "y": 666,
+          "width": 68,
+          "height": 68,
+          "fill": "#101D30",
+          "stroke": "#FFFFFF",
+          "strokeWidth": 5
+        },
+        {
+          "id": "pin2",
+          "kind": "ellipse",
+          "x": 1213,
+          "y": 688,
+          "width": 24,
+          "height": 24,
+          "fill": "#A9C1D2"
+        },
+        {
+          "id": "node3",
+          "kind": "ellipse",
+          "x": 1496,
+          "y": 416,
+          "width": 68,
+          "height": 68,
+          "fill": "#101D30",
+          "stroke": "#FFFFFF",
+          "strokeWidth": 5
+        },
+        {
+          "id": "pin3",
+          "kind": "ellipse",
+          "x": 1518,
+          "y": 438,
+          "width": 24,
+          "height": 24,
+          "fill": "#52E6C1"
+        }
+      ],
+      "steps": [],
+      "notes": "経路制御の例です。同じ宛先に二つの経路があり、同時に使うのは一つとします。"
+    },
+    {
+      "id": "network",
+      "background": "#F5F7F4",
+      "camera": {
+        "x": 800,
+        "y": 450,
+        "scale": 1
+      },
+      "objects": [
+        {
+          "id": "base1",
+          "kind": "line",
+          "points": [
+            {
+              "x": 210,
+              "y": 510
+            },
+            {
+              "x": 460,
+              "y": 510
+            },
+            {
+              "x": 590,
+              "y": 380
+            },
+            {
+              "x": 1010,
+              "y": 380
+            },
+            {
+              "x": 1140,
+              "y": 510
+            },
+            {
+              "x": 1390,
+              "y": 510
+            }
+          ],
+          "stroke": "#CAD4D9",
+          "strokeWidth": 12
+        },
+        {
+          "id": "base2",
+          "kind": "line",
+          "points": [
+            {
+              "x": 210,
+              "y": 510
+            },
+            {
+              "x": 460,
+              "y": 510
+            },
+            {
+              "x": 590,
+              "y": 640
+            },
+            {
+              "x": 1010,
+              "y": 640
+            },
+            {
+              "x": 1140,
+              "y": 510
+            },
+            {
+              "x": 1390,
+              "y": 510
+            }
+          ],
+          "stroke": "#CAD4D9",
+          "strokeWidth": 12
+        },
+        {
+          "id": "primary",
+          "kind": "line",
+          "points": [
+            {
+              "x": 210,
+              "y": 510
+            },
+            {
+              "x": 460,
+              "y": 510
+            },
+            {
+              "x": 590,
+              "y": 380
+            },
+            {
+              "x": 1010,
+              "y": 380
+            },
+            {
+              "x": 1140,
+              "y": 510
+            },
+            {
+              "x": 1390,
+              "y": 510
+            }
+          ],
+          "stroke": "#008570",
+          "strokeWidth": 13,
+          "opacity": 0
+        },
+        {
+          "id": "bypass",
+          "kind": "line",
+          "points": [
+            {
+              "x": 210,
+              "y": 510
+            },
+            {
+              "x": 460,
+              "y": 510
+            },
+            {
+              "x": 590,
+              "y": 640
+            },
+            {
+              "x": 1010,
+              "y": 640
+            },
+            {
+              "x": 1140,
+              "y": 510
+            },
+            {
+              "x": 1390,
+              "y": 510
+            }
+          ],
+          "stroke": "#008570",
+          "strokeWidth": 13,
+          "opacity": 0
+        },
+        {
+          "id": "l1",
+          "kind": "text",
+          "x": 800,
+          "y": 317,
+          "text": "PRIMARY   /   COST 10",
+          "fontSize": 23,
+          "fill": "#596C7C",
+          "weight": 700,
+          "align": "center"
+        },
+        {
+          "id": "l2",
+          "kind": "text",
+          "x": 800,
+          "y": 705,
+          "text": "BACKUP   /   COST 20",
+          "fontSize": 23,
+          "fill": "#596C7C",
+          "weight": 700,
+          "align": "center"
+        },
+        {
+          "id": "packet",
+          "kind": "group",
+          "template": true
+        },
+        {
+          "id": "outer",
+          "kind": "ellipse",
+          "x": -17,
+          "y": -17,
+          "width": 34,
+          "height": 34,
+          "fill": "#101D30",
+          "parent": "packet"
+        },
+        {
+          "id": "payload",
+          "kind": "ellipse",
+          "x": -10,
+          "y": -10,
+          "width": 20,
+          "height": 20,
+          "fill": "#52E6C1",
+          "parent": "packet"
+        },
+        {
+          "id": "n0",
+          "kind": "ellipse",
+          "x": 172,
+          "y": 472,
+          "width": 76,
+          "height": 76,
+          "fill": "#101D30"
+        },
+        {
+          "id": "nt0",
+          "kind": "text",
+          "x": 210,
+          "y": 510,
+          "text": "S",
+          "fontSize": 32,
+          "fill": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+        },
+        {
+          "id": "lab0",
+          "kind": "text",
+          "x": 210,
+          "y": 590,
+          "text": "Source",
+          "fontSize": 28,
+          "fill": "#12243B",
+          "weight": 650,
+          "align": "center"
+        },
+        {
+          "id": "n1",
+          "kind": "ellipse",
+          "x": 762,
+          "y": 342,
+          "width": 76,
+          "height": 76,
+          "fill": "#101D30"
+        },
+        {
+          "id": "nt1",
+          "kind": "text",
+          "x": 800,
+          "y": 380,
+          "text": "A",
+          "fontSize": 32,
+          "fill": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+        },
+        {
+          "id": "n2",
+          "kind": "ellipse",
+          "x": 762,
+          "y": 602,
+          "width": 76,
+          "height": 76,
+          "fill": "#101D30"
+        },
+        {
+          "id": "nt2",
+          "kind": "text",
+          "x": 800,
+          "y": 640,
+          "text": "B",
+          "fontSize": 32,
+          "fill": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+        },
+        {
+          "id": "n3",
+          "kind": "ellipse",
+          "x": 1352,
+          "y": 472,
+          "width": 76,
+          "height": 76,
+          "fill": "#101D30"
+        },
+        {
+          "id": "nt3",
+          "kind": "text",
+          "x": 1390,
+          "y": 510,
+          "text": "T",
+          "fontSize": 32,
+          "fill": "#FFFFFF",
+          "weight": 700,
+          "align": "center"
+        },
+        {
+          "id": "lab3",
+          "kind": "text",
+          "x": 1390,
+          "y": 590,
+          "text": "Target",
+          "fontSize": 28,
+          "fill": "#12243B",
+          "weight": 650,
+          "align": "center"
+        },
+        {
+          "id": "fault",
+          "kind": "group",
+          "x": 945,
+          "y": 380,
+          "opacity": 0,
+          "scale": 0.5,
+          "rotation": -45
+        },
+        {
+          "id": "alert",
+          "kind": "ellipse",
+          "x": -35,
+          "y": -35,
+          "width": 70,
+          "height": 70,
+          "fill": "#E2483B",
+          "parent": "fault"
+        },
+        {
+          "id": "x1",
+          "kind": "line",
+          "points": [
+            {
+              "x": -12,
+              "y": -12
+            },
+            {
+              "x": 12,
+              "y": 12
+            }
+          ],
+          "stroke": "#FFFFFF",
+          "strokeWidth": 6,
+          "parent": "fault"
+        },
+        {
+          "id": "x2",
+          "kind": "line",
+          "points": [
+            {
+              "x": 12,
+              "y": -12
+            },
+            {
+              "x": -12,
+              "y": 12
+            }
+          ],
+          "stroke": "#FFFFFF",
+          "strokeWidth": 6,
+          "parent": "fault"
+        },
+        {
+          "id": "label0",
+          "kind": "group",
+          "space": "screen",
+          "opacity": 1
+        },
+        {
+          "id": "title0",
+          "kind": "text",
+          "style": "title",
+          "text": "One destination, two paths",
+          "x": 80,
+          "y": 180,
+          "parent": "label0"
+        },
+        {
+          "id": "sub0",
+          "kind": "text",
+          "x": 82,
+          "y": 247,
+          "text": "The lower cost wins while both paths are available.",
+          "fontSize": 29,
+          "fill": "#596C7C",
+          "weight": 500,
+          "parent": "label0"
+        },
+        {
+          "id": "label1",
+          "kind": "group",
+          "space": "screen",
+          "opacity": 0
+        },
+        {
+          "id": "title1",
+          "kind": "text",
+          "style": "title",
+          "text": "01   Normal operation",
+          "x": 80,
+          "y": 180,
+          "parent": "label1"
+        },
+        {
+          "id": "sub1",
+          "kind": "text",
+          "x": 82,
+          "y": 247,
+          "text": "Packets take the primary path through A.",
+          "fontSize": 29,
+          "fill": "#596C7C",
+          "weight": 500,
+          "parent": "label1"
+        },
+        {
+          "id": "label2",
+          "kind": "group",
+          "space": "screen",
+          "opacity": 0
+        },
+        {
+          "id": "title2",
+          "kind": "text",
+          "style": "title",
+          "text": "02   Link failure",
+          "x": 80,
+          "y": 180,
+          "parent": "label2"
+        },
+        {
+          "id": "sub2",
+          "kind": "text",
+          "x": 82,
+          "y": 247,
+          "text": "The primary path is unavailable. Traffic stops briefly.",
+          "fontSize": 29,
+          "fill": "#596C7C",
+          "weight": 500,
+          "parent": "label2"
+        },
+        {
+          "id": "label3",
+          "kind": "group",
+          "space": "screen",
+          "opacity": 0
+        },
+        {
+          "id": "title3",
+          "kind": "text",
+          "style": "title",
+          "text": "03   Rerouting",
+          "x": 80,
+          "y": 180,
+          "parent": "label3"
+        },
+        {
+          "id": "sub3",
+          "kind": "text",
+          "x": 82,
+          "y": 247,
+          "text": "The backup path through B now carries the traffic.",
+          "fontSize": 29,
+          "fill": "#596C7C",
+          "weight": 500,
+          "parent": "label3"
+        },
+        {
+          "id": "label4",
+          "kind": "group",
+          "space": "screen",
+          "opacity": 0
+        },
+        {
+          "id": "title4",
+          "kind": "text",
+          "style": "title",
+          "text": "04   Recovery",
+          "x": 80,
+          "y": 180,
+          "parent": "label4"
+        },
+        {
+          "id": "sub4",
+          "kind": "text",
+          "x": 82,
+          "y": 247,
+          "text": "The lower-cost path through A is available again.",
+          "fontSize": 29,
+          "fill": "#596C7C",
+          "weight": 500,
+          "parent": "label4"
+        },
+        {
+          "id": "rule",
+          "kind": "line",
+          "points": [
+            {
+              "x": 80,
+              "y": 791
+            },
+            {
+              "x": 1520,
+              "y": 791
+            }
+          ],
+          "stroke": "#C9D4DA",
+          "strokeWidth": 2,
+          "space": "screen"
+        },
+        {
+          "id": "num",
+          "kind": "text",
+          "x": 82,
+          "y": 838,
+          "text": "02   /   03",
+          "fontSize": 22,
+          "fill": "#008570",
+          "weight": 700,
+          "space": "screen"
+        },
+        {
+          "id": "speed",
+          "kind": "text",
+          "x": 1516,
+          "y": 838,
+          "text": "PACKETS     2.0 s transit     /     0.4 s interval",
+          "fontSize": 23,
+          "fill": "#596C7C",
+          "weight": 600,
+          "space": "screen",
+          "align": "right"
+        }
+      ],
+      "steps": [
+        {
+          "name": "通常経路",
+          "animations": [
+            {
+              "target": "label0",
+              "start": "click",
+              "durationMs": 100,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0
+              }
+            },
+            {
+              "target": "label1",
+              "start": "after",
+              "durationMs": 220,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "primary",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "packet",
+              "start": "with",
+              "delayMs": 180,
+              "durationMs": 2000,
+              "cloneEveryMs": 400,
+              "repeat": "forever",
+              "path": [
+                {
+                  "x": 210,
+                  "y": 510
+                },
+                {
+                  "x": 460,
+                  "y": 510
+                },
+                {
+                  "x": 590,
+                  "y": 380
+                },
+                {
+                  "x": 1010,
+                  "y": 380
+                },
+                {
+                  "x": 1140,
+                  "y": 510
+                },
+                {
+                  "x": 1390,
+                  "y": 510
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "障害発生",
+          "animations": [
+            {
+              "target": "label1",
+              "start": "click",
+              "durationMs": 100,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0
+              }
+            },
+            {
+              "target": "label2",
+              "start": "after",
+              "durationMs": 220,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "primary",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0
+              }
+            },
+            {
+              "target": "camera",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "x": 840,
+                "y": 450,
+                "scale": 1.17
+              }
+            },
+            {
+              "target": "fault",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "scale": 1,
+                "opacity": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "迂回",
+          "animations": [
+            {
+              "target": "label2",
+              "start": "click",
+              "durationMs": 100,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0
+              }
+            },
+            {
+              "target": "label3",
+              "start": "after",
+              "durationMs": 220,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "camera",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "x": 800,
+                "y": 450,
+                "scale": 1
+              }
+            },
+            {
+              "target": "bypass",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "packet",
+              "start": "with",
+              "delayMs": 180,
+              "durationMs": 2000,
+              "cloneEveryMs": 400,
+              "repeat": "forever",
+              "path": [
+                {
+                  "x": 210,
+                  "y": 510
+                },
+                {
+                  "x": 460,
+                  "y": 510
+                },
+                {
+                  "x": 590,
+                  "y": 640
+                },
+                {
+                  "x": 1010,
+                  "y": 640
+                },
+                {
+                  "x": 1140,
+                  "y": 510
+                },
+                {
+                  "x": 1390,
+                  "y": 510
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "復旧",
+          "animations": [
+            {
+              "target": "label3",
+              "start": "click",
+              "durationMs": 100,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0
+              }
+            },
+            {
+              "target": "label4",
+              "start": "after",
+              "durationMs": 220,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "fault",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0,
+                "scale": 0.5,
+                "rotation": 45
+              }
+            },
+            {
+              "target": "bypass",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 0
+              }
+            },
+            {
+              "target": "primary",
+              "start": "with",
+              "durationMs": 450,
+              "easing": "ease-in-out",
+              "to": {
+                "opacity": 1
+              }
+            },
+            {
+              "target": "packet",
+              "start": "with",
+              "delayMs": 180,
+              "durationMs": 2000,
+              "cloneEveryMs": 400,
+              "repeat": "forever",
+              "path": [
+                {
+                  "x": 210,
+                  "y": 510
+                },
+                {
+                  "x": 460,
+                  "y": 510
+                },
+                {
+                  "x": 590,
+                  "y": 380
+                },
+                {
+                  "x": 1010,
+                  "y": 380
+                },
+                {
+                  "x": 1140,
+                  "y": 510
+                },
+                {
+                  "x": 1390,
+                  "y": 510
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "経路のコストは説明用の値です。\n\n① 通常はコスト10のAを通ります。\n② Aの先でリンクが切れました。\n③ 残るBへ迂回します。\n④ 復旧すると再びAが選ばれます。"
+    },
+    {
+      "id": "summary",
+      "background": "#101D30",
+      "objects": [
+        {
+          "id": "tag",
+          "kind": "text",
+          "x": 85,
+          "y": 212,
+          "text": "TAKEAWAYS",
+          "fontSize": 25,
+          "fill": "#52E6C1",
+          "weight": 700
+        },
+        {
+          "id": "heading",
+          "kind": "text",
+          "x": 80,
+          "y": 322,
+          "text": "What keeps traffic moving?",
+          "fontSize": 80,
+          "fill": "#FFFFFF",
+          "weight": 720
+        },
+        {
+          "id": "num",
+          "kind": "text",
+          "x": 85,
+          "y": 835,
+          "text": "03   /   03",
+          "fontSize": 22,
+          "fill": "#52E6C1",
+          "weight": 650
+        },
+        {
+          "id": "rule0",
+          "kind": "line",
+          "points": [
+            {
+              "x": 84,
+              "y": 422
+            },
+            {
+              "x": 1516,
+              "y": 422
+            }
+          ],
+          "stroke": "#334A60",
+          "strokeWidth": 2
+        },
+        {
+          "id": "n0",
+          "kind": "text",
+          "x": 88,
+          "y": 477,
+          "text": "01",
+          "fontSize": 28,
+          "fill": "#52E6C1",
+          "weight": 700
+        },
+        {
+          "id": "h0",
+          "kind": "text",
+          "x": 200,
+          "y": 477,
+          "text": "Prefer",
+          "fontSize": 38,
+          "fill": "#FFFFFF",
+          "weight": 670
+        },
+        {
+          "id": "d0",
+          "kind": "text",
+          "x": 488,
+          "y": 477,
+          "text": "Use the available path with the lowest cost.",
+          "fontSize": 32,
+          "fill": "#A9C1D2",
+          "weight": 500
+        },
+        {
+          "id": "rule1",
+          "kind": "line",
+          "points": [
+            {
+              "x": 84,
+              "y": 537
+            },
+            {
+              "x": 1516,
+              "y": 537
+            }
+          ],
+          "stroke": "#334A60",
+          "strokeWidth": 2
+        },
+        {
+          "id": "n1",
+          "kind": "text",
+          "x": 88,
+          "y": 592,
+          "text": "02",
+          "fontSize": 28,
+          "fill": "#52E6C1",
+          "weight": 700
+        },
+        {
+          "id": "h1",
+          "kind": "text",
+          "x": 200,
+          "y": 592,
+          "text": "Reroute",
+          "fontSize": 38,
+          "fill": "#FFFFFF",
+          "weight": 670
+        },
+        {
+          "id": "d1",
+          "kind": "text",
+          "x": 488,
+          "y": 592,
+          "text": "Switch to the backup when the primary link fails.",
+          "fontSize": 32,
+          "fill": "#A9C1D2",
+          "weight": 500
+        },
+        {
+          "id": "rule2",
+          "kind": "line",
+          "points": [
+            {
+              "x": 84,
+              "y": 652
+            },
+            {
+              "x": 1516,
+              "y": 652
+            }
+          ],
+          "stroke": "#334A60",
+          "strokeWidth": 2
+        },
+        {
+          "id": "n2",
+          "kind": "text",
+          "x": 88,
+          "y": 707,
+          "text": "03",
+          "fontSize": 28,
+          "fill": "#52E6C1",
+          "weight": 700
+        },
+        {
+          "id": "h2",
+          "kind": "text",
+          "x": 200,
+          "y": 707,
+          "text": "Restore",
+          "fontSize": 38,
+          "fill": "#FFFFFF",
+          "weight": 670
+        },
+        {
+          "id": "d2",
+          "kind": "text",
+          "x": 488,
+          "y": 707,
+          "text": "Return to the preferred path once it recovers.",
+          "fontSize": 32,
+          "fill": "#A9C1D2",
+          "weight": 500
+        }
+      ],
+      "steps": [],
+      "notes": "利用可能な経路のうち、コストの小さい方を使う例を紹介しました。"
+    }
+  ]
+}

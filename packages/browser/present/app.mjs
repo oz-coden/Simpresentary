@@ -1,7 +1,7 @@
-import { drawFrame, prepareResources, releaseDrawingCache } from "@simpresentary/browser";
+import { drawFrame, prepareResources } from "@simpresentary/browser";
 import QRCode from "qrcode";
 import { protectedLink } from "../../session/channel.mjs";
-import { checkFrameImages } from "../../session/display-validation.mjs";
+
 import { displayAt } from "../../session/projection.mjs";
 import { Clock, Replica, version as v } from "../../session/protocol.mjs";
 import { receiveFrame } from "../../session/receive.mjs";
@@ -17,7 +17,7 @@ const now = () => Math.floor(performance.now() * 1000);
 const text = (id, value) => {
   if ($(id).textContent !== value) $(id).textContent = value;
 };
-const key = "device:" + session;
+const key = `device:${session}`;
 function takeFragment() {
   const value = location.hash.slice(1);
   history.replaceState(null, "", location.pathname);
@@ -48,14 +48,13 @@ let active = false,
   attempt = 0,
   audienceLink = "";
 let noteKey = "",
-  branchKey = "",
   semanticKey = "",
   size = 21,
   wantWake = false,
   lock,
   wakePending = false;
 document.body.className = role;
-document.title = "Simpresentary · " + role;
+document.title = `Simpresentary · ${role}`;
 if (pc) $("screen").append($("stage"));
 if (phone) $("stage").remove();
 if (publicOnly) {
@@ -88,8 +87,8 @@ function buttons() {
   $("release").hidden = !s.held;
   $("start").disabled = Boolean(s.fault);
   $("back").disabled = !s.canBack;
-  $("next").disabled = !s.running;
-  for (const b of $("choices").children) b.disabled = !s.running;
+  $("next").disabled = !s.running || s.held || s.stateId === "End";
+
   $("pause").disabled = s.stopped && s.paused;
 }
 function control(op, choice = "") {
@@ -121,7 +120,7 @@ function bind() {
   $("release").onclick = () => control("release");
   $("pause").onclick = () => control(replica.state.paused ? "resume-content" : "pause-content");
   $("emergency").onclick = () => control("emergency-stop");
-  $("back").onclick = () => control("back", pc ? $("mode").value : "Instant");
+  $("back").onclick = () => control("back", "Instant");
   $("next").onclick = () => control("next");
   $("finish").onclick = () => {
     if (confirm("発表を終了し、全端末を切断しますか？")) send("finish");
@@ -139,7 +138,7 @@ function bind() {
   ])
     $(id).onclick = () => {
       size = Math.min(40, Math.max(15, size + change));
-      $("notes").style.fontSize = size + "px";
+      $("notes").style.fontSize = `${size}px`;
     };
   $("wake").onclick = async () => {
     wantWake = !wantWake;
@@ -180,7 +179,7 @@ async function wake() {
   }
 }
 function refresh(s) {
-  const nk = [s.epoch, s.visit, s.note?.id].join("/");
+  const nk = s.note?.id ?? "none";
   if (nk !== noteKey) {
     noteKey = nk;
     text(
@@ -192,29 +191,17 @@ function refresh(s) {
     $("notes").scrollTop = 0;
   }
   text("state", s.stateId);
-  const bk = JSON.stringify(s.branches);
-  if (branchKey !== bk) {
-    branchKey = bk;
-    $("choices").replaceChildren(
-      ...s.branches.map((choice) => {
-        const button = document.createElement("button");
-        button.textContent = "分岐 · " + choice;
-        button.onclick = () => control("branch", choice);
-        return button;
-      }),
-    );
-  }
   text("pause", s.paused ? "再開" : "一時停止");
   text(
     "progress",
-    s.fault
-      ? "障害停止"
-      : s.stopped
-        ? s.reason === "host.ready"
-          ? "開始前"
-          : "時計停止"
-        : s.backlog
-          ? "追い付き中"
+    s.stateId === "End"
+      ? "発表終了"
+      : s.fault
+        ? "障害停止"
+        : s.stopped
+          ? s.reason === "host.ready"
+            ? "開始前"
+            : "時計停止"
           : s.paused
             ? "一時停止中"
             : s.held
@@ -222,7 +209,7 @@ function refresh(s) {
               : "発表中",
   );
   if (pc) {
-    text("candidate", "次候補 · " + s.candidate);
+    text("candidate", `次 · ${s.candidate}`);
     text("project", s.projectId);
     text(
       "start",
@@ -236,22 +223,7 @@ function refresh(s) {
         "  /  Remote " +
         s.devices.filter((x) => x.role === "remote").length,
     );
-    text(
-      "visual",
-      s.fallback
-        ? "Instant · " + s.fallback
-        : s.visual
-          ? s.visual.mode +
-            " " +
-            Math.round(s.visual.sessionOffsetUs / 1000) +
-            " ms" +
-            (s.visual.traceSampleUs === null
-              ? ""
-              : " · Trace " + Math.round(s.visual.traceSampleUs / 1000) + " ms")
-          : "Instant",
-    );
-    if ($("mode").options.length === 2)
-      for (const name of s.visuals) $("mode").add(new Option("Custom · " + name, "custom:" + name));
+    text("visual", s.view.ended ? "発表終了" : `Scene ${s.view.scene + 1} / Step ${s.view.step}`);
     text(
       "diagnostics",
       "T " +
@@ -263,9 +235,7 @@ function refresh(s) {
         "  ·  #" +
         s.rootSeq +
         "  " +
-        (s.fault || s.reason || "") +
-        (s.pending ? "  pending" : "") +
-        (s.backlog ? "  target " + s.target + " μs" : ""),
+        (s.fault || s.reason || ""),
     );
   }
   buttons();
@@ -282,14 +252,13 @@ function paint() {
       String(seconds % 60).padStart(2, "0");
   if (!phone) {
     const f = displayAt(project, s, elapsed);
-    // Check the actual clock sample before drawFrame clears the last good pixels.
-    checkFrameImages(f, (id) => {
-      if (!resources.images.has(id)) throw Error("asset.not-ready");
-    });
     const width = Math.max(1, $("stage").clientWidth),
       height = Math.max(1, $("stage").clientHeight);
     drawFrame($("canvas"), f, resources, { width, height, dpr: Math.min(4, devicePixelRatio) });
-    const labels = f.semantics.map((x) => x.label).join("\n");
+    const labels = f.nodes
+      .map((x) => x.object.text)
+      .filter(Boolean)
+      .join("\n");
     if (labels !== semanticKey) {
       text("semantics", labels);
       semanticKey = labels;
@@ -385,7 +354,7 @@ function receive(m) {
           m.t +
           " µs" +
           (m.atCommitted ? " · 救済" : "");
-    if (m.code) text("receipt", $("receipt").textContent + " · " + m.code);
+    if (m.code) text("receipt", `${$("receipt").textContent} · ${m.code}`);
     buttons();
     if (["gap", "conflict", "expired"].includes(m.status)) socket.close(4009);
   }
@@ -420,7 +389,7 @@ async function welcome(ws, m) {
   if (!phone) {
     project = { definition: m.scene };
     const res = await fetch("/media", {
-      headers: { Authorization: "Bearer " + m.media },
+      headers: { Authorization: `Bearer ${m.media}` },
       cache: "no-store",
     });
     if (!res.ok) throw Error("media");
@@ -444,18 +413,18 @@ function clear() {
   channel = null;
   resources?.dispose();
   resources = null;
-  releaseDrawingCache();
+
   replica = null;
   connection = undefined;
   project = null;
   if (!publicOnly) {
     clearQR();
     $("notes").replaceChildren();
-    $("choices").replaceChildren();
-    noteKey = branchKey = "";
+
+    noteKey = "";
     text("state", "");
     if (pc) text("candidate", "");
-    $("mode").options.length = 2;
+
     text("progress", "");
     $("receipt").title = "";
     text("receipt", pending ? "結果不明・再送なし" : "");
@@ -482,7 +451,7 @@ function connect() {
   clock = new Clock();
   replica = new Replica();
   if (publicOnly && window.BroadcastChannel) {
-    channel = new BroadcastChannel("public:" + session);
+    channel = new BroadcastChannel(`public:${session}`);
     channel.onmessage = (e) => {
       if (
         e.data?.type === "displayed" &&
@@ -498,7 +467,7 @@ function connect() {
     };
   }
   const ws = new WebSocket(
-    phone ? "wss://" + location.host + "/phone/" + session : "ws://" + location.host + "/ws",
+    phone ? `wss://${location.host}/phone/${session}` : `ws://${location.host}/ws`,
   );
   socket = ws;
   const ready = () => {
@@ -543,7 +512,7 @@ function connect() {
         seen = now();
       }
     } catch (error) {
-      if (ws === socket) fail("同期不成立 · " + (error.code ?? "準備失敗"));
+      if (ws === socket) fail(`同期不成立 · ${error.code ?? "準備失敗"}`);
     }
   };
   if (phone) ws.transmit = protectedLink(ws, session, { secret: token, ready, receive: handle });
@@ -586,6 +555,17 @@ if (publicOnly) {
           .requestFullscreen?.()
           .catch(() => {});
 } else {
+  if (pc)
+    document.addEventListener("keydown", (e) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
+      const action = { ArrowRight: "next", PageDown: "next", ArrowLeft: "back", PageUp: "back" }[
+        e.key
+      ];
+      if (action) {
+        e.preventDefault();
+        $(action).click();
+      }
+    });
   bind();
   buttons();
 }

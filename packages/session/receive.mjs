@@ -1,5 +1,5 @@
 import { hash, parseJson } from "@simpresentary/core";
-import { registerScene, validateDisplay } from "./display-validation.mjs";
+import { registerScene, validCursor } from "./display-validation.mjs";
 
 import {
   bool,
@@ -28,11 +28,11 @@ function link(url, role, session, relay) {
     (u.href === url ||
       (role === "remote" &&
         !u.port &&
-        url === "https://" + u.hostname + ":443" + u.pathname + u.hash)) &&
+        url === `https://${u.hostname}:443${u.pathname}${u.hash}`)) &&
     !u.username &&
     !u.password &&
     !u.search &&
-    u.pathname === "/" + role + "/" + session &&
+    u.pathname === `/${role}/${session}` &&
     token(u.hash.slice(1)) &&
     (role === "audience"
       ? u.protocol === "http:" && u.hostname === "127.0.0.1"
@@ -40,7 +40,7 @@ function link(url, role, session, relay) {
   );
 }
 const common = { t: uint, c: uint, epoch: uint, visit, running: bool, paused: bool, anchor: uint };
-const screen = { view: record, effect: optional(record) };
+const screen = { view: record };
 const noteText = (x) => str(x) && [...x].length <= 100000;
 const controls = {
   held: bool,
@@ -60,19 +60,6 @@ const controls = {
 const pc = {
   candidate: (x) => str(x) && x.length <= 600,
   projectId,
-  target: uint,
-  pending: bool,
-  visuals: list(id),
-  visual: optional((x) =>
-    shape(x, {
-      viewEffectId: uint,
-      mode,
-      sessionOffsetUs: uint,
-      durationUs: uint,
-      traceSampleUs: optional(uint),
-    }),
-  ),
-  fallback: optional(str),
   devices: (xs) =>
     list((x) =>
       shape(x, { role: (r) => roles.includes(r), id: (s) => str(s) && /^[\w-]{6}$/.test(s) }),
@@ -85,19 +72,8 @@ const states = {
 };
 function projection(s, role, scene) {
   if (!shape(s, states[role])) return false;
-  if (
-    role !== "remote" &&
-    (s.view.sessionUs !== s.t || s.view.contentUs !== s.c || s.view.visitUid !== s.visit)
-  )
-    return false;
-  if (s.c > s.t) return false;
-  if (role !== "remote") validateDisplay(s, scene);
-  if (role === "audience") return true;
-  return (
-    s.running === (!s.stopped && !s.backlog) &&
-    new Set(s.branches).size === s.branches.length &&
-    (role !== "presenter" || new Set(s.visuals).size === s.visuals.length)
-  );
+  if (s.c > s.t || (role !== "remote" && !validCursor(s.view, scene))) return false;
+  return role === "audience" || (s.running === !s.stopped && !s.backlog && s.branches.length === 0);
 }
 function receipt(m, op) {
   switch (m.status) {

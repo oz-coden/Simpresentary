@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hash } from "@simpresentary/core";
-import { compileProject } from "@simpresentary/project";
 import { Authority } from "../../packages/session/authority.mjs";
 import { Clock, Replica } from "../../packages/session/protocol.mjs";
 import { receiveFrame } from "../../packages/session/receive.mjs";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 
-const { project } = await loadDirectory("examples/phase3");
+const { project } = await loadDirectory("examples/network");
 const session = "S".repeat(43),
   connection = "C".repeat(43),
   token = "T".repeat(43);
@@ -24,7 +23,8 @@ const ctx = {
 const decode = (part, changes = {}) =>
   receiveFrame(JSON.stringify({ v: 1, session, connection, ...part }), { ...ctx, ...changes });
 const a = new Authority(project, () => 0);
-const audience = "http://127.0.0.1:8888/audience/" + session + "#" + token;
+ctx.scene = a.scene.definition;
+const audience = `http://127.0.0.1:8888/audience/${session}#${token}`;
 const welcome = {
   type: "welcome",
   role: "presenter",
@@ -56,7 +56,7 @@ const messages = [
   { ...snapshot, type: "update", seq: 2 },
   result,
   { type: "pong", sent: 1, received: 3, returned: 4 },
-  { type: "invite", url: "https://192.168.0.12:8443/remote/" + session + "#" + token },
+  { type: "invite", url: `https://192.168.0.12:8443/remote/${session}#${token}` },
   { type: "audience", url: audience },
   { type: "paired" },
   { type: "notice", code: "saved" },
@@ -65,7 +65,7 @@ const messages = [
   { type: "error", code: "projection.failed" },
 ];
 for (const msg of messages)
-  test("M03 exact fields " + msg.type + " " + (msg.code ?? ""), () => {
+  test(`M03 exact fields ${msg.type} ${msg.code ?? ""}`, () => {
     const context = msg === welcome ? { connection: undefined } : {};
     assert.equal(decode(msg, context).type, msg.type);
     for (const key of Object.keys(msg))
@@ -138,59 +138,6 @@ test("M03 clock correlates once, rejects invalid samples, keeps last offset", ()
   assert.equal(c.offset, -10);
   assert.equal(c.samples.length, 2);
 });
-test("M02 variable guards, ordered edges, unknown and no destination", () => {
-  const make = (guard) =>
-    new Authority(
-      compileProject({
-        schemaVersion: 1,
-        projectId: "demo",
-        entryStateId: "a",
-        variables: [{ id: "x", type: "number", initial: 1 }],
-        states: [
-          { id: "a", transitions: [{ id: "edge", event: "next", target: "b", guard }] },
-          { id: "b" },
-        ],
-      }),
-      () => 0,
-    );
-  for (const [left, value, want] of [
-    [{ variable: "x" }, 1, "b"],
-    [{ variable: "x" }, 2, "なし"],
-    [{ clock: "session" }, 0, "未確定"],
-  ]) {
-    const b = make({ op: "eq", left, right: { literal: value } });
-    assert.equal(b.projectRoles().presenter.candidate, want);
-  }
-});
-test("M02 sample, branch, pause, Back, no authority effects or public candidate", () => {
-  const b = new Authority(project, () => 0);
-  for (const [op, expected] of [
-    ["start", /^focus/],
-    ["pause-content", /^focus/],
-    ["resume-content", /^focus/],
-    ["next", /^flowing/],
-    ["next", /未確定.*summary.*detour/],
-    ["next", /^なし$/],
-    ["back", /未確定/],
-  ]) {
-    const r = b.command(
-      {
-        op,
-        epoch: b.runtime.sessionInfo().epoch,
-        visit: b.runtime.status().visitUid,
-        choice: "Instant",
-      },
-      "presenter",
-    );
-    assert.equal(r.status, "executed");
-    const cp = b.checkpoint(),
-      roles = b.projectRoles();
-    assert.match(roles.presenter.candidate, expected);
-    assert.ok(!("candidate" in roles.audience) && !("candidate" in roles.remote));
-    assert.deepEqual(b.checkpoint(), cp);
-  }
-});
-
 test("M03 representative receive + full replacement digest cost", () => {
   const frames = Array.from({ length: 50 }, (_, i) =>
     JSON.stringify({
@@ -218,35 +165,4 @@ test("M03 representative receive + full replacement digest cost", () => {
       p95: ms.sort((a, b) => a - b)[47],
     }),
   );
-});
-test("M02 automatic and pending edges never promise a future transition", () => {
-  const b = new Authority(
-    compileProject({
-      schemaVersion: 1,
-      projectId: "auto",
-      entryStateId: "a",
-      events: [{ id: "timeout", fields: {} }],
-      states: [
-        {
-          id: "a",
-          entry: [
-            {
-              op: "schedule",
-              id: "timer",
-              domain: "session",
-              scope: "State",
-              delayUs: 100,
-              event: { type: "timeout", payload: {} },
-            },
-          ],
-          transitions: [{ id: "edge", event: "timeout", target: "b" }],
-        },
-        { id: "b" },
-      ],
-    }),
-    () => 0,
-  );
-  const before = b.runtime.stateHash();
-  assert.equal(b.projectRoles().presenter.candidate, "未確定");
-  assert.equal(before, b.runtime.stateHash());
 });

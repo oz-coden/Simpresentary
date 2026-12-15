@@ -1,21 +1,19 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
-import { replayLogLines } from "@simpresentary/core";
-import { compileProject } from "@simpresentary/project";
 import { WebSocket } from "ws";
 import { protectedLink } from "../../packages/session/channel.mjs";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 import { serve } from "../../packages/tools/present/server.mjs";
 import { tls } from "./tls.mjs";
 
-const bundle = await loadDirectory("examples/phase3");
-const canary = "友だちに送った一枚";
+const bundle = await loadDirectory("examples/network");
+const canary = "経路制御の例";
 async function open(url, ca, changes = {}) {
   const u = new URL(url);
   const [role, session] = u.pathname.split("/").slice(1);
   const ws = new WebSocket(
-    u.origin.replace(/^http/, "ws") + (role === "remote" ? "/phone/" + session : "/ws"),
+    u.origin.replace(/^http/, "ws") + (role === "remote" ? `/phone/${session}` : "/ws"),
     { origin: u.origin, ca },
   );
   const inbox = [],
@@ -39,7 +37,7 @@ async function open(url, ca, changes = {}) {
   async function next(type) {
     const limit = Date.now() + 4000;
     while (!inbox.some((m) => m.type === type)) {
-      if (Date.now() >= limit) throw Error("Timeout " + type);
+      if (Date.now() >= limit) throw Error(`Timeout ${type}`);
       await new Promise((r) => setTimeout(r, 5));
     }
     const msg = inbox.splice(
@@ -91,21 +89,21 @@ test("C03 C08 restricted origins and media path, Audience snapshot has no privat
     assert.equal(r.status, 404);
   }
   assert.equal(
-    (await fetch(root + "/media", { headers: { Authorization: "Bearer " + welcome.media } }))
+    (await fetch(`${root}/media`, { headers: { Authorization: `Bearer ${welcome.media}` } }))
       .status,
     404,
   );
   for (const r of [
     await fetch(url),
-    await fetch(root + "/app.js"),
-    await fetch(root + "/media", { headers: { Authorization: "Bearer " + aw.media } }),
+    await fetch(`${root}/app.js`),
+    await fetch(`${root}/media`, { headers: { Authorization: `Bearer ${aw.media}` } }),
   ]) {
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("cache-control"), "no-store");
     assert.ok(!(await r.text()).includes(canary));
   }
   assert.equal(
-    (await fetch(root + "/media", { headers: { Authorization: "Bearer " + aw.media } })).status,
+    (await fetch(`${root}/media`, { headers: { Authorization: `Bearer ${aw.media}` } })).status,
     404,
   );
   await pc.command(1, "start", state);
@@ -123,20 +121,20 @@ test("C03 C08 restricted origins and media path, Audience snapshot has no privat
     "showDetail",
     "projectId",
     "license",
-    "path",
+    "notes",
     "rootSeq",
     "devices",
   ]) {
-    assert.ok(!JSON.stringify(audience.history).includes('"' + key + '"'), key);
+    assert.ok(!JSON.stringify(audience.history).includes(`"${key}"`), key);
   }
   assert.ok(!JSON.stringify(audience.history).includes(canary));
   audience.send("command", { op: "next", id: 1, choice: "", epoch: 0, visit: "v2" });
   assert.equal((await audience.closed)[0], 4003);
-  assert.equal(app.authority.runtime.status().rootSeq, 1);
+  assert.equal(app.authority.state.rootSeq, 1);
 });
 test("C07 C08 version, origin, role, replayed ticket, session and malformed data", async (t) => {
   const { app, pc, welcome } = await setup(t);
-  const target = app.origins.presenter.replace("http:", "ws:") + "/ws";
+  const target = `${app.origins.presenter.replace("http:", "ws:")}/ws`;
   const wrong = new WebSocket(target, { origin: app.origins.audience });
   await once(wrong, "error");
   for (const changes of [
@@ -183,8 +181,8 @@ test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-visit race, bounded idempote
   await pc.command(1, "start", state);
   const first = await Promise.all([r.command(2, "next", state), pc.command(2, "next", state)]);
   assert.deepEqual(first.map((x) => x.status).sort(), ["executed", "stale"]);
-  assert.equal(app.authority.runtime.status().rootSeq, 1);
-  const resume = link.split("#")[0] + "#" + w.token;
+  assert.equal(app.authority.state.rootSeq, 1);
+  const resume = `${link.split("#")[0]}#${w.token}`;
   const r2 = await open(resume, env.ca);
   assert.equal((await r.closed)[0], 4001);
   const w2 = await r2.next("welcome");
@@ -199,7 +197,7 @@ test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-visit race, bounded idempote
   r2.send("resync");
   const sync = await r2.next("snapshot");
   assert.ok(sync.seq > latest.seq);
-  assert.equal(app.authority.runtime.status().rootSeq, 1);
+  assert.equal(app.authority.state.rootSeq, 1);
   pc.send("revoke");
   assert.equal((await r2.closed)[0], 4003);
   assert.equal((await (await open(resume, env.ca)).closed)[0], 4003);
@@ -237,7 +235,7 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   const start = async (...args) => {
     const child = spawn(
       process.execPath,
-      ["packages/tools/present/cli.mjs", "--project", "examples/phase3", ...args],
+      ["packages/tools/present/cli.mjs", "--project", "examples/network", ...args],
       { env: { ...process.env, HOME: dir, USERPROFILE: dir } },
     );
     t.after(() => {
@@ -265,7 +263,7 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   first.pc.send("finish");
   assert.equal((await exit)[0], 0);
   const second = await start("--restore", saved);
-  assert.equal(second.state.stateId, "focus");
+  assert.equal(second.state.stateId, "Scene2_Step0");
   assert.equal(second.state.stopped, true);
   assert.equal(second.state.rootSeq, 1);
   assert.equal((await second.pc.command(1, "recover", second.state)).status, "executed");
@@ -301,13 +299,13 @@ test("C10 commits during snapshot acknowledgement are contiguous through a new e
   au.send("resync");
   const latest = await au.next("snapshot");
   assert.ok(latest.seq > back.seq && latest.state.epoch > current.state.epoch);
-  assert.equal(latest.state.visit, app.authority.runtime.status().visitUid);
+  assert.equal(latest.state.visit, app.authority.visit);
   assert.ok(!JSON.stringify(au.history).includes(canary));
 });
 test("C07 C15 simultaneous unauthenticated sockets are capped separately from PC control", async (t) => {
   const { app, pc, state } = await setup(t);
   const origin = app.origins.audience;
-  const connect = () => new WebSocket(origin.replace(/^http/, "ws") + "/ws", { origin });
+  const connect = () => new WebSocket(`${origin.replace(/^http/, "ws")}/ws`, { origin });
   const peers = [];
   t.after(() => {
     for (const ws of peers) ws.terminate();
@@ -323,59 +321,6 @@ test("C07 C15 simultaneous unauthenticated sockets are capped separately from PC
   assert.equal((await pc.command(1, "start", state)).status, "executed");
 });
 
-test("M01 root receipt survives resume, duplicate and socket replacement", async (t) => {
-  const project = compileProject({
-    schemaVersion: 1,
-    projectId: "batch",
-    entryStateId: "a",
-    events: [{ id: "tick", fields: {} }],
-    states: [
-      { id: "a", transitions: [{ id: "move", event: "next", target: "b" }] },
-      {
-        id: "b",
-        entry: Array.from({ length: 34 }, (_, i) => ({
-          op: "schedule",
-          id: "job" + i,
-          domain: "session",
-          scope: "State",
-          delayUs: 17,
-          event: { type: "tick", payload: {} },
-        })),
-      },
-    ],
-  });
-  let time = 0;
-  const app = await serve({ packets: [], project }, { now: () => time });
-  t.after(() => app.close());
-  const pc = await open(app.presenter),
-    w = await pc.next("welcome"),
-    { state } = await pc.ready();
-  await pc.command(1, "start", state);
-  assert.equal((await pc.command(2, "next", state)).commitSeq, 2);
-  const a = app.authority,
-    run = a.command.bind(a);
-  a.command = (...args) => {
-    time = 99;
-    return run(...args);
-  };
-  const origin = { epoch: 0, visit: "v2" };
-  const pause = (client) => client.command(3, "pause-content", origin);
-  const receipt = await pause(pc);
-  assert.deepEqual(
-    [receipt.status, receipt.t, receipt.rootSeq, receipt.commitSeq, receipt.atCommitted],
-    ["executed", 17, 2, 35, true],
-  );
-  assert.equal(a.runtime.sessionInfo().commitSeq, 37);
-  assert.deepEqual(await pause(pc), receipt);
-  const other = await open(app.presenter.split("#")[0] + "#" + w.token);
-  const next = await other.next("welcome");
-  assert.equal(next.last, 3);
-  await other.ready();
-  assert.deepEqual(await pause(other), { ...receipt, connection: next.connection });
-  assert.equal(a.runtime.sessionInfo().commitSeq, 37);
-  assert.equal(replayLogLines(project, a.checkpoint().lines).stateHash(), a.runtime.stateHash());
-});
-
 test("C16 CLI Preview HTTP, outbound TLS, save and forced exit recovery", {
   timeout: 45000,
 }, async (t) => {
@@ -385,7 +330,7 @@ test("C16 CLI Preview HTTP, outbound TLS, save and forced exit recovery", {
   const ca = await tls();
   t.after(() => ca.dispose());
   const launch = async (args) => {
-    const child = spawn(process.execPath, [...args, "--project", "examples/phase3"], {
+    const child = spawn(process.execPath, [...args, "--project", "examples/network"], {
       env: {
         ...process.env,
         SIMPRESENTARY_RELAY: ca.options.relay.origin,
@@ -431,13 +376,13 @@ test("C16 CLI Preview HTTP, outbound TLS, save and forced exit recovery", {
   const saved = String((await file)[0])
     .trim()
     .replace(/^Checkpoint /, "");
-  assert.equal(JSON.parse(readFileSync(saved, "utf8")).snapshot.state.content.stateId, "focus");
+  assert.equal(JSON.parse(readFileSync(saved, "utf8")).state.view.scene, 1);
   t.after(() => rmSync(saved, { force: true }));
   await stop(child);
   const resumed = await launch([cli, "--restore", saved]);
   const fresh = await open(resumed.url);
   assert.equal((await fresh.next("welcome")).last, 0);
-  assert.equal((await fresh.ready()).state.stateId, "focus");
+  assert.equal((await fresh.ready()).state.stateId, "Scene2_Step0");
   const done = once(resumed.child, "exit");
   fresh.send("finish");
   assert.equal((await done)[0], 0);
@@ -476,7 +421,8 @@ test("Relay unavailable at startup leaves local Presenter, Audience and Back ope
   await pc.command(1, "start", state);
   assert.equal((await pc.command(2, "next", state)).status, "executed");
   assert.equal(
-    (await pc.command(3, "back", { ...state, visit: "v2" }, { choice: "Instant" })).status,
+    (await pc.command(3, "back", { ...state, epoch: 1, visit: "v2" }, { choice: "Instant" }))
+      .status,
     "executed",
   );
   await env.restart();
@@ -484,6 +430,6 @@ test("Relay unavailable at startup leaves local Presenter, Audience and Back ope
   pc.send("invite");
   const remote = await open((await pc.next("invite")).url, env.ca);
   await remote.next("welcome");
-  assert.equal((await remote.ready()).state.stateId, "intro");
-  assert.equal(app.authority.runtime.status().rootSeq, 2);
+  assert.equal((await remote.ready()).state.stateId, "Scene1_Step0");
+  assert.equal(app.authority.state.rootSeq, 2);
 });
