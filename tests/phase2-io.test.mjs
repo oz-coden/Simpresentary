@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { link, mkdir, mkdtemp, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { link, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { validateSvg } from "../packages/browser/dist/index.js";
 import { compileProject } from "../packages/project/dist/index.js";
-import { bytesHash, loadAssets, loadDirectory, RootReader } from "../packages/tools/dist/index.js";
+import { bytesHash, loadAssets, loadDirectory, rootReader } from "../packages/tools/dist/index.js";
 
 async function temp(fn) {
   const path = await mkdtemp(join(tmpdir(), "simpresentary-io-"));
@@ -16,60 +16,37 @@ async function temp(fn) {
     await rm(path, { recursive: true, force: true });
   }
 }
-test("B07 RootReader rejects traversal, symlink components and hard links", () =>
+test("B07 rootReader rejects traversal, symlink components and hard links", () =>
   temp(async (root) => {
     await mkdir(join(root, "assets"));
     await writeFile(join(root, "assets", "file"), "safe");
     await symlink("file", join(root, "assets", "symbolic"));
     await link(join(root, "assets", "file"), join(root, "assets", "hard"));
-    const reader = await RootReader.create(root);
-    try {
-      for (const path of [
-        "../etc/passwd",
-        "/etc/passwd",
-        "assets//file",
-        "assets/./file",
-        "assets\\file",
-        "https://example.com/x",
-        "assets/symbolic",
-        "assets/hard",
-      ])
-        await assert.rejects(reader.read(path));
-      await assert.rejects(reader.read("assets/file"));
-    } finally {
-      await reader.close();
-    }
+    const reader = rootReader(root);
+    for (const path of [
+      "../etc/passwd",
+      "/etc/passwd",
+      "assets//file",
+      "assets/./file",
+      "assets\\file",
+      "https://example.com/x",
+      "assets/symbolic",
+      "assets/hard",
+    ])
+      await assert.rejects(reader.read(path));
+    await assert.rejects(reader.read("assets/file"));
   }));
-test("B07 opened root capability survives path replacement without escaping", () =>
-  temp(async (parent) => {
-    const selected = join(parent, "selected");
-    await mkdir(selected);
-    await writeFile(join(selected, "a.json"), "original");
-    const reader = await RootReader.create(selected);
-    await rename(selected, join(parent, "old"));
-    await mkdir(selected);
-    await writeFile(join(selected, "a.json"), "replacement");
-    try {
-      assert.equal((await reader.read("a.json")).toString(), "original");
-    } finally {
-      await reader.close();
-    }
-  }));
-test("B07 descriptor-anchored child rejects symlink to outside root and byte overflow", () =>
+test("B07 child rejects symlink to outside root and byte overflow", () =>
   temp(async (parent) => {
     const root = join(parent, "root");
     await mkdir(root);
     await mkdir(join(parent, "outside"));
     await writeFile(join(parent, "outside", "secret"), "secret");
-    await symlink(join(parent, "outside"), join(root, "assets"));
-    const reader = await RootReader.create(root);
-    try {
-      await assert.rejects(reader.read("assets/secret"));
-      await writeFile(join(root, "large"), "12345");
-      await assert.rejects(reader.read("large", 4), (e) => e.code === "io.budget");
-    } finally {
-      await reader.close();
-    }
+    await symlink(join(parent, "outside"), join(root, "assets"), "junction");
+    const reader = rootReader(root);
+    await assert.rejects(reader.read("assets/secret"));
+    await writeFile(join(root, "large"), "12345");
+    await assert.rejects(reader.read("large", 4), (e) => e.code === "io.budget");
   }));
 const unsafeSvg = [
   '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
@@ -100,11 +77,12 @@ for (const mutation of ["bytes", "hash", "mime", "corrupt-font"])
             ? Buffer.from([0, 1, 0, 0, 1, 2, 3, 4])
             : Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>'),
         hash = bytesHash(bytes);
+      const suffix = mutation === "corrupt-font" ? ".ttf" : mutation === "mime" ? ".png" : ".svg";
       await mkdir(join(root, "assets"));
-      await writeFile(join(root, "assets", hash + ".bin"), bytes);
+      await writeFile(join(root, "assets", hash + suffix), bytes);
       const a = {
         id: "asset",
-        path: "assets/" + hash + ".bin",
+        path: "assets/" + hash + suffix,
         sha256: hash,
         bytes: bytes.length,
         mime: mutation === "corrupt-font" ? "font/ttf" : "image/svg+xml",
@@ -113,7 +91,7 @@ for (const mutation of ["bytes", "hash", "mime", "corrupt-font"])
       if (mutation === "bytes") a.bytes++;
       if (mutation === "hash") {
         a.sha256 = "0".repeat(64);
-        a.path = "assets/" + a.sha256 + ".bin";
+        a.path = "assets/" + a.sha256 + suffix;
         await writeFile(join(root, a.path), bytes);
       }
       if (mutation === "mime") a.mime = "image/png";
@@ -124,29 +102,24 @@ for (const mutation of ["bytes", "hash", "mime", "corrupt-font"])
         states: [{ id: "a" }],
         assets: [a],
       });
-      const reader = await RootReader.create(root);
-      try {
-        await assert.rejects(loadAssets(project, reader));
-      } finally {
-        await reader.close();
-      }
+      const reader = rootReader(root);
+      await assert.rejects(loadAssets(project, reader));
     }),
   );
-test("B07 split JSON uses the same Node capability and preserves hash", () =>
+test("B07 a single project accepts 16 MiB including whitespace and rejects one extra byte", () =>
   temp(async (root) => {
-    const doc = { schemaVersion: 1, projectId: "split", entryStateId: "a", states: [{ id: "a" }] };
-    await writeFile(join(root, "states.json"), JSON.stringify(doc.states));
-    await writeFile(
-      join(root, "project.json"),
-      JSON.stringify({ ...doc, states: { files: ["states.json"] } }),
-    );
-    const loaded = await loadDirectory(root);
-    assert.equal(loaded.project.hash, compileProject(doc).hash);
+    const doc = { schemaVersion: 1, projectId: "large", entryStateId: "a", states: [{ id: "a" }] };
+    const file = join(root, "project.simpresentary.json");
+    const body = JSON.stringify(doc).padEnd(16 * 1024 * 1024);
+    await writeFile(file, body);
+    assert.equal((await loadDirectory(root)).project.hash, compileProject(doc).hash);
+    await writeFile(file, body + " ");
+    await assert.rejects(loadDirectory(root), { code: "io.budget" });
   }));
 test("B07 missing resources are diagnosed before capture", () =>
   temp(async (root) => {
     await writeFile(
-      join(root, "project.json"),
+      join(root, "project.simpresentary.json"),
       JSON.stringify({
         schemaVersion: 1,
         projectId: "missing",

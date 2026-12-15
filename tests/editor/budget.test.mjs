@@ -58,7 +58,7 @@ test("E08/E12 · 200 objects, 90 edits, retained 80, stale base, branch after un
   );
 });
 test("E12 · browser edit latency including IPC, canvas and panels", async (t) => {
-  const { p } = await gui(t, { dir: "examples/phase5", name: "project.json" });
+  const { p } = await gui(t, { dir: "examples", name: "phase5" });
   await p.click('[data-object="intro-title"]');
   const times = await p.evaluate(async () => {
     const times = [];

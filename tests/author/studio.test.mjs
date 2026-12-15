@@ -10,8 +10,8 @@ test("E11 · Studio launches fixed Presenter, Audience and TLS Remote with priva
   const env = await tls();
   t.after(() => env.dispose());
   const { p, b, hash, edit, idle } = await gui(t, {
-    dir: "examples/phase5",
-    name: "project.json",
+    dir: "examples",
+    name: "phase5",
     env,
   });
   const initial = await hash();

@@ -1,13 +1,16 @@
 # 制作CLI・Live Preview
 
-Status: Phase 4 自己検証。単一JSONと明示的な分割JSONに対応する。JSON・JSON Lines は UTF-8 で読み、不正なバイト列を拒否する。正しく符号化された U+FFFD は保持する。外側の Project ファイル名には日本語・空白を使用できる。予約名は使えない。素材と分割片の内部参照には従来どおり正規の ASCII 相対パスを使う。
+[ディレクトリバンドル](specs/project-format.md)を使用する。JSON・JSON Lines は UTF-8 で読み、不正なバイト列を拒否する。正しく符号化された U+FFFD は保持する。バンドルのフォルダー名には日本語・空白を使用できる。予約名は使えない。素材の参照には正規の ASCII 相対パスを使う。
+
+init、patch、通常の inspect、preview、present はブラウザーの追加取得不要。validate、render、batch、review、contact-sheet、inspect --kind runtime は実描画を行うため `npm run setup:browser` で準備する。
 
 ```bash
-npm ci --ignore-scripts
+npm ci
 npm run build
-npm run cli -- validate --project examples/phase2/project.json
-npm run cli -- inspect --project examples/phase2/project.json
-npm run cli -- render --project examples/phase2/project.json --time-us 750000 --width 1280 --height 720 --dpr 1 --seed 1 --out /tmp/network.png
+npm run setup:browser
+npm run cli -- validate --project examples/phase2
+npm run cli -- inspect --project examples/phase2
+npm run cli -- render --project examples/phase2 --time-us 750000 --width 1280 --height 720 --dpr 1 --seed 1 --out /tmp/network.png
 npm run preview
 ```
 
@@ -26,11 +29,11 @@ Previewのloopback URLをブラウザで開く。Next/Back、Play/Stop clock、C
 
 `--snapshot state.json`または`--log run.json`/`run.jsonl`で継続できる。同時指定は拒否。Snapshot 3、完全Log 3の終端まで検証し、任意のstate IDへ経路を推測しない。`--time-us`は復元時刻以上の明示Session時刻。元の保存入力は変更せず新Runtimeを作る。capture後のmetadataはproject/logical hash、seed、state/visit、Session/Content、path/保存範囲、effect ID/offset、論理画面/viewport/DPR/fit/background、renderer/browser、assets/fonts hash、readiness、diagnostics、未検査範囲を含む。
 
-Linux IOと固定ブラウザの準備・環境保証範囲は[開発手順](development.md)。[サンプル](../examples/phase2/README.md)と[検証報告](validation/phase-2-report.md)を参照する。制作の手順は[AI制作ガイド](authoring/README.md)を参照する。
+共通の入出力と固定ブラウザの準備・環境保証範囲は[開発手順](development.md)。[サンプル](../examples/phase2/README.md)と[検証報告](validation/phase-2-report.md)を参照する。制作の手順は[AI制作ガイド](authoring/README.md)を参照する。
 
 ## 発表用コマンド
 
-ビルド後に `npm run present -- --project examples/phase3/project.json`。選択したmanifestの親をRootReaderで開く。seedは既定1。Relay 設定、保存、復元、終了のオプションは[発表手順](present.md)を参照する。Live Previewは発表用の認証境界を持たないため、発表先へ直接共有しない。
+ビルド後に `npm run present -- --project examples/phase3`。seedは既定1。Relay 設定、保存、復元、終了のオプションは[発表手順](present.md)を参照する。Live Previewは発表用の認証境界を持たないため、発表先へ直接共有しない。
 
 ## 制作コマンド
 
@@ -38,19 +41,18 @@ Linux IOと固定ブラウザの準備・環境保証範囲は[開発手順](dev
 
 |コマンド|引数と効果|
 |---|---|
-|init|--out 新規.json。--id、--title、--entry、--width、--height、--background、--script、--font、--seed、--split。既定 talk、発表タイトル、start、1280×720、#f6f4ed、はじめに、同梱日本語、1、単一。seed は初期検証に使う。|
+|init|--out 新規フォルダー。--id、--title、--entry、--width、--height、--background、--script、--font、--seed。既定 talk、発表タイトル、start、1280×720、#f6f4ed、はじめに、同梱日本語、1。seed は初期検証に使う。|
 |presets|生成名と呼び方。展開は外部 TypeScript で行う。|
-|validate|--project FILE。選択した経路の最終画面で実素材を検証。|
+|validate|--project DIRECTORY。選択した経路の最終画面で実素材を検証。|
 |inspect|--kind summary または objects / animations / states / camera / assets / variables / events / visuals / notes / graph と任意の --id。notes は有無のみ。paths は静的候補、runtime は実行した標本。|
-|patch|--patch FILE に --dry-run または --out NEW.json。保存時のみ --split 可。|
-|convert|--out NEW.json。--split があれば分割、省略は単一。|
+|patch|--patch FILE と --dry-run、--out NEW_DIRECTORY、--in-place のいずれか1つ。上書きには --project が必須。|
 |render|--out NEW.png。PNG と .png.json の組。|
 |batch|--plan FILE --out DIR。--limit は 1〜64。|
 |review|--plan FILE。Batch と同じ描画と検査を保存なしで実施。|
 |contact-sheet|--manifest DIR/batch.json --out DIR。--columns 1〜6、--rows 1〜8、--tile-width 240〜1200、--gap 0〜96。既定 2、3、480、16。|
 |preview|--port 既定4173。認証なしのローカル制作専用。|
 
---project 省略時は project.json。互換性のため validate / inspect の --out は受け付けるが保存しない。入力は指定した単体ファイルと、manifest が参照する分割要素・素材だけを読む。出力先の親ディレクトリは事前に作成する。
+--in-place を使う場合を除き、--project 省略時は現在のディレクトリ。互換性のため validate / inspect の --out は受け付けるが保存しない。指定フォルダーの定義ファイルと、その中で指定された素材を読む。出力先の親ディレクトリは事前に作成する。
 
 ### 診断
 
@@ -62,7 +64,7 @@ diagnosticVersion 1。valid、diagnostics、outputs を確認する。失敗時�
 |patch.conflict / patch.target|編集元を inspect し直し、最新の定義に変更を移す。hash だけを置き換えない。|
 |capture.ambiguous / capture.position / capture.mismatch|起点を1つにし、操作列、T、rootSeq、期待した visit を照合する。|
 |asset.hash / font.glyph|使用条件を確認した素材とハッシュ、対象文字を収録したフォントを揃える。|
-|save.exists / EEXIST / io.replace|空の新しい出力名を選び、残った成果物は outputs で確認する。|
+|save.exists / EEXIST|未使用の出力名を選び、残った成果物は outputs で確認する。|
 
 ### Patch と保存
 
@@ -72,9 +74,16 @@ diagnosticVersion 1。valid、diagnostics、outputs を確認する。失敗時�
 {"baseHash":"<inspectのprojectHash>","operations":[{"collection":"notes","id":"intro","op":"set","value":{"id":"intro","script":"本日のテーマを紹介します。"}}]}
 ```
 
-候補をメモリで全件適用し、意味・参照・素材と初期の実描画を検査する。dry-run は保存先を開かない。apply は保存前に入力 hash を再確認し、新規名だけに書く。単一 / 分割の切替時には sequence を明示遷移へ展開する。元の空白・任意フィールドの省略や分割位置は復元しない。hash は不変。新しい素材は入力ルートの assets に先に置く。
+候補をメモリで全件適用し、意味・参照・素材と初期状態を検査する。新しい素材は入力ルートの assets に先に置く。`--dry-run` では保存しない。次の例では確認後に同じプロジェクトを更新する。
 
-出力親のハンドルから素材と UUID 名の分割 JSON を作り、再読込みと照合後、最後に manifest を排他的に公開する。NTFS は同一親への上書き禁止 rename、Linux は同じディレクトリで同期済み一時ファイルから link し一時名を外す。既存の同一内容の素材を再利用できる。失敗時にも元の版を残す。公開点は manifest 一つであり、複数ファイルを一括ロールバックしない。失敗・強制終了時に未参照の素材や分割片、強制終了時には一時名が残り得る。ディレクトリの耐停電性や、他プロセスによる元版の同時更新の排他制御は保証しない。自分だけが書き込める場所で扱う。編集の取り消しは以前の manifest を開く。実行履歴の Back とは独立。
+```sh
+npm run cli -- patch --project work/talk --patch edit.json --dry-run
+npm run cli -- patch --project work/talk --patch edit.json --in-place
+```
+
+別プロジェクトとして残す場合は `--in-place` を `--out work/copy` に置き換える。既存の出力先は拒否する。保存時に sequence は明示遷移に展開され、空白や既定値の省略は保持されない。
+[上書き保存](specs/local-io.md)では読み込み時のファイル内容と素材を再検査し、直前の定義を `project.simpresentary.json.bak` に残す。競合時は入力と変更内容を見直し、再度 dry-run を行う。
+
 
 ## 実行条件と計画
 
@@ -97,7 +106,7 @@ Contact Sheet は成功した元 PNG のハッシュと寸法を確認し、16:9
 
 ## GUI との往復
 
-`npm run editor -- --project work/talk.json` で [Studio](editor.md) を開く。通常の ID Patch を貼り付けて適用できる。別名で保存後、inspect の projectHash を画面下端の hash（ホバーで全桁）と比較する。Studio は独立したローカルプロセスで、cli.js のサブコマンドには含めない。
+`npm run editor -- --project work/talk` で [Studio](editor.md) を開く。通常の ID Patch を貼り付けて適用できる。別名で保存後、inspect の projectHash を画面下端の hash（ホバーで全桁）と比較する。Studio は独立したローカルプロセスで、cli.js のサブコマンドには含めない。
 
 ## 大きな静止画
 

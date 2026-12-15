@@ -4,7 +4,6 @@ import { canonical, createRuntime, hash } from "../packages/core/dist/index.js";
 import {
   applyPatch,
   compileProject,
-  loadProject,
   migration,
   parseProject,
   projectSchema,
@@ -12,21 +11,9 @@ import {
 } from "../packages/project/dist/index.js";
 import { animation, code, document } from "./helpers.mjs";
 
-test("A09 inline/split files and definition ordering normalize to identical hashes", async () => {
+test("A09 definition ordering normalizes to identical hashes", () => {
   const d = document(),
     inline = compileProject(d);
-  const split = {
-    ...d,
-    states: { files: ["states/a.json", "states/b.json"] },
-    objects: { files: ["objects.json"] },
-  };
-  const files = {
-    "states/a.json": JSON.stringify(d.states[0]),
-    "states/b.json": JSON.stringify(d.states[1]),
-    "objects.json": JSON.stringify(d.objects),
-  };
-  const result = await loadProject(JSON.stringify(split), async (p) => files[p]);
-  assert.equal(result.hash, inline.hash);
   const reverse = structuredClone(d);
   reverse.states.reverse();
   reverse.objects.reverse();
@@ -131,21 +118,24 @@ test("A09 reference/guard/action type validation is strict, including event payl
   d.states[0].on[0].actions[0].value = { literal: "wrong" };
   assert.throws(() => compileProject(d), code("variable.type"));
 });
-test("A09 split resolver rejects traversal/absolute/URL/duplicate paths before calling IO", async () => {
+test("A09 paths reject traversal and collections require arrays", () => {
   for (const p of ["../secret", "/tmp/x", "C:/x", "a\\b", "https://host/x", "a//b", "a/./b"])
     assert.throws(() => safeRelativePath(p), code("path.invalid"));
-  let reads = 0;
   const d = document();
-  d.states = { files: ["../secret"] };
-  await assert.rejects(
-    () =>
-      loadProject(d, async () => {
-        reads++;
-        return "{}";
-      }),
-    code("path.invalid"),
-  );
-  assert.equal(reads, 0);
+  for (const key of [
+    "variables",
+    "events",
+    "objects",
+    "states",
+    "animations",
+    "notes",
+    "assets",
+    "visuals",
+  ])
+    assert.throws(
+      () => compileProject({ ...d, [key]: { files: ["other.json"] } }),
+      code("schema.type"),
+    );
 });
 test("A09 stable-ID Patch is atomic, conflict checked, dry-run does not modify either input", () => {
   const p = compileProject(document());

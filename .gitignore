@@ -2,4 +2,6 @@ node_modules/
 **/dist/
 *.tsbuildinfo
 __pycache__/
-/packages/tools/native/win32-x64/
+project.simpresentary.json.tmp
+project.simpresentary.json.bak
+project.simpresentary.json.bak.tmp

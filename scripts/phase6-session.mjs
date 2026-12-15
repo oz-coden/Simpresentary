@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { PerformanceObserver } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
 import { hash, replayLogLines, restore } from "@simpresentary/core";
@@ -13,7 +14,7 @@ const [mode, file] = process.argv.slice(2);
 assert.ok(["loop", "cycles", "smoke", "race"].includes(mode) && file);
 const routing = process.argv[4];
 const bundle = routing
-  ? await loadDirectory(routing, "show.json")
+  ? await loadDirectory(join(routing, "show"))
   : await loadDirectory("examples/phase3");
 const looping = routing ? "routing" : "flowing";
 const destination = routing ? "failure" : "summary";

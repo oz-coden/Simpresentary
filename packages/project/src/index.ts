@@ -23,7 +23,6 @@ import {
   parseJson,
   rational,
   type ScalarType,
-  utf8,
   validateProperty,
 } from "@simpresentary/core";
 import { Ajv } from "ajv";
@@ -47,9 +46,10 @@ const collections = [
   "assets",
   "visuals",
 ] as const;
+export const MAX_PROJECT_BYTES = 16 * 1024 * 1024;
 function shape(input: unknown): ProjectDocument {
   const cloned = copy(input);
-  canonical(cloned, 16 * 1024 * 1024);
+  canonical(cloned, MAX_PROJECT_BYTES);
   if (!valid(cloned)) {
     const e = valid.errors?.[0];
     return fail(
@@ -70,47 +70,9 @@ export function safeRelativePath(path: string): string {
     fail("path.invalid", "Only normalized root-relative paths allowed");
   return path;
 }
-/** Capability-based resolver: filesystem sandboxing remains the caller's IO boundary. */
-export async function loadProject(
-  input: string | unknown,
-  readText: (path: string) => Promise<string>,
-): Promise<CompiledProject> {
-  const raw = shape(typeof input === "string" ? parseJson(input) : input);
-  let bytes = utf8(canonical(raw)).length;
-  const seen = new Set<string>();
-  const expanded: Record<string, unknown> = { ...raw };
-  for (const key of collections) {
-    const c = raw[key];
-    if (c && !Array.isArray(c)) {
-      const items: unknown[] = [];
-      for (const file of c.files) {
-        safeRelativePath(file);
-        if (seen.has(file)) fail("path.duplicate", "Repeated entity file");
-        seen.add(file);
-        const text = await readText(file);
-        bytes += utf8(text).length;
-        if (bytes > 16 * 1024 * 1024) fail("project.budget", "Entity source limit");
-        const entity = parseJson(text);
-        items.push(...(Array.isArray(entity) ? entity : [entity]));
-      }
-      expanded[key] = items;
-    }
-  }
-  return compileProject(expanded);
-}
 export function compileProject(input: unknown): CompiledProject {
   const raw = shape(input);
-  for (const key of collections)
-    if (raw[key] && !Array.isArray(raw[key]))
-      fail("project.unresolved", "Resolve split project through loadProject");
   const list = <T>(v: unknown): T[] => (v === undefined ? [] : (copy(v) as T[]));
-  // The validated collections are inline here; normalize optional fields before entering Core.
-  const inline = raw as ProjectDocument & {
-    states: Extract<ProjectDocument["states"], unknown[]>;
-    objects: Extract<NonNullable<ProjectDocument["objects"]>, unknown[]>;
-    animations: Extract<NonNullable<ProjectDocument["animations"]>, unknown[]>;
-    notes: Extract<NonNullable<ProjectDocument["notes"]>, unknown[]>;
-  };
   const builtin: CoreProject["events"] = [
     { id: "next", fields: {} },
     { id: "back", fields: {} },
@@ -134,12 +96,12 @@ export function compileProject(input: unknown): CompiledProject {
     logicalViewport: raw.logicalViewport ?? { width: 1920, height: 1080 },
     variables: list(raw.variables),
     events,
-    objects: (inline.objects ?? []).map((o) => ({
+    objects: (raw.objects ?? []).map((o) => ({
       ...o,
       base: o.base ?? {},
       initial: o.initial ?? true,
     })),
-    states: inline.states.map((s) => ({
+    states: raw.states.map((s) => ({
       ...s,
       entry: s.entry ?? [],
       exit: s.exit ?? [],
@@ -150,7 +112,7 @@ export function compileProject(input: unknown): CompiledProject {
         actions: t.actions ?? [],
       })),
     })),
-    animations: (inline.animations ?? []).map((a) => ({
+    animations: (raw.animations ?? []).map((a) => ({
       ...a,
       gapUs: a.gapUs ?? 0,
       count: a.count ?? null,
@@ -167,7 +129,7 @@ export function compileProject(input: unknown): CompiledProject {
         keys: t.keys.map((k) => ({ ...k, easing: k.easing ?? "linear" })),
       })),
     })),
-    notes: (inline.notes ?? []).map((n) => ({
+    notes: (raw.notes ?? []).map((n) => ({
       ...n,
       supplement: n.supplement ?? "",
       instructions: n.instructions ?? "",
@@ -618,10 +580,10 @@ export function migration(
   return { document: shape(input), changes: [] };
 }
 export function parseProject(text: string): CompiledProject {
-  return compileProject(parseJson(text));
+  return compileProject(parseJson(text, MAX_PROJECT_BYTES, 2_000_000));
 }
 export function projectJson(project: CompiledProject): Json {
   const d = copy(project.definition) as unknown as Record<string, Json>;
   if (d.simulation === null) delete d.simulation;
-  return parseJson(canonical(d), 16 * 1024 * 1024);
+  return parseJson(canonical(d), MAX_PROJECT_BYTES, 2_000_000);
 }

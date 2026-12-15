@@ -85,7 +85,7 @@ try {
         "packages/tools/dist/cli.js",
         "batch",
         "--project",
-        "examples/phase3/project.json",
+        "examples/phase3/project.simpresentary.json",
         "--plan",
         plan,
         "--out",

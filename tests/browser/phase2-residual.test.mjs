@@ -187,7 +187,7 @@ async function svgBundle(source, dir) {
   d.objects = [{ id: "s", kind: "svg", assetId: "s", base: { width: 40, height: 40 } }];
   await mkdir(join(dir, "assets"), { recursive: true });
   await writeFile(join(dir, `assets/${hash}.svg`), bytes);
-  await writeFile(join(dir, "project.json"), JSON.stringify(d));
+  await writeFile(join(dir, "project.simpresentary.json"), JSON.stringify(d));
   return {
     project: compileProject(d),
     packets: [{ id: "s", mime: "image/svg+xml", sha256: hash, base64: bytes.toString("base64") }],
@@ -230,7 +230,7 @@ test("N-M02 malformed reference assets fail Node preparation, Live preparation a
               resolve("packages/tools/dist/cli.js"),
               command,
               "--project",
-              join(dir, "project.json"),
+              join(dir, "project.simpresentary.json"),
               ...(command === "render" ? ["--out", target] : []),
             ],
             { timeout: 5000 },

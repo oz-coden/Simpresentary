@@ -4,6 +4,8 @@ Status: Accepted — 個人利用でも入力・権限境界を検証する。�
 
 ## 信頼モデル
 
+ローカルの作業場所と OS アカウントは信頼する。外部から入手した定義や素材は検証する。同じ端末のプロセスによる検査中のパス差し替えは保証外。[ローカル入出力の制約](local-io.md)を参照。Remote と Relay の認証、暗号化、権限分離は独立した境界として維持する。
+
 AI生成や外部素材を含むprojectを無条件に信頼しない。初期runtimeは宣言的JSON/typed guard AST/有限component展開のみ。任意JS/TS/eval/HTML/script URLを実行しない。外部TypeScriptで通常JSONを生成してvalidatorへ渡す制作は可能。
 
 将来拡張は設計上排除しないが、今は拡張ABI、Worker/iframe/WASMの汎用sandbox、権限brokerを実装しない。後から追加する時に決定性/状態保存/隔離/権限を別途設計する。
@@ -13,7 +15,7 @@ AI生成や外部素材を含むprojectを無条件に信頼しない。初期ru
 |JSON/ref|bytes/depth/件数、duplicate key、strict schema、型付きref、循環拒否|巨大nest、不明field、prototype名、循環|
 |SVG/Markdown|静的SVG allowlist parser、script/foreignObject/DOCTYPE/処理命令/event/外部URL拒否。Markdown safe subset|注入/encoding/外部参照|
 |network|assetを事前固定、暗黙fetchなし、接続先制限|無断外部通信なし|
-|local IO|選択root capability、path正規化、realpath/NOFOLLOW、link拒否、サイズ固定、atomic revision|../drive/UNC/symlink/hardlink/folder差替え|
+|local IO|[共通入出力](local-io.md)、正規相対名、リンク拒否、上限付き読込、明示的な置換と競合検出|親参照、絶対パス、リンク、特殊ファイル、競合、書込失敗|
 |image/font|MIME/hash、decoded寸法/予算、必要glyph、第三者条件|偽MIME、巨大pixel、欠落glyph|
 |runtime|0-time event連鎖/再帰はbudget。正の時間loopは直接sample|macrostep rollback、component cycle|
 |session|認証Remote role、内部capability、Origin/Host/CSRF、短命token、rate/transport buffer制限|偽Origin、token再利用、stale/duplicate command|
@@ -24,7 +26,7 @@ AI生成や外部素材を含むprojectを無条件に信頼しない。初期ru
 
 |対象|上限候補|
 |---|---|
-|JSON合計/単体/depth|16MiB / 4MiB / 64|
+|プロジェクトJSON / nodes / depth|16MiB / 2,000,000 / 64|
 |graph depth / objects / states / animation定義|32 / 10,000 / 2,000 / 10,000|
 |active+frozen instances / pending timer|10,000 / 10,000|
 |macrostep派生event / action|各10,000|

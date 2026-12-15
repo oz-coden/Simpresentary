@@ -7,7 +7,7 @@ import { japanese, openProject } from "@simpresentary/tools";
 import { gui } from "./gui.mjs";
 import { lesson } from "./lesson.mjs";
 
-test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisions, replay and capture", {
+test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, save as, replay and capture", {
   timeout: 120000,
 }, async (t) => {
   const { p, hash, idle, input, click, submit, edit, select, save, open, patch, dir } =
@@ -26,21 +26,13 @@ test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisio
   await submit();
   const initial = await hash(),
     commands = lesson(initial);
-  await save("blank.json");
+  await save("blank");
   await patch(commands);
   const patched = await hash();
   await writeFile(file("patch.json"), JSON.stringify(commands));
-  cli(
-    "patch",
-    "--project",
-    file("blank.json"),
-    "--patch",
-    file("patch.json"),
-    "--out",
-    file("cli.json"),
-  );
-  assert.equal((await openProject(file("cli.json"))).project.hash, patched);
-  await open("cli.json");
+  cli("patch", "--project", file("blank"), "--patch", file("patch.json"), "--out", file("cli"));
+  assert.equal((await openProject(file("cli"))).project.hash, patched);
+  await open("cli");
   assert.equal(await hash(), patched);
   await p.click('[data-object="intro-title"]');
   const ime = await p.context().newCDPSession(p);
@@ -68,8 +60,8 @@ test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisio
     "本を A、B、C の順に積みます。上から一冊ずつ取る場面を想像してください。最後に置いた C が最初に出てきます。",
   );
   const final = await hash();
-  await save("project.json");
-  await open("project.json");
+  await save("project");
+  await open("project");
   assert.equal(await hash(), final);
   await p.click('[data-object="intro-title"]');
   await shot("workspace");
@@ -82,14 +74,14 @@ test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisio
   await p.click("#redo");
   await idle();
   assert.equal(await hash(), changed);
-  await save("講義 分割.json", true);
-  await open("講義 分割.json");
+  await save("講義 コピー");
+  await open("講義 コピー");
   assert.equal(await hash(), changed);
-  cli("validate", "--project", file("講義 分割.json"));
-  await save("project.json", false, false);
+  cli("validate", "--project", file("講義 コピー"));
+  await save("project", false);
   assert.match(await p.textContent("#problem"), /save.exists/);
   await p.click("#cancel");
-  await open("project.json");
+  await open("project");
   await click("進行", "#tabs");
   await shot("graph");
   await p.click('[data-object="abbr"]');
@@ -102,7 +94,7 @@ test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisio
   await select("scope", "Session");
   await select("Back 時間", "restart");
   await shot("motion");
-  await open("project.json");
+  await open("project");
   await p.click("#preview");
   await click("Next →");
   assert.match(await p.textContent("#clock"), /pop.*v2/);
@@ -142,7 +134,7 @@ test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisio
   );
   if (process.env.STUDIO_RECORD) {
     await mkdir("examples/phase5/assets", { recursive: true });
-    for (const path of ["project.json", japanese.path, "FONT-LICENSE.txt"])
-      await copyFile(file(path), join("examples/phase5", path));
-  } else assert.equal((await openProject("examples/phase5/project.json")).project.hash, final);
+    for (const path of ["project.simpresentary.json", japanese.path, "FONT-LICENSE.txt"])
+      await copyFile(file("project/" + path), join("examples/phase5", path));
+  } else assert.equal((await openProject("examples/phase5")).project.hash, final);
 });

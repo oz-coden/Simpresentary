@@ -36,14 +36,14 @@ test("AD01 static TS module references respect package boundaries", () => {
   for (const code of [
     'import fs = require("node:fs")',
     'type T = typeof import("node:fs")',
-    'type T = import("../../tools/src/io.js").RootReader',
+    'type T = import("../../tools/src/files.js").rootReader',
   ]) {
     for (const pkg of ["core", "browser"])
       assert.ok(boundaryErrors(code, `packages/${pkg}/src/a.ts`).length, code);
   }
   assert.ok(
     boundaryErrors(
-      'type T = import("../../tools/src/io.js").RootReader',
+      'type T = import("../../tools/src/files.js").rootReader',
       "packages/project/src/x.ts",
     ).length,
   );
@@ -53,7 +53,7 @@ test("F03 present reports unsuccessful shutdown save", {
   skip: process.platform === "win32",
   timeout: 20000,
 }, async (t) => {
-  const project = resolve("examples/phase3/project.json");
+  const project = resolve("examples/phase3/project.simpresentary.json");
   const child = spawn(process.execPath, ["packages/tools/present/cli.mjs", "--project", project], {
     env: { ...process.env, HOME: project },
   });

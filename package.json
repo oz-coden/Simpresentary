@@ -18,11 +18,10 @@
     "boundary": "node scripts/check-boundaries.mjs",
     "schema:check": "node scripts/schema.mjs --check",
     "check:docs": "node scripts/check-docs.mjs",
-    "test:windows": "node --test tests/windows/*.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run boundary && npm run schema:check && npm test && npm run fixture:check && npm run check:docs",
     "example": "npm run build && node examples/minimal/run.mjs",
     "cli": "node packages/tools/dist/cli.js",
-    "preview": "node packages/tools/dist/cli.js preview --project examples/phase2/project.json",
+    "preview": "node packages/tools/dist/cli.js preview --project examples/phase2",
     "test:browser": "node --test tests/browser/*.test.mjs && npm run test:editor",
     "benchmark:phase2": "node scripts/benchmark-phase2.mjs",
     "test:phase1-independent": "node scripts/regress-phase1-independent.mjs",
@@ -34,11 +33,11 @@
     "test:author": "tsc --ignoreConfig --noEmit --target es2022 --module nodenext --strict --skipLibCheck --types node examples/phase4/create.ts && node --test --test-concurrency=1 tests/author/*.test.mjs",
     "editor": "node packages/tools/editor/cli.mjs",
     "test:editor": "node --test --test-concurrency=1 tests/editor/*.test.mjs",
-    "pack:relay": "npm run build"
+    "pack:relay": "npm run build",
+    "setup:browser": "playwright install chromium --no-shell"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
-    "@sparticuz/chromium": "143.0.4",
     "@types/fontkit": "2.0.8",
     "@types/node": "24.19.4",
     "esbuild": "0.28.2",

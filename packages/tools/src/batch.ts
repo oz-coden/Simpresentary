@@ -2,13 +2,12 @@ import { unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { backingSize, type DrawOptions } from "@simpresentary/browser";
 import { fail, identifier, integer, parseJson } from "@simpresentary/core";
-import { directory, inputFile, jsonBytes, publish } from "./author.js";
+import { jsonBytes } from "./author.js";
+import { component, inputFile, localPath, publish, rootReader } from "./files.js";
 import { bytesHash } from "./io.js";
 import { decodeJsonText } from "./json.js";
-import { LinuxReader } from "./linux-reader.js";
 import { limits, type plan } from "./plan.js";
 import { launchBrowser, openRenderer } from "./render.js";
-import { component, localPath, capture as winCapture } from "./windows.js";
 
 const maxPixels = 16_000_000;
 export function assertCaptureViewport(options: DrawOptions) {
@@ -31,20 +30,13 @@ export function assertCaptureViewport(options: DrawOptions) {
 }
 
 export async function saveCapture(path: string, png: Buffer, metadata: unknown) {
-  if (process.platform === "win32") return winCapture(path, png, metadata);
-  const file = localPath(path),
-    root = await LinuxReader.create(dirname(file)),
-    name = component(basename(file));
+  const file = localPath(path);
+  await publish(file, png);
   try {
-    await root.publish(name, png);
-    try {
-      await root.publish(name + ".json", jsonBytes(metadata));
-    } catch (e) {
-      await unlink(root.child(name));
-      throw e;
-    }
-  } finally {
-    await root.close();
+    await publish(file + ".json", jsonBytes(metadata));
+  } catch (e) {
+    await unlink(file).catch((error) => console.error("cleanup.failed", error.code, error.message));
+    throw e;
   }
 }
 export function diagnostic(error: unknown) {
@@ -228,7 +220,7 @@ export async function contactSheet(
     w = columns * (width + gap) + gap,
     h = rows * (height + 62 + gap) + gap;
   if (w * h > maxPixels || w > 8192 || h > 8192) fail("sheet.budget", "Reduce rows or columns");
-  const reader = await directory(dirname(localPath(manifest)));
+  const reader = rootReader(dirname(localPath(manifest)));
   const outputs: string[] = [],
     pages = [];
   try {
@@ -326,8 +318,6 @@ export async function contactSheet(
     }
   } catch (e) {
     throw Object.assign(e as Error, { outputs });
-  } finally {
-    await reader.close();
   }
   return {
     pages,

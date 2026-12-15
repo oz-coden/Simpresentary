@@ -177,7 +177,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   console.log(
     JSON.stringify({
       hash: bundle.project.hash,
-      outputs: await saveProject(bundle, process.argv[2]),
+      outputs: (await saveProject(bundle, process.argv[2])).outputs,
     }),
   );
 }

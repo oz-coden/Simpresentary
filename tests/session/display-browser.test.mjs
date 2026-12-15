@@ -74,7 +74,7 @@ test("N01/N02 actual clients reject corrupt replacement before UI and ACK, reloa
   const browser = await env.browser();
   t.after(() => browser.close());
   const bundle = await loadDirectory("examples/phase3");
-  const doc = JSON.parse(readFileSync("examples/phase3/project.json", "utf8"));
+  const doc = JSON.parse(readFileSync("examples/phase3/project.simpresentary.json", "utf8"));
   const out = process.env.SESSION_EVIDENCE;
   if (out) mkdirSync(out, { recursive: true });
   const page = async (url) => {

@@ -237,7 +237,7 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   const start = async (...args) => {
     const child = spawn(
       process.execPath,
-      ["packages/tools/present/cli.mjs", "--project", "examples/phase3/project.json", ...args],
+      ["packages/tools/present/cli.mjs", "--project", "examples/phase3", ...args],
       { env: { ...process.env, HOME: dir, USERPROFILE: dir } },
     );
     t.after(() => {
@@ -385,7 +385,7 @@ test("C16 CLI Preview HTTP, outbound TLS, save and forced exit recovery", {
   const ca = await tls();
   t.after(() => ca.dispose());
   const launch = async (args) => {
-    const child = spawn(process.execPath, [...args, "--project", "examples/phase3/project.json"], {
+    const child = spawn(process.execPath, [...args, "--project", "examples/phase3"], {
       env: {
         ...process.env,
         SIMPRESENTARY_RELAY: ca.options.relay.origin,

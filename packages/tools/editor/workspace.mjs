@@ -3,45 +3,40 @@ import { applyPatch, compileProject } from "@simpresentary/project";
 import {
   arrow,
   assertCaptureViewport,
+  assetTypes,
   bytesHash,
   camera,
+  component,
   flow,
   focus,
   image,
+  inputFile,
   loadAssets,
+  loadBackup,
   loadDirectory,
   minimal,
   motion,
-  RootReader,
   rect,
   renderCapture,
   reveal,
+  rootReader,
   sampleRoot,
   saveCapture,
   saveProject,
   text,
 } from "../dist/index.js";
 import { operations, origin } from "../dist/plan.js";
-import { component } from "../dist/windows.js";
+
 import { serve } from "../present/server.mjs";
 import { checkpointStore } from "../present/storage.mjs";
+import { autosave, clearDraft, draftPath, recovery } from "./recovery.mjs";
 
 const MB = 1024 * 1024;
 const size = (x) => Buffer.byteLength(JSON.stringify(x));
 const revision = (b) => ({ ...b, size: size(b.project) });
-const manifest = (name) => {
-  if (typeof name !== "string" || !name.endsWith(".json"))
-    throw Error("Project 名には .json が必要です");
-  return component(name);
-};
 async function blank(options) {
   const project = compileProject(minimal(options));
-  const root = await RootReader.create(sampleRoot);
-  try {
-    return { project, packets: await loadAssets(project, root) };
-  } finally {
-    await root.close();
-  }
+  return { project, packets: await loadAssets(project, rootReader(sampleRoot)) };
 }
 function preset(def, { kind, id, target, property, from, to, durationUs, assetId, fontId }) {
   const { width, height } = def.logicalViewport,
@@ -74,19 +69,10 @@ function preset(def, { kind, id, target, property, from, to, durationUs, assetId
   return { op: "add", collection, id: value.id, value };
 }
 function assetOp({ suffix, data, id, license }) {
-  const types = {
-    otf: "font/otf",
-    ttf: "font/ttf",
-    woff2: "font/woff2",
-    png: "image/png",
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    webp: "image/webp",
-    svg: "image/svg+xml",
-  };
-  if (!Object.hasOwn(types, suffix)) throw Error("asset.type");
-  const mime = types[suffix],
-    bytes = Buffer.from(data, "base64"),
+  if (suffix === "jpeg") suffix = "jpg";
+  const mime = assetTypes.get(suffix);
+  if (!mime) throw Error("asset.type");
+  const bytes = Buffer.from(data, "base64"),
     sha256 = bytesHash(bytes);
   if (bytes.length > 32 * MB) throw Error("asset.budget");
   const value = {
@@ -142,8 +128,10 @@ function trim(current, past, future) {
   }
 }
 export async function workspace({ dir, name, presentation = {} }) {
-  let current = revision(name ? await loadDirectory(dir, manifest(name)) : await blank());
+  let current = revision(name ? await loadDirectory(join(dir, component(name))) : await blank());
   let saved = name ? current.project.hash : null,
+    disk = current.revision,
+    draft = await recovery(dir, name, disk),
     version = 0,
     live,
     liveHash,
@@ -191,14 +179,47 @@ export async function workspace({ dir, name, presentation = {} }) {
     switch (q.op) {
       case "read":
         break;
+      case "discardDraft": {
+        if (!draft.pending) throw Error("復旧待ちの下書きがありません");
+        await clearDraft(draft.path, draft.pending);
+        draft.pending = undefined;
+        if (saved !== hash) await autosave(draft, current);
+        break;
+      }
       case "open":
-      case "new": {
+      case "new":
+      case "recover": {
         if (saved !== hash && !q.discard) throw Error("未保存の変更があります");
-        const fresh =
-          q.op === "open" ? await loadDirectory(dir, manifest(q.name)) : await blank(q.options);
+        const recovering = q.op === "recover";
+        const source = q.op === "new" ? null : recovering && !q.name ? null : component(q.name);
+        const fromDraft = recovering && q.source === "draft";
+        const fresh = fromDraft
+          ? await loadDirectory(draftPath(dir, source))
+          : source
+            ? await (recovering ? loadBackup : loadDirectory)(join(dir, source))
+            : q.op === "new"
+              ? await blank(q.options)
+              : null;
+        if (!fresh) throw Error("バックアップ元のフォルダー名が必要です");
+        const base = fromDraft
+          ? (await inputFile(join(draftPath(dir, source), "base.sha256"), 64)).toString()
+          : undefined;
+        // Retire our own discarded draft only after the replacement opened.
+        if (!recovering && q.discard) await autosave(draft, null);
+        // Only an already-open project has a trusted baseline for Ctrl+S.
+        if (!recovering || source !== (name ?? null)) {
+          name = recovering ? null : source;
+          disk = name ? fresh.revision : undefined;
+          saved = name ? fresh.project.hash : null;
+          draft = await recovery(dir, name, disk);
+        }
+        if (fromDraft && draft.path === draftPath(dir, source)) {
+          draft.base = base;
+          draft.pending = undefined;
+          draft.revision = fresh.revision;
+          draft.warning = undefined;
+        }
         current = revision(fresh);
-        name = q.op === "open" ? q.name : null;
-        saved = name ? current.project.hash : null;
         past.length = future.length = 0;
         break;
       }
@@ -228,23 +249,36 @@ export async function workspace({ dir, name, presentation = {} }) {
         break;
       }
       case "save": {
-        const path = join(dir, manifest(q.name));
-        await render({
-          seed: 1,
-          timeUs: 0,
-          options: { width: 960, height: 540, dpr: 1 },
-        });
-        if (name && !q.fork) {
-          let external;
-          try {
-            external = (await loadDirectory(dir, name)).project.hash;
-          } catch {}
-          if (external !== saved)
-            throw Error("競合 • 元の版が変更・削除されました。内容を確認し別名退避してください");
+        const create = q.name !== undefined;
+        const target = component(create ? q.name : name);
+        const path = join(dir, target);
+        if (!create && draft.base !== disk)
+          throw Object.assign(
+            new Error("競合 • 下書きの作成後に本体が変更されました。名前を付けて保存してください"),
+            { code: "save.conflict" },
+          );
+        let output;
+        try {
+          output = await saveProject(current, path, create ? undefined : disk);
+        } catch (cause) {
+          if (create) throw cause;
+          throw Object.assign(
+            new Error(
+              "上書きできません。競合や素材を確認し、必要なら名前を付けて保存してください。 " +
+                cause.message,
+              { cause },
+            ),
+            { code: cause.code },
+          );
         }
-        await saveProject(current, path, !!q.split);
-        name = q.name;
+        disk = output.revision;
         saved = hash;
+        await autosave(draft, null);
+        draft.base = disk;
+        if (create) {
+          name = target;
+          draft = await recovery(dir, name, disk);
+        }
         break;
       }
       case "route":
@@ -262,11 +296,6 @@ export async function workspace({ dir, name, presentation = {} }) {
       case "start": {
         if (live?.ended) await stop();
         if (live) throw Error("既に発表中です");
-        await render({
-          timeUs: 0,
-          seed: 1,
-          options: { width: 960, height: 540, dpr: 1 },
-        });
         lifetime.signal.throwIfAborted();
         store = { ...checkpointStore(), ...presentation, signal: lifetime.signal };
         const candidate = await serve(current, store);
@@ -285,6 +314,8 @@ export async function workspace({ dir, name, presentation = {} }) {
       default:
         throw Error("editor.command");
     }
+    if (["patch", "preset", "asset", "undo", "redo", "new", "recover"].includes(q.op))
+      await autosave(draft, saved === current.project.hash ? null : current);
     if (q.op !== "read") version++;
     trim(current, past, future);
     return {
@@ -292,6 +323,9 @@ export async function workspace({ dir, name, presentation = {} }) {
       project: current.project,
       packets: q.op === "read" || current.packets !== previousPackets ? current.packets : undefined,
       name,
+      pendingDraft: !!draft.pending,
+      draftWarning: draft.warning,
+      autosaved: !!draft.revision && !draft.warning,
       dirty: saved !== current.project.hash,
       undo: past.length,
       redo: future.length,

@@ -1,35 +1,28 @@
 import { createHash } from "node:crypto";
+import { basename, dirname } from "node:path";
 import { type AssetPacket, validateSvg } from "@simpresentary/browser";
 import { type CompiledProject, fail } from "@simpresentary/core";
-import { loadProject } from "@simpresentary/project";
+import { MAX_PROJECT_BYTES, parseProject } from "@simpresentary/project";
 import * as fontkit from "fontkit";
+import { localPath, rootReader } from "./files.js";
 import { decodeJsonText } from "./json.js";
-import { LinuxReader } from "./linux-reader.js";
-import { localPath, WindowsReader } from "./windows.js";
 
-export interface RootReader {
-  readonly path: string;
-  read(path: string, maxBytes?: number): Promise<Buffer>;
-  close(): Promise<void>;
+export const MANIFEST = "project.simpresentary.json";
+export function bundleRoot(path: string) {
+  const full = localPath(path);
+  return basename(full) === MANIFEST ? dirname(full) : full;
 }
-export const RootReader = {
-  async create(path: string) {
-    return process.platform === "win32"
-      ? new WindowsReader(localPath(path))
-      : LinuxReader.create(path);
-  },
-};
 export function bytesHash(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
-const supported = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/svg+xml",
-  "font/ttf",
-  "font/otf",
-  "font/woff2",
+export const assetTypes = new Map([
+  ["png", "image/png"],
+  ["jpg", "image/jpeg"],
+  ["webp", "image/webp"],
+  ["svg", "image/svg+xml"],
+  ["ttf", "font/ttf"],
+  ["otf", "font/otf"],
+  ["woff2", "font/woff2"],
 ]);
 function assertMime(bytes: Buffer, mime: string) {
   const matches =
@@ -38,15 +31,15 @@ function assertMime(bytes: Buffer, mime: string) {
       : mime === "image/jpeg"
         ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
         : mime === "image/webp"
-          ? bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP"
+          ? bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP"
           : mime === "font/woff2"
-            ? bytes.toString("ascii", 0, 4) === "wOF2"
+            ? bytes.toString("latin1", 0, 4) === "wOF2"
             : mime === "font/otf"
-              ? bytes.toString("ascii", 0, 4) === "OTTO"
+              ? bytes.toString("latin1", 0, 4) === "OTTO"
               : mime === "font/ttf"
                 ? bytes.subarray(0, 4).equals(Buffer.from([0, 1, 0, 0]))
                 : mime === "image/svg+xml";
-  if (!supported.has(mime) || !matches) fail("asset.mime", "Unsupported or mismatched asset MIME");
+  if (!matches) fail("asset.mime", "Unsupported or mismatched asset MIME");
   if (
     mime === "image/png" &&
     bytes.length >= 24 &&
@@ -56,16 +49,29 @@ function assertMime(bytes: Buffer, mime: string) {
 }
 export async function loadAssets(
   project: CompiledProject,
-  reader: RootReader,
+  reader: ReturnType<typeof rootReader>,
 ): Promise<AssetPacket[]> {
   const packets: AssetPacket[] = [];
-  let total = 0;
+  const assets = project.definition.assets;
+  if (assets.length > 1024 || assets.reduce((sum, a) => sum + a.bytes, 0) > 256 * 1024 * 1024)
+    fail("asset.budget", "Project exceeds 1024 assets or 256 MiB");
+  const verified = new Map<string, AssetPacket>();
   for (const a of project.definition.assets) {
-    const bytes = await reader.read(a.path);
-    total += bytes.length;
-    if (total > 256 * 1024 * 1024) fail("asset.budget", "Project asset byte budget exceeded");
-    if (bytes.length !== a.bytes) fail("asset.bytes", "Asset length differs");
-    if (bytesHash(bytes) !== a.sha256) fail("asset.hash", "Asset digest differs");
+    const suffix = a.path.split(".").at(-1) ?? "";
+    if (assetTypes.get(suffix) !== a.mime)
+      fail("asset.mime", "Invalid type or extension for asset " + a.id);
+    if (a.mime.startsWith("font/") && !a.fontFamily)
+      fail("font.descriptor", "Font family required");
+    const cached = verified.get(a.path);
+    if (cached) {
+      if (Buffer.byteLength(cached.base64, "base64") !== a.bytes)
+        fail("asset.bytes", "Asset length differs: " + a.id);
+      packets.push({ ...cached, id: a.id, ...(a.fontFamily ? { fontFamily: a.fontFamily } : {}) });
+      continue;
+    }
+    const bytes = await reader.read(a.path, a.bytes);
+    if (bytes.length !== a.bytes) fail("asset.bytes", "Asset length differs: " + a.id);
+    if (bytesHash(bytes) !== a.sha256) fail("asset.hash", "Asset digest differs: " + a.id);
     assertMime(bytes, a.mime);
     if (a.mime === "image/svg+xml")
       validateSvg(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
@@ -76,34 +82,35 @@ export async function loadAssets(
       sha256: a.sha256,
     };
     if (a.mime.startsWith("font/")) {
-      if (!a.fontFamily) fail("font.descriptor", "Font family required");
       try {
         const font = fontkit.create(bytes);
         if (!("characterSet" in font))
           fail("font.collection", "Use a single font rather than a collection");
         packet.glyphs = [...font.characterSet];
-        packet.fontFamily = a.fontFamily;
+        if (a.fontFamily) packet.fontFamily = a.fontFamily;
       } catch (error) {
         if (error instanceof Error && "code" in error) throw error;
         fail("font.decode", "Font could not be decoded");
       }
     }
+    verified.set(a.path, packet);
     packets.push(packet);
   }
   return packets;
 }
-export async function loadDirectory(
-  root: string,
-  manifest = "project.json",
-): Promise<{ project: CompiledProject; packets: AssetPacket[] }> {
-  const reader = await RootReader.create(root);
-  try {
-    const text = decodeJsonText(await reader.readName(manifest, 4 * 1024 * 1024));
-    const project = await loadProject(text, async (path) =>
-      decodeJsonText(await reader.read(path, 4 * 1024 * 1024)),
-    );
-    return { project, packets: await loadAssets(project, reader) };
-  } finally {
-    await reader.close();
-  }
+export const BACKUP = MANIFEST + ".bak";
+async function loadBundle(root: string, file: typeof MANIFEST | typeof BACKUP) {
+  const reader = rootReader(localPath(root));
+  const bytes = await reader.read(file, MAX_PROJECT_BYTES);
+  const project = parseProject(decodeJsonText(bytes));
+  return { project, packets: await loadAssets(project, reader), revision: bytesHash(bytes) };
+}
+export function loadDirectory(root: string) {
+  return loadBundle(root, MANIFEST);
+}
+export function loadBackup(root: string) {
+  return loadBundle(root, BACKUP);
+}
+export function openProject(path: string) {
+  return loadDirectory(bundleRoot(path));
 }

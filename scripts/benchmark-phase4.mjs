@@ -16,7 +16,6 @@ import {
   saveProject,
 } from "@simpresentary/tools";
 import { build } from "../examples/phase4/create.ts";
-import { native } from "../packages/tools/dist/windows.js";
 
 const report = {
   node: process.version,
@@ -25,7 +24,7 @@ const report = {
   cases: [],
 };
 const handles = async () =>
-  process.platform === "win32" ? native().handles() : (await readdir("/proc/self/fd")).length;
+  process.platform === "win32" ? null : (await readdir("/proc/self/fd")).length;
 const options = { width: 960, height: 540, dpr: 1 };
 const input = { timeUs: 0, seed: 1, options };
 const routes = JSON.parse(await readFile("examples/phase4/plan.json"));
@@ -69,8 +68,8 @@ for (const heavy of [false, true]) {
     const preview = await run("patchDry", () => revise(true));
     const applied = await run("patchApply", () => revise(false));
     assert.equal(preview.report.afterHash, applied.report.afterHash);
-    await run("saveSplit", () => saveProject(applied.bundle, join(d, "deck.json"), true));
-    assert.equal((await loadDirectory(d, "deck.json")).project.hash, applied.report.afterHash);
+    await run("saveBundle", () => saveProject(applied.bundle, join(d, "deck")));
+    assert.equal((await loadDirectory(join(d, "deck"))).project.hash, applied.report.afterHash);
     const selected = plan(generated, routes, input);
     await run("single", () => renderCapture(bundle, input));
     const captures = await run("batch8", () => batch(bundle, selected, d));

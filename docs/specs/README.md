@@ -14,7 +14,7 @@
 |アニメーション|[animation](animation.md)|直接評価、反復、競合、lifetime|
 |カメラ|[camera](camera.md)|中心座標、変換、viewport|
 |描画|[renderer](renderer.md)|比較選定、文字、アクセシビリティ|
-|データ|[project-format](project-format.md)|分割/単一JSON、assets、hash、migration|
+|データ|[project-format](project-format.md)|単一JSON、assets、hash、migration|
 |原稿|[speaker-notes](speaker-notes.md)|選択と公開境界|
 |同期|[session](session.md)|authority、protocol、再接続、権限|
 |Remote|[Relay](relay.md)|外向き WSS、資格、暗号、切断、資源上限|

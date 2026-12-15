@@ -7,10 +7,9 @@
 リポジトリ直下で次を実行する。依存関係を固定し、ブラウザー用スクリプトを生成する。変更後もビルドし直す。
 
 ```bash
-npm ci --ignore-scripts
+npm ci
 npm run build
-npm run cli -- validate --project examples/phase3/project.json
-npm run present -- --project examples/phase3/project.json
+npm run present -- --project examples/phase3
 ```
 
 1. 外部モニターは「拡張」に設定する。ミラーリングやPC全体の配信を避ける。端末に出る Presenter URL は10分・一度限りの秘密情報。ログやスクリーンショットに含めず、PCのブラウザーで開く。
@@ -21,7 +20,7 @@ npm run present -- --project examples/phase3/project.json
 6. 「復元用に保存」で現在の Snapshot 3 と完全 Log 3 をホーム直下の専用ディレクトリに保存する。端末に場所が出る。保存内容は非公開。セッション内の次回保存で同じファイルを原子的に置き換える。終了前に保存し、「終了」を確認すると全画面が切断される。Ctrl+C は保存を試みて終了する。強制終了、停電や OS 障害では最後に保存した地点までが復旧対象。
 
 ```bash
-npm run present -- --project examples/phase3/project.json --restore "$HOME/.simpresentary-XXXXXX/checkpoint.json"
+npm run present -- --project examples/phase3 --restore "$HOME/.simpresentary-XXXXXX/checkpoint.json"
 ```
 
 XXXXXX を保存時の実際の値に置換する。同じ Project の hash と完全 Log の再生結果を照合する。新規 Session は停止状態で開始する。新しい URL から Presenter と Audience を開き直し、必要ならペアリングし直して「復旧」を押す。復元で entry を再実行しない。保存前の接続権、未受付操作、視覚演出の途中経過、未確定 target は復元しない。復元以降の Log はその Snapshot を起点とする。保存上限は128 MiB。
@@ -35,7 +34,7 @@ export SIMPRESENTARY_RELAY=https://remote.example.org
 read -rsp 'Relay 登録鍵: ' SIMPRESENTARY_RELAY_KEY
 echo
 export SIMPRESENTARY_RELAY_KEY
-npm run present -- --project examples/phase3/project.json
+npm run present -- --project examples/phase3
 unset SIMPRESENTARY_RELAY SIMPRESENTARY_RELAY_KEY
 ```
 

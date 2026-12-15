@@ -23,7 +23,7 @@ Status: Accepted — 方式別分類は技術的な初期評価であり選択�
 |Canvas text/layout/paint|部分的な改修を伴う移植が適切|frame.ts/rich-text.ts、composition.spec.ts|ResolvedFrameとrenderer能力へ分離、音声/動画字幕結合除外|
 |SVG allowlist|部分的な改修を伴う移植が適切|svg.ts、model.test.ts|parser方式を活用、asset/寸法/予算検査を追加|
 |schema検証工程|設計思想のみを継承|schema.ts/project.ts/scripts/schema.ts|仕組みを活用、有限動画schema自体は新規定義|
-|bundle/hash/安全IO|部分的な改修を伴う移植が適切|model/bundle.ts、server/bundle.ts、project-files.test.ts|分割JSON/安全IO/Audience投影に必要な範囲だけ適用、OS差検証|
+|bundle/hash/安全IO|部分的な改修を伴う移植が適切|model/bundle.ts、server/bundle.ts、project-files.test.ts|単一JSON/安全IO/Audience投影に必要な範囲だけ適用、OS差検証|
 |Patch/authoring helper|部分的な改修を伴う移植が適切|patch.ts/sdk.ts/motion.ts、authoring.test.ts|ID操作活用、baseHash/transactionとstate/notes操作新設|
 |Undo/Redo/UI|設計思想のみを継承|App History、Stage/Timeline/Inspector|snapshot履歴の単純さを採り、巨大Appの全面移植はしない|
 |検査/contact sheet|部分的な改修を伴う移植が適切|review.ts、authoring.spec.ts|有限サンプル明示、path/visit/timeへ拡張|

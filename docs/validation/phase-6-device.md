@@ -5,30 +5,28 @@
 |記録欄|記入内容|
 |---|---|
 |実施|日付・会場・担当・試験開始と終了・電源と省電力設定|
-|対象|Git SHA・push run・native SHA-256・projectHash・復元元の時刻と root|
+|対象|Git SHA・CI run・projectHash・復元元の時刻と root|
 |環境|Windows ビルド・Node・ブラウザー・GPU/ドライバー・内蔵／外部の解像度、Hz、DPR|
 |端末|機種・OS・ブラウザー・接続方式・両回線の WSS 疎通・公開証明書期限|
 |結果|各項目の可否、再現手順、測定値、対処、再試験結果。PC単独／Remote併用ごとに 承認・保留・不可|
 
-## 1　固定 NTFS と編集
+## 1　ローカルでの編集と保存
 
-- [ ] 同期フォルダー、共有、junction を避けた固定 NTFS で通常権限の PowerShell 7.3 以降を開く。下記で win32 x64 v24 または v26、対象 SHA と clean な取得版を確認する。[Windows 手順](../windows.md)に従い同一 SHA の成功 push と native manifest、ソース・バイナリの SHA-256 を照合する。初回は gh 不要の ZIP 指定を使う。配置済みの旧版はリポジトリ外へ退避する。同じ版を再利用する場合は `-NativeZip $zip` を `-OfflineNative` に替える。
+- [ ] 本人専用のローカルフォルダーで [Windows 手順](../windows.md) を実施する。Smart App Control の状態を記録し、通常権限で依存導入、ビルド、PC 単独起動と保存を試す。ヘッドレス描画を追加する前に確認する。
 
 ```powershell
 git rev-parse HEAD
-git status --short
-node -p "process.platform + ' ' + process.arch + ' ' + process.version"
-$zip = Join-Path $HOME 'Downloads/win32-x64.zip'
-Get-FileHash -LiteralPath $zip -Algorithm SHA256
-# Actions の ZIP の SHA-256 と一致することを確認してから実行する。
-pwsh -NoProfile -File scripts/setup-windows.ps1 -NativeZip $zip
-if ($LASTEXITCODE) { throw 'setup failed' }
-Get-FileHash packages/tools/native/win32-x64/ntfs.node -Algorithm SHA256
+node --version
+npm.cmd ci
+npm.cmd run build
+npm.cmd run present -- --project examples/phase3
 ```
+
+- [ ] 画像出力の検収用に `npm.cmd run setup:browser` を実行する。
 
 - [ ] [経路の教材](../../examples/phase6/README.md)を新規生成。日本語と空白を含む作業先でも読み書きする。実際の IME で原稿を変換・再変換・取消。変換中にショートカットで文書が変わらず、確定後の Undo / Redo で1回分だけ戻ること。ドラッグ、ズーム、親子、異なる DPR 間の移動で選択と描画の位置が合うこと。
 - [ ] 作業用コピーで同名保存と別タブからの競合を試す。先に保存した版が変わらず、後続ダイアログの入力とエラーが残り、拒否した変更が自動再送されないこと。保存ボタン、Ctrl+S、発表開始を個別に試す。必要な下書きは別に控え、明示的なキャンセルで破棄されることを確かめる。
-- [ ] 別名の分割保存、再読込、validate、Preview、Capture、経路一覧を確認。フォント欠け・重なり・読めない色やサイズを実投影で確認。発表直前の manifest、分割ファイル、素材、フォントをセットで保管する。
+- [ ] Ctrl+S、名前を付けて保存、下書きと直前バックアップからの復旧、再読込、validate、Preview、Capture、経路一覧を確認。フォント欠け・重なり・読めない色やサイズを実投影で確認。発表直前の project.simpresentary.json、素材、フォントをセットで保管する。
 
 ## 2　投影と PC 単独の復旧
 
@@ -39,7 +37,7 @@ Get-FileHash packages/tools/native/win32-x64/ntfs.node -Algorithm SHA256
 
 ```powershell
 $cp = Read-Host '保存先 checkpoint.json の絶対パス'
-node packages/tools/present/cli.mjs --project rehearsal/show.json --restore $cp
+node packages/tools/present/cli.mjs --project rehearsal/show --restore $cp
 $LASTEXITCODE
 ```
 

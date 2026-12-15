@@ -37,7 +37,11 @@ test("F03 SIGKILL, resume last durable checkpoint, SIGTERM, start a third proces
     });
   };
   const start = async (expected, path) => {
-    const args = ["packages/tools/present/cli.mjs", "--project", "examples/phase3/project.json"];
+    const args = [
+      "packages/tools/present/cli.mjs",
+      "--project",
+      "examples/phase3/project.simpresentary.json",
+    ];
     if (path) args.push("--restore", path);
     const child = spawn(process.execPath, args, { env: { ...process.env, HOME: home } });
     const closed = once(child, "close");

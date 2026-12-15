@@ -10,10 +10,9 @@ import {
   type Snapshot,
 } from "@simpresentary/core";
 import type { CaptureInput } from "../../browser/src/page.js";
-import { inputFile } from "./author.js";
+import { component, inputFile } from "./files.js";
 import { bytesHash } from "./io.js";
 import { decodeJsonText } from "./json.js";
-import { component } from "./windows.js";
 export const limits = {
   operations: 256,
   paths: 64,

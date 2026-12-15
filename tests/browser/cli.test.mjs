@@ -10,7 +10,9 @@ import { createRuntime } from "../../packages/core/dist/index.js";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 
 const run = promisify(execFile),
-  manifest = fileURLToPath(new URL("../../examples/phase2/reverse.json", import.meta.url));
+  manifest = fileURLToPath(
+    new URL("../../examples/phase2/reverse/project.simpresentary.json", import.meta.url),
+  );
 const cli = (...args) =>
   run(process.execPath, ["packages/tools/dist/cli.js", ...args], { maxBuffer: 2 ** 20 });
 for (const command of ["validate", "inspect"])
@@ -48,10 +50,7 @@ test("B09 CLI capture persists PNG and provenance and preserves existing outputs
     assert.equal(meta.sessionUs, 100);
     assert.equal(meta.dpr, 2);
     assert.equal(meta.fit, "fit");
-    assert.equal(
-      meta.browserVersion,
-      process.platform === "win32" ? "143.0.7499.4" : "143.0.7499.0",
-    );
+    if (!process.env.SIMPRESENTARY_CHROMIUM) assert.equal(meta.browserVersion, "143.0.7499.4");
     const conflict = join(dir, "conflict.png");
     await writeFile(conflict + ".json", "preserve");
     await assert.rejects(cli("render", "--project", manifest, "--out", conflict));
@@ -65,8 +64,7 @@ test("B09 CLI JSON Lines reads through mandatory end and rejects truncated prefi
   const dir = await mkdtemp(join(tmpdir(), "simpresentary-log-"));
   try {
     const bundle = await loadDirectory(
-        fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
-        "reverse.json",
+        fileURLToPath(new URL("../../examples/phase2/reverse", import.meta.url)),
       ),
       r = createRuntime(bundle.project, { seed: 72 });
     r.dispatch({ type: "next", payload: {}, timeUs: 0, rootSeq: 1 });

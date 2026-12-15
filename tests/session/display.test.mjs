@@ -10,7 +10,13 @@ import { Replica } from "../../packages/session/protocol.mjs";
 import { receiveFrame } from "../../packages/session/receive.mjs";
 import { fadeProject, mediaProject, reverseProject } from "./media.mjs";
 
-const sample = (name) => JSON.parse(readFileSync("examples/" + name + ".json", "utf8"));
+const sample = (name) =>
+  JSON.parse(
+    readFileSync(
+      "examples/" + name.replace(/\/project$/, "") + "/project.simpresentary.json",
+      "utf8",
+    ),
+  );
 const session = "S".repeat(43),
   connection = "C".repeat(43),
   token = "a".repeat(43);

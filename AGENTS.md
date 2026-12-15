@@ -26,7 +26,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 ## 製品開発手順
 
 - docs/development.mdとdocs/validation/phase-1-report.mdを読み、実装済み境界と後続機能を区別する。workspaceはcore/project/browser/tools。
-- `npm ci --ignore-scripts`、`npm run check`、`npm run example`を使用する。`npm run format`は書換え。schema更新後はbuild→`node scripts/schema.mjs`→差分確認。
+- `npm ci`、`npm run check`、`npm run example`を使用する。`npm run format`は書換え。schema更新後はbuild→`node scripts/schema.mjs`→差分確認。
 - Coreはlib ES2022/types空で型検査。AST境界checkerの禁止例testも維持する。型assertでIOや暗黙clockを潜り込ませない。
 - docs/validation/phase-1-fixture-map.jsonの全104case/190expectedを維持。Phase 1の123項目はRuntime 31/helper 90/schema 2の証拠へ分類し、67項目はPhase 2への明示引継ぎ。設計checkerだけでPassとしない。
 - macrostep失敗と既に成功したadvance prefixを区別する。logのboundary記録はrootとして二重配送しない。commitSeqは完全snapshotに含み、論理hashからだけ除外する。
@@ -76,7 +76,7 @@ Simpresentaryは開発者自身の非公開プレゼンテーション基盤。P
 
 ## C16
 
-Windows 11 x64 のネイティブ Node 24 / 26 を主要環境とし、Linux の回帰も維持する。発表に WSL やコンパイラを要求しない。[NTFS 契約](docs/specs/windows-io.md)と [実機検収](docs/windows.md)を参照。両 OS の CI と実機運用を区別し、成果物のハッシュ、入力の検証、現在の親ハンドルからの相対 open を維持する。
+Windows 11 x64 と Linux で Node 24 / 26 の共通ファイル操作を維持する。[ローカル入出力](docs/specs/local-io.md)と [実機検収](docs/windows.md)を参照。通常の制作・発表と追加のヘッドレス描画を分ける。
 
 ## Phase 4 制作支援
 

@@ -35,7 +35,7 @@
 ![修正後の導入・移動途中・追加・分岐](phase4/after/sheet-01.png)
 ![修正後の異なる訪問・Back途中・まとめ](phase4/after/sheet-02.png)
 
-一覧と[追加後の原寸](phase4/after/add.png)を確認した。説明が行末まで読め、出口と A、B、C の順序を識別できる。移動途中でも見出しは画面に固定される。クイズ経由と直進で pop の visit が変わる。[再診断](phase4/after/review.json)は8標本、警告0、省略0。別の [canary](../../examples/phase4/canary.json) では小さい文字、枠超過、外周、重なり、薄い表示を確認。警告の有無で内容の正しさは判断しない。
+一覧と[追加後の原寸](phase4/after/add.png)を確認した。説明が行末まで読め、出口と A、B、C の順序を識別できる。移動途中でも見出しは画面に固定される。クイズ経由と直進で pop の visit が変わる。[再診断](phase4/after/review.json)は8標本、警告0、省略0。別の [canary](../../examples/phase4/canary/project.simpresentary.json) では小さい文字、枠超過、外周、重なり、薄い表示を確認。警告の有無で内容の正しさは判断しない。
 
 T-L01 は従来の矩形と実 path が離れた2方向の反例で、警告だけが正しい方向に変わり Linux の PNG hash が一致した。geometryBounds と stroke、親、空 / 零長、表示・透明度、World / Screen、camera、viewport、clip を使う。描画と hit test の意味は維持した。
 

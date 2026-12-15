@@ -217,7 +217,8 @@ export async function serve(
       try {
         save(authority.checkpoint());
         send(p, "notice", { code: "saved" });
-      } catch {
+      } catch (error) {
+        console.error("checkpoint.failed", error.code ?? "", error.message);
         send(p, "error", { code: "save.failed" });
       }
       return;

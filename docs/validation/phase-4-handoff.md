@@ -10,4 +10,4 @@ Phase 2は[正式確定](https://github.com/oz-coden/Simpresentary/pull/2#issuec
 
 ## 初回監査修正からの追補
 
-[初回指摘への対応](phase-3-repair.md)と [C16](../specs/windows-io.md)を確認する。Windows の制作・検査でも同じ NTFS 境界と Chromium を使い、WSL 前提の呼出しを追加しない。Presenter の候補を確定経路とみなさず、検査対象の操作と時刻を明示する。receipt は操作時点、投影は最新状態を表す。生成物には非公開原稿や資格を混在させない。C16 を含む受け入れは完了した。
+[初回指摘への対応](phase-3-repair.md)と [C16](https://github.com/oz-coden/Simpresentary/blob/735752f0928adccd282ed644e2f1c8ec2b356747/docs/specs/windows-io.md)を確認する。Windows の制作・検査でも同じ NTFS 境界と Chromium を使い、WSL 前提の呼出しを追加しない。Presenter の候補を確定経路とみなさず、検査対象の操作と時刻を明示する。receipt は操作時点、投影は最新状態を表す。生成物には非公開原稿や資格を混在させない。C16 を含む受け入れは完了した。

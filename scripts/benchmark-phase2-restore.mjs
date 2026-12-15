@@ -6,7 +6,10 @@ import { pathToFileURL } from "node:url";
 
 async function makeRaw() {
   const raw = JSON.parse(
-    await readFile(new URL("../examples/phase2/project.json", import.meta.url), "utf8"),
+    await readFile(
+      new URL("../examples/phase2/project.simpresentary.json", import.meta.url),
+      "utf8",
+    ),
   );
   // Retain text/PNG/SVG/camera/HUD and add a deterministic heavy diagram through normal project data.
   raw.objects.push({

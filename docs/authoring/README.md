@@ -6,15 +6,16 @@
 
 ## まず動かす
 
-[Windows 初期設定](../windows.md)または Linux で `npm ci --ignore-scripts` → `npm run build` を済ませる。以下はリポジトリ直下の PowerShell / bash 共通。作業場所には新しいディレクトリを使う。
+[Windows 初期設定](../windows.md)または Linux で `npm ci` → `npm run build` を済ませる。以下はリポジトリ直下の PowerShell / bash 共通。作業場所には新しいディレクトリを使う。
 
 ```sh
 mkdir work
-node packages/tools/dist/cli.js init --out work/talk.json --title 日本語入門 --script はじめに --seed 7
-node packages/tools/dist/cli.js validate --project work/talk.json --seed 7 --json
-node packages/tools/dist/cli.js inspect --project work/talk.json --kind objects --id intro-title
-node packages/tools/dist/cli.js render --project work/talk.json --seed 7 --out work/title.png
-node packages/tools/dist/cli.js preview --project work/talk.json
+node packages/tools/dist/cli.js init --out work/talk --title 日本語入門 --script はじめに --seed 7
+npm run setup:browser
+node packages/tools/dist/cli.js validate --project work/talk --seed 7 --json
+node packages/tools/dist/cli.js inspect --project work/talk --kind objects --id intro-title
+node packages/tools/dist/cli.js render --project work/talk --seed 7 --out work/title.png
+node packages/tools/dist/cli.js preview --project work/talk
 ```
 
 Preview の URL は制作PCで開き、終了は Ctrl+C。単一の状態とタイトルだけでも発表できる。最小構造は `{"schemaVersion":1,"projectId":"talk","entryStateId":"a","states":[{"id":"a"}]}`。これは空画面なので、実制作には上の init か [動く例](../../examples/phase4/create.ts)を使う。seed は実行条件。各実行で同じ整数を渡す。
@@ -30,14 +31,14 @@ Preview の URL は制作PCで開き、終了は Ctrl+C。単一の状態とタ�
 
 ## TypeScript で組み立てる
 
-Node 24 で外部ファイルを実行し、通常の JSON を一度生成する。実行する TS は自分が信頼するコードに限る。以下をリポジトリ直下の `make.ts` に置き、`node make.ts` で実行できる。
+Node 24 で外部ファイルを実行し、通常の JSON を一度生成する。実行する TS は自分が信頼するコードに限る。作業フォルダー work を用意し、以下をリポジトリ直下の `make.ts` に置き、`node make.ts` で実行できる。
 
 ```ts
 import {compileProject} from "@simpresentary/project"
 import {minimal,initialize,saveProject} from "@simpresentary/tools"
 const doc = minimal({id:"demo",title:"キューの仕組み",script:"まず図を見てください。"})
 const {bundle} = await initialize(compileProject(doc),1)
-await saveProject(bundle,"work/demo.json",true)
+await saveProject(bundle,"work/demo")
 ```
 
 [Helper 一覧と型](../../packages/tools/src/helper.ts) は通常の定義を返す。node / rect / text / path / group / image / camera / screen は ObjectDefinition、key / track / animate はキー、Track、AnimationDefinition、state / transition / play / change は State、Transition、Action に対応する。note は原稿、project は検証した ProjectDocument を返す。us は非負安全整数、ms は非負整数を1000倍し再検査する。小数、負数、桁あふれは拒否する。ID は呼び出し側で決め、intro は接頭辞に -paper と -title を付ける。
@@ -49,17 +50,17 @@ await saveProject(bundle,"work/demo.json",true)
 ```sh
 mkdir work/before
 mkdir work/after
-node examples/phase4/create.ts work/draft.json --draft
-node packages/tools/dist/cli.js inspect --project work/draft.json --kind paths --depth 5 --limit 12
-node packages/tools/dist/cli.js batch --project work/draft.json --plan examples/phase4/plan.json --width 1280 --height 720 --out work/before
+node examples/phase4/create.ts work/draft --draft
+node packages/tools/dist/cli.js inspect --project work/draft --kind paths --depth 5 --limit 12
+node packages/tools/dist/cli.js batch --project work/draft --plan examples/phase4/plan.json --width 1280 --height 720 --out work/before
 node packages/tools/dist/cli.js contact-sheet --manifest work/before/batch.json --rows 2 --out work/before
-node packages/tools/dist/cli.js patch --project work/draft.json --patch examples/phase4/fix.json --dry-run
-node packages/tools/dist/cli.js patch --project work/draft.json --patch examples/phase4/fix.json --out work/final.json
-node packages/tools/dist/cli.js validate --project work/final.json
-node packages/tools/dist/cli.js review --project work/final.json --plan examples/phase4/plan.json
-node packages/tools/dist/cli.js batch --project work/final.json --plan examples/phase4/plan.json --width 1280 --height 720 --out work/after
+node packages/tools/dist/cli.js patch --project work/draft --patch examples/phase4/fix.json --dry-run
+node packages/tools/dist/cli.js patch --project work/draft --patch examples/phase4/fix.json --out work/final
+node packages/tools/dist/cli.js validate --project work/final
+node packages/tools/dist/cli.js review --project work/final --plan examples/phase4/plan.json
+node packages/tools/dist/cli.js batch --project work/final --plan examples/phase4/plan.json --width 1280 --height 720 --out work/after
 node packages/tools/dist/cli.js contact-sheet --manifest work/after/batch.json --rows 2 --out work/after
-npm run present -- --project work/final.json
+npm run present -- --project work/final
 ```
 
 [計画](../../examples/phase4/plan.json)の steps は指定経路の先頭から実行する操作数。add と pan は同じ入力で時刻だけが違う。answer と pop は異なる訪問。back は Custom の途中。Back は以前の状態を復元し、Session は原則 continue、他 scope は原則 restore。選択した restart 等の上書きと所有者の生存も効く。完全な保存地点への復旧と区別する。
@@ -72,4 +73,4 @@ npm run present -- --project work/final.json
 
 ## GUI での部分修正
 
-[Studio](../editor.md) で生成した通常 Project または分割 manifest を開き、対象 ID の属性・原稿・動きを編集する。新しい版を保存後、CLI の inspect で hash を再取得し、同じ条件で validate と経路別の画像比較を行う。旧版の Patch を hash だけ差し替えて適用しない。
+[Studio](../editor.md) で生成したバンドルを開き、対象 ID の属性・原稿・動きを編集する。Ctrl+S で保存後、CLI の inspect で hash を再取得し、同じ条件で validate と経路別の画像比較を行う。旧版の Patch を hash だけ差し替えて適用しない。

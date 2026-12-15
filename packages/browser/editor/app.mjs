@@ -160,7 +160,7 @@ async function request(op, data, query) {
     if (op !== "read" && result.version !== version + 1)
       throw Error("応答の版が一致しません。再読込してください");
     edits.acknowledge(draft);
-    if (["open", "new", "read"].includes(op)) {
+    if (["open", "new", "read", "recover"].includes(op)) {
       leave();
       $("#save").textContent = "保存";
       ctx.clip = null;
@@ -176,11 +176,24 @@ async function request(op, data, query) {
     ctx.project = result.project;
     ctx.undo = result.undo;
     ctx.redo = result.redo;
+    ctx.name = result.name;
+    ctx.pendingDraft = result.pendingDraft;
+    ctx.draftWarning = result.draftWarning;
+    $("#recover").textContent = result.draftWarning
+      ? "自動保存エラー · 復旧"
+      : result.pendingDraft
+        ? "下書きあり · 復旧"
+        : "復旧";
+    $("#recover").classList.toggle("active", !!result.pendingDraft || !!result.draftWarning);
     dirty = result.dirty;
     liveHash = result.liveHash;
     if (!liveHash) clearPresenter();
     $("#file").textContent = result.name ?? ctx.def.projectId;
-    $("#dirty").textContent = dirty ? "● 未保存" : "保存済み";
+    $("#dirty").textContent = dirty
+      ? result.autosaved
+        ? "● 未保存（下書きあり）"
+        : "● 未保存"
+      : "保存済み";
     $("#hash").textContent = ctx.project.hash.slice(0, 12);
     $("#hash").title = ctx.project.hash;
     $("#live").textContent = liveHash ? "発表を終了" : "発表する";
@@ -203,24 +216,54 @@ async function request(op, data, query) {
   }
 }
 const discard = () => !dirty || confirm("未保存の変更と編集履歴を破棄しますか？");
-function save() {
-  const name = field("新しいファイル名", ctx.def.projectId + "-" + Date.now() + ".json"),
-    split = field("分割して保存", false),
-    fork = field("元ファイルの変更を確認済み・別名退避", false);
+function saveAs() {
+  const name = field("新しいフォルダー名", ctx.name ? ctx.name + "-copy" : ctx.def.projectId);
   return dialog(
-    "新しい版を保存",
+    "名前を付けて保存",
     [
       name,
-      split,
-      fork,
-      hint(
-        "作業フォルダーに保存します。既存ファイルは上書きしません。失敗時は履歴を残し、作成済みの参照片は再利用しません。",
-      ),
+      hint("作業フォルダー内に新しいフォルダーを作成します。以後の保存先はこのコピーになります。"),
     ],
-    () => send("save", { name: read(name), split: read(split), fork: read(fork) }),
+    () => send("save", { name: read(name) }),
     "保存",
   );
 }
+$("#recover").onclick = () => {
+  const name = field("復旧元のフォルダー名", ctx.name ?? "");
+  const source = field("復旧元", "自動保存の下書き", undefined, {
+    choices: ["自動保存の下書き", "直前のバックアップ"],
+  });
+  const items = [
+    source,
+    name,
+    hint(
+      "初回保存前の下書きはフォルダー名を空欄にします。復旧した内容は保存するまで元のファイルに反映されません。",
+    ),
+  ];
+  if (ctx.draftWarning) items.push(hint(ctx.draftWarning));
+  if (ctx.pendingDraft)
+    items.push(
+      hint("前回の下書きを復旧または破棄するまで、自動保存を停止しています。"),
+      button("前回の下書きを破棄", async () => {
+        if (!confirm("前回の下書きを削除しますか？")) return;
+        await send("discardDraft");
+        $("dialog").close();
+      }),
+    );
+  dialog(
+    "プロジェクトを復旧",
+    items,
+    () => {
+      if (discard())
+        return send("recover", {
+          name: read(name),
+          source: read(source) === "自動保存の下書き" ? "draft" : "backup",
+          discard: true,
+        });
+    },
+    "復旧",
+  );
+};
 $("#new").onclick = () => {
   const id = field("Project ID", "talk"),
     title = field("タイトル", "発表タイトル"),
@@ -251,10 +294,10 @@ $("#new").onclick = () => {
   );
 };
 $("#open").onclick = () => {
-  const name = field("ファイル名", "project.json");
+  const name = field("フォルダー名", $("#file").textContent);
   dialog(
-    "保存した版を開く",
-    [name, hint("作業フォルダー内の通常 Project または分割 manifest を指定します。")],
+    "プロジェクトを開く",
+    [name, hint("作業フォルダー内の project.simpresentary.json があるフォルダー名を指定します。")],
     () => {
       if (discard()) return send("open", { name: read(name), discard: true });
     },
@@ -262,18 +305,26 @@ $("#open").onclick = () => {
   );
 };
 let preparingSave = false;
-const saveAfterEdit = act(async () => {
+const saveAfterEdit = act(async (asCopy = false) => {
   if (preparingSave) return;
   preparingSave = true;
   try {
     await settled();
     // Do not queue a save against a document that might change in the meantime.
-    $("#save").textContent = save() ? "保存" : "保存を続ける";
+    const control = $(asCopy ? "#saveAs" : "#save");
+    if ($("dialog").open) {
+      control.textContent = "保存を続ける";
+      return;
+    }
+    control.textContent = asCopy ? "名前を付けて保存" : "保存";
+    if (asCopy || !ctx.name) saveAs();
+    else await send("save");
   } finally {
     preparingSave = false;
   }
 });
-$("#save").onclick = saveAfterEdit;
+$("#save").onclick = () => saveAfterEdit();
+$("#saveAs").onclick = () => saveAfterEdit(true);
 $("#undo").onclick = act(() => send("undo"));
 $("#redo").onclick = act(() => send("redo"));
 $("#patch").onclick = () => {
@@ -390,7 +441,7 @@ window.addEventListener(
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         e.target.blur();
-        await saveAfterEdit();
+        await saveAfterEdit(e.shiftKey);
       }
       return;
     }
@@ -398,7 +449,7 @@ window.addEventListener(
       k = e.key.toLowerCase();
     if (cmd && k === "s") {
       e.preventDefault();
-      await saveAfterEdit();
+      await saveAfterEdit(e.shiftKey);
       return;
     }
     if (ctx.preview) return;

@@ -9,7 +9,7 @@
 |[003](003-transition-input.md)|即commit、Retarget、有限Gate、操作待機queueなし|
 |[004](004-animation-composition.md)|Replace/Add/Multiply、固定順、scope別continue/restore/restart|
 |[005](005-rendering.md)|Canvas、意味DOM、camera/world/screen、過剰抽象化なし|
-|[006](006-project-and-extensions.md)|単一/分割JSON、ID/Patch、任意runtime JSなし、外部TS制作可|
+|[006](006-project-and-extensions.md)|ディレクトリバンドル、ID/Patch、任意runtime JSなし、外部TS制作可|
 |[007](007-session-authority.md)|単一authority/WS、Audience/Presenter/原稿付きRemote、一つのQR|
 |[008](008-export-reuse-license.md)|自由な合理的再利用、公開/配布/自体licenseを現在要求外へ|
 

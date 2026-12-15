@@ -128,8 +128,7 @@ for (const dpr of [1, 2])
     "B05/B08 viewport/DPR change preserves logical hash and changes backing pixels " + dpr,
     async () => {
       const bundle = await loadDirectory(
-        fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
-        "reverse.json",
+        fileURLToPath(new URL("../../examples/phase2/reverse", import.meta.url)),
       );
       await pageFor(bundle, async (page) => {
         const c = await page.evaluate(
@@ -159,8 +158,7 @@ for (const dpr of [1, 2])
   );
 test("B06 actual Canvas Reverse midpoint has independent expected screen position", async () => {
   const bundle = await loadDirectory(
-    fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
-    "reverse.json",
+    fileURLToPath(new URL("../../examples/phase2/reverse", import.meta.url)),
   );
   await pageFor(bundle, async (page) => {
     const capture = await page.evaluate(() =>
@@ -198,8 +196,7 @@ test("B06 actual Canvas Reverse midpoint has independent expected screen positio
 });
 test("B06 Custom Canvas overlay, interruption, Session pause, and cleanup", async () => {
   const bundle = await loadDirectory(
-    fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
-    "reverse.json",
+    fileURLToPath(new URL("../../examples/phase2/reverse", import.meta.url)),
   );
   await pageFor(bundle, async (page) => {
     const out = await page.evaluate(() => {
@@ -259,7 +256,10 @@ test("B07 Japanese rich text/emoji use explicit fonts; unsupported glyph fails c
     assert.equal(result.diagnostics.filter((d) => d.severity === "error").length, 0);
   });
   const raw = JSON.parse(
-    await readFile(new URL("../../examples/phase2/project.json", import.meta.url), "utf8"),
+    await readFile(
+      new URL("../../examples/phase2/project.simpresentary.json", import.meta.url),
+      "utf8",
+    ),
   );
   raw.objects.find((o) => o.id === "heading").base.text = "𠮷";
   const bad = { project: compileProject(raw), packets: structuredClone(bundle.packets) };
@@ -308,8 +308,7 @@ test("B07 browser rejects packet hash mismatch and corrupt image decode", async 
 });
 test("B09 capture provenance and complete Log rejection survive headless transport", async () => {
   const bundle = await loadDirectory(
-      fileURLToPath(new URL("../../examples/phase2/", import.meta.url)),
-      "reverse.json",
+      fileURLToPath(new URL("../../examples/phase2/reverse", import.meta.url)),
     ),
     r = C.createRuntime(bundle.project, { seed: 42 });
   r.dispatch({ type: "next", payload: {}, timeUs: 0, rootSeq: 1 });
@@ -319,10 +318,8 @@ test("B09 capture provenance and complete Log rejection survive headless transpo
   assert.equal(out.metadata.seed, 42);
   assert.equal(out.metadata.logicalHash, r.stateHash());
   assert.equal(out.metadata.initial.kind, "log");
-  assert.equal(
-    out.metadata.browserVersion,
-    process.platform === "win32" ? "143.0.7499.4" : "143.0.7499.0",
-  );
+  if (!process.env.SIMPRESENTARY_CHROMIUM)
+    assert.equal(out.metadata.browserVersion, "143.0.7499.4");
   delete log.end;
   await assert.rejects(renderCapture(bundle, { ...input(500000), log }));
 });
@@ -444,8 +441,7 @@ test("B04 actual Canvas Path2D and group clip isolate object drawing state", asy
 });
 test("B04 Canvas follows create/remove and Back restores the same object instance", async () => {
   const bundle = await loadDirectory(
-    fileURLToPath(new URL("../../examples/phase2", import.meta.url)),
-    "lifecycle.json",
+    fileURLToPath(new URL("../../examples/phase2/lifecycle", import.meta.url)),
   );
   await pageFor(bundle, async (page) => {
     const stages = await page.evaluate(() => {

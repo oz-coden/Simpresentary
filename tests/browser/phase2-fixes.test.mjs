@@ -220,7 +220,7 @@ test("H02 Live transaction error is visible and Stop/rescue remain usable", asyn
   });
 });
 test("M07 logical metadata for Reverse/Instant/Custom, nonmidpoints and saved-state capture", async () => {
-  const bundle = await loadDirectory(resolve("examples/phase2"), "reverse.json");
+  const bundle = await loadDirectory(resolve("examples/phase2/reverse"));
   await pageFor(bundle, async (page) => {
     for (const mode of ["Reverse", "Instant", "Custom"])
       for (const t of [1000000, 1059000, 1250000, 1500000, 1999999, 2000000]) {
@@ -275,7 +275,7 @@ test("H04/M07 real CLI PNG and metadata at endpoints, 59us and nonmidpoints", as
           resolve("packages/tools/dist/cli.js"),
           "render",
           "--project",
-          resolve("examples/phase2/reverse.json"),
+          resolve("examples/phase2/reverse/project.simpresentary.json"),
           "--seed",
           "17",
           "--path",
