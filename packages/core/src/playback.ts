@@ -56,7 +56,7 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
       peak = 0;
     for (const a of animations) {
       const prev = tracks.at(-1);
-      if (!prev !== (a.start === "click"))
+      if ((prev === undefined) !== (a.start === "click"))
         fail("step.start", "Only the first animation starts on click");
       const start = (a.start === "with" ? prev?.start : a.start === "after" ? prev?.end : 0) ?? 0;
       if (!Number.isFinite(start)) fail("step.infinite", "Cannot wait for an endless animation");

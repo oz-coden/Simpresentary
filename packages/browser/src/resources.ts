@@ -80,6 +80,15 @@ export async function prepareResources(
         images.set(a.id, image);
       }
     }
+    // Test all explicit font choices before the ready barrier. Studio may hold
+    // additional unused fonts that are deliberately absent from public media.
+    const { styles, scenes, layers } = project.definition;
+    const families = new Map(styles.map((s) => [s.id, s.fontId]));
+    for (const { objects } of [...scenes, ...layers])
+      for (const o of objects) {
+        const fontId = o.fontId ?? families.get(o.style ?? "");
+        if (o.kind === "text" && fontId) checkGlyphs(fonts, fontId, o.text ?? "");
+      }
     await document.fonts.ready;
     ready = true;
     return {
@@ -95,21 +104,11 @@ export async function prepareResources(
     throw error;
   }
 }
-export function fontFor(
-  resources: PreparedResources,
-  primary: string | undefined,
-  text: string,
-): string {
-  const required = [...text]
-    .map((c) => c.codePointAt(0) as number)
-    .filter((c) => c !== 10 && c !== 13 && c !== 9 && c !== 0x200d && c !== 0xfe0e && c !== 0xfe0f);
-  const choices = [
-    ...(primary && resources.fonts.has(primary)
-      ? [[primary, resources.fonts.get(primary)] as const]
-      : []),
-    ...resources.fonts.entries(),
-  ];
-  for (const [, font] of choices)
-    if (font && required.every((c) => font.glyphs.has(c))) return font.family;
-  return fail("font.glyph", "No explicitly prepared font covers this grapheme: " + text);
+function checkGlyphs(fonts: PreparedResources["fonts"], id: string, text: string) {
+  const font = fonts.get(id) ?? fail("font.missing", "Font not prepared: " + id);
+  for (const c of text) {
+    const cp = c.codePointAt(0) as number;
+    if (![10, 13, 9, 0x200d, 0xfe0e, 0xfe0f].includes(cp) && !font.glyphs.has(cp))
+      fail("font.glyph", "Missing U+" + cp.toString(16) + " in " + id);
+  }
 }

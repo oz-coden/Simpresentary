@@ -179,7 +179,7 @@ async function wake() {
   }
 }
 function refresh(s) {
-  const nk = s.note?.id ?? "none";
+  const nk = s.note?.id ?? null;
   if (nk !== noteKey) {
     noteKey = nk;
     text(

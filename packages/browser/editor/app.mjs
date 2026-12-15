@@ -25,7 +25,8 @@ function paint() {
     p = cursor();
   drawFrame(canvas, frameAt(d, p, p.elapsedUs), resources, { ...d.viewport, dpr: 1 });
   $("position").textContent = p.ended ? "終了" : `${d.scenes[p.scene].id} / Step ${p.step}`;
-  $("notes").textContent = d.scenes[p.scene].notes ?? "";
+  const notes = d.scenes[p.scene].notes ?? "";
+  if ($("notes").textContent !== notes) $("notes").textContent = notes;
   frame = requestAnimationFrame(paint);
 }
 async function command(op, args = {}) {
@@ -85,7 +86,7 @@ $("apply").onclick = () => run(apply);
 for (const op of ["undo", "redo", "stop", "start", "save", "copy"])
   $(op).onclick = () =>
     run(async () => {
-      await apply();
+      if (op !== "stop") await apply();
       if (op === "copy" || (op === "save" && !state.name)) {
         const name = prompt("新しいフォルダー名");
         if (name) await command("save", { name });

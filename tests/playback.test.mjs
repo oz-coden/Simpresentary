@@ -251,3 +251,97 @@ test("reject ambiguous, unbounded and invalid definitions before playback", () =
     { code: "clone.budget" },
   );
 });
+
+test("layer overrides, style precedence and independent cameras across scenes", () => {
+  const d = compileProject({
+    projectId: "layers",
+    viewport: { width: 640, height: 480 },
+    styles: [{ id: "plain", fill: "#0F33AB", strokeWidth: 4 }],
+    layers: ["back", "front"].map((placement) => ({
+      id: placement,
+      placement,
+      objects: [{ ...box, id: placement, x: 8 }],
+    })),
+    scenes: [
+      {
+        id: "one",
+        camera: { x: -8000, scale: 2 },
+        layers: [{ id: "front", visible: false }],
+        objects: [{ ...box, style: "plain", fill: "#AABBCC", x: -8000 }],
+        steps: [],
+      },
+      { id: "two", objects: [{ ...box, style: "plain" }], steps: [] },
+    ],
+  }).definition;
+  const a = frameAt(d, initial(), 0),
+    b = frameAt(d, move(d, initial(), "next"), 0);
+  assert.deepEqual(
+    a.nodes.map((n) => n.object.id),
+    ["back", "box"],
+  );
+  assert.equal(a.nodes[0].screen[4], 8);
+  assert.equal(a.nodes[1].screen[4], 320);
+  assert.equal(a.nodes[1].paint.fill, "#AABBCC");
+  assert.equal(a.nodes[1].paint.strokeWidth, 4);
+  assert.deepEqual(
+    b.nodes.map((n) => n.object.id),
+    ["back", "box", "front"],
+  );
+  assert.equal(b.nodes[1].screen[4], 0);
+  assert.equal(b.nodes[1].paint.fill, "#0F33AB");
+});
+test("linear route oracle covers every boundary for 120 single and multi-scene decks", () => {
+  for (let code = 1; code <= 120; code++) {
+    let n = code;
+    const scenes = [],
+      positions = [];
+    while (n > 0) {
+      const scene = scenes.length,
+        steps = Array.from({ length: n % 4 }, () => ({
+          animations: [{ ...click, to: { x: 10 } }],
+        }));
+      scenes.push({ id: "s" + scene, objects: [box], steps });
+      for (let step = 0; step <= steps.length; step++) positions.push([scene, step]);
+      n = Math.floor(n / 4);
+    }
+    const d = compileProject({ projectId: "deck", scenes }).definition;
+    let p = initial();
+    for (const expected of positions) {
+      assert.deepEqual([p.scene, p.step], expected);
+      assert.equal(frameAt(d, p, p.elapsedUs).nodes[0].screen[4], p.step >= 2 ? 10 : 0);
+      p = move(d, { ...p, elapsedUs: 1 }, "next");
+    }
+    assert.ok(p.ended);
+    for (const expected of positions.reverse()) {
+      assert.deepEqual([p.scene, p.step], expected);
+      assert.equal(frameAt(d, p, p.elapsedUs).nodes[0].screen[4], p.step ? 10 : 0);
+      p = move(d, p, "back");
+    }
+  }
+});
+test("zero length, easing endpoints and finite clone completion before an after animation", () => {
+  const d = make([
+    [
+      { ...click, durationMs: 0 },
+      { ...click, start: "after", easing: "hold", to: { x: 200 } },
+    ],
+  ]);
+  assert.equal(at(d, 1, 0).screen[4], 100);
+  assert.equal(at(d, 1, 99.999).screen[4], 100);
+  assert.equal(at(d, 1, 100).screen[4], 200);
+  const f = make(
+    [
+      [
+        { ...click, cloneEveryMs: 30, repeat: 4 },
+        { ...click, target: "other", start: "after" },
+      ],
+    ],
+    [
+      { ...box, template: true },
+      { ...box, id: "other" },
+    ],
+  );
+  assert.equal(frameAt(f, { scene: 0, step: 1 }, 189999).nodes.length, 2);
+  assert.equal(at(f, 1, 190).screen[4], 0);
+  assert.equal(at(f, 1, 240).screen[4], 50);
+});

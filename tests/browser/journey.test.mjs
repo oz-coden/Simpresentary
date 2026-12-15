@@ -52,19 +52,21 @@ test("Studio validates edits, saves JSON, reloads, previews and opens synchroniz
   await p.waitForFunction(() => !document.querySelector("#json").readOnly);
   assert.equal(await p.inputValue("#json"), "{");
   const doc = JSON.parse(raw);
-  doc.scenes[1].notes = "private rehearsal";
+  doc.scenes[0].notes = "";
+  doc.scenes[1].id = "none";
+  doc.scenes[1].notes = "private rehearsal" + "\nline".repeat(80);
   await p.fill("#json", JSON.stringify(doc));
   await p.press("#json", "Control+s");
   await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
   assert.equal(
     (await loadDirectory(join(dir, "deck"))).project.definition.scenes[1].notes,
-    "private rehearsal",
+    doc.scenes[1].notes,
   );
   await p.reload();
   await p.waitForSelector("#position:not(:empty)");
   await p.click("#next");
-  await p.waitForFunction(
-    () => document.querySelector("#notes").textContent === "private rehearsal",
+  await p.waitForFunction(() =>
+    document.querySelector("#notes").textContent.startsWith("private rehearsal"),
   );
   const popup = p.context().waitForEvent("page");
   await p.click("#start");
@@ -86,6 +88,17 @@ test("Studio validates edits, saves JSON, reloads, previews and opens synchroniz
     await pc.waitForSelector("#next:enabled");
     await pc.keyboard.press(key);
     await pc.waitForFunction((id) => document.querySelector("#state").textContent === id, id);
+    const notes = pc.locator("#notes");
+    if (id === "Scene2_Step0") {
+      assert.ok((await notes.textContent()).startsWith("private rehearsal"));
+      await notes.evaluate((el) => {
+        el.scrollTop = 100;
+      });
+    } else if (id === "Scene2_Step1") {
+      assert.equal(await notes.evaluate((el) => el.scrollTop), 100);
+    } else if (id === "Scene1_Step0") {
+      assert.equal(await notes.textContent(), "原稿なし");
+    }
   }
   await viewer.waitForFunction(() =>
     document.querySelector("#semantics").textContent.includes("When a link"),

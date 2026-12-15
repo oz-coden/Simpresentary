@@ -22,7 +22,7 @@ ID は英数字で始まる 80 字以内の英数字・ハイフン・アンダ�
 
 - viewport は論理幅・高さ。省略時は 1600 × 900。画面に収まるように等比拡縮し、余白は投影範囲外。World にキャンバス端はなく、負座標も使用できる。camera の x、y は画面中央に置く World 座標。既定は論理画面中央、scale は 1。space が screen のルートは左上原点でカメラの影響を受けない。
 - objects は配列順に描く。parent には同じ配列の group の ID を指定し、子は親の座標系に従う。深さは 32 まで。各ローカル原点を中心に正の scale、時計回りの rotation（度）、x、y の平行移動を適用する。opacity は 0〜1 で祖先の値と掛け合わせる。
-- rect、ellipse、image は左上と width、height で指定する。rect の radius は角丸。image は asset で参照し、枠内に等比で収める。line は points に 2 点以上の {x,y} を並べる。text は最初の行の縦中央を y に合わせ、改行ごとに 1.3 倍の行間隔を取る。align は left、center、right。fontId 省略時はシステムフォントを使うため環境差がある。
+- rect、ellipse、image は左上と width、height で指定する。rect の radius は角丸。image は asset で参照し、枠内に等比で収める。line は points に 2 点以上の {x,y} を並べる。text は最初の行の縦中央を y に合わせ、改行ごとに 1.3 倍の行間隔を取る。align は left、center、right。fontId 省略時はシステムフォントを使うため環境差がある。明示したフォントが必要な文字を含まない場合は素材準備時にエラーとする。
 - styles は ID 付きの塗り fill、線 stroke、strokeWidth、fontSize、fontId、weight、align の集合。オブジェクトの style で参照し、個別設定を優先する。色は #RRGGBB または #RRGGBBAA。
 - layers は id、placement（back / front）、objects、任意の visible を持つ画面固定の共有レイヤー。Scene の layers 配列で {id,visible} を上書きできる。既定では表示する。
 - assets は id、path、mime、bytes、sha256 を持つ。素材本体は assets/ 以下に SHA-256 小文字 64 桁と拡張子で保存する。png、jpg、webp、静的 SVG、ttf、otf、woff2 に対応し、フォントは fontFamily も指定する。最大 1024 件、1 件 32 MiB、合計 256 MiB。利用許諾と必要な表示・同梱物は制作者が確認する。
