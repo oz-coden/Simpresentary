@@ -45,15 +45,15 @@ flowchart TD
 
 |項目|推奨|根拠・留保|
 |---|---|---|
-|言語/構成|TypeScript strict、ESM、npm workspaces|両資産と整合。明示 exports、tree-shaking、GUI/CLI/Core の型共有|
-|検証|TypeBox + Ajv、JSON Schema draft-07|Scenistry の Static/schema:check を継承。validator は境界へ隔離し、Core の不変条件は別検査|
+|言語/構成|TypeScript strict、ESM、npm workspaces|明示 exports、tree-shaking、GUI/CLI/Core の型共有|
+|検証|TypeBox + Ajv、JSON Schema draft-07|読み込み時に構造を検証し、参照先の存在や実行状態の整合性は別途検査する|
 |描画/UI|Canvas 2D + 意味的 DOM、React/Vite|文字・画像・変換・静止画資産と整合。[描画比較](specs/renderer.md)|
-|サーバー|Node.js、小規模 WebSocket library は ws 候補|Core と独立。ws は調査元からの採用実績ではなく新規候補。互換版・license 確認が必要|
-|テスト|node:test 基準、Playwright|最小依存と Scenistry の実践。Vitest は mock/transform が必要になれば再評価|
-|品質|Biome、tsc、import/ambient 境界検査、schema 再生成差分|既存2件の実践。正規表現検査だけで境界保証しない|
+|サーバー|Node.js、WebSocket|通信処理を Core から分離し、接続状態にかかわらずローカルで進行できるようにする|
+|テスト|node:test、Playwright|論理状態の検証は Node.js で実行し、描画や入力はブラウザーで確認する|
+|品質|Biome、tsc、import/ambient 境界検査、schema 再生成差分|正規表現検査だけで境界保証しない|
 |基準環境|Node 24 系候補|実験ホスト v24.22.3。Phase 1 で下限・対応 TS 版を固定。製品は tsc build し、Node 直接 TS 実行に依存しない|
 
-依存の最新版を無条件に指定しない。Phase 1 開始時に enginesと利用する第三者依存の互換版/lockfile/利用条件を確認し、ローカル発表とCLI起動を検証する。Simpresentary自体のライセンス確定は着手条件にしない。Phase 1ではcore/projectだけを作成し、依存版とビルド手順を固定した。実装APIと検証結果は[開発手順](development.md)、[Phase 1報告](validation/phase-1-report.md)を参照する。
+依存バージョンはロックファイルで固定する。実装 API と検証手順は[開発手順](development.md)、初期の Core と Project の検証結果は [Phase 1 報告](validation/phase-1-report.md)を参照。
 
 ## 拡張・同期
 

@@ -37,7 +37,7 @@ simulation hはprojectに整数μsで固定（候補10,000μs）。tick kの境�
 
 端数時刻は確定済tick状態と直接animationを合成して描画。simulation補間は表示専用で論理guardに使わない。同propertyへのsimulationとtrackの二重writerはcompileエラーとする。
 
-live処理の仕事量上限に達しても論理tickを捨てない。backlogを保持し、一旦表示を最後の確定値に止めてcatch-upし、必要ならsessionを明示pauseする。offline replay/静止画検証は全tickを処理する。任意seekはcheckpointから再実行する。SimpludifyのdroppedSeconds方針をここへ適用しない。
+live処理の仕事量上限に達しても論理tickを捨てない。backlogを保持し、一旦表示を最後の確定値に止めてcatch-upし、必要ならsessionを明示pauseする。offline replay/静止画検証は全tickを処理する。任意seekはcheckpointから再実行する。
 
 ## 受け入れ条件
 

@@ -4,10 +4,10 @@
 
 |方式|文字/複雑レイアウト|interaction/アクセシビリティ|性能/再現性|export/既存資産|判断|
 |---|---|---|---|---|---|
-|Canvas 2D|measureText/改行等が必要、複雑数式は事前SVG化|hit test/意味DOMを補う必要|図形・画像で十分な候補、font/OS差あり|Scenistryのlayout/renderer/inspectとPNG生成が適合|基本renderer|
+|Canvas 2D|measureText/改行等が必要、複雑数式は事前SVG化|hit test/意味DOMを補う必要|図形・画像で十分な候補、font/OS差あり|画面表示と PNG 生成で文字配置と描画処理を共有できる|基本renderer|
 |DOM/CSS|ブラウザlayout、選択・数式libraryに強い|native UIに強い|layout/font/zoom差、frame評価と混在が複雑|HTMLは自然、canvas静止画化との一貫性に追加作業|UI・意味表現に使用|
-|SVG|vector/text/path、文字の組版は別問題|DOM target/labelを持てる|多数nodeで負荷、font環境差|静的vector良好、Scenistry素材利用可|安全なasset候補|
-|PixiJS/WebGL|font/文字組版の方式選定が必要|独自hit test、DOM補助必要|大量sprite等に有利な候補、GPU差|Simpludify Hostは存在するがScene結合、静止画経路追加|初期非採用、実測で再評価|
+|SVG|vector/text/path、文字の組版は別問題|DOM target/labelを持てる|多数nodeで負荷、font環境差|静的な図を拡大しても輪郭を保てる|安全なasset候補|
+|PixiJS/WebGL|font/文字組版の方式選定が必要|独自hit test、DOM補助必要|大量sprite等に有利な候補、GPU差|静止画出力時に描画バッファの読み出しが必要|初期非採用、実測で再評価|
 |Canvas + DOM意味層|Canvasの表示とDOMの意味を対応|keyboard/読み上げ/選択UIを補完|二重layoutの一致を保証しない設計が必要|表示Canvasを制作PNGへ、意味DOMはlive画面へ|推奨hybrid|
 
 ## Canvasの責務境界

@@ -4,7 +4,7 @@ Status: Accepted — 2026-12-03レビュー。
 
 ## 表現（確定）
 
-cameraは安定IDを持つ特別な描画targetで、centerX/centerY/zoom/rotationDegを通常animation機構で評価する。初期center=(logicalWidth/2,logicalHeight/2)、zoom=1、rotation=0。Scenistryの中心規約を採り、Simpludifyの公称左上を混在させない。
+cameraは安定IDを持つ特別な描画targetで、centerX/centerY/zoom/rotationDegを通常animation機構で評価する。初期center=(logicalWidth/2,logicalHeight/2)、zoom=1、rotation=0。中心は画面中央に映すワールド座標を表す。例えば 1920 × 1080 の画面で中心を (1200, 540) にすると、その点はズーム倍率にかかわらず画面上の (960, 540) に映る。
 
 World→論理Screenのcamera変換は `T(W/2,H/2) * S(zoom) * R(-rotation) * T(-centerX,-centerY)`。Screen Space rootにはcameraを掛けない。objectのlocal→worldはgraphの親子合成を使う。列ベクトル、角度はdegreeで保存し計算時のみradianへ。
 

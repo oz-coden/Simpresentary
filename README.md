@@ -86,7 +86,7 @@ npm run cli -- render --project examples/phase2 --time-us 750000 --out /tmp/netw
 - [仕様索引](docs/specs/README.md)・[確定したADR](docs/decisions/README.md)
 - [合成仕様](docs/specs/animation.md)・[履歴復元の三つの責務](docs/specs/history-restoration.md)
 - [発表環境と原稿付きRemote](docs/specs/session.md)
-- [設計比較](docs/research/reuse-strategy.md)・[ロードマップ](docs/roadmap.md)
+- [実装方式の選定理由](docs/research/reuse-strategy.md)・[ロードマップ](docs/roadmap.md)
 - [受け入れシナリオ](docs/validation/integration-scenarios.md)
 - [現在のPhase 0報告](docs/validation/phase-0-report.md)・[設計レビュー記録](docs/validation/design-review.md)
 

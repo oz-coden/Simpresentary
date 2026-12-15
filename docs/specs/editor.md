@@ -4,7 +4,7 @@ Status: Accepted — Phase 5で実装。
 
 ## 構成
 
-ScenistryのStage/Outline/Inspector/Timeline/MotionPanelの責務を参考にするが、App全体をコピーしない。最初はplayer/notes/control shellを作り、本格編集はCLI制作が成立してから加える。
+Canvas とツリーで編集対象を選び、Inspector で属性を、Timeline で時間変化を編集する。表示の確認には Preview を使う。発表中の操作とプロジェクトの編集は別々に履歴を持つ。
 
 |領域|役割|
 |---|---|
@@ -29,7 +29,7 @@ Ctrl+S は初回だけ保存先を指定し、以後は開いているプロジ�
 
 ## Undo/Redo とコピー
 
-初期はScenistry同様のproject snapshot historyをtransaction単位で保持（候補80件、総64MiB）。drag一回は一transaction、途中表示は暫定preview。undoはdocumentだけを戻しpreviewを同captureから再構築、live sessionのbackは行わない。編集後redoを破棄。asset bytesはimmutable content-addressed storageで共有しsnapshotごとに複製しない。
+編集履歴はトランザクション単位のプロジェクトのスナップショットとして保持（候補80件、総64MiB）。drag一回は一transaction、途中表示は暫定preview。undoはdocumentだけを戻しpreviewを同captureから再構築、live sessionのbackは行わない。編集後redoを破棄。asset bytesはimmutable content-addressed storageで共有しsnapshotごとに複製しない。
 
 copy/pasteはsubtreeと参照asset/style/presetをclosureとして複製。新object IDを発行し内部refを一貫してremap。stateの複製はedge/notes ownershipを明示。外部の信頼しないclipboardはprojectと同じ検証を通す。新ID乱数は制作時のみで、生成済IDをdocumentへ保存する。
 
