@@ -6,9 +6,14 @@ import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./object
 import { createStage } from "./stage.mjs";
 
 const $ = (id) => document.getElementById(id);
-const token = location.hash.slice(1) || sessionStorage.getItem("studio");
+let token = location.hash.slice(1);
+try {
+  token ||= sessionStorage.getItem("studio");
+} catch {}
 history.replaceState(null, "", "/");
-sessionStorage.setItem("studio", token);
+try {
+  if (token) sessionStorage.setItem("studio", token);
+} catch {}
 const output = document.querySelector("output");
 let paused = false,
   state,
@@ -86,7 +91,15 @@ async function command(op, args = {}, target) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ op, version: state?.version, ...args }),
   });
-  if (op === "listProjects" && res.ok) return res.json();
+  if (!res.ok) {
+    const hint = {
+      403: "Studio に接続できません。起動した端末の「編集 URL」を # 以降も含めて新しいタブで開いてください。",
+      409: "別の処理が進行中です。少し待ってから再度操作してください。",
+      413: "送信するデータが大きすぎます。",
+      503: "Studio は終了中です。起動し直してください。",
+    }[res.status];
+    if (hint) throw Error(hint + " (HTTP " + res.status + ")");
+  }
   if (op === "handout" && res.ok) {
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement("a");
@@ -97,8 +110,11 @@ async function command(op, args = {}, target) {
     status("Handout を作成しました");
     return;
   }
-  const next = await res.json();
-  if (!res.ok) throw Error(next.message);
+  const next = await res.json().catch(() => null);
+  if (!next || typeof next !== "object")
+    throw Error("Studio から有効な応答を取得できませんでした (HTTP " + res.status + ")");
+  if (!res.ok) throw Error(next.message || "Studio の処理に失敗しました (HTTP " + res.status + ")");
+  if (op === "listProjects") return next;
   if (op === "pickFile" && next.cancelled) return false;
   const reset =
     ["pickFile", "new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
@@ -940,4 +956,22 @@ const motion = createMotion({
     stage.draw();
   },
 });
-run(() => command("read"));
+function startStudio() {
+  run(async () => {
+    try {
+      await command("read");
+    } catch (error) {
+      $("startupMessage").textContent = error.message;
+      $("startup").showModal();
+      throw error;
+    }
+  });
+}
+$("retryStudio").onclick = () => {
+  $("startup").close();
+  startStudio();
+};
+window.addEventListener("hashchange", () => {
+  if (!state && /^#[a-f0-9]{64}$/.test(location.hash)) location.reload();
+});
+startStudio();
