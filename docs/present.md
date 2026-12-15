@@ -8,6 +8,8 @@
 
 Remote を使うときは [Relay](relay.md) を設定して起動し、Presenter の「Remote 接続」から QR を本人のスマートフォンで読み取る。QR、招待先 URL、登録鍵は共有しない。リハーサルで原稿と操作、再接続、失効、Relay 停止時の PC 操作を確認する。
 
+Studio・Presenter・Remote の配色は OS またはブラウザーのライト／ダーク設定に従う。投影する資料の配色は変わらない。Remote の QR は発行から 90 秒間、1 回限り有効。残り秒数は Presenter に表示され、期限が来ると閉じる。
+
 ## Remote の端末設定
 
 1. 管理している [Relay](relay.md) の HTTPS 接続先と登録鍵を用意する。

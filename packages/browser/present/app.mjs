@@ -108,6 +108,7 @@ function control(op, choice = "") {
 function clearQR() {
   clearTimeout(expiry);
   if (!pc) return;
+  text("expiry", "");
   dialog.close();
   $("qr").width = 0;
 }
@@ -140,6 +141,7 @@ function bind() {
   };
   $("invite").onclick = () => send("invite");
   $("close").onclick = clearQR;
+  dialog.oncancel = clearQR;
   $("revoke").onclick = () => {
     send("revoke");
     clearQR();
@@ -396,9 +398,16 @@ function receive(m) {
 
     QRCode.toCanvas($("qr"), m.url, { width: 280, margin: 4 }, (error) => {
       if (error || !active) return;
-      text("expiry", "90秒以内・1回限り");
+      const deadline = performance.now() + Math.min(90000, m.expiresAt - Date.now());
+      function tick() {
+        const ms = Math.min(deadline - performance.now(), m.expiresAt - Date.now());
+        if (ms <= 0) return clearQR();
+        const seconds = Math.ceil(ms / 1000);
+        text("expiry", `残り ${seconds} 秒・1回限り`);
+        expiry = setTimeout(tick, Math.ceil(ms - (seconds - 1) * 1000));
+      }
       dialog.showModal();
-      expiry = setTimeout(clearQR, 90000);
+      tick();
     });
   }
 }

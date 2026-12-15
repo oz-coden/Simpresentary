@@ -305,12 +305,29 @@ test("C04 same-tab rejoin consumes only the new QR and never resends pending inp
   t.after(() => app.close());
   const browser = await env.browser();
   t.after(() => browser.close());
-  const pc = await browser.newPage();
+  const pc = await browser.newPage({ colorScheme: "dark" });
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await phone.addInitScript(instrument, 0);
   await pc.goto(app.presenter);
   await online(pc);
   await click(pc, "start");
+  await qr(pc, true);
+  const initial = await pc.textContent("#expiry");
+  assert.match(initial, /^残り ([1-9]|[1-8]\d|90) 秒・1回限り$/);
+  await pc.waitForFunction(
+    (label) => document.querySelector("#expiry").textContent !== label,
+    initial,
+    { timeout: 4000 },
+  );
+  await pc.evaluate(() => {
+    const time = Date.now();
+    Date.now = () => time + 91000;
+  });
+  await pc.waitForSelector("dialog[open]", { state: "hidden", timeout: 4000 });
+  assert.equal(await pc.textContent("#expiry"), "");
+  assert.equal(await pc.locator("#qr").evaluate((c) => c.width), 0);
+  await pc.reload();
+  await online(pc);
   const first = await qr(pc);
   await phone.goto(first);
   await online(phone);

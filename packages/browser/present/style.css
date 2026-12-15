@@ -2,15 +2,16 @@
   box-sizing: border-box;
 }
 :root {
+  color-scheme: light dark;
   font:
     16px / 1.5 system-ui,
     "Noto Sans JP",
     sans-serif;
-  color: #192d30;
+  color: light-dark(#192d30, #e1eee9);
   background: #0c171b;
   --green: #096e5b;
-  --line: #d8dfdc;
-  --paper: #f4f5f1;
+  --line: light-dark(#d8dfdc, #384d50);
+  --paper: light-dark(#f4f5f1, #101a1f);
 }
 body {
   margin: 0;
@@ -91,7 +92,7 @@ small {
   font-weight: 650;
   font-size: 12px;
   letter-spacing: 0.08em;
-  color: #607873;
+  color: light-dark(#607873, #afc5c3);
 }
 #role {
   color: #acd3cd;
@@ -127,8 +128,8 @@ select {
   font-size: 15px;
   font-weight: 600;
   color: inherit;
-  background: white;
-  border: 1px solid #c7d4d0;
+  background: light-dark(white, #19292f);
+  border: 1px solid light-dark(#c7d4d0, #486061);
   border-radius: 10px;
   padding: 10px 15px;
   text-decoration: none;
@@ -162,12 +163,12 @@ button:active {
 .primary {
   background: var(--green);
   color: white;
-  border-color: var(--green);
+  border-color: light-dark(var(--green), #82e2bc);
 }
 .danger {
-  color: #a13831;
-  background: #fff5f2;
-  border-color: #ebc8bd;
+  color: light-dark(#a13831, #ffb2aa);
+  background: light-dark(#fff5f2, #45272a);
+  border-color: light-dark(#ebc8bd, #805356);
 }
 #deck {
   display: grid;
@@ -209,7 +210,7 @@ label,
 .line span,
 .result {
   font-size: 14px;
-  color: #526966;
+  color: light-dark(#526966, #b7ceca);
 }
 #diagnostics {
   font-family: ui-monospace, monospace;
@@ -219,13 +220,13 @@ label,
   margin-right: auto;
 }
 #ready {
-  color: var(--green);
+  color: light-dark(var(--green), #82e2bc);
 }
 #devices {
   font-size: 14px;
 }
 article {
-  background: white;
+  background: light-dark(white, #19292f);
   border: 1px solid var(--line);
   border-radius: 16px;
   display: flex;
@@ -246,8 +247,8 @@ h1 {
 #candidate {
   flex: none;
   padding: 10px 22px;
-  color: #28534c;
-  background: #ecf6f2;
+  color: light-dark(#28534c, #b1efd9);
+  background: light-dark(#ecf6f2, #203e38);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -265,7 +266,7 @@ h1 {
 }
 footer {
   border-top: 1px solid var(--line);
-  background: white;
+  background: light-dark(white, #19292f);
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 .result {
@@ -273,7 +274,7 @@ footer {
   flex-wrap: wrap;
 }
 #progress {
-  color: var(--green);
+  color: light-dark(var(--green), #82e2bc);
 }
 .controls button {
   min-height: 56px;
@@ -485,7 +486,7 @@ article .line #cue {
   min-height: 0;
   height: auto;
   font-size: 13px;
-  color: var(--green);
+  color: light-dark(var(--green), #82e2bc);
   background: none;
   border: 0;
   text-decoration: underline;
@@ -493,4 +494,13 @@ article .line #cue {
 }
 #notes {
   overflow-anchor: none;
+}
+
+#expiry {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  dialog {
+    background: #19292f;
+  }
 }

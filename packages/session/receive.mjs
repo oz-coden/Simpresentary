@@ -183,7 +183,12 @@ export function receiveFrame(
       if (presenter && relay && match({ online: bool })) return m;
       break;
     case "invite":
-      if (synced && presenter && relay && match({ url: (x) => link(x, "remote", session, relay) }))
+      if (
+        synced &&
+        presenter &&
+        relay &&
+        match({ expiresAt: positive, url: (x) => link(x, "remote", session, relay) })
+      )
         return { ...m, url: new URL(m.url).href };
       break;
     case "paired":
