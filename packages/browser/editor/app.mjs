@@ -1,5 +1,6 @@
 import { prepareResources } from "@simpresentary/browser";
 import { initial, move } from "@simpresentary/core";
+import { createMotion } from "./motion.mjs";
 import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./objects.mjs";
 import { createStage } from "./stage.mjs";
 
@@ -8,7 +9,8 @@ const token = location.hash.slice(1) || sessionStorage.getItem("studio");
 history.replaceState(null, "", "/");
 sessionStorage.setItem("studio", token);
 const output = document.querySelector("output");
-let state,
+let paused = false,
+  state,
   resources,
   pos = initial(),
   origin = 0,
@@ -26,13 +28,16 @@ const key = (id) => `${scene().id}/${id}`;
 const locked = (id) => locks.has(key(id));
 const cursor = () => ({
   ...pos,
-  elapsedUs: pos.elapsedUs + (pos.ended ? 0 : Math.floor((performance.now() - origin) * 1000)),
+  elapsedUs:
+    pos.elapsedUs + (paused || pos.ended ? 0 : Math.floor((performance.now() - origin) * 1000)),
 });
 const stage = createStage({
   doc,
   resources: () => resources,
   cursor,
   preview,
+  tick: (p) => motion.tick(p),
+  paused: () => paused,
   blocked: () => busy || !state,
   locked,
   selected: () => selection,
@@ -86,17 +91,30 @@ async function command(op, args = {}, target) {
   const oldScene = state && scene().id;
   state = next;
   if (reset) {
+    paused = false;
     pos = initial();
     selection = [];
     locks.clear();
     priorOpacity.clear();
     clipboard = [];
   } else if (target) {
-    pos = { ...initial(), scene: target.scene, step: target.step };
+    pos = {
+      ...initial(),
+      scene: target.scene,
+      step: target.step,
+      elapsedUs: target.elapsedUs ?? 0,
+    };
     selection = target.ids;
   } else if (op === "undo" || op === "redo") {
     const index = doc().scenes.findIndex((s) => s.id === oldScene);
-    pos = { ...initial(), scene: Math.max(index, 0) };
+    pos = {
+      ...initial(),
+      scene: Math.max(index, 0),
+      step:
+        index >= 0 && !$("motion").hidden
+          ? Math.min(pos.step, doc().scenes[index].steps.length)
+          : 0,
+    };
     selection = [];
   }
   if (reset || target || op === "undo" || op === "redo") origin = performance.now();
@@ -163,6 +181,7 @@ function go(dest) {
 function navigate(dest) {
   const scene = doc().scenes[dest.scene];
   if (!scene || dest.step > scene.steps.length) return;
+  paused = false;
   pos = dest;
   origin = performance.now();
   selection = [];
@@ -307,6 +326,7 @@ function refresh() {
     button($("assets"), a.id, () => add("image", a.id), preview() || !a.mime.startsWith("image/"));
   renderObjects();
   properties();
+  motion.refresh();
   stage.draw();
 }
 function properties() {
@@ -797,4 +817,17 @@ for (const op of ["setRelay", "clearRelay"])
       status(message);
     });
   };
+const motion = createMotion({
+  doc,
+  scene,
+  cursor,
+  edit,
+  paused: () => paused,
+  seek(ms, play = false) {
+    pos = { ...pos, elapsedUs: ms * 1000, ended: false };
+    paused = !play;
+    origin = performance.now();
+    stage.draw();
+  },
+});
 run(() => command("read"));

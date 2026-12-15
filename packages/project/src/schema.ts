@@ -63,11 +63,27 @@ const animation = obj({
     ]),
   ),
   to: opt(obj(transform)),
+  keyframes: opt(
+    T.Array(obj({ atMs: T.Integer({ minimum: 1, maximum: 86399999 }), to: obj(transform) }), {
+      maxItems: 1024,
+    }),
+  ),
   path: opt(path),
 });
 const scene = obj({
   id,
   camera: opt(obj(camera)),
+  views: opt(
+    T.Array(
+      obj({
+        name: T.String({ minLength: 1, maxLength: 80 }),
+        x: T.Number(),
+        y: T.Number(),
+        scale: length,
+      }),
+      { maxItems: 128 },
+    ),
+  ),
   background: opt(color),
   objects,
   layers: opt(T.Array(obj({ id, visible: T.Boolean() }))),

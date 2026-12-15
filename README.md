@@ -46,7 +46,7 @@ npm run cli -- copy --project examples/network --out rehearsal
 npm run editor -- --project rehearsal
 ```
 
-[Studio](docs/editor.md) でシーンを選び、図形をドラッグして配置する。文字はダブルクリックで編集できる。下部の Step を選んで演出を試し、Ctrl+S で保存する。旧グラフ形式は読み込めない。新形式は [単一 JSON](examples/network/project.simpresentary.json) と外部素材で構成する。通常の制作・発表に専用ネイティブ実行ファイルは不要。
+[Studio](docs/editor.md) でシーンを選び、図形をドラッグして配置する。文字はダブルクリックで編集できる。下部の Step で「演出」を開き、タイムラインで経路やキーフレームを調整し、Ctrl+S で保存する。旧グラフ形式は読み込めない。新形式は [単一 JSON](examples/network/project.simpresentary.json) と外部素材で構成する。通常の制作・発表に専用ネイティブ実行ファイルは不要。
 
 ```sh
 npm run cli -- validate --project rehearsal

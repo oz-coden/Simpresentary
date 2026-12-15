@@ -478,3 +478,88 @@ dialog.welcome {
 #remoteButton {
   color: var(--accent);
 }
+#motion {
+  border-top: 1px solid var(--line);
+  padding: 6px 12px;
+  max-height: 26vh;
+  overflow: auto;
+  flex: none;
+}
+#motion nav {
+  position: sticky;
+  top: -6px;
+  background: white;
+  z-index: 1;
+  gap: 6px;
+  padding: 4px 0;
+}
+#motion input[type="range"] {
+  flex: 1;
+  min-width: 50px;
+  accent-color: var(--accent);
+}
+#motion input[type="number"] {
+  width: 92px;
+}
+#motionProps {
+  padding: 10px;
+  overflow: auto;
+}
+#motionProps label {
+  display: grid;
+  grid-template-columns: 38% 62%;
+  align-items: center;
+  margin: 4px 0;
+}
+#motionProps :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #ccd3e0;
+  border-radius: 5px;
+}
+#motionProps button {
+  margin: 3px 3px 3px 0;
+}
+#motionProps h3 {
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+#motion .lane {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  margin: 2px 0;
+  background: #f5f6fa;
+}
+#motion .lane span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#motion .lane i {
+  height: 12px;
+  background: #bcb5fd;
+  border-radius: 3px;
+  position: relative;
+}
+#motion .lane b {
+  position: absolute;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  background: white;
+  transform: translateX(-50%) rotate(45deg);
+}
+#motion .active i,
+#motionToggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+#props[hidden],
+#motion[hidden],
+#motionProps[hidden] {
+  display: none;
+}
