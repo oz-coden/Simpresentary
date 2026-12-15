@@ -59,10 +59,9 @@ export async function gui(t, { dir, name, env } = {}) {
     await input(k).selectOption(v);
     await idle();
   };
-  const save = async (name, split = false, check = true) => {
-    await p.click("#save");
+  const save = async (name, check = true) => {
+    await p.click("#saveAs");
     await input("新しいフォルダー名").fill(name);
-    if (split) await input("分割して保存").check();
     await submit(check);
   };
   const open = async (name) => {

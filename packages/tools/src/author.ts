@@ -1,11 +1,18 @@
-import { mkdir, rename, rm } from "node:fs/promises";
+import { mkdir, rename, rm, unlink } from "node:fs/promises";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type CompiledProject, createRuntime, fail, type Json } from "@simpresentary/core";
-import { applyPatch, compileProject, loadProject, projectJson } from "@simpresentary/project";
+import {
+  applyPatch,
+  compileProject,
+  MAX_PROJECT_BYTES,
+  parseProject,
+  projectJson,
+} from "@simpresentary/project";
 import { component, directory, inputFile, localPath, publish, rootReader } from "./files.js";
 import { japanese } from "./helper.js";
-import { bytesHash, loadAssets, type loadDirectory, MANIFEST } from "./io.js";
+import { BACKUP, bytesHash, loadAssets, type loadDirectory, MANIFEST } from "./io.js";
+import { decodeJsonText } from "./json.js";
 export const jsonBytes = (x: unknown) => Buffer.from(JSON.stringify(x, null, 2) + "\n");
 export function inspect(project: CompiledProject, seed: number, kind?: string, id?: string) {
   const d = project.definition,
@@ -138,101 +145,144 @@ export async function initialize(project: CompiledProject, seed: number, fontPat
     },
   };
 }
-export async function serialize(project: CompiledProject, split: boolean) {
-  const manifest = projectJson(project) as Record<string, Json>;
-  const files = new Map<string, string>();
+type Bundle = Pick<Awaited<ReturnType<typeof loadDirectory>>, "project" | "packets">;
 
-  if (split)
-    for (const key of [
-      "objects",
-      "states",
-      "animations",
-      "variables",
-      "events",
-      "visuals",
-      "notes",
-      "assets",
-    ]) {
-      const entries = manifest[key];
-      if (!Array.isArray(entries) || !entries.length) continue;
-      const names: string[] = [];
-      let chunk: string[] = [],
-        bytes = 2;
-      function flush() {
-        const name = key + "-" + names.length + ".json";
-        names.push(name);
-        files.set(name, "[" + chunk.join(",") + "]");
-        chunk = [];
-        bytes = 2;
-      }
-      for (const entity of entries) {
-        const line = JSON.stringify(entity),
-          size = Buffer.byteLength(line) + 1;
-        if (bytes + size > 4 * 1024 * 1024 && chunk.length) flush();
-        chunk.push(line);
-        bytes += size;
-      }
-      flush();
-      manifest[key] = { files: names };
-    }
-  const text = JSON.stringify(manifest, null, 2) + "\n";
-  const loaded = await loadProject(
-    text,
-    async (p) => files.get(p) ?? fail("save.part", "Missing part"),
-  );
-  if (loaded.hash !== project.hash) fail("save.hash", "Serialization changed meaning");
-  return { text, files };
+function serialize(project: CompiledProject) {
+  const doc = projectJson(project);
+  const pretty = jsonBytes(doc);
+  const data = pretty.length <= MAX_PROJECT_BYTES ? pretty : Buffer.from(JSON.stringify(doc));
+  if (parseProject(data.toString()).hash !== project.hash)
+    fail("save.hash", "Serialization changed meaning");
+  return data;
 }
-// A newly reserved directory belongs to this save. Publish its manifest last.
+
+const exists = (e: unknown) => (e as NodeJS.ErrnoException).code === "EEXIST";
+async function ensureAssets(root: string, { project, packets }: Bundle) {
+  const outputs: string[] = [];
+  const assets = project.definition.assets;
+  if (assets.length) {
+    const path = join(root, "assets");
+    try {
+      await mkdir(path, { mode: 0o700 });
+    } catch (e) {
+      if (!exists(e)) throw e;
+      await directory(path);
+    }
+  }
+  const byId = new Map(packets.map((p) => [p.id, p]));
+  const seen = new Set<string>();
+  for (const a of assets) {
+    const packet = byId.get(a.id);
+    if (!packet || packet.sha256 !== a.sha256 || packet.mime !== a.mime)
+      fail("save.asset", "Missing or inconsistent packet: " + a.id);
+    if (seen.has(a.path)) continue;
+    seen.add(a.path);
+    const bytes = Buffer.from(packet.base64, "base64");
+    if (bytes.length !== a.bytes || bytesHash(bytes) !== a.sha256)
+      fail("asset.hash", "Invalid packet: " + a.id);
+    try {
+      await publish(join(root, a.path), bytes);
+      outputs.push(a.path);
+    } catch (e) {
+      if (!exists(e)) throw e;
+    }
+  }
+  if (assets.some((a) => sampleFonts.has(a.sha256))) {
+    const notice = "FONT-LICENSE.txt",
+      data = await inputFile(join(sampleRoot, notice));
+    try {
+      await publish(join(root, notice), data);
+      outputs.push(notice);
+    } catch (e) {
+      if (!exists(e)) throw e;
+      if (!(await inputFile(join(root, notice), data.length)).equals(data))
+        fail("save.license", "Existing font notice differs");
+    }
+  }
+  // Includes existing, previously unused files. Never replace or prune assets.
+  await loadAssets(project, rootReader(root));
+  return outputs;
+}
+
+async function checkRevision(path: string, expected: string) {
+  const bytes = await inputFile(path, MAX_PROJECT_BYTES);
+  if (bytesHash(bytes) !== expected) fail("save.conflict", "Project changed on disk");
+  return bytes;
+}
+
+async function backup(root: string, previous: Buffer) {
+  const path = join(root, BACKUP);
+  try {
+    // Refuse links and unrelated contents in the reserved backup slot.
+    parseProject(decodeJsonText(await inputFile(path, MAX_PROJECT_BYTES)));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+  }
+  const temp = path + ".tmp";
+  await publish(temp, previous);
+  try {
+    await rename(temp, path);
+  } catch (e) {
+    await unlink(temp).catch((err) => console.error("cleanup.failed", err));
+    throw e;
+  }
+}
+
+// Only a newly reserved directory may be removed on failure. The exclusive
+// manifest temp serializes cooperating writers until rename commits the save.
 export async function saveProject(
-  bundle: Awaited<ReturnType<typeof loadDirectory>>,
+  bundle: Bundle,
   path: string,
-  split = false,
+  expected?: string,
+  draftBase?: string,
 ) {
   const root = localPath(path);
   component(basename(root));
-  if (basename(root) === MANIFEST) fail("save.name", "Select a new bundle directory");
-  await directory(dirname(root));
-  const { files, text } = await serialize(bundle.project, split);
-  const outputs: string[] = [];
-  try {
-    await mkdir(root, { mode: 0o700 });
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "EEXIST")
-      fail("save.exists", "Choose a new bundle directory: " + root);
-    throw e;
-  }
-  try {
-    const write = async (name: string, data: Buffer) => {
-      await publish(join(root, name), data);
-      outputs.push(name);
-    };
-    const packets = new Map(bundle.packets.map((p) => [p.id, p]));
-    const written = new Set<string>();
-    if (bundle.project.definition.assets.length) await mkdir(join(root, "assets"), { mode: 0o700 });
-    for (const a of bundle.project.definition.assets) {
-      const packet = packets.get(a.id);
-      if (!packet || packet.sha256 !== a.sha256 || packet.mime !== a.mime)
-        fail("save.asset", "Missing or inconsistent packet: " + a.id);
-      if (written.has(a.path)) continue;
-      const bytes = Buffer.from(packet.base64, "base64");
-      if (bytes.length !== a.bytes || bytesHash(bytes) !== a.sha256)
-        fail("asset.hash", "Invalid packet: " + a.id);
-      await write(a.path, bytes);
-      written.add(a.path);
+  if (basename(root) === MANIFEST) fail("save.name", "Select a bundle directory");
+  const data = serialize(bundle.project),
+    revision = bytesHash(data);
+  const fresh = expected === undefined;
+  if (fresh) {
+    await directory(dirname(root));
+    try {
+      await mkdir(root, { mode: 0o700 });
+    } catch (e) {
+      if (exists(e)) fail("save.exists", "Choose a new bundle directory: " + root);
+      throw e;
     }
-    if (bundle.project.definition.assets.some((a) => sampleFonts.has(a.sha256)))
-      await write("FONT-LICENSE.txt", await inputFile(join(sampleRoot, "FONT-LICENSE.txt")));
-    for (const [key, value] of files) await write(key, Buffer.from(value));
-    await loadAssets(bundle.project, rootReader(root));
-    const temp = join(root, MANIFEST + ".tmp");
-    await publish(temp, Buffer.from(text));
-    await rename(temp, join(root, MANIFEST));
-    return [...outputs, MANIFEST];
-  } catch (error) {
-    await rm(root, { recursive: true, force: true }).catch((e) =>
-      console.error("cleanup.failed", e.code, e.message),
-    );
-    throw error;
+  }
+  const file = join(root, MANIFEST),
+    temp = file + ".tmp";
+  let staged = false,
+    committed = false;
+  try {
+    try {
+      await publish(temp, data);
+      staged = true;
+    } catch (e) {
+      if (exists(e))
+        fail("save.busy", "Save already in progress or leftover temporary file: " + temp);
+      throw e;
+    }
+    if (fresh && draftBase) await publish(join(root, "base.sha256"), Buffer.from(draftBase));
+    const previous = fresh ? undefined : await checkRevision(file, expected);
+    if (previous && !draftBase)
+      await loadAssets(parseProject(decodeJsonText(previous)), rootReader(root));
+    const outputs = await ensureAssets(root, bundle);
+    if (!fresh) await checkRevision(file, expected);
+    if (previous?.equals(data)) return { outputs, revision };
+    if (!fresh && previous && !draftBase) {
+      await backup(root, previous);
+      await checkRevision(file, expected);
+    }
+    await rename(temp, file);
+    committed = true;
+    return { outputs: [...outputs, MANIFEST], revision };
+  } finally {
+    if (staged && !committed) await unlink(temp).catch((e) => console.error("cleanup.failed", e));
+    if (fresh && !committed)
+      await rm(root, { recursive: true, force: true }).catch((e) =>
+        console.error("cleanup.failed", e),
+      );
   }
 }

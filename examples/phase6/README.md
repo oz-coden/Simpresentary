@@ -15,7 +15,7 @@ node packages/tools/dist/cli.js inspect --project rehearsal/project
 npm run editor -- --project rehearsal/project
 ```
 
-最初の状態の原稿を変更し、取り消しとやり直しの後、新しい名前 show で分割保存して開き直す。見出しを変える場合、付属フォントは部分集合なので不足文字を診断で確認する。AI から変更するなら [ID Patch](../../docs/cli.md)で notes の intro を対象に inspect の projectHash を指定し、dry-run 後に別名保存する。原稿入りのデータを外部に渡す必要はない。
+最初の状態の原稿を変更し、取り消しとやり直しの後、「名前を付けて保存」で show を作り、開き直す。見出しを変える場合、付属フォントは部分集合なので不足文字を診断で確認する。AI から変更するなら [ID Patch](../../docs/cli.md)で notes の intro を対象に inspect の projectHash を指定し、dry-run 後に別名保存する。原稿入りのデータを外部に渡す必要はない。
 
 ```sh
 mkdir rehearsal/images

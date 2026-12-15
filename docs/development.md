@@ -21,7 +21,7 @@ npm run example
 |境界|実装|依存|
 |---|---|---|
 |Core|model、value/正規化/hash、有理数、PRNG、animation時間、delivery token、runtime、snapshot|ES2022標準のみ、外部packageなし|
-|Project|TypeBox schema、Ajv構造検証、意味検証、compile、split解決、Patch、migration|Core、TypeBox 0.34.52、Ajv 8.20.0|
+|Project|TypeBox schema、Ajv構造検証、意味検証、compile、Patch、migration|Core、TypeBox 0.34.52、Ajv 8.20.0|
 |開発|型/AST検査、format/lint、node:test|TypeScript 6.0.3、Biome 2.6.8|
 
 TypeScript 7.0.2では従来Compiler APIのroot exportが利用できなかったため、AST検査に必要なAPIを備える6.0.3を採用した。新しい不安定APIの導入は不要。選定版でstrict/ESM/Composite、TypeBox/Ajvの型とschemaの一致を実行検証する。解決版とintegrityはpackage-lock.jsonを正本とする。
@@ -33,15 +33,14 @@ TypeScript 7.0.2では従来Compiler APIのroot exportが利用できなかっ�
 ```ts
 compileProject(input: unknown): CompiledProject
 parseProject(text: string): CompiledProject
-loadProject(input, readText: (relativePath: string) => Promise<string>): Promise<CompiledProject>
 projectJson(compiled): Json
 applyPatch(compiled, { baseHash, operations }, { dryRun? })
 migration(input, fromVersion, toVersion)
 ```
 
-型と[生成JSON Schema](specs/project.schema.json)の唯一の源は`packages/project/src/schema.ts`。文字列入力はduplicate key、不正Unicode、非finite、単体4MiB/depth64を検査する。in-memory入力にもJSON値、schema、16MiB正規化予算を適用する。
+型と[生成JSON Schema](specs/project.schema.json)の唯一の源は`packages/project/src/schema.ts`。文字列入力はduplicate key、不正Unicode、非finite、16MiB/200万ノード/depth64を検査する。in-memory入力にもJSON値、schema、16MiB正規化予算を適用する。
 
-collectionはinline配列または`{ "files": ["states/a.json"] }`。fileは一entityまたはentity配列。参照先を明示順に読み、normalized collectionをID順に並べる。actions/handlers/transitions/keysの意味順は保持する。内部参照の検査、通常ファイルの判定、上限付き読込みは [共通入出力](specs/local-io.md) に従う。
+collectionは定義内の配列。normalized collectionをID順に並べる。actions/handlers/transitions/keysの意味順は保持する。内部参照の検査、通常ファイルの判定、上限付き読込みは [共通入出力](specs/local-io.md) に従う。
 
 初期schemaのentityはvariables/events/objects/states/animations/notes/assets/visuals。必須はschemaVersion=1/projectId/entryStateId/states。`sequence`は各隣接stateにnext edgeを展開する補助記法で、明示nextとの競合を拒否する。components/themes/plans、任意metadata/extension、公開・非公開投影はまだ追加しない。未知fieldは拒否する。
 
@@ -159,7 +158,7 @@ npm run test:phase1-independent
 npm run test:phase2-independent
 ```
 
-第2コマンドは監査ZIPを一時領域へ展開し、実IO rootと単一Core buildを使う。定数色の早期compile拒否とStop後の明示再開、バンドルのパスとファイル読込 API を一時コピーで変更し、変更前後の hashを結果へ保存する。出力先は既定でdocs/validation/phase-2-fixes/independent、別出力先はscriptの第1引数で指定できる。原本PNGや過去生値を上書きしない。
+第2コマンドは監査ZIPを一時領域へ展開し、実IO rootと単一Core buildを使う。定数色の早期compile拒否とStop後の明示再開、バンドルのパス、状態配列とファイル読込 API を一時コピーで変更し、変更前後の hashを結果へ保存する。出力先は既定でdocs/validation/phase-2-fixes/independent、別出力先はscriptの第1引数で指定できる。原本PNGや過去生値を上書きしない。
 
 ## 第2回Phase 2監査の残存指摘回帰
 
@@ -189,7 +188,7 @@ npm run test:author
 node scripts/benchmark-phase4.mjs
 ```
 
-tools/src/helper.ts は制作時だけの定義ビルダー。io.ts は openProject、author.ts は inspect / initialize / revision / serialize / saveProject を提供する。読み込み・正規化は Project、素材の解決は rootReader と loadAssets に任せる。revision は Patch 候補を通常の実行経路で検証し、保存を呼出側に分ける。出力対象に関しても全分割を再検査する。GUI から値を直接渡せる。
+tools/src/helper.ts は制作時だけの定義ビルダー。io.ts は openProject、author.ts は inspect / initialize / revision / saveProject を提供する。読み込み・正規化は Project、素材の解決は rootReader と loadAssets に任せる。revision は Patch 候補を通常の実行経路で検証し、保存を呼出側に分ける。上書き時は loadDirectory で取得した revision（定義ファイルの SHA-256）を渡す。保存直前に再検査する。GUI から値を直接渡せる。
 
 plan.ts は入力検査と有限の計画、batch.ts は順次実行と private 成果物を担当する。browser/src/route.ts が既存 Replay / Restore / ViewController を呼び、Canvas の描画時に review.ts が補助診断を計算する。CommonJS の動的コードや制作スクリプトを Project に入れない。T-L01 の画素比較は固定 Linux 上で行う。検証結果の種類と残る実機作業は [自己評価](validation/phase-4-report.md)に記載する。
 
@@ -225,7 +224,7 @@ node scripts/phase6-studio.mjs "$OUT/studio.json"
 node scripts/phase6-verify.mjs
 ```
 
-最後のコマンドはリポジトリ内の保存済み測定と74条件の構造・整合検査。今回生成した測定は OUT 内で比較する。journey は非公開の通常 Project、分割ファイル、checkpoint を作る。共有用には計測 JSON だけを選び、作業先全体は転送しない。session の最終引数を省けば既存 Phase 3 作例を使用する。smoke は短縮確認専用。journey の --443 はそのポートを利用できる隔離環境専用で、使用不可なら既定の一時ポートで行う。実機での証明書・Firewall は Windows 手順に従う。
+最後のコマンドはリポジトリ内の保存済み測定と74条件の構造・整合検査。今回生成した測定は OUT 内で比較する。journey は非公開の通常 Project、素材、checkpoint を作る。共有用には計測 JSON だけを選び、作業先全体は転送しない。session の最終引数を省けば既存 Phase 3 作例を使用する。smoke は短縮確認専用。journey の --443 はそのポートを利用できる隔離環境専用で、使用不可なら既定の一時ポートで行う。実機での証明書・Firewall は Windows 手順に従う。
 
 修正前後の再現には基準 main と実装版を別々に展開する。基準側に scripts/phase6-probes.mjs と tests/phase6.test.mjs、examples/phase6/create.mjs だけを検査用に複製し、各版をビルドして別出力で probes を実行する。連番・依存・保存失敗は `node --test --test-name-pattern 'N04|AD01|F03' tests/phase6.test.mjs` で確認する。過去の期待値、規範 fixture、保存証拠を書き換えない。
 

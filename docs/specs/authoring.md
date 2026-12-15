@@ -38,7 +38,7 @@ sampleが内部完了境界と同時なら、既定は該当時刻の必須境�
 
 JSON diagnosticsはdiagnosticVersion、code、severity、file、JSON pointer、entityId、captureId、message、expected/actual、関連ref、omittedを持つ。stdoutは機械可読結果、stderrは人間向け進行。exit 0=成功、1=入力/実行失敗、2=指定policyのwarning、3=環境/readiness不足を推奨する。
 
-PatchはbaseContentHashと安定ID、transaction、dry-run、出力先競合拒否を持つ。入力を既定上書きせず、明示in-place時のみbackup/revision保存する。presetは汎用track/actionへbakeし、AIが読める通常形式を出力する。
+PatchはbaseHashと安定ID、transaction、dry-run、出力先競合拒否を持つ。入力を既定上書きせず、明示的な `--in-place` でのみ直前の定義を1世代退避して置換する。presetは汎用track/actionへbakeし、AIが読める通常形式を出力する。
 
 静止画は同じbrowser rendererを固定Playwrightで呼び出す。fonts/assets readinessを待ち、PNGとcapture.json（hash/path/visit/time/版/viewport）を保存する。batchはcontact sheetと全個別結果、reviewは検査範囲/omittedを返す。
 

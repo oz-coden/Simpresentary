@@ -15,7 +15,7 @@ AI生成や外部素材を含むprojectを無条件に信頼しない。初期ru
 |JSON/ref|bytes/depth/件数、duplicate key、strict schema、型付きref、循環拒否|巨大nest、不明field、prototype名、循環|
 |SVG/Markdown|静的SVG allowlist parser、script/foreignObject/DOCTYPE/処理命令/event/外部URL拒否。Markdown safe subset|注入/encoding/外部参照|
 |network|assetを事前固定、暗黙fetchなし、接続先制限|無断外部通信なし|
-|local IO|[共通入出力](local-io.md)、正規相対名、リンク拒否、上限付き読込、新規版への保存|親参照、絶対パス、リンク、特殊ファイル、競合、書込失敗|
+|local IO|[共通入出力](local-io.md)、正規相対名、リンク拒否、上限付き読込、明示的な置換と競合検出|親参照、絶対パス、リンク、特殊ファイル、競合、書込失敗|
 |image/font|MIME/hash、decoded寸法/予算、必要glyph、第三者条件|偽MIME、巨大pixel、欠落glyph|
 |runtime|0-time event連鎖/再帰はbudget。正の時間loopは直接sample|macrostep rollback、component cycle|
 |session|認証Remote role、内部capability、Origin/Host/CSRF、短命token、rate/transport buffer制限|偽Origin、token再利用、stale/duplicate command|
@@ -26,7 +26,7 @@ AI生成や外部素材を含むprojectを無条件に信頼しない。初期ru
 
 |対象|上限候補|
 |---|---|
-|JSON合計/単体/depth|16MiB / 4MiB / 64|
+|プロジェクトJSON / nodes / depth|16MiB / 2,000,000 / 64|
 |graph depth / objects / states / animation定義|32 / 10,000 / 2,000 / 10,000|
 |active+frozen instances / pending timer|10,000 / 10,000|
 |macrostep派生event / action|各10,000|

@@ -106,16 +106,15 @@ for (const mutation of ["bytes", "hash", "mime", "corrupt-font"])
       await assert.rejects(loadAssets(project, reader));
     }),
   );
-test("B07 split JSON uses the same bounded reader and preserves hash", () =>
+test("B07 a single project accepts 16 MiB including whitespace and rejects one extra byte", () =>
   temp(async (root) => {
-    const doc = { schemaVersion: 1, projectId: "split", entryStateId: "a", states: [{ id: "a" }] };
-    await writeFile(join(root, "states.json"), JSON.stringify(doc.states));
-    await writeFile(
-      join(root, "project.simpresentary.json"),
-      JSON.stringify({ ...doc, states: { files: ["states.json"] } }),
-    );
-    const loaded = await loadDirectory(root);
-    assert.equal(loaded.project.hash, compileProject(doc).hash);
+    const doc = { schemaVersion: 1, projectId: "large", entryStateId: "a", states: [{ id: "a" }] };
+    const file = join(root, "project.simpresentary.json");
+    const body = JSON.stringify(doc).padEnd(16 * 1024 * 1024);
+    await writeFile(file, body);
+    assert.equal((await loadDirectory(root)).project.hash, compileProject(doc).hash);
+    await writeFile(file, body + " ");
+    await assert.rejects(loadDirectory(root), { code: "io.budget" });
   }));
 test("B07 missing resources are diagnosed before capture", () =>
   temp(async (root) => {

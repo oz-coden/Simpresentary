@@ -69,6 +69,10 @@ try {
         "phase2/reverse',import.meta.url).pathname",
       )
       .replaceAll("phase2'),'reverse.json'", "phase2/reverse')")
+      .replaceAll(
+        "new URL('../repo/examples/phase2',import.meta.url).pathname,file+'.json'",
+        "new URL('../repo/examples/phase2/'+(file==='project'?'':file),import.meta.url).pathname",
+      )
       .replaceAll("RootReader.create(", "rootReader(")
       .replaceAll("RootReader", "rootReader")
       .replaceAll("await root.close();", "")
@@ -83,6 +87,12 @@ try {
       });
     }
   }
+  adapt(
+    "cli-independent",
+    "states:{files:['states.json']}",
+    "states:[{id:'a'}]",
+    "Use a state array in the only project definition. Keep the CLI state inspection assertion.",
+  );
   // The constant is now rejected earlier, as required. Keep the same rejection oracle.
   adapt(
     "core-independent",

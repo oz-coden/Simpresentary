@@ -23,6 +23,10 @@ ScenistryのStage/Outline/Inspector/Timeline/MotionPanelの責務を参考にす
 
 編集結果を進行中発表へ黙ってhot applyしない。liveはcontentHashに固定し、変更はrebuild/restartまたは後続の明示handoff。選択枠/補助gridはeditor overlayでありproject表示に混ぜない。
 
+## 保存と復旧
+
+Ctrl+S は初回だけ保存先を指定し、以後は開いているプロジェクトに保存する。Ctrl+Shift+S は独立したコピーに切り替える。編集確定時の下書き、直前の定義のバックアップ、発表の checkpoint は目的と保存先を区別する。[共通入出力](local-io.md)と[操作手順](../editor.md)を参照。
+
 ## Undo/Redo とコピー
 
 初期はScenistry同様のproject snapshot historyをtransaction単位で保持（候補80件、総64MiB）。drag一回は一transaction、途中表示は暫定preview。undoはdocumentだけを戻しpreviewを同captureから再構築、live sessionのbackは行わない。編集後redoを破棄。asset bytesはimmutable content-addressed storageで共有しsnapshotごとに複製しない。

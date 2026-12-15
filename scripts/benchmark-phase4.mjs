@@ -68,7 +68,7 @@ for (const heavy of [false, true]) {
     const preview = await run("patchDry", () => revise(true));
     const applied = await run("patchApply", () => revise(false));
     assert.equal(preview.report.afterHash, applied.report.afterHash);
-    await run("saveSplit", () => saveProject(applied.bundle, join(d, "deck"), true));
+    await run("saveBundle", () => saveProject(applied.bundle, join(d, "deck")));
     assert.equal((await loadDirectory(join(d, "deck"))).project.hash, applied.report.afterHash);
     const selected = plan(generated, routes, input);
     await run("single", () => renderCapture(bundle, input));

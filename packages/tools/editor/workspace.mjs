@@ -10,7 +10,9 @@ import {
   flow,
   focus,
   image,
+  inputFile,
   loadAssets,
+  loadBackup,
   loadDirectory,
   minimal,
   motion,
@@ -27,6 +29,7 @@ import { operations, origin } from "../dist/plan.js";
 
 import { serve } from "../present/server.mjs";
 import { checkpointStore } from "../present/storage.mjs";
+import { autosave, clearDraft, draftPath, recovery } from "./recovery.mjs";
 
 const MB = 1024 * 1024;
 const size = (x) => Buffer.byteLength(JSON.stringify(x));
@@ -127,6 +130,8 @@ function trim(current, past, future) {
 export async function workspace({ dir, name, presentation = {} }) {
   let current = revision(name ? await loadDirectory(join(dir, component(name))) : await blank());
   let saved = name ? current.project.hash : null,
+    disk = current.revision,
+    draft = await recovery(dir, name, disk),
     version = 0,
     live,
     liveHash,
@@ -174,16 +179,45 @@ export async function workspace({ dir, name, presentation = {} }) {
     switch (q.op) {
       case "read":
         break;
+      case "discardDraft": {
+        if (!draft.pending) throw Error("復旧待ちの下書きがありません");
+        await clearDraft(draft.path, draft.pending);
+        draft.pending = undefined;
+        if (saved !== hash) await autosave(draft, current);
+        break;
+      }
       case "open":
-      case "new": {
+      case "new":
+      case "recover": {
         if (saved !== hash && !q.discard) throw Error("未保存の変更があります");
-        const fresh =
-          q.op === "open"
-            ? await loadDirectory(join(dir, component(q.name)))
-            : await blank(q.options);
+        const recovering = q.op === "recover";
+        const source = q.op === "new" ? null : recovering && !q.name ? null : component(q.name);
+        const fromDraft = recovering && q.source === "draft";
+        const fresh = fromDraft
+          ? await loadDirectory(draftPath(dir, source))
+          : source
+            ? await (recovering ? loadBackup : loadDirectory)(join(dir, source))
+            : q.op === "new"
+              ? await blank(q.options)
+              : null;
+        if (!fresh) throw Error("バックアップ元のフォルダー名が必要です");
+        const base = fromDraft
+          ? (await inputFile(join(draftPath(dir, source), "base.sha256"), 64)).toString()
+          : undefined;
+        // Only an already-open project has a trusted baseline for Ctrl+S.
+        if (!recovering || source !== (name ?? null)) {
+          name = recovering ? null : source;
+          disk = name ? fresh.revision : undefined;
+          saved = name ? fresh.project.hash : null;
+          draft = await recovery(dir, name, disk);
+        }
+        if (fromDraft && draft.path === draftPath(dir, source)) {
+          draft.base = base;
+          draft.pending = undefined;
+          draft.revision = fresh.revision;
+          draft.warning = undefined;
+        }
         current = revision(fresh);
-        name = q.op === "open" ? q.name : null;
-        saved = name ? current.project.hash : null;
         past.length = future.length = 0;
         break;
       }
@@ -213,23 +247,36 @@ export async function workspace({ dir, name, presentation = {} }) {
         break;
       }
       case "save": {
-        const path = join(dir, component(q.name));
-        if (name && !q.fork) {
-          let external;
-          try {
-            external = (await loadDirectory(join(dir, name))).project.hash;
-          } catch (cause) {
-            throw Object.assign(
-              new Error("競合 • 元のプロジェクトを確認できません。" + cause.message, { cause }),
-              { code: cause.code },
-            );
-          }
-          if (external !== saved)
-            throw Error("競合 • 元の版が変更・削除されました。内容を確認し別名退避してください");
+        const create = q.name !== undefined;
+        const target = component(create ? q.name : name);
+        const path = join(dir, target);
+        if (!create && draft.base !== disk)
+          throw Object.assign(
+            new Error("競合 • 下書きの作成後に本体が変更されました。名前を付けて保存してください"),
+            { code: "save.conflict" },
+          );
+        let output;
+        try {
+          output = await saveProject(current, path, create ? undefined : disk);
+        } catch (cause) {
+          if (create) throw cause;
+          throw Object.assign(
+            new Error(
+              "上書きできません。競合や素材を確認し、必要なら名前を付けて保存してください。 " +
+                cause.message,
+              { cause },
+            ),
+            { code: cause.code },
+          );
         }
-        await saveProject(current, path, !!q.split);
-        name = q.name;
+        disk = output.revision;
         saved = hash;
+        await autosave(draft, null);
+        draft.base = disk;
+        if (create) {
+          name = target;
+          draft = await recovery(dir, name, disk);
+        }
         break;
       }
       case "route":
@@ -265,6 +312,8 @@ export async function workspace({ dir, name, presentation = {} }) {
       default:
         throw Error("editor.command");
     }
+    if (["patch", "preset", "asset", "undo", "redo", "new", "recover"].includes(q.op))
+      await autosave(draft, saved === current.project.hash ? null : current);
     if (q.op !== "read") version++;
     trim(current, past, future);
     return {
@@ -272,6 +321,9 @@ export async function workspace({ dir, name, presentation = {} }) {
       project: current.project,
       packets: q.op === "read" || current.packets !== previousPackets ? current.packets : undefined,
       name,
+      pendingDraft: !!draft.pending,
+      draftWarning: draft.warning,
+      autosaved: !!draft.revision && !draft.warning,
       dirty: saved !== current.project.hash,
       undo: past.length,
       redo: future.length,

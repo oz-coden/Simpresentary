@@ -65,7 +65,7 @@ test("F01–04 author, revise, inspect, present, disconnect and recover", {
     assert.equal(await hash(), expected);
   }
   const name = "show";
-  await save(name, true);
+  await save(name);
   await open(name);
   assert.equal(await hash(), final);
   await p.click("#preview");

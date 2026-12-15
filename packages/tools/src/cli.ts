@@ -15,12 +15,11 @@ import { previewServer, renderCapture } from "./render.js";
 const source = "project seed snapshot log width height fit dpr";
 const capture = source + " time-us path state visit epoch content-us through-root logical";
 const usage: Record<string, string> = {
-  init: "out id title width height seed entry background script split font",
+  init: "out id title width height seed entry background script font",
   presets: "",
   validate: capture + " out",
   inspect: capture + " kind id depth limit out",
-  patch: "project patch dry-run out split seed",
-  convert: "project out split seed",
+  patch: "project patch dry-run out in-place seed",
   render: capture + " out",
   batch: source + " plan out limit",
   review: source + " plan limit",
@@ -34,8 +33,7 @@ const descriptions: Record<string, string> = {
   validate: "Compile, verify assets and draw the selected sample.",
   inspect:
     "--kind summary|objects|states|animations|assets|notes|graph|camera|variables|visuals|events [--id ID], paths or runtime",
-  patch: "--patch FILE and either --dry-run or --out NEW_DIRECTORY",
-  convert: "--out NEW_DIRECTORY [--split]. Existing assets are checked by digest.",
+  patch: "--patch FILE with --dry-run, --out NEW_DIRECTORY or --in-place --project DIRECTORY",
   render: "--out NEW.png. --time-us is absolute T. State and visit assert an explicit route.",
   batch: "--plan FILE --out EXISTING_DIRECTORY. At most 64 independent samples.",
   review: "--plan FILE. Report selected samples without writing images.",
@@ -44,7 +42,7 @@ const descriptions: Record<string, string> = {
   present:
     "Use npm run present -- --project DIRECTORY. See docs/present.md for Remote relay settings.",
 };
-const flags = new Set(["dry-run", "split", "json", "help", "logical"]);
+const flags = new Set(["dry-run", "in-place", "json", "help", "logical"]);
 const required = (v: string | undefined, key: string) =>
   v || fail("cli.required", "Missing --" + key);
 const num = (v: string | undefined, d: number) =>
@@ -135,9 +133,10 @@ export async function cli(args = process.argv.slice(2)) {
       ...report,
       projectHash: bundle.project.hash,
       seed,
-      outputs: await saveProject(bundle, path, !!v.split),
+      outputs: (await saveProject(bundle, path)).outputs,
     });
   }
+  if (v["in-place"]) required(v.project, "project");
   const root = bundleRoot(v.project ?? "."),
     bundle = await loadDirectory(root),
     { project } = bundle;
@@ -147,21 +146,23 @@ export async function cli(args = process.argv.slice(2)) {
     else console.log(server.url);
     return server;
   }
-  if (command === "patch" || command === "convert") {
-    const dry = !!v["dry-run"];
-    if (dry === !!v.out || (dry && v.split))
-      fail("cli.output", "Use either --dry-run or --out NEW_DIRECTORY");
-    const patch =
-      command === "patch"
-        ? ((await read(required(v.patch, "patch"))) as unknown as Parameters<typeof revision>[1])
-        : undefined;
+  if (command === "patch") {
+    const dry = !!v["dry-run"],
+      overwrite = !!v["in-place"];
+    if ([dry, overwrite, v.out !== undefined].filter(Boolean).length !== 1)
+      fail("cli.output", "Choose exactly one of --dry-run, --out NEW_DIRECTORY or --in-place");
+    const patch = (await read(required(v.patch, "patch"))) as unknown as Parameters<
+      typeof revision
+    >[1];
     const result = await revision(project, patch, root, dry, seed);
-    if (!dry && (await loadDirectory(root)).project.hash !== project.hash)
-      fail("patch.conflict", "Input revision changed");
-    return emit({
-      ...result.report,
-      outputs: dry ? [] : await saveProject(result.bundle, required(v.out, "out"), !!v.split),
-    });
+    if (v.out && (await loadDirectory(root)).revision !== bundle.revision)
+      fail("patch.conflict", "Input changed");
+    const saved = dry
+      ? undefined
+      : overwrite
+        ? await saveProject(result.bundle, root, bundle.revision)
+        : await saveProject(result.bundle, required(v.out, "out"));
+    return emit({ ...result.report, outputs: saved?.outputs ?? [] });
   }
   if (command === "inspect" && v.kind !== "runtime") {
     if (

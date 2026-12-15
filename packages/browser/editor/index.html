@@ -4,7 +4,7 @@
 <body>
 <header>
 <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#514be5"/><path d="M21 8H12C6 8 6 15 12 15H18C24 15 24 22 18 22H9" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>Simpresentary</div>
-<button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="save">保存</button>
+<button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="save" title="保存 Ctrl+S">保存</button><button type="button" id="saveAs" title="名前を付けて保存 Ctrl+Shift+S">名前を付けて保存</button>
 <span class="divider"></span><strong id="file"></strong><span id="dirty"></span><span class="spacer"></span>
 <button type="button" id="undo" title="元に戻す Ctrl+Z">↶</button><button type="button" id="redo" title="やり直す Ctrl+Shift+Z">↷</button>
 <span class="divider"></span><button type="button" id="preview">▷ プレビュー</button><button type="button" class="primary" id="live">発表する</button>
@@ -20,7 +20,7 @@
 </article>
 <aside id="right"><nav id="tabs"></nav><section id="panel"></section></aside>
 </main>
-<footer><span id="status" role="status">読み込み中…</span><span class="spacer"></span><button type="button" class="active" id="presenter" hidden>発表開始案内</button><button type="button" id="drafts" hidden></button><button type="button" id="issues"></button><button type="button" id="patch">ID Patch</button><span id="hash"></span></footer>
+<footer><span id="status" role="status">読み込み中…</span><span class="spacer"></span><button type="button" class="active" id="presenter" hidden>発表開始案内</button><button type="button" id="recover">復旧</button><button type="button" id="drafts" hidden></button><button type="button" id="issues"></button><button type="button" id="patch">ID Patch</button><span id="hash"></span></footer>
 <div role="alert" id="error" hidden></div>
 <dialog><form><h2>編集</h2><div id="fields"></div><p id="problem"></p><div class="row"><span class="spacer"></span><button type="button" id="cancel">キャンセル</button><button class="primary" type="submit" id="submit">適用</button></div></form></dialog>
 </body></html>

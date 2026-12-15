@@ -7,7 +7,7 @@ import { japanese, openProject } from "@simpresentary/tools";
 import { gui } from "./gui.mjs";
 import { lesson } from "./lesson.mjs";
 
-test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisions, replay and capture", {
+test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, save as, replay and capture", {
   timeout: 120000,
 }, async (t) => {
   const { p, hash, idle, input, click, submit, edit, select, save, open, patch, dir } =
@@ -74,11 +74,11 @@ test("E01/E04/E06/E07/E09/E10/E12 · Japanese lesson, GUI ↔ CLI, split revisio
   await p.click("#redo");
   await idle();
   assert.equal(await hash(), changed);
-  await save("講義 分割", true);
-  await open("講義 分割");
+  await save("講義 コピー");
+  await open("講義 コピー");
   assert.equal(await hash(), changed);
-  cli("validate", "--project", file("講義 分割"));
-  await save("project", false, false);
+  cli("validate", "--project", file("講義 コピー"));
+  await save("project", false);
   assert.match(await p.textContent("#problem"), /save.exists/);
   await p.click("#cancel");
   await open("project");

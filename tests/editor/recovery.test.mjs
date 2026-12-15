@@ -303,3 +303,32 @@ test("E09 · busy response keeps the field editable and does not retry on focus"
   assert.notEqual(await hash(), initial);
   assert.equal(await p.locator("#drafts").isVisible(), false);
 });
+
+test("Ctrl+S replaces only the current project, Ctrl+Shift+S switches destination and backup recovery waits for save", async (t) => {
+  const { p, input, submit, dir, edit, idle, hash } = await gui(t);
+  const read = async (name) => (await openProject(join(dir, name))).project.hash;
+  const initial = await hash();
+  await p.keyboard.press("Control+s");
+  await input("新しいフォルダー名").fill("first");
+  await submit();
+  await edit("notes", "変更");
+  const changed = await hash();
+  await p.keyboard.press("Control+s");
+  await idle();
+  assert.equal(await p.locator("dialog").isVisible(), false);
+  assert.equal(await read("first"), changed);
+  await p.click("#recover");
+  await input("復旧元").selectOption("直前のバックアップ");
+  await submit();
+  assert.equal(await hash(), initial);
+  assert.equal(await read("first"), changed);
+  await p.keyboard.press("Control+Shift+s");
+  await input("新しいフォルダー名").fill("second");
+  await submit();
+  assert.equal(await read("second"), initial);
+  await edit("notes", "別の変更");
+  await p.click("#save");
+  await idle();
+  assert.equal(await read("first"), changed);
+  assert.equal(await read("second"), await hash());
+});

@@ -6,7 +6,7 @@ HTMLエクスポート、PDFエクスポート、ZIP配布、npm公開、OSS公�
 
 ## 現在必要なものとの境界
 
-静止画PNG、contact sheet、capture metadata、視覚検査、CLI編集/検証、local発表serverは制作・発表に必要な内部機能。これらを公開・配布パッケージングと一括しない。projectの単一/分割JSON、外部asset、内部hash/明示migrationも継続要件。
+静止画PNG、contact sheet、capture metadata、視覚検査、CLI編集/検証、local発表serverは制作・発表に必要な内部機能。これらを公開・配布パッケージングと一括しない。projectの単一JSON、外部asset、内部hash/明示migrationも継続要件。
 
 Audienceへの原稿秘匿はlive sessionで必要な要件であり、公開HTML生成を前提にしない。localでcloud不要という要件から、file URLの単一HTML再生を導出しない。
 

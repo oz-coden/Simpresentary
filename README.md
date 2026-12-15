@@ -40,7 +40,7 @@ npm run present -- --project examples/phase3
 
 ## プロジェクトを持ち運ぶ
 
-1 つのフォルダーが 1 つの版です。`project.simpresentary.json` に定義、`assets/` に SHA-256 で命名した素材を保存します。原稿を含むため保管・共有先に注意してください。コピーや Git 管理の単位はフォルダー全体です。[形式と保存手順](docs/specs/project-format.md) · [ファイルの安全性](docs/specs/local-io.md)
+1 つのフォルダーが 1 つのプロジェクトです。`project.simpresentary.json` に定義、`assets/` に SHA-256 で命名した素材を保存します。原稿を含むため保管・共有先に注意してください。Studio は初回だけ保存先を選び、以後は Ctrl+S で上書きします。別プロジェクトにする場合は Ctrl+Shift+S を使います。Git には定義、必要な素材とライセンスを含め、作業用の一時ファイルやバックアップは含めません。[形式と保存手順](docs/specs/project-format.md) · [ファイルの安全性](docs/specs/local-io.md)
 
 ## AI・CLIで制作する
 

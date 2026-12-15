@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { basename, dirname } from "node:path";
 import { type AssetPacket, validateSvg } from "@simpresentary/browser";
 import { type CompiledProject, fail } from "@simpresentary/core";
-import { loadProject } from "@simpresentary/project";
+import { MAX_PROJECT_BYTES, parseProject } from "@simpresentary/project";
 import * as fontkit from "fontkit";
 import { localPath, rootReader } from "./files.js";
 import { decodeJsonText } from "./json.js";
@@ -98,11 +98,18 @@ export async function loadAssets(
   }
   return packets;
 }
-export async function loadDirectory(root: string) {
+export const BACKUP = MANIFEST + ".bak";
+async function loadBundle(root: string, file: typeof MANIFEST | typeof BACKUP) {
   const reader = rootReader(localPath(root));
-  const readJson = async (path: string) => decodeJsonText(await reader.read(path, 4 * 1024 * 1024));
-  const project = await loadProject(await readJson(MANIFEST), readJson);
-  return { project, packets: await loadAssets(project, reader) };
+  const bytes = await reader.read(file, MAX_PROJECT_BYTES);
+  const project = parseProject(decodeJsonText(bytes));
+  return { project, packets: await loadAssets(project, reader), revision: bytesHash(bytes) };
+}
+export function loadDirectory(root: string) {
+  return loadBundle(root, MANIFEST);
+}
+export function loadBackup(root: string) {
+  return loadBundle(root, BACKUP);
 }
 export function openProject(path: string) {
   return loadDirectory(bundleRoot(path));

@@ -20,7 +20,6 @@ import {
   plan,
   reveal,
   saveProject,
-  serialize,
 } from "@simpresentary/tools";
 import { build } from "../../examples/phase4/create.ts";
 
@@ -99,7 +98,6 @@ test("D02/D03 init and select, private notes withheld, no overwrite", async (t) 
     "init",
     "--out",
     out,
-    "--split",
     "--script",
     "Never print these notes",
     "--entry",
@@ -146,12 +144,18 @@ test("D06/D07 patch dry run, stale, broken transaction, collision and apply", as
     await assert.rejects(readFile(output));
   }
   await writeFile(file, JSON.stringify(patch));
-  assert.equal((await cli(...args, "--out", output, "--split")).afterHash, preview.afterHash);
+  assert.equal((await cli(...args, "--out", output)).afterHash, preview.afterHash);
   assert.deepEqual(await readFile(join(source, "project.simpresentary.json")), bytes);
   assert.equal((await openProject(output)).project.hash, preview.afterHash);
+  for (const flags of [["--dry-run", "--in-place"], ["--out", join(d, "copy"), "--in-place"], []])
+    assert.equal((await cli(...args, ...flags)).code, "cli.output");
+  assert.equal((await cli(...args, "--in-place")).afterHash, preview.afterHash);
+  assert.deepEqual(await readFile(join(source, "project.simpresentary.json.bak")), bytes);
+  assert.equal((await cli(...args, "--in-place")).code, "patch.conflict");
+  assert.equal((await openProject(source)).project.hash, preview.afterHash);
   assert.ok(!(await readdir(d)).some((p) => p.endsWith(".tmp")));
 });
-test("D08 split-single retains access, notes, asset hash and stable IDs", async (t) => {
+test("D08 single manifest retains access, notes, asset hash and stable IDs", async (t) => {
   const d = await dir(t);
   const compiled = compileProject({
     ...doc,
@@ -161,13 +165,14 @@ test("D08 split-single retains access, notes, asset hash and stable IDs", async 
     ],
   });
   const bundle = { ...example, project: compiled };
-  await saveProject(bundle, join(d, "split"), true);
-  const reloaded = await loadDirectory(join(d, "split"));
+  await saveProject(bundle, join(d, "deck"));
+  const reloaded = await loadDirectory(join(d, "deck"));
   assert.equal(reloaded.project.hash, compiled.hash);
-  const report = await cli("convert", "--project", join(d, "split"), "--out", join(d, "flat"));
-  assert.equal(report.afterHash, compiled.hash);
-  assert.deepEqual((await loadDirectory(join(d, "flat"))).project.definition, compiled.definition);
-  assert.equal((await serialize(compiled, false)).files.size, 0);
+  assert.deepEqual(reloaded.project.definition, compiled.definition);
+  assert.deepEqual(
+    (await readdir(join(d, "deck"))).filter((x) => x.endsWith(".json")),
+    ["project.simpresentary.json"],
+  );
 });
 const base = { seed: 1, timeUs: 0, options: { width: 960, height: 540, dpr: 1 } };
 test("D10 static guarded paths, loops and omissions", () => {
@@ -250,13 +255,12 @@ test("D11/D12 real batch, partial failure, review, bounded sheet and hashes", as
   assert.equal(clean.results[6].viewEffect.mode, "Custom");
   assert.equal(clean.results[6].epoch, 1);
 });
-test("D02/D07 font override and repeated split conflict", async (t) => {
+test("D02/D07 font override and repeated creation conflict", async (t) => {
   const d = await dir(t),
     file = join(d, "talk");
   const font = example.project.definition.assets[0].path;
   const args = [
     "init",
-    "--split",
     "--out",
     file,
     "--font",
@@ -321,10 +325,7 @@ test("D03/D06 reject malformed JSON bytes before editing, preserve literal U+FFF
   const bad = { code: "json.unicode" };
   await writeFile(source, corrupt(doc));
   await assert.rejects(openProject(source), bad);
-  await writeFile(source, JSON.stringify({ ...doc, notes: { files: ["part.json"] } }));
-  await writeFile(join(d, "part.json"), corrupt([note]));
-  await assert.rejects(openProject(source), bad);
-  await writeFile(join(d, "part.json"), JSON.stringify([note]));
+  await writeFile(source, JSON.stringify(doc));
   const { project } = await openProject(source);
   assert.equal(project.definition.notes[0].script, note.script);
   const edit = {
@@ -347,25 +348,22 @@ test("D03/D06 reject malformed JSON bytes before editing, preserve literal U+FFF
 test("D15 outer filenames round-trip independently of internal path restrictions", async (t) => {
   const d = await dir(t),
     file = join(d, "発表 1");
-  const init = await cli("init", "--out", file, "--split");
+  const init = await cli("init", "--out", file);
   assert.equal(init.valid, true);
   assert.equal((await openProject(file)).project.hash, init.projectHash);
   const copy = join(d, "my talk");
-  assert.equal(
-    (await cli("convert", "--project", file, "--out", copy)).afterHash,
-    init.projectHash,
-  );
+  await saveProject(await openProject(file), copy);
   const bundle = await openProject(copy);
   assert.equal(bundle.project.hash, init.projectHash);
-  await assert.rejects(saveProject(bundle, file, true), { code: "save.exists" });
+  await assert.rejects(saveProject(bundle, file), { code: "save.exists" });
   for (const name of ["CON.json", "com¹.json", "aux .json", "bad:name.json"]) {
     await assert.rejects(saveProject(bundle, join(d, name)), { code: "path.invalid" });
   }
   const manifest = JSON.parse(await readFile(join(file, "project.simpresentary.json")));
-  manifest.notes.files = ["発表 1.json"];
+  manifest.assets[0].path = "assets/発表 1.ttf";
   await writeFile(join(file, "project.simpresentary.json"), JSON.stringify(manifest));
   await assert.rejects(openProject(join(file, "project.simpresentary.json")), {
-    code: "path.invalid",
+    code: "schema.pattern",
   });
 });
 

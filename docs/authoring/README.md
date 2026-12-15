@@ -73,4 +73,4 @@ npm run present -- --project work/final
 
 ## GUI での部分修正
 
-[Studio](../editor.md) で生成したバンドル を開き、対象 ID の属性・原稿・動きを編集する。新しい版を保存後、CLI の inspect で hash を再取得し、同じ条件で validate と経路別の画像比較を行う。旧版の Patch を hash だけ差し替えて適用しない。
+[Studio](../editor.md) で生成したバンドルを開き、対象 ID の属性・原稿・動きを編集する。Ctrl+S で保存後、CLI の inspect で hash を再取得し、同じ条件で validate と経路別の画像比較を行う。旧版の Patch を hash だけ差し替えて適用しない。

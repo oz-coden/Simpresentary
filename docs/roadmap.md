@@ -13,7 +13,7 @@ Status: Accepted — 2026-12-03レビュー反映。Phase 0〜5確定。Phase 6�
 
 - 範囲/成果物: core/projectを必要時に作成。整数時計、flat state、typed event/guard/action、macrostep、PRNG、object/base、snapshot/log/replay/Back、最小schema/ref/Patch、内部hash。animationはcomposition/timePolicy/UID/temporal record/予約/視覚mode等の契約と選択処理。描画/視覚演出の実装は行わない。
 - 依存: Accepted ADRと[引継ぎ](validation/phase-1-handoff.md)。受け入れ: 同入力/時刻のlogical hash、exact restoreとBack選択の区別、scope defaults/UID/terminal/paused/予約整合、時刻/採番非巻戻し、transaction失敗不変、予算拒否。
-- 検証: node:test/テーブルfixture、30/60/144Hz相当の観測、同時刻順、checkpoint/replay、rollback、型/import ambient境界、単一/分割project一致。ライブラリ互換版とlockを内部利用範囲で固定する。
+- 検証: node:test/テーブルfixture、30/60/144Hz相当の観測、同時刻順、checkpoint/replay、rollback、型/import ambient境界、単一定義の正規化。ライブラリ互換版とlockを内部利用範囲で固定する。
 - リスク: snapshot漏れ、UID/定義ID混同、continueと保存deadlineの不整合、演出待ちqueue混入。fixtureを製品テストに移す。公開SDK/ライセンス決定は着手条件でない。
 
 Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-report.md)。独立監査PASS・mainへの受け入れ済み。規範190項目中123をRuntime/helper/schemaの証拠へ分類、67をPhase 2へ明示引継ぎ。[性能測定](validation/phase-1-performance.md)を追加した。
@@ -40,7 +40,7 @@ Phase 1の実績: [監査対応と230製品test・A01〜A11](validation/phase-1-
 
 - 範囲/成果物: init/validate/inspect/Patch dry-run/presets、path/log/visit/Session時刻capture、batch PNG/contact sheet/review、通常JSONを生成する外部TS helper、AI制作ガイド。node/GUIとの共通データ。
 - 依存: Phase 1–3。受け入れ: AIが生成→診断→ID部分編集→静止画/視覚検査→Remote付き実発表まで完走、GUI不要。曖昧経路・無限探索・単位違反を拒否。
-- 検証: CLI E2E、入力不変/dry-run/競合/原子保存、単一/分割往復hash、Back+continueのcapture再現、canary/検査omitted。
+- 検証: CLI E2E、入力不変/dry-run/競合/原子保存、保存・再読込のhash一致、Back+continueのcapture再現、canary/検査omitted。
 - リスク: 実行来歴を省いたcapture、未検査loopの誤断定。HTML/PDF/ZIP/npm/OSS等は範囲・受け入れから除外する。
 
 [Phase 4 正式完了](https://github.com/oz-coden/Simpresentary/pull/4#issuecomment-7675468100)・[第2回独立監査 PASS](https://github.com/oz-coden/Simpresentary/pull/4#pullrequestreview-6320554574)・[制作手順](authoring/README.md)・[自己評価](validation/phase-4-report.md)・[引継ぎ](validation/phase-5-handoff.md)。

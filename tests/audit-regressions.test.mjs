@@ -528,17 +528,10 @@ test("P12", "snapshot/project/evaluate/log returned data cannot alias Runtime", 
   log.initial.state.t = 99;
   assert.deepEqual(r.snapshot(), before);
 });
-test("P13", "inline, split, normalized JSON and no-op Patch have identical hash", async () => {
+test("P13", "reordered states, normalized JSON and no-op Patch have identical hash", () => {
   const doc = d(),
-    parts = new Map([
-      ["s/a.json", JSON.stringify(doc.states[0])],
-      ["s/b.json", JSON.stringify([doc.states[1]])],
-    ]);
-  const a = P.compileProject(doc);
-  const b = await P.loadProject(
-    { ...doc, states: { files: ["s/b.json", "s/a.json"] } },
-    async (p) => parts.get(p),
-  );
+    a = P.compileProject(doc);
+  const b = P.parseProject(JSON.stringify({ ...doc, states: doc.states.toReversed() }));
   assert.equal(a.hash, b.hash);
   assert.equal(a.hash, P.compileProject(P.projectJson(a)).hash);
   assert.equal(
@@ -627,7 +620,7 @@ test("P15", "malformed project, duplicate ID/ref/cycle/unknown version/unsafe in
   assert.throws(() => C.canonical(obj));
   assert.equal(getters, 0);
 });
-test("P16", "path validation refuses traversal and URL input before resolver IO", async () => {
+test("P16", "path validation refuses traversal and URL input", () => {
   for (const path of [
     "../a.json",
     "/a.json",
@@ -638,14 +631,7 @@ test("P16", "path validation refuses traversal and URL input before resolver IO"
     "file:a",
     "a\0b",
   ]) {
-    let reads = 0;
-    await assert.rejects(
-      P.loadProject({ ...d(), states: { files: [path] } }, async () => {
-        reads++;
-        return "{}";
-      }),
-    );
-    assert.equal(reads, 0);
+    assert.throws(() => P.safeRelativePath(path));
   }
 });
 test(

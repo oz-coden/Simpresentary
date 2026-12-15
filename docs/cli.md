@@ -1,8 +1,8 @@
 # 制作CLI・Live Preview
 
-[ディレクトリバンドル](specs/project-format.md)を使用する。JSON・JSON Lines は UTF-8 で読み、不正なバイト列を拒否する。正しく符号化された U+FFFD は保持する。バンドルのフォルダー名には日本語・空白を使用できる。予約名は使えない。素材と分割片の内部参照には従来どおり正規の ASCII 相対パスを使う。
+[ディレクトリバンドル](specs/project-format.md)を使用する。JSON・JSON Lines は UTF-8 で読み、不正なバイト列を拒否する。正しく符号化された U+FFFD は保持する。バンドルのフォルダー名には日本語・空白を使用できる。予約名は使えない。素材の参照には正規の ASCII 相対パスを使う。
 
-init、patch、convert、通常の inspect、preview、present はブラウザーの追加取得不要。validate、render、batch、review、contact-sheet、inspect --kind runtime は実描画を行うため `npm run setup:browser` で準備する。
+init、patch、通常の inspect、preview、present はブラウザーの追加取得不要。validate、render、batch、review、contact-sheet、inspect --kind runtime は実描画を行うため `npm run setup:browser` で準備する。
 
 ```bash
 npm ci
@@ -41,12 +41,11 @@ Previewのloopback URLをブラウザで開く。Next/Back、Play/Stop clock、C
 
 |コマンド|引数と効果|
 |---|---|
-|init|--out 新規フォルダー。--id、--title、--entry、--width、--height、--background、--script、--font、--seed、--split。既定 talk、発表タイトル、start、1280×720、#f6f4ed、はじめに、同梱日本語、1、目録内の配列。seed は初期検証に使う。|
+|init|--out 新規フォルダー。--id、--title、--entry、--width、--height、--background、--script、--font、--seed。既定 talk、発表タイトル、start、1280×720、#f6f4ed、はじめに、同梱日本語、1。seed は初期検証に使う。|
 |presets|生成名と呼び方。展開は外部 TypeScript で行う。|
 |validate|--project DIRECTORY。選択した経路の最終画面で実素材を検証。|
 |inspect|--kind summary または objects / animations / states / camera / assets / variables / events / visuals / notes / graph と任意の --id。notes は有無のみ。paths は静的候補、runtime は実行した標本。|
-|patch|--patch FILE に --dry-run または --out NEW_DIRECTORY。保存時のみ --split 可。|
-|convert|--out NEW_DIRECTORY。--split があれば分割、省略は目録内の配列。|
+|patch|--patch FILE と --dry-run、--out NEW_DIRECTORY、--in-place のいずれか1つ。上書きには --project が必須。|
 |render|--out NEW.png。PNG と .png.json の組。|
 |batch|--plan FILE --out DIR。--limit は 1〜64。|
 |review|--plan FILE。Batch と同じ描画と検査を保存なしで実施。|
@@ -75,9 +74,16 @@ diagnosticVersion 1。valid、diagnostics、outputs を確認する。失敗時�
 {"baseHash":"<inspectのprojectHash>","operations":[{"collection":"notes","id":"intro","op":"set","value":{"id":"intro","script":"本日のテーマを紹介します。"}}]}
 ```
 
-候補をメモリで全件適用し、意味・参照・素材と初期状態を検査する。dry-run は保存先を開かない。apply は保存前に入力 hash を再確認し、新規名だけに書く。単一 / 分割の切替時には sequence を明示遷移へ展開する。元の空白・任意フィールドの省略や分割位置は復元しない。hash は不変。新しい素材は入力ルートの assets に先に置く。
+候補をメモリで全件適用し、意味・参照・素材と初期状態を検査する。新しい素材は入力ルートの assets に先に置く。`--dry-run` では保存しない。次の例では確認後に同じプロジェクトを更新する。
 
-[バンドルの保存](specs/local-io.md)では、新しいフォルダー内で素材を検証し、目録を最後に確定する。元の版はそのまま開き直せる。編集の取り消しと実行履歴の Back は独立。
+```sh
+npm run cli -- patch --project work/talk --patch edit.json --dry-run
+npm run cli -- patch --project work/talk --patch edit.json --in-place
+```
+
+別プロジェクトとして残す場合は `--in-place` を `--out work/copy` に置き換える。既存の出力先は拒否する。保存時に sequence は明示遷移に展開され、空白や既定値の省略は保持されない。
+[上書き保存](specs/local-io.md)では読み込み時のファイル内容と素材を再検査し、直前の定義を `project.simpresentary.json.bak` に残す。競合時は入力と変更内容を見直し、再度 dry-run を行う。
+
 
 ## 実行条件と計画
 

@@ -340,18 +340,7 @@ export const eventDefinition = Type.Object(
   strict,
 );
 function collection<T extends import("@sinclair/typebox").TSchema>(schema: T, maxItems = 10000) {
-  return Type.Union([
-    Type.Array(schema, { maxItems }),
-    Type.Object(
-      {
-        files: Type.Array(Type.String({ minLength: 1, maxLength: 300 }), {
-          maxItems: 10000,
-          uniqueItems: true,
-        }),
-      },
-      strict,
-    ),
-  ]);
+  return Type.Array(schema, { maxItems });
 }
 export const projectSchema = Type.Object(
   {
