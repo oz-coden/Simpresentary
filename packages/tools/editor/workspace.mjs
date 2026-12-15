@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { compileProject, parseProject } from "@simpresentary/project";
 import {
   assetTypes,
@@ -10,6 +11,7 @@ import {
   loadDirectory,
   saveProject,
 } from "../dist/index.js";
+import { publicPreferences } from "../present/preferences.mjs";
 import { serve } from "../present/server.mjs";
 import { checkpointStore } from "../present/storage.mjs";
 import { autosave, clearDraft, draftPath, recovery } from "./recovery.mjs";
@@ -92,9 +94,16 @@ function trim(current, past, future) {
     trim(current, past, future);
   }
 }
-export async function workspace({ dir, name, presentation = {} }) {
+export async function workspace({ dir, name, presentation = {}, preferences, launcher }) {
   let current = revision(name ? await loadDirectory(join(dir, component(name))) : await blank());
-  let saved = name ? current.project.hash : null,
+  let prefs = await preferences?.read();
+  const recent = launcher?.recent;
+  let names = await recent?.list();
+  async function remember() {
+    if (recent && name) names = await recent.remember(name).catch(() => names);
+  }
+  await remember();
+  let saved = current.project.hash,
     disk = current.revision,
     draft = await recovery(dir, name, disk),
     version = 0,
@@ -123,6 +132,13 @@ export async function workspace({ dir, name, presentation = {} }) {
     switch (q.op) {
       case "read":
         break;
+      case "setRelay":
+      case "clearRelay": {
+        if (!preferences) throw Error("設定は利用できません");
+        if (live && !live.ended) throw Error("発表終了後に接続設定を変更してください");
+        prefs = await preferences.change(q.op, q.origin, q.secret);
+        break;
+      }
       case "discardDraft": {
         if (!draft.pending) throw Error("復旧待ちの下書きがありません");
         await clearDraft(draft.path, draft.pending);
@@ -142,7 +158,11 @@ export async function workspace({ dir, name, presentation = {} }) {
           : source
             ? await (recovering ? loadBackup : loadDirectory)(join(dir, source))
             : q.op === "new"
-              ? await blank()
+              ? q.example === true
+                ? await loadDirectory(
+                    fileURLToPath(new URL("../../../examples/network", import.meta.url)),
+                  )
+                : await blank()
               : null;
         if (!fresh) throw Error("バックアップ元のフォルダー名が必要です");
         const base = fromDraft
@@ -229,7 +249,13 @@ export async function workspace({ dir, name, presentation = {} }) {
         if (live?.ended) await stop();
         if (live) throw Error("既に発表中です");
         lifetime.signal.throwIfAborted();
-        store = { ...checkpointStore(), ...presentation, signal: lifetime.signal };
+        if (preferences) prefs = await preferences.read();
+        store = {
+          ...checkpointStore(),
+          ...presentation,
+          ...(prefs ? { relay: prefs.config } : {}),
+          signal: lifetime.signal,
+        };
         const candidate = await serve(current, store);
         if (lifetime.signal.aborted) {
           await candidate.close();
@@ -249,9 +275,12 @@ export async function workspace({ dir, name, presentation = {} }) {
     if (["edit", "asset", "undo", "redo", "new", "recover"].includes(q.op))
       await autosave(draft, saved === current.project.hash ? null : current);
     if (q.op !== "read") version++;
+    if (q.op === "open" || q.op === "save") await remember();
     trim(current, past, future);
     return {
       version,
+      ...(prefs ? { remote: publicPreferences(prefs) } : {}),
+      ...(launcher ? { home: launcher.home, recent: names, folder: dir } : {}),
       project: current.project,
       packets: q.op === "read" || current.packets !== previousPackets ? current.packets : undefined,
       name,

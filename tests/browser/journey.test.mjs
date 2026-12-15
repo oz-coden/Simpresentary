@@ -256,3 +256,48 @@ test("a rejected property edit prevents the queued Ctrl+S from saving stale data
   assert.deepEqual(actions, ["read", "edit"]);
   assert.ok(await p.locator("output.error").count());
 });
+
+test("Studio home opens an unsaved sample, remembers a copy and clears the registration field", async (t) => {
+  const { recentProjects } = await import("../../packages/tools/editor/launch.mjs");
+  const { relayPreferences } = await import("../../packages/tools/present/preferences.mjs");
+  const dir = await temp(t),
+    home = await temp(t);
+  const app = await editor({
+    dir,
+    launcher: { home: true, recent: recentProjects(dir, home) },
+    preferences: relayPreferences({ home, env: {} }),
+  });
+  t.after(() => app.close());
+  const b = await launchBrowser();
+  t.after(() => b.close());
+  const p = await b.newPage();
+  p.setDefaultTimeout(18000);
+  await p.goto(app.url);
+  await p.click("#setup");
+  await p.fill("#origin", "https://remote.example.org");
+  const key = "x".repeat(43);
+  await p.fill("#secret", key);
+  await p.click("#setRelay");
+  await p.waitForSelector("#preferences", { state: "hidden" });
+  assert.equal(await p.inputValue("#secret"), "");
+  assert.ok(!(await p.inputValue("#json")).includes(key));
+  await p.click("#example");
+  await p.waitForSelector("#home", { state: "hidden" });
+  assert.equal(await p.locator("#scenes button").count(), 3);
+  p.once("dialog", (d) => d.accept("演習"));
+  await p.click("#save");
+  await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+  const saved = await loadDirectory(join(dir, "演習"));
+  assert.equal(saved.project.hash, bundle.project.hash);
+  await p.reload();
+  await p.click("#recent button");
+  await p.waitForSelector("#home", { state: "hidden" });
+  assert.equal(await p.textContent("#name"), "演習");
+  await p.click("#remoteButton");
+  assert.equal(await p.inputValue("#origin"), "https://remote.example.org");
+  assert.equal(await p.inputValue("#secret"), "");
+  p.once("dialog", (d) => d.accept());
+  await p.click("#clearRelay");
+  await p.waitForSelector("#preferences", { state: "hidden" });
+  assert.equal((await relayPreferences({ home, env: {} }).read()).config, undefined);
+});

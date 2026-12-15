@@ -428,3 +428,53 @@ dialog::backdrop {
 #scenes button:not(.active):hover {
   background: #e8ecf5;
 }
+dialog.welcome {
+  width: min(510px, 94vw);
+  padding: 26px;
+  overflow: auto;
+  max-height: 90dvh;
+}
+.welcome nav:first-child {
+  justify-content: space-between;
+}
+.welcome h1 {
+  font-size: 23px;
+  margin: 26px 0 0;
+}
+.welcome p {
+  color: #606d81;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.welcome label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.welcome input {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.welcome nav {
+  flex-wrap: wrap;
+}
+#recent button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #f6f7fb;
+  padding: 11px;
+  margin-top: 6px;
+}
+#recent button:hover {
+  background: var(--wash);
+}
+#prefsError {
+  color: #b12f45;
+}
+#clearRelay {
+  color: #ad3044;
+}
+#remoteButton {
+  color: var(--accent);
+}

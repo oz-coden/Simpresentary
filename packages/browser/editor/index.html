@@ -9,11 +9,11 @@
 <header>
   <strong><span class="mark">S</span>Simpresentary</strong>
   <details id="menu"><summary>ファイル ▾</summary><div class="menu">
-    <button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="copy">別名保存</button>
+    <button type="button" id="homeButton" hidden>ホーム</button><button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="copy">別名保存</button>
     <button type="button" id="backup">前回の保存を復元</button><button type="button" id="source">JSON を編集</button>
   </div></details>
   <span id="name"></span><button type="button" id="undo" title="元に戻す (Ctrl+Z)">↶</button><button type="button" id="redo" title="やり直す (Ctrl+Y)">↷</button>
-  <button type="button" id="save">保存</button><button type="button" id="stop">発表終了</button><button type="button" class="primary" id="start">▶　発表を開く</button>
+  <button type="button" id="remoteButton" hidden>Remote 設定</button><button type="button" id="save">保存</button><button type="button" id="stop">発表終了</button><button type="button" class="primary" id="start">▶　発表を開く</button>
 </header>
 <div id="recovery" hidden>前回の下書きがあります。<button type="button" id="restore">復旧</button><button type="button" id="discard">下書きを破棄</button></div>
 <main>
@@ -46,4 +46,24 @@
 <footer><output ></output><span>ホイールで拡大縮小　中ボタンで移動　Shift で複数選択</span></footer>
 <dialog id="code"><nav><b>プロジェクト JSON</b><button type="button" id="apply" class="primary">変更を反映</button><button type="button" id="closeCode">閉じる</button></nav>
 <textarea id="json" spellcheck="false" aria-label="プロジェクト JSON"></textarea><p id="problem"></p></dialog>
+<dialog id="home" class="welcome">
+  <nav><strong><span class="mark">S</span> Simpresentary</strong><button id="resume" type="button">編集画面へ →</button></nav>
+  <h1>資料を開く</h1>
+  <p id="folder"></p>
+  <nav><button id="blank" type="button" class="primary">＋ 新規作成</button>
+    <button type="button" id="example">サンプルを試す</button><button type="button" id="browse">名前で開く</button>
+    <button type="button" id="setup">Remote 設定</button></nav>
+  <h2>最近使った資料</h2><div id="recent"></div>
+  <p id="homeStatus"></p>
+</dialog>
+<dialog id="preferences" class="welcome">
+  <nav><strong>Remote 設定</strong><button type="button" id="closePrefs">閉じる</button></nav>
+  <p id="remoteStatus"></p>
+  <label>Relay URL<input type="url" id="origin" placeholder="https://remote.example.org" autocomplete="off"></label>
+  <label>登録鍵<input type="password" id="secret" autocomplete="off" placeholder="43 文字の登録鍵" spellcheck="false"></label>
+  <p id="storage"></p>
+  <nav><button type="button" id="setRelay" class="primary">この端末に保存</button>
+    <button type="button" id="clearRelay">設定を削除</button></nav>
+  <p id="prefsError" role="alert"></p>
+</dialog>
 </body></html>

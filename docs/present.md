@@ -8,6 +8,16 @@
 
 Remote を使うときは [Relay](relay.md) を設定して起動し、Presenter の「Remote 接続」から QR を本人のスマートフォンで読み取る。QR、招待先 URL、登録鍵は共有しない。リハーサルで原稿と操作、再接続、失効、Relay 停止時の PC 操作を確認する。
 
+## Remote の端末設定
+
+1. 管理している [Relay](relay.md) の HTTPS 接続先と登録鍵を用意する。
+2. `npm start` のホームまたは Studio 上部から「Remote 設定」を開く。接続先は `https://remote.example.org` のようにパスなしで入力し、登録鍵と一緒に保存する。保存では接続試験を行わない。
+3. Studio の「発表を開く」または `npm run present -- --project examples/network` で起動し、Presenter で Remote の接続を確認する。設定変更時は発表を終了してから接続先と鍵を再入力する。
+
+保存先はユーザーのホームディレクトリ内の `.simpresentary-studio`。Windows は Windows PowerShell 経由で DPAPI の CurrentUser を使い、接続先と鍵をまとめて暗号化して `relay.dpapi` に保存する。暗号化できない場合は保存に失敗する。Linux では `relay.json` に平文で保存し、所有者のみ読み書き可能な権限 0600 を設定する。同じユーザーで動くプログラムは信頼する前提。設定ファイルを資料に同梱しない。
+
+`--offline` が最優先。次に環境変数 `SIMPRESENTARY_RELAY` と `SIMPRESENTARY_RELAY_KEY` を優先し、片方だけの設定や不正な値は PC 単独動作とする。両方とも未設定のときだけ端末の保存値を使う。設定の読み込みに失敗しても PC で発表できる。「設定を削除」はこの端末の保存値だけを削除する。鍵の失効にはサーバー側の交換が必要。
+
 ## 会場でのリハーサル
 
 - [ ] 本番の資料を開き、外部画面に Audience だけを映す。会場の解像度で文字や図が収まり、原稿と QR が映らないことを確認する。
