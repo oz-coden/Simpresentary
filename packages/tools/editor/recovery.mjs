@@ -1,5 +1,4 @@
 import { mkdir, rename, rm, unlink } from "node:fs/promises";
-import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { MAX_PROJECT_BYTES } from "@simpresentary/project";
 import {
@@ -11,17 +10,14 @@ import {
   publish,
   saveProject,
 } from "../dist/index.js";
+import { studioRoot } from "../user-data.mjs";
 
 // The Studio HTTP origin changes on restart. Keep recovery data in private
 // user storage, separate from the directory shared with collaborators.
 export function draftPath(dir, name) {
   const path = resolve(dir, name ? component(name) : ".");
   const key = process.platform === "win32" ? path.toLowerCase() : path;
-  return join(
-    homedir(),
-    ".simpresentary-studio",
-    bytesHash(Buffer.from(key + (name ? "/project" : "/new"))),
-  );
+  return join(studioRoot(), bytesHash(Buffer.from(key + (name ? "/project" : "/new"))));
 }
 async function digest(path) {
   return bytesHash(await inputFile(join(path, MANIFEST), MAX_PROJECT_BYTES));
