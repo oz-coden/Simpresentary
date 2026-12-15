@@ -295,6 +295,17 @@ test("Studio home opens an unsaved sample, remembers a copy and clears the regis
   const saved = await loadDirectory(join(dir, "演習"));
   assert.equal(saved.project.hash, bundle.project.hash);
   await p.reload();
+  await p.click("#browse");
+  await p.fill("#pickFilter", "absent");
+  await p.waitForSelector("#pickStatus:not(:empty)");
+  await p.fill("#pickFilter", "演");
+  await p.click("#pickList button");
+  await p.waitForSelector("#picker", { state: "hidden" });
+  await p.click("#menu summary");
+  await p.click("#open");
+  await p.waitForSelector("#pickList button");
+  await p.keyboard.press("Escape");
+  await p.reload();
   await p.click("#recent button");
   await p.waitForSelector("#home", { state: "hidden" });
   assert.equal(await p.textContent("#name"), "演習");

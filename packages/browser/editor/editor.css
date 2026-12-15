@@ -598,3 +598,28 @@ dialog.welcome {
     --accent: #6556d9;
   }
 }
+
+#pickList {
+  display: grid;
+  gap: 6px;
+  max-height: 40dvh;
+  overflow: auto;
+  margin-top: 12px;
+}
+#pickList button {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: light-dark(#f6f7fb, #293145);
+}
+#pickList button:hover {
+  background: var(--wash);
+}
+#pickFolder {
+  overflow-wrap: anywhere;
+}
+#pickFilter {
+  width: 100%;
+  padding: 10px;
+}

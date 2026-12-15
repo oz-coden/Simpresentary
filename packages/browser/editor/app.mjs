@@ -86,6 +86,7 @@ async function command(op, args = {}, target) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ op, version: state?.version, ...args }),
   });
+  if (op === "listProjects" && res.ok) return res.json();
   if (op === "handout" && res.ok) {
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement("a");
@@ -652,15 +653,14 @@ for (const op of ["undo", "redo", "stop", "start", "save", "copy"])
         if (name) await command("save", { name });
       } else await command(op);
     });
-for (const op of ["open", "new", "backup", "restore"])
+for (const op of ["new", "backup", "restore"])
   $(op).onclick = () =>
     run(async () => {
       if ((modified || state.dirty) && !confirm("現在の変更を破棄して開きますか？")) return;
-      const name = ["open", "backup"].includes(op)
-        ? prompt("作業フォルダー内の名前", state.name ?? "")
-        : state.name;
-      if (["open", "backup"].includes(op) && !name) return;
-      await command(["open", "new"].includes(op) ? op : "recover", {
+      const name =
+        op === "backup" ? prompt("作業フォルダー内の名前", state.name ?? "") : state.name;
+      if (op === "backup" && !name) return;
+      await command(op === "new" ? op : "recover", {
         name,
         discard: true,
         source: op === "restore" ? "draft" : "backup",
@@ -689,7 +689,7 @@ $("file").onchange = () =>
   });
 document.onkeydown = (e) => {
   if (e.isComposing || !state) return;
-  if ($("preferences").open || $("home").open) {
+  if ($("picker").open || $("preferences").open || $("home").open) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") e.preventDefault();
     return;
   }
@@ -828,10 +828,47 @@ $("example").onclick = () =>
     await command("new", { example: true, discard: true });
     $("home").close();
   });
-$("browse").onclick = () => {
-  const name = prompt("作業フォルダー内の資料名");
-  if (name) openRecent(name);
-};
+function pickProject() {
+  const picker = $("picker"),
+    list = $("pickList"),
+    filter = $("pickFilter"),
+    info = $("pickStatus");
+  if (!picker.open) {
+    filter.value = "";
+    picker.showModal();
+  }
+  filter.focus();
+  list.replaceChildren();
+  filter.oninput = null;
+  info.textContent = "資料を探しています…";
+  run(async () => {
+    try {
+      const { folder, projects } = await command("listProjects");
+      $("pickFolder").textContent = folder;
+      filter.oninput = () => {
+        list.replaceChildren();
+        const matches = projects.filter((name) =>
+          name.toLowerCase().includes(filter.value.trim().toLowerCase()),
+        );
+        info.textContent = !projects.length
+          ? "この場所に資料がありません。ZIP を展開して、project.simpresentary.json が入ったフォルダーをここに置いてください。"
+          : matches.length
+            ? ""
+            : "一致する資料がありません。";
+        for (const name of matches)
+          button(list, name, () => {
+            picker.close();
+            openRecent(name);
+          });
+      };
+      filter.oninput();
+    } catch (err) {
+      info.textContent = err.message;
+    }
+  });
+}
+$("cancelPick").onclick = () => $("picker").close();
+$("browse").onclick = $("open").onclick = $("reloadPick").onclick = pickProject;
 $("setup").onclick = $("remoteButton").onclick = preferences;
 $("closePrefs").onclick = () => $("preferences").close();
 $("preferences").onclose = () => {

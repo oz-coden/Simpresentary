@@ -1,3 +1,4 @@
+import { lstat, opendir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileProject, parseProject } from "@simpresentary/project";
@@ -134,6 +135,22 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
     const previousPackets = current.packets;
     let result = {};
     switch (q.op) {
+      case "listProjects": {
+        const projects = [];
+        for await (const entry of await opendir(dir)) {
+          if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+          try {
+            const path = join(dir, component(entry.name), "project.simpresentary.json");
+            if ((await lstat(path)).isFile()) projects.push(entry.name);
+          } catch {
+            // An unrelated, inaccessible or incomplete folder is not a project.
+          }
+        }
+        return {
+          folder: dir,
+          projects: projects.sort(new Intl.Collator("ja", { numeric: true }).compare),
+        };
+      }
       case "handout":
         return handout(current);
       case "read":
