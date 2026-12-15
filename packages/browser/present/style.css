@@ -480,3 +480,17 @@ dialog::backdrop {
   border-bottom: 1px solid #98a4bd;
   text-align: left;
 }
+article .line #cue {
+  padding: 0 3px;
+  min-height: 0;
+  height: auto;
+  font-size: 13px;
+  color: var(--green);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#notes {
+  overflow-anchor: none;
+}

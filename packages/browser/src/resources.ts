@@ -86,13 +86,7 @@ export async function prepareResources(
     }
     // Test all explicit font choices before the ready barrier. Studio may hold
     // additional unused fonts that are deliberately absent from public media.
-    const { styles, scenes, layers } = project.definition;
-    const families = new Map(styles.map((s) => [s.id, s.fontId]));
-    for (const { objects } of [...scenes, ...layers])
-      for (const o of objects) {
-        const fontId = o.fontId ?? families.get(o.style ?? "");
-        if (o.kind === "text" && fontId) checkGlyphs(fonts, fontId, o.text ?? "");
-      }
+    validateTextFonts(project, (id) => fonts.get(id)?.glyphs);
     await document.fonts.ready;
     await prepareFormulas(project.definition, formulas);
     ready = true;
@@ -110,11 +104,21 @@ export async function prepareResources(
     throw error;
   }
 }
-function checkGlyphs(fonts: PreparedResources["fonts"], id: string, text: string) {
-  const font = fonts.get(id) ?? fail("font.missing", "Font not prepared: " + id);
+type GlyphLookup = (id: string) => ReadonlySet<number> | undefined;
+export function validateTextFonts(project: CompiledProject, resolve: GlyphLookup) {
+  const { styles, scenes, layers } = project.definition;
+  const families = new Map(styles.map((s) => [s.id, s.fontId]));
+  for (const { objects } of [...scenes, ...layers])
+    for (const o of objects) {
+      const fontId = o.fontId ?? families.get(o.style ?? "");
+      if (o.kind === "text" && fontId) checkGlyphs(resolve, fontId, o.text ?? "");
+    }
+}
+function checkGlyphs(resolve: GlyphLookup, id: string, text: string) {
+  const glyphs = resolve(id) ?? fail("font.missing", "Font not prepared: " + id);
   for (const c of text) {
     const cp = c.codePointAt(0) as number;
-    if (![10, 13, 9, 0x200d, 0xfe0e, 0xfe0f].includes(cp) && !font.glyphs.has(cp))
+    if (![10, 13, 9, 0x200d, 0xfe0e, 0xfe0f].includes(cp) && !glyphs.has(cp))
       fail("font.glyph", "Missing U+" + cp.toString(16) + " in " + id);
   }
 }

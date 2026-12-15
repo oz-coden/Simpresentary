@@ -60,6 +60,13 @@ export async function editor(options) {
       if (closing) return reject(503);
       const command = parseJson(decodeJsonText(Buffer.concat(chunks)), limit, 2000000, 140);
       const response = await session.command(command);
+      if (command.op === "handout")
+        return res
+          .writeHead(200, {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Disposition": "attachment; filename=handout.html",
+          })
+          .end(response);
       const json = JSON.stringify(response);
       res.writeHead(200, { "Content-Type": "application/json" }).end(json);
     } catch (e) {

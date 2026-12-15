@@ -63,3 +63,24 @@ test("distribution respects camera zoom and screen-fixed items", () => {
   items[1].space = "screen";
   assert.throws(() => group({ objects: items }, items), /座標系/);
 });
+test("pasting a clone template without its track creates a visible ordinary copy", () => {
+  const source = { id: "packet", kind: "rect", width: 20, height: 10, template: true };
+  const objects = [source];
+  const [id] = paste(objects, [source]);
+  assert.equal(source.template, true);
+  assert.equal(objects.find((o) => o.id === id).template, undefined);
+  const frame = frameAt(
+    {
+      viewport: { width: 100, height: 100 },
+      styles: [],
+      layers: [],
+      scenes: [{ objects, steps: [] }],
+    },
+    initial(),
+    0,
+  );
+  assert.deepEqual(
+    frame.nodes.map((n) => n.object.id),
+    [id],
+  );
+});

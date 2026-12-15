@@ -127,7 +127,7 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
     clock.min = 0;
     clock.max = span;
     clock.setAttribute("aria-label", "時刻 ms");
-    clock.onchange = () => jump(Math.max(0, Math.min(span, Number(clock.value))));
+    clock.onchange = () => jump(Math.max(0, Math.min(span, Math.round(Number(clock.value)))));
     node(bar, "small", `ms / ${span}`);
     tick(cursor());
     if (!tracks.length) node(panel, "small", "右の設定から演出を追加できます。");

@@ -112,6 +112,19 @@ function clearQR() {
   $("qr").width = 0;
 }
 function bind() {
+  const preference = "simpresentary.notes.size." + role;
+  try {
+    const stored = Number(localStorage.getItem(preference));
+    if (Number.isInteger(stored) && stored >= 15 && stored <= 40) size = stored;
+  } catch {}
+  $("notes").style.fontSize = size + "px";
+  $("cue").onclick = () => {
+    const notes = $("notes"),
+      marker = notes.querySelector("hr.current");
+    if (marker)
+      notes.scrollTop +=
+        marker.getBoundingClientRect().top - notes.getBoundingClientRect().top - 12;
+  };
   $("open").onclick = () => {
     if (active && audienceLink) window.open(audienceLink, "_blank", "noopener,noreferrer");
   };
@@ -138,6 +151,9 @@ function bind() {
   ])
     $(id).onclick = () => {
       size = Math.min(40, Math.max(15, size + change));
+      try {
+        localStorage.setItem(preference, String(size));
+      } catch {}
       $("notes").style.fontSize = `${size}px`;
     };
   $("wake").onclick = async () => {
@@ -193,6 +209,8 @@ function refresh(s) {
   const step = Number(s.stateId.split("_Step")[1]);
   for (const hr of $("notes").querySelectorAll("hr[data-step]"))
     hr.classList.toggle("current", Number(hr.dataset.step) === step);
+  $("cue").hidden = !$("notes").querySelector("hr.current");
+  $("noteTitle").hidden = !$("cue").hidden;
   text("state", s.stateId);
   text("pause", s.paused ? "再開" : "一時停止");
   text(
@@ -226,7 +244,13 @@ function refresh(s) {
         "  /  Remote " +
         s.devices.filter((x) => x.role === "remote").length,
     );
-    text("visual", s.view.ended ? "発表終了" : `Scene ${s.view.scene + 1} / Step ${s.view.step}`);
+    const scenes = project.definition.scenes;
+    text(
+      "visual",
+      s.view.ended
+        ? "発表終了"
+        : `Scene ${s.view.scene + 1}/${scenes.length} · Step ${s.view.step}/${scenes[s.view.scene].steps.length}`,
+    );
     text(
       "diagnostics",
       "T " +
@@ -423,6 +447,8 @@ function clear() {
   if (!publicOnly) {
     clearQR();
     $("notes").replaceChildren();
+    $("cue").hidden = true;
+    $("noteTitle").hidden = false;
 
     noteKey = "";
     text("state", "");

@@ -1,10 +1,11 @@
-import { frameAt, hash } from "@simpresentary/core";
+import { frameAt, hash, visibleContent } from "@simpresentary/core";
 
 // Include only drawable data. In particular, keep speaker notes and file metadata on the PC.
 export function publicScene({ definition: d }) {
+  const { scenes, layers } = visibleContent(d);
   const used = new Set(),
     styleIds = new Set();
-  for (const { objects } of [...d.layers, ...d.scenes])
+  for (const { objects } of [...layers, ...scenes])
     for (const o of objects) {
       used.add(o.asset);
       used.add(o.fontId);
@@ -21,15 +22,7 @@ export function publicScene({ definition: d }) {
       bytes,
       ...(fontFamily ? { fontFamily } : {}),
     }));
-  const scenes = d.scenes.map(({ id, camera, background, objects, layers, steps }) => ({
-    id,
-    objects,
-    steps: steps.map(({ animations }) => ({ animations })),
-    ...(camera ? { camera } : {}),
-    ...(background ? { background } : {}),
-    ...(layers ? { layers } : {}),
-  }));
-  const definition = { viewport: d.viewport, assets, styles, layers: d.layers, scenes };
+  const definition = { viewport: d.viewport, assets, styles, layers, scenes };
   return { definition, identity: hash(definition) };
 }
 export function displayAt(project, state, delta) {

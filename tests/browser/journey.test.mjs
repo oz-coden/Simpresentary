@@ -99,6 +99,8 @@ test("Studio validates edits, saves JSON, reloads, previews and opens synchroniz
     } else if (id === "Scene2_Step1") {
       assert.equal(await notes.evaluate((el) => el.scrollTop), 100);
       assert.equal(await notes.locator("hr.current").count(), 1);
+      assert.equal(await pc.isVisible("#cue"), true);
+      assert.match(await pc.textContent("#visual"), /Scene 2\/3.*Step 1\/4/);
       assert.ok((await notes.textContent()).startsWith("private rehearsal key"));
     } else if (id === "Scene1_Step0") {
       assert.equal(await notes.textContent(), "原稿なし");
@@ -332,7 +334,7 @@ test("motion timeline creates keys, camera views and packet clones", async (t) =
   assert.equal(await p.isVisible("#props"), false);
   const add = () => click('#motionProps button:has-text("＋ 演出")');
   await add();
-  await p.getByLabel("時刻 ms").fill("300");
+  await p.getByLabel("時刻 ms").fill("300.1234");
   await p.getByLabel("時刻 ms").press("Enter");
   await p.getByLabel("時刻 ms").blur();
   await click('#motionProps button:has-text("＋ キー")');
@@ -361,6 +363,11 @@ test("motion timeline creates keys, camera views and packet clones", async (t) =
   assert.equal(a.keyframes[1].to.x, 987);
   assert.equal(batch.cloneEveryMs, 400);
   assert.equal(cam.start, "with");
+  p.once("dialog", (d) => d.accept());
+  await click('#stepActions button:has-text("削除")');
+  const updated = JSON.parse(await p.inputValue("#json")).scenes[1];
+  assert.equal(updated.steps.length, 0);
+  assert.equal(updated.objects.find((o) => o.id === batch.target).template, undefined);
   assert.deepEqual(errors, []);
 });
 test("Studio renders constrained markup without executing input, saves the source and captures math", async (t) => {
@@ -461,6 +468,13 @@ test("Studio connects two shapes and preserves individual style overrides", asyn
   await click('#props button:has-text("コネクターで接続")');
   await revision(() => p.getByLabel("線の種類").selectOption("曲線"));
   await change("曲げ幅", "80");
+  await p.click("#position");
+  await p.keyboard.press("Control+a");
+  await revision(() => p.keyboard.press("ArrowRight"));
+  assert.equal(
+    JSON.parse(await p.inputValue("#json")).scenes[1].objects.find((o) => o.id === "ellipse1").x,
+    1101,
+  );
   await p.click('[data-object="rect1"]');
   await change("塗り", "#aa1122");
   await change("共有の塗り", "#12aabb");

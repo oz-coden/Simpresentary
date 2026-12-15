@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { frameAt, initial, inverse, move, point, viewportMatrix } from "@simpresentary/core";
 import { compileProject, parseProject } from "@simpresentary/project";
-import { loadDirectory } from "@simpresentary/tools";
+import { loadDirectory, validatePacketFonts } from "@simpresentary/tools";
 import { Authority } from "../packages/session/authority.mjs";
 import { registerScene, validCursor } from "../packages/session/display-validation.mjs";
 import { displayAt, publicScene } from "../packages/session/projection.mjs";
@@ -344,4 +344,57 @@ test("zero length, easing endpoints and finite clone completion before an after 
   assert.equal(frameAt(f, { scene: 0, step: 1 }, 189999).nodes.length, 2);
   assert.equal(at(f, 1, 190).screen[4], 0);
   assert.equal(at(f, 1, 240).screen[4], 50);
+});
+test("Audience omits always hidden layers, text and media while keeping dependent start times", () => {
+  const d = structuredClone(deck);
+  const secret = { id: "secret", kind: "text", text: "NEVER_VISIBLE" };
+  d.layers = [{ id: "hidden", placement: "back", visible: false, objects: [secret] }];
+  const asset = d.assets.find((a) => a.mime.startsWith("image/"));
+  d.scenes = [
+    {
+      id: "main",
+      layers: [{ id: "hidden", visible: false }],
+      objects: [
+        { ...secret, opacity: 0 },
+        { kind: "image", id: "unseen", asset: asset.id, width: 50, height: 50, opacity: 0 },
+        box,
+      ],
+      steps: [
+        {
+          animations: [
+            { ...click, target: "secret" },
+            { ...click, start: "after" },
+          ],
+        },
+      ],
+    },
+  ];
+  const projection = publicScene(compileProject(d)).definition;
+  assert.equal(projection.layers.length, 0);
+  assert.equal(projection.assets.length, 0);
+  assert.ok(!JSON.stringify(projection).includes("NEVER_VISIBLE"));
+  assert.ok(registerScene(projection));
+  assert.deepEqual(
+    frameAt(projection, { scene: 0, step: 1 }, 150000),
+    frameAt(d, { scene: 0, step: 1 }, 150000),
+  );
+});
+test("reused font packets validate shared and explicit fonts before editing", () => {
+  const d = structuredClone(deck);
+  const packets = [
+    { id: "latin", glyphs: [65] },
+    { id: "jp", glyphs: [65, 0x3042] },
+  ];
+  d.styles = [{ id: "body", fontId: "latin" }];
+  d.layers = [];
+  const item = { id: "text", kind: "text", style: "body", text: "A" };
+  d.scenes = [{ id: "s", objects: [item], steps: [] }];
+  const check = () => validatePacketFonts({ definition: d }, packets);
+  check();
+  item.text = "A\nあ";
+  assert.throws(check, /U\+3042/);
+  item.fontId = "jp";
+  check();
+  item.fontId = "latin";
+  assert.throws(check, /U\+3042/);
 });

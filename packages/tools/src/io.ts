@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { basename, dirname } from "node:path";
-import { type AssetPacket, validateSvg } from "@simpresentary/browser";
+import { type AssetPacket, validateSvg, validateTextFonts } from "@simpresentary/browser";
 import { type CompiledProject, fail } from "@simpresentary/core";
 import { MAX_PROJECT_BYTES, parseProject } from "@simpresentary/project";
 import * as fontkit from "fontkit";
@@ -96,6 +96,7 @@ export async function loadAssets(
     verified.set(a.path, packet);
     packets.push(packet);
   }
+  validatePacketFonts(project, packets);
   return packets;
 }
 export const BACKUP = MANIFEST + ".bak";
@@ -113,4 +114,19 @@ export function loadBackup(root: string) {
 }
 export function openProject(path: string) {
   return loadDirectory(bundleRoot(path));
+}
+
+const glyphCache = new WeakMap<AssetPacket, Set<number>>();
+export function validatePacketFonts(project: CompiledProject, packets: AssetPacket[]) {
+  const map = new Map(packets.map((p) => [p.id, p]));
+  validateTextFonts(project, (id) => {
+    const p = map.get(id);
+    if (!p?.glyphs) return;
+    let glyphs = glyphCache.get(p);
+    if (!glyphs) {
+      glyphs = new Set(p.glyphs);
+      glyphCache.set(p, glyphs);
+    }
+    return glyphs;
+  });
 }

@@ -110,6 +110,10 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   assert.equal(await r.textContent("#wake"), "点灯不可");
   const y = (await r.locator("#next").boundingBox()).y;
   await r.click("#larger");
+  assert.equal(
+    await r.evaluate(() => localStorage.getItem("simpresentary.notes.size.remote")),
+    "23",
+  );
   assert.equal(await r.locator("#notes").evaluate((el) => getComputedStyle(el).fontSize), "23px");
   assert.ok(
     (await r.locator("#notes").evaluate((el) => {
