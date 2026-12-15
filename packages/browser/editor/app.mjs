@@ -1,35 +1,78 @@
-import { drawFrame, prepareResources } from "@simpresentary/browser";
-import { frameAt, initial, move } from "@simpresentary/core";
+import { prepareResources } from "@simpresentary/browser";
+import { initial, move } from "@simpresentary/core";
+import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./objects.mjs";
+import { createStage } from "./stage.mjs";
 
 const $ = (id) => document.getElementById(id);
 const token = location.hash.slice(1) || sessionStorage.getItem("studio");
 history.replaceState(null, "", "/");
 sessionStorage.setItem("studio", token);
-const output = document.querySelector("output"),
-  canvas = document.querySelector("canvas");
+const output = document.querySelector("output");
 let state,
   resources,
   pos = initial(),
   origin = 0,
   busy = false,
   modified = false,
-  frame;
-function cursor() {
-  return {
-    ...pos,
-    elapsedUs: pos.elapsedUs + (pos.ended ? 0 : Math.floor((performance.now() - origin) * 1000)),
-  };
+  selection = [],
+  clipboard = [],
+  pending = Promise.resolve();
+const locks = new Set(),
+  priorOpacity = new Map();
+const doc = () => state?.project.definition;
+const scene = () => doc().scenes[pos.scene];
+const preview = () => !!(pos.step || pos.ended);
+const key = (id) => `${scene().id}/${id}`;
+const locked = (id) => locks.has(key(id));
+const cursor = () => ({
+  ...pos,
+  elapsedUs: pos.elapsedUs + (pos.ended ? 0 : Math.floor((performance.now() - origin) * 1000)),
+});
+const stage = createStage({
+  doc,
+  resources: () => resources,
+  cursor,
+  preview,
+  blocked: () => busy || !state,
+  locked,
+  selected: () => selection,
+  select,
+  toggle,
+  commit: (d) => run(() => send(d)),
+  text: (id, value) =>
+    edit((_, s) => {
+      s.objects.find((o) => o.id === id).text = value;
+    }),
+});
+const selected = (s) => s.objects.filter((o) => selection.includes(o.id));
+function status(message, error = false) {
+  output.textContent = message;
+  output.classList.toggle("error", error);
+  $("problem").textContent = error ? message : "";
 }
-function paint() {
-  const d = state.project.definition,
-    p = cursor();
-  drawFrame(canvas, frameAt(d, p, p.elapsedUs), resources, { ...d.viewport, dpr: 1 });
-  $("position").textContent = p.ended ? "終了" : `${d.scenes[p.scene].id} / Step ${p.step}`;
-  const notes = d.scenes[p.scene].notes ?? "";
-  if ($("notes").textContent !== notes) $("notes").textContent = notes;
-  frame = requestAnimationFrame(paint);
+// A blur can enqueue an edit immediately before Save or Present. A failed edit
+// must invalidate commands submitted against that uncommitted revision.
+let generation = 0;
+function run(fn) {
+  const expected = generation;
+  pending = pending.then(async () => {
+    if (expected !== generation) return;
+    busy = true;
+    $("json").readOnly = true;
+    try {
+      await fn();
+    } catch (e) {
+      generation++;
+      status(e.message, true);
+      if (state && resources) refresh();
+    } finally {
+      busy = false;
+      $("json").readOnly = false;
+    }
+  });
+  return pending;
 }
-async function command(op, args = {}) {
+async function command(op, args = {}, target) {
   const res = await fetch("/command", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -37,13 +80,27 @@ async function command(op, args = {}) {
   });
   const next = await res.json();
   if (!res.ok) throw Error(next.message);
-  const reset = state?.project.hash !== next.project.hash;
+  const reset = ["new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
+  const oldScene = state && scene().id;
   state = next;
-  if (reset || op === "edit" || ["new", "recover", "open"].includes(op)) {
-    $("json").value = JSON.stringify(state.project.definition, null, 2);
-    modified = false;
+  if (reset) {
     pos = initial();
-    origin = performance.now();
+    selection = [];
+    locks.clear();
+    priorOpacity.clear();
+    clipboard = [];
+  } else if (target) {
+    pos = { ...initial(), scene: target.scene, step: target.step };
+    selection = target.ids;
+  } else if (op === "undo" || op === "redo") {
+    const index = doc().scenes.findIndex((s) => s.id === oldScene);
+    pos = { ...initial(), scene: Math.max(index, 0) };
+    selection = [];
+  }
+  if (reset || target || op === "undo" || op === "redo") origin = performance.now();
+  if (!modified || op === "edit" || reset) {
+    $("json").value = JSON.stringify(doc(), null, 2);
+    modified = false;
   }
   $("name").textContent = (state.name ?? "未保存") + (state.dirty ? " *" : "");
   $("recovery").hidden = !state.pendingDraft;
@@ -51,32 +108,474 @@ async function command(op, args = {}) {
   $("redo").disabled = !state.redo;
   $("stop").disabled = !state.liveHash;
   $("start").disabled = !!state.liveHash;
-  output.textContent =
+  status(
     state.draftWarning ??
-    (state.autosaved ? "下書き保存済み" : state.dirty ? "未保存" : "保存済み");
+      (state.autosaved ? "下書き保存済み" : state.dirty ? "未保存" : "保存済み"),
+  );
   if (next.presenter) window.open(next.presenter, "_blank", "noopener,noreferrer");
-  cancelAnimationFrame(frame);
   if (next.packets) {
+    const prepared = await prepareResources(next.project, next.packets);
     resources?.dispose();
-    resources = await prepareResources(state.project, next.packets);
+    resources = prepared;
   }
-  paint();
+  refresh();
 }
-async function run(fn) {
-  if (busy) return;
-  busy = true;
-  $("json").readOnly = true;
-  try {
-    await fn();
-  } catch (e) {
-    output.textContent = e.message;
-  } finally {
-    busy = false;
-    $("json").readOnly = false;
+function send(d, target = { scene: pos.scene, step: pos.step, ids: selection }) {
+  return command("edit", { json: JSON.stringify(d) }, target);
+}
+function edit(fn) {
+  if (!state) return;
+  const index = pos.scene,
+    step = pos.step,
+    ids = [...selection];
+  return run(async () => {
+    const d = structuredClone(doc()),
+      s = d.scenes[index],
+      target = { scene: index, step, ids };
+    const result = fn(
+      d,
+      s,
+      target,
+      s.objects.filter((o) => ids.includes(o.id)),
+    );
+    if (result !== false) await send(d, target);
+  });
+}
+function select(ids) {
+  selection = ids.filter((id) => !locked(id));
+  renderObjects();
+  properties();
+  stage.draw();
+}
+function toggle(id) {
+  select(selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id]);
+}
+function go(dest) {
+  if (busy) {
+    run(() => navigate(dest));
+    return;
+  }
+  navigate(dest);
+}
+function navigate(dest) {
+  const scene = doc().scenes[dest.scene];
+  if (!scene || dest.step > scene.steps.length) return;
+  pos = dest;
+  origin = performance.now();
+  selection = [];
+  stage.cancel();
+  refresh();
+}
+function jump(index, step = 0) {
+  go({ ...initial(), scene: index, step });
+}
+function element(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text ?? "";
+  el.className = cls ?? "";
+  parent.append(el);
+  return el;
+}
+function button(parent, label, handler, disabled = false, active = false) {
+  const b = element(parent, "button", label, active ? "active" : "");
+  b.type = "button";
+  b.title = label;
+  b.onclick = handler;
+  b.disabled = disabled;
+  return b;
+}
+function actions(id, index, count, fn, first = false) {
+  const nav = $(id);
+  nav.replaceChildren();
+  button(nav, "←", () => fn("earlier"), first || index <= 0).title = "前へ移動";
+  button(nav, "→", () => fn("later"), first || index >= count - 1).title = "後へ移動";
+  button(nav, "複製", () => fn("duplicate"), first);
+  button(nav, "削除", () => fn("remove"), first || (id === "sceneActions" && count === 1));
+}
+function listChange(type, op) {
+  if (op === "remove" && !confirm(`${type === "scene" ? "シーン" : "ステップ"}を削除しますか？`))
+    return;
+  edit((d, s, t) => {
+    const isScene = type === "scene",
+      list = isScene ? d.scenes : s.steps;
+    let i = isScene ? t.scene : t.step - 1;
+    if (op === "remove") {
+      list.splice(i, 1);
+      i = Math.min(i, list.length - 1);
+    } else if (op === "new" || op === "duplicate") {
+      const copy =
+        op === "duplicate"
+          ? structuredClone(list[i])
+          : isScene
+            ? { objects: [], steps: [] }
+            : { animations: [] };
+      if (isScene) copy.id = fresh(list, "scene");
+      list.splice(++i, 0, copy);
+    } else {
+      const [item] = list.splice(i, 1);
+      i += op === "earlier" ? -1 : 1;
+      list.splice(i, 0, item);
+    }
+    t.scene = isScene ? i : t.scene;
+    t.step = isScene ? 0 : i + 1;
+    t.ids = [];
+  });
+}
+$("addScene").onclick = () => listChange("scene", "new");
+$("addStep").onclick = () => listChange("step", "new");
+function renderObjects() {
+  const panel = $("objects");
+  panel.replaceChildren();
+  for (const o of [...scene().objects].reverse()) {
+    if (o.parent) continue;
+    const b = button(
+      panel,
+      (locked(o.id) ? "🔒 " : o.opacity === 0 ? "◌ " : "") + (o.text?.split("\n")[0] || o.id),
+      (e) => {
+        if (locked(o.id)) {
+          locks.delete(key(o.id));
+          renderObjects();
+        }
+        if (e.shiftKey) toggle(o.id);
+        else select([o.id]);
+      },
+      preview(),
+      selection.includes(o.id),
+    );
+    b.title = locked(o.id) ? `ロック解除 ${o.id}` : `${o.id} · ${o.kind}`;
+    b.dataset.object = o.id;
   }
 }
+function refresh() {
+  const s = scene(),
+    d = doc();
+  $("scenes").replaceChildren();
+  $("steps").replaceChildren();
+  d.scenes.forEach(
+    (item, i) =>
+      void button(
+        $("scenes"),
+        `${String(i + 1).padStart(2, "0")}　${item.id}`,
+        () => jump(i),
+        false,
+        i === pos.scene,
+      ),
+  );
+  actions("sceneActions", pos.scene, d.scenes.length, (op) => listChange("scene", op));
+  [null, ...s.steps].forEach(
+    (item, i) =>
+      void button(
+        $("steps"),
+        i ? item.name || `Step ${i}` : "初期表示",
+        () => jump(pos.scene, i),
+        false,
+        i === pos.step,
+      ),
+  );
+  $("steps").querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  actions("stepActions", pos.step - 1, s.steps.length, (op) => listChange("step", op), !pos.step);
+  $("position").textContent = pos.ended ? "終了" : `${s.id} / Step ${pos.step}`;
+  $("editBase").hidden = !preview();
+  for (const el of document.querySelectorAll("[data-add]")) el.disabled = preview();
+  if (document.activeElement !== $("notes")) {
+    const top = $("notes").scrollTop;
+    $("notes").textContent = s.notes ?? "";
+    $("notes").value = s.notes ?? "";
+    $("notes").scrollTop = top;
+  }
+  $("layers").replaceChildren();
+  for (const l of d.layers) {
+    const label = element($("layers"), "label"),
+      c = element(label, "input");
+    c.type = "checkbox";
+    c.checked = s.layers?.find((x) => x.id === l.id)?.visible ?? l.visible ?? true;
+    label.append(` ${l.id}`);
+    c.onchange = () =>
+      edit((_, s) => {
+        s.layers = [
+          ...(s.layers ?? []).filter((x) => x.id !== l.id),
+          { id: l.id, visible: c.checked },
+        ];
+      });
+  }
+  if (!d.layers.length) element($("layers"), "small", "共有レイヤーなし");
+  $("assets").replaceChildren();
+  for (const a of d.assets)
+    button($("assets"), a.id, () => add("image", a.id), preview() || !a.mime.startsWith("image/"));
+  renderObjects();
+  properties();
+  stage.draw();
+}
+function properties() {
+  const p = $("props"),
+    items = selected(scene()),
+    o = items[0];
+  p.replaceChildren();
+  function field(label, value, update, kind = "text", half = false) {
+    const wrap = element(p, "label", label, half ? "half" : "");
+    const el = element(
+      wrap,
+      Array.isArray(kind) ? "select" : kind === "area" ? "textarea" : "input",
+    );
+    if (Array.isArray(kind))
+      for (const option of kind) element(el, "option", option || "標準").value = option;
+    else if (kind !== "area") {
+      el.type = kind;
+      if (kind === "number") el.step = "any";
+    }
+    el.value = value ?? "";
+    el.setAttribute("aria-label", label);
+    el.onchange = () => {
+      if (kind === "number" && !el.value) {
+        el.value = value;
+        return;
+      }
+      const v = kind === "number" ? Number(el.value) : el.value;
+      edit((d, s, t, chosen) => update(v, s, chosen[0], d, t));
+    };
+    if (["背景色", "塗り", "線の色"].includes(label)) {
+      const picker = element(p, "input");
+      picker.type = "color";
+      picker.value = value?.slice(0, 7) || "#162944";
+      picker.setAttribute("aria-label", `${label}の選択`);
+      picker.onchange = () => {
+        el.value = picker.value + (value?.slice(7) ?? "");
+        el.dispatchEvent(new Event("change"));
+      };
+      wrap.className = "color-value";
+    }
+    return el;
+  }
+  if (!o) {
+    const s = scene();
+    field("シーン ID", s.id, (v, s) => {
+      s.id = v;
+    });
+    if (pos.step)
+      field("ステップ名", s.steps[pos.step - 1].name, (v, s, _, _d, t) => {
+        s.steps[t.step - 1].name = v;
+      });
+    field("背景色", s.background ?? "#ffffff", (v, s) => {
+      s.background = v;
+    });
+    element(p, "h2", "発表カメラ");
+    for (const [k, label, def] of [
+      ["x", "中心 X", doc().viewport.width / 2],
+      ["y", "中心 Y", doc().viewport.height / 2],
+      ["scale", "倍率", 1],
+    ]) {
+      field(
+        label,
+        s.camera?.[k] ?? def,
+        (v, s) => {
+          s.camera = { ...s.camera, [k]: v };
+        },
+        "number",
+        k !== "scale",
+      );
+    }
+    element(
+      p,
+      "small",
+      preview()
+        ? "試写中。図形を編集するには初期表示に戻ります。"
+        : "図形を選択して位置や見た目を編集。文字はダブルクリックで入力できます。",
+    );
+    return;
+  }
+  element(p, "b", items.length === 1 ? o.id : `${items.length} 個を選択`);
+  if (items.length === 1) {
+    const style = doc().styles.find((s) => s.id === o.style) ?? {};
+    function prop(k, label, def, type = "number") {
+      field(
+        label,
+        o[k] ?? style[k] ?? def,
+        (v, _, item) => {
+          if (v === "") delete item[k];
+          else item[k] = v;
+        },
+        type,
+        type === "number",
+      );
+    }
+    if (o.kind === "text")
+      field(
+        "テキスト",
+        o.text,
+        (v, _, item) => {
+          item.text = v;
+        },
+        "area",
+      );
+    prop("x", "X", 0);
+    prop("y", "Y", 0);
+    if (o.width) {
+      prop("width", "幅", o.width);
+      prop("height", "高さ", o.height);
+    }
+    prop("scale", "拡大率", 1);
+    prop("rotation", "回転 °", 0);
+    prop("opacity", "不透明度", 1);
+    if (o.kind === "rect") prop("radius", "角丸", 0);
+    if (o.kind === "text") {
+      prop("fontSize", "文字サイズ", 40);
+      prop("weight", "太さ", 400);
+      prop("align", "文字揃え", "left", ["left", "center", "right"]);
+      prop("fontId", "フォント", "", [
+        "",
+        ...doc()
+          .assets.filter((a) => a.mime.startsWith("font/"))
+          .map((a) => a.id),
+      ]);
+    }
+    if (!["image", "group"].includes(o.kind)) {
+      if (o.kind !== "line") prop("fill", "塗り", "#162944", "text");
+      if (o.kind !== "text") {
+        prop("stroke", "線の色", "", "text");
+        prop("strokeWidth", "線幅", 2);
+      }
+      prop("style", "スタイル", "", ["", ...doc().styles.map((s) => s.id)]);
+    }
+    prop("space", "座標系", "world", ["world", "screen"]);
+    if (o.kind === "group")
+      for (const child of scene().objects.filter((c) => c.parent === o.id && c.kind === "text")) {
+        field(
+          child.id,
+          child.text,
+          (v, s) => {
+            s.objects.find((c) => c.id === child.id).text = v;
+          },
+          "area",
+        );
+      }
+  }
+  const nav = element(p, "nav");
+  for (const [label, action] of [
+    ["複製", "duplicate"],
+    ["前面", "front"],
+    ["背面", "back"],
+    ["削除", "delete"],
+    ["ロック", "lock"],
+  ])
+    button(nav, label, () => act(action));
+  if (items.length === 1) {
+    button(nav, o.opacity === 0 ? "表示" : "非表示", () => act("hide"));
+    if (o.kind === "group") button(nav, "グループ解除", () => act("ungroup"));
+  } else {
+    button(nav, "グループ化", () => act("group"));
+    for (const [label, action] of [
+      ["左揃え", "leftX"],
+      ["上揃え", "topY"],
+      ["横中央", "centerX"],
+      ["縦中央", "centerY"],
+      ["横等間隔", "spaceX"],
+      ["縦等間隔", "spaceY"],
+    ])
+      button(nav, label, () => act(action), action.startsWith("space") && items.length < 3);
+  }
+}
+function add(kind, asset) {
+  if (preview()) return;
+  const center = stage.center();
+  edit((_, s, t) => {
+    const id = fresh(s.objects, kind),
+      o = { id, kind, x: Math.round(center.x - 110), y: Math.round(center.y - 60) };
+    if (kind === "text")
+      Object.assign(o, { text: "テキスト", fontSize: 42, y: Math.round(center.y) });
+    else if (kind === "line")
+      Object.assign(o, {
+        points: [
+          { x: 0, y: 0 },
+          { x: 220, y: 120 },
+        ],
+        stroke: "#5546cf",
+        strokeWidth: 6,
+      });
+    else
+      Object.assign(o, { width: 220, height: 120, ...(asset ? { asset } : { fill: "#796ae8" }) });
+    s.objects.push(o);
+    t.ids = [id];
+  });
+}
+function act(action) {
+  if (preview() || (!selection.length && action !== "paste")) return;
+  if (action === "copy") {
+    clipboard = structuredClone(subtree(scene().objects, selection));
+    return;
+  }
+  if (action === "lock") {
+    for (const id of selection) locks.add(key(id));
+    select([]);
+    return;
+  }
+  if (action === "delete") {
+    const ids = new Set(subtree(scene().objects, selection).map((o) => o.id));
+    if (
+      scene().steps.some((s) => s.animations.some((a) => ids.has(a.target))) &&
+      !confirm("対象に設定された演出も削除しますか？")
+    )
+      return;
+  }
+  edit((_, s, t, items) => {
+    if (action === "paste" || action === "duplicate") {
+      const source = action === "paste" ? clipboard : subtree(s.objects, t.ids);
+      if (!source.length) return false;
+      t.ids = paste(s.objects, source);
+    } else if (action === "delete") {
+      remove(s, t.ids);
+      t.ids = [];
+    } else if (action === "group") t.ids = group(s, items);
+    else if (action === "ungroup") t.ids = ungroup(s, items[0]);
+    else if (action === "hide") {
+      const obj = items[0],
+        id = key(obj.id);
+      if (obj.opacity === 0) obj.opacity = priorOpacity.get(id) ?? 1;
+      else {
+        priorOpacity.set(id, obj.opacity ?? 1);
+        obj.opacity = 0;
+      }
+    } else if (action === "front" || action === "back") {
+      const rest = s.objects.filter((o) => !t.ids.includes(o.id));
+      s.objects = action === "front" ? [...rest, ...items] : [...items, ...rest];
+    } else arrange(items, stage.boxes, action);
+  });
+}
+$("notes").onchange = () => {
+  const notes = $("notes").value;
+  edit((_, s) => {
+    s.notes = notes;
+  });
+};
+for (const b of document.querySelectorAll("[data-add]")) b.onclick = () => add(b.dataset.add);
+for (const side of ["Left", "Right"]) {
+  const panel = $(side.toLowerCase());
+  panel.hidden = innerWidth <= 800;
+  $(`toggle${side}`).onclick = () => {
+    panel.hidden = !panel.hidden;
+  };
+}
+$("editBase").onclick = () => jump(pos.scene);
+for (const op of ["back", "next"]) $(op).onclick = () => go(move(doc(), cursor(), op));
+$("source").onclick = () => {
+  $("code").showModal();
+  $("menu").open = false;
+};
+function closeCode() {
+  if (modified && !confirm("未反映の JSON を破棄しますか？")) return;
+  modified = false;
+  $("json").value = JSON.stringify(doc(), null, 2);
+  $("code").close();
+}
+$("closeCode").onclick = closeCode;
+$("code").oncancel = (e) => {
+  e.preventDefault();
+  closeCode();
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("summary")) $("menu").open = false;
+});
 function apply() {
-  if (modified) return command("edit", { json: $("json").value });
+  if (modified) return command("edit", { json: $("json").value }).then(() => $("code").close());
 }
 $("json").oninput = () => {
   modified = true;
@@ -110,11 +609,6 @@ $("discard").onclick = () =>
   run(async () => {
     if (confirm("復旧用の下書きを削除しますか？")) await command("discardDraft");
   });
-for (const op of ["back", "next"])
-  $(op).onclick = () => {
-    pos = move(state.project.definition, cursor(), op);
-    origin = performance.now();
-  };
 $("asset").onclick = () => $("file").click();
 $("file").onchange = () =>
   run(async () => {
@@ -133,13 +627,64 @@ $("file").onchange = () =>
     await command("asset", { id, data, suffix: file.name.split(".").pop().toLowerCase() });
   });
 document.onkeydown = (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+  if (e.isComposing || !state) return;
+  const ctrl = e.ctrlKey || e.metaKey,
+    k = e.key.toLowerCase();
+  if (ctrl && k === "s") {
     e.preventDefault();
-    $("save").click();
+    if (e.target !== $("json")) e.target.blur();
+    $(e.shiftKey ? "copy" : "save").click();
+    return;
+  }
+  if (e.target.closest("input,textarea,select,dialog")) return;
+  if (ctrl) {
+    const action = { c: "copy", v: "paste", d: "duplicate", g: e.shiftKey ? "ungroup" : "group" }[
+      k
+    ];
+    if (action) {
+      e.preventDefault();
+      if (
+        (action === "group" && selection.length < 2) ||
+        (action === "ungroup" && (selection.length !== 1 || selected(scene())[0]?.kind !== "group"))
+      )
+        return;
+      act(action);
+    } else if (k === "z" || k === "y") {
+      e.preventDefault();
+      $(k === "y" || e.shiftKey ? "redo" : "undo").click();
+    } else if (k === "a" && !preview()) {
+      e.preventDefault();
+      select(
+        scene()
+          .objects.filter((o) => !o.parent)
+          .map((o) => o.id),
+      );
+    }
+  } else if (k === "delete" || k === "backspace") {
+    e.preventDefault();
+    act("delete");
+  } else if (k === "escape") {
+    stage.cancel();
+    select([]);
+  } else if (k.startsWith("arrow") && selection.length) {
+    e.preventDefault();
+    edit((_, _s, _t, items) => {
+      for (const o of items) {
+        const axis = ["arrowleft", "arrowright"].includes(k) ? "x" : "y";
+        o[axis] =
+          (o[axis] ?? 0) + (["arrowleft", "arrowup"].includes(k) ? -1 : 1) * (e.shiftKey ? 10 : 1);
+      }
+    });
   }
 };
 window.onbeforeunload = (e) => {
-  if (modified || state?.dirty) {
+  if (
+    modified ||
+    state?.dirty ||
+    busy ||
+    (state && $("notes").value !== (scene().notes ?? "")) ||
+    !$("inline").hidden
+  ) {
     e.preventDefault();
     e.returnValue = true;
   }
