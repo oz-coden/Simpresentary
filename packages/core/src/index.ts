@@ -6,5 +6,6 @@ export * from "./model.js";
 export * from "./path.js";
 export * from "./random.js";
 export * from "./runtime.js";
+export * from "./sequence.js";
 export { logicalHash, validateState } from "./snapshot.js";
 export * from "./value.js";
