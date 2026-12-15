@@ -295,6 +295,17 @@ test("Studio home opens an unsaved sample, remembers a copy and clears the regis
   const saved = await loadDirectory(join(dir, "演習"));
   assert.equal(saved.project.hash, bundle.project.hash);
   await p.reload();
+  await p.click("#browse");
+  await p.fill("#pickFilter", "absent");
+  await p.waitForSelector("#pickStatus:not(:empty)");
+  await p.fill("#pickFilter", "演");
+  await p.click("#pickList button");
+  await p.waitForSelector("#picker", { state: "hidden" });
+  await p.click("#menu summary");
+  await p.click("#open");
+  await p.waitForSelector("#pickList button");
+  await p.keyboard.press("Escape");
+  await p.reload();
   await p.click("#recent button");
   await p.waitForSelector("#home", { state: "hidden" });
   assert.equal(await p.textContent("#name"), "演習");
@@ -501,4 +512,66 @@ test("Studio connects two shapes and preserves individual style overrides", asyn
   assert.equal(after.scenes[1].objects[2].style, undefined);
   assert.ok(!after.styles.some((x) => x.id === "networkNode"));
   assert.deepEqual(errors, []);
+});
+
+test("Studio native picker keeps edits on cancel and opens a selected bundle in place", async (t) => {
+  const { recentProjects } = await import("../../packages/tools/editor/launch.mjs");
+  const dir = await temp(t),
+    external = await temp(t),
+    home = await temp(t);
+  const target = join(external, "資料 1");
+  await saveProject(bundle, target);
+  await saveProject(bundle, join(dir, "資料 1"));
+  const choices = [null, join(target, "other.json"), join(target, "project.simpresentary.json")];
+  const recentFor = (folder) => recentProjects(folder, home);
+  const app = await editor({
+    dir,
+    launcher: { home: true, recent: recentFor(dir), recentFor, pick: async () => choices.shift() },
+  });
+  const b = await launchBrowser();
+  try {
+    const p = await b.newPage();
+    p.setDefaultTimeout(8000);
+    await p.goto(app.url);
+    await p.click("#nativeOpen");
+    await p.waitForSelector("#waitingPick", { state: "hidden" });
+    assert.ok(await p.isVisible("#home"));
+    await p.click("#nativeOpen");
+    await p.waitForFunction(() =>
+      document.querySelector("#homeStatus").textContent.includes("project.simpresentary.json"),
+    );
+    await p.keyboard.press("Control+o");
+    await p.waitForSelector("#home", { state: "hidden" });
+    assert.equal(await p.textContent("#name"), "資料 1");
+    await p.fill("#notes", "changed");
+    await p.locator("#notes").blur();
+    await p.waitForFunction(() => document.querySelector("#name").textContent.endsWith("*"));
+    p.once("dialog", (d) => d.accept());
+    await p.keyboard.press("Control+o");
+    await p.waitForSelector("#waitingPick", { state: "hidden" });
+    assert.equal(await p.inputValue("#notes"), "changed");
+    choices.push(join(dir, "missing", "project.simpresentary.json"));
+    p.once("dialog", (d) => d.accept());
+    const missing = p.waitForResponse((r) => r.url().endsWith("/command") && r.status() === 400);
+    await p.keyboard.press("Control+o");
+    await missing;
+    await p.waitForSelector("#waitingPick", { state: "hidden" });
+    assert.equal(await p.inputValue("#notes"), "changed");
+    await p.click("#save");
+    await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+    assert.equal((await loadDirectory(target)).project.definition.scenes[0].notes, "changed");
+    assert.equal((await loadDirectory(join(dir, "資料 1"))).project.hash, bundle.project.hash);
+    const id = p.getByLabel("シーン ID");
+    await id.fill("invalid/id");
+    const failed = p.waitForResponse((r) => r.url().endsWith("/command") && r.status() === 400);
+    await id.press("Control+o");
+    await failed;
+    await p.waitForSelector("output.error");
+    await p.waitForSelector("#waitingPick", { state: "hidden", timeout: 2000 });
+    assert.equal(await p.inputValue("#notes"), "changed");
+    assert.deepEqual(await recentFor(external).list(), ["資料 1"]);
+  } finally {
+    await b.close();
+    await app.close();
+  }
 });

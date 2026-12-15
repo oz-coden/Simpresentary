@@ -86,6 +86,7 @@ async function command(op, args = {}, target) {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ op, version: state?.version, ...args }),
   });
+  if (op === "listProjects" && res.ok) return res.json();
   if (op === "handout" && res.ok) {
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement("a");
@@ -98,7 +99,9 @@ async function command(op, args = {}, target) {
   }
   const next = await res.json();
   if (!res.ok) throw Error(next.message);
-  const reset = ["new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
+  if (op === "pickFile" && next.cancelled) return false;
+  const reset =
+    ["pickFile", "new", "open", "recover", "read"].includes(op) || (op === "edit" && !target);
   const oldScene = state && scene().id;
   state = next;
   if (reset) {
@@ -652,15 +655,14 @@ for (const op of ["undo", "redo", "stop", "start", "save", "copy"])
         if (name) await command("save", { name });
       } else await command(op);
     });
-for (const op of ["open", "new", "backup", "restore"])
+for (const op of ["new", "backup", "restore"])
   $(op).onclick = () =>
     run(async () => {
       if ((modified || state.dirty) && !confirm("現在の変更を破棄して開きますか？")) return;
-      const name = ["open", "backup"].includes(op)
-        ? prompt("作業フォルダー内の名前", state.name ?? "")
-        : state.name;
-      if (["open", "backup"].includes(op) && !name) return;
-      await command(["open", "new"].includes(op) ? op : "recover", {
+      const name =
+        op === "backup" ? prompt("作業フォルダー内の名前", state.name ?? "") : state.name;
+      if (op === "backup" && !name) return;
+      await command(op === "new" ? op : "recover", {
         name,
         discard: true,
         source: op === "restore" ? "draft" : "backup",
@@ -689,7 +691,22 @@ $("file").onchange = () =>
   });
 document.onkeydown = (e) => {
   if (e.isComposing || !state) return;
-  if ($("preferences").open || $("home").open) {
+  if ($("waitingPick").open) {
+    e.preventDefault();
+    return;
+  }
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === "o" &&
+    !$("picker").open &&
+    !$("preferences").open
+  ) {
+    e.preventDefault();
+    e.target.blur();
+    openFile();
+    return;
+  }
+  if ($("picker").open || $("preferences").open || $("home").open) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") e.preventDefault();
     return;
   }
@@ -775,6 +792,7 @@ function openRecent(name) {
   });
 }
 function updateLauncher(op) {
+  $("listOpen").hidden = $("nativeOpen").hidden = !state.nativePicker;
   $("homeButton").hidden = !state.folder;
   $("remoteButton").hidden = !state.remote;
   if (state.remote) {
@@ -828,10 +846,63 @@ $("example").onclick = () =>
     await command("new", { example: true, discard: true });
     $("home").close();
   });
-$("browse").onclick = () => {
-  const name = prompt("作業フォルダー内の資料名");
-  if (name) openRecent(name);
-};
+function pickProject() {
+  const picker = $("picker"),
+    list = $("pickList"),
+    filter = $("pickFilter"),
+    info = $("pickStatus");
+  if (!picker.open) {
+    filter.value = "";
+    picker.showModal();
+  }
+  filter.focus();
+  list.replaceChildren();
+  filter.oninput = null;
+  info.textContent = "資料を探しています…";
+  run(async () => {
+    try {
+      const { folder, projects } = await command("listProjects");
+      $("pickFolder").textContent = folder;
+      filter.oninput = () => {
+        list.replaceChildren();
+        const matches = projects.filter((name) =>
+          name.toLowerCase().includes(filter.value.trim().toLowerCase()),
+        );
+        info.textContent = !projects.length
+          ? "この場所に資料がありません。ZIP を展開して、project.simpresentary.json が入ったフォルダーをここに置いてください。"
+          : matches.length
+            ? ""
+            : "一致する資料がありません。";
+        for (const name of matches)
+          button(list, name, () => {
+            picker.close();
+            openRecent(name);
+          });
+      };
+      filter.oninput();
+    } catch (err) {
+      info.textContent = err.message;
+    }
+  });
+}
+$("cancelPick").onclick = () => $("picker").close();
+function openFile() {
+  if (!state.nativePicker) return pickProject();
+  if ($("waitingPick").open) return;
+  $("waitingPick").showModal();
+  // A rejected blur edit can invalidate the queued command before its callback runs.
+  run(async () => {
+    if (
+      (modified || state.dirty) &&
+      !confirm("別の資料を開くと現在の未保存の変更が失われます。続けますか？")
+    )
+      return;
+    if ((await command("pickFile", { discard: true })) !== false) $("home").close();
+  }).finally(() => $("waitingPick").close());
+}
+$("waitingPick").oncancel = (e) => e.preventDefault();
+$("nativeOpen").onclick = $("open").onclick = openFile;
+$("browse").onclick = $("listOpen").onclick = $("reloadPick").onclick = pickProject;
 $("setup").onclick = $("remoteButton").onclick = preferences;
 $("closePrefs").onclick = () => $("preferences").close();
 $("preferences").onclose = () => {

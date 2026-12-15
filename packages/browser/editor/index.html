@@ -9,7 +9,7 @@
 <header>
   <strong><span class="mark">S</span>Simpresentary</strong>
   <details id="menu"><summary>ファイル ▾</summary><div class="menu">
-    <button type="button" id="homeButton" hidden>ホーム</button><button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="copy">別名保存</button>
+    <button type="button" id="homeButton" hidden>ホーム</button><button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="listOpen" hidden>一覧から開く</button><button type="button" id="copy">別名保存</button>
     <button type="button" id="handout">HTML Handout をダウンロード</button>
     <button type="button" id="backup">前回の保存を復元</button><button type="button" id="source">JSON を編集</button>
   </div></details>
@@ -53,10 +53,19 @@
   <h1>資料を開く</h1>
   <p id="folder"></p>
   <nav><button id="blank" type="button" class="primary">＋ 新規作成</button>
-    <button type="button" id="example">サンプルを試す</button><button type="button" id="browse">名前で開く</button>
+    <button type="button" id="example">サンプルを試す</button><button type="button" id="nativeOpen" hidden>ファイルを開く…</button><button type="button" id="browse">一覧から開く</button>
     <button type="button" id="setup">Remote 設定</button></nav>
   <h2>最近使った資料</h2><div id="recent"></div>
   <p id="homeStatus"></p>
+</dialog>
+<dialog id="waitingPick" aria-label="ファイル選択">Windows で project.simpresentary.json を選択してください。</dialog>
+<dialog id="picker" class="welcome" aria-labelledby="pickTitle">
+  <nav><strong id="pickTitle">資料を開く</strong><button type="button" id="cancelPick">閉じる</button></nav>
+  <p id="pickFolder"></p>
+  <input type="search" id="pickFilter" placeholder="資料を検索" aria-label="資料を検索" autofocus>
+  <div id="pickList"></div>
+  <p id="pickStatus" role="status"></p>
+  <button type="button" id="reloadPick">一覧を更新</button>
 </dialog>
 <dialog id="preferences" class="welcome">
   <nav><strong>Remote 設定</strong><button type="button" id="closePrefs">閉じる</button></nav>
