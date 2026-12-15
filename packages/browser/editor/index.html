@@ -1,9 +1,49 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simpresentary Studio</title><link rel="stylesheet" href="/editor.css"><script src="/editor.js" defer></script></head>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simpresentary Studio</title>
+<link rel="stylesheet" href="/editor.css"><script src="/editor.js" defer></script>
+</head>
 <body>
-<header><strong>Simpresentary</strong><span id="name"></span><button type="button" id="open">開く</button><button type="button" id="new">新規</button><button type="button" id="save">保存</button><button type="button" id="copy">別名保存</button><button type="button" id="backup">前回の保存を復元</button><button type="button" id="start">発表を開く ↗</button><button type="button" id="stop">発表終了</button></header>
+<header>
+  <strong><span class="mark">S</span>Simpresentary</strong>
+  <details id="menu"><summary>ファイル ▾</summary><div class="menu">
+    <button type="button" id="new">新規</button><button type="button" id="open">開く</button><button type="button" id="copy">別名保存</button>
+    <button type="button" id="backup">前回の保存を復元</button><button type="button" id="source">JSON を編集</button>
+  </div></details>
+  <span id="name"></span><button type="button" id="undo" title="元に戻す (Ctrl+Z)">↶</button><button type="button" id="redo" title="やり直す (Ctrl+Y)">↷</button>
+  <button type="button" id="save">保存</button><button type="button" id="stop">発表終了</button><button type="button" class="primary" id="start">▶　発表を開く</button>
+</header>
 <div id="recovery" hidden>前回の下書きがあります。<button type="button" id="restore">復旧</button><button type="button" id="discard">下書きを破棄</button></div>
-<main><section><canvas></canvas><nav><button type="button" id="back">← 戻る</button><button type="button" id="next">次へ →</button><b id="position"></b></nav><p id="notes"></p></section>
-<aside><nav><button type="button" id="apply">変更を反映</button><button type="button" id="undo">元に戻す</button><button type="button" id="redo">やり直す</button><button type="button" id="asset">素材を追加</button><input type="file" hidden id="file"></nav>
-<textarea id="json" spellcheck="false" aria-label="プロジェクト JSON"></textarea></aside></main>
-<output></output></body></html>
+<main>
+<aside id="left">
+  <h2>シーン <button type="button" id="addScene">＋ 追加</button></h2>
+  <div id="scenes"></div><nav id="sceneActions"></nav>
+  <h2>オブジェクト</h2><div id="objects"></div>
+  <h2>共有レイヤー</h2><div id="layers"></div>
+  <h2>素材<button type="button" id="asset">＋ 追加</button><input type="file" hidden id="file"></h2>
+  <div id="assets"></div>
+</aside>
+<section>
+<nav id="tools">
+  <button type="button" id="toggleLeft" title="一覧の開閉">◧</button>
+  <button type="button" data-add="text">Ｔ 文字</button><button type="button" data-add="rect">□ 四角</button><button type="button" data-add="ellipse">○ 楕円</button><button type="button" data-add="line">╱ 線</button>
+  <label><input type="checkbox" id="snap" checked>吸着</label>
+  <button type="button" id="out" title="縮小">−</button><button type="button" id="fit" title="全体を表示">100%</button><button type="button" id="in" title="拡大">＋</button>
+  <button type="button" id="toggleRight" title="設定の開閉">◨</button>
+</nav>
+<div id="stage" tabindex="-1">
+<canvas></canvas><canvas id="overlay" aria-label="編集キャンバス"></canvas>
+<textarea hidden id="inline" aria-label="文字を直接編集"></textarea>
+</div>
+<nav id="strip"><button type="button" id="back">← 戻る</button><button type="button" id="next">次へ →</button><b id="position"></b><button type="button" id="editBase">初期表示を編集</button></nav>
+<nav id="timeline"><div id="steps"></div><button type="button" id="addStep">＋ Step</button><div id="stepActions"></div></nav>
+<details id="script" open><summary>発表者原稿</summary><textarea id="notes" aria-label="シーンの原稿" placeholder="このシーンの原稿を書く"></textarea></details>
+</section>
+<aside id="right"><h2>プロパティ</h2><div id="props"></div></aside>
+</main>
+<footer><output ></output><span>ホイールで拡大縮小　中ボタンで移動　Shift で複数選択</span></footer>
+<dialog id="code"><nav><b>プロジェクト JSON</b><button type="button" id="apply" class="primary">変更を反映</button><button type="button" id="closeCode">閉じる</button></nav>
+<textarea id="json" spellcheck="false" aria-label="プロジェクト JSON"></textarea><p id="problem"></p></dialog>
+</body></html>
