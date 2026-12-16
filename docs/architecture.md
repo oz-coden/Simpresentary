@@ -1,7 +1,27 @@
-# 実行構成
+# コードの構成とデータの流れ
 
-- Project は TypeBox の閉じたスキーマで JSON を検査し、ID、素材、グループ、時刻、同時書き込みの整合を確認する。編集を反映するたびに新しい定義を作り、使用中の定義を変更しない。
-- Core は現在の Scene、Step、経過 μs、終了フラグを扱う。sequence が移動先を決め、schedule が開始時刻、終了時刻、補間の始点を計算する。frameAt は先行 Step の有限終値と現 Step の指定時刻から描画要素を構成する。グループ行列を子へ渡し、World のルートだけにカメラ行列を適用する。
-- Browser は外部素材のバイト数と SHA-256 を再検査してから画像とフォントを展開し、共通の Canvas 2D 描画を行う。HTML として原稿やオブジェクトを解釈しない。
-- Session の Authority が PC 上で操作を直列化する。ローカル画面には公開描画定義と時刻基準を送り、次の配信まで各画面で補間する。Remote には操作状態と当該シーンの原稿を送る。[接続と復元](specs/session.md) を参照。
-- Tools はファイル、CLI、ヘッドレス Chromium、Studio と発表用のローカルサーバーを担当する。起動済みの発表には後の編集を注入しない。
+Studio で作成した資料を PC が読み込み、シーン、ステップ、経過時間から表示内容を計算する。発表中は PC が進行を決め、各画面が役割に応じた情報を受け取る。
+
+## 変更箇所を探す
+
+|関心ごと|場所|担当する処理|
+|---|---|---|
+|資料の読み込み|[packages/project](../packages/project)|TypeBox で JSON の構造を検査し、ID、素材参照、グループ、時刻、同じ属性への同時書き込みを検証する|
+|進行と補間|[packages/core](../packages/core)|操作から次の位置を、位置と経過時間から描画する図形を求める|
+|画面と描画|[packages/browser](../packages/browser)|Studio、発表画面、HTML Handout の UI と Canvas 2D 描画を提供する|
+|発表中の同期|[packages/session](../packages/session)|操作の順序と権限を検査し、画面ごとに配信内容を分ける|
+|起動と入出力|[packages/tools](../packages/tools)|CLI、保存、ヘッドレス Chromium、編集・発表用ローカルサーバーを扱う|
+|スマートフォン接続|[relay](../relay)|Remote の画面を配信し、PC との通信を中継する|
+
+## 資料を開いてから描画するまで
+
+1. Tools が [定義ファイルと素材](specs/local-io.md) を読み、Project が [資料の形式](specs/project-format.md) を検査する。編集の反映時には新しい定義を作る。起動済みの発表は開始時の定義を使い続ける。
+2. Core の [`sequence`](../packages/core/src/sequence.ts) が「次へ」「戻る」の移動先を決める。位置に加えて、ステップ内の経過時間（マイクロ秒）と終了状態を管理する。
+3. [`schedule` と `frameAt`](../packages/core/src/playback.ts) が、演出の開始・終了時刻と補間の始点を求め、先行ステップの有限演出の終値と現在時刻から表示を組み立てる。グループの変換は子に引き継ぎ、カメラの変換はキャンバス上の要素のルートにだけ適用する。画面固定の要素はカメラを動かしても移動しない。
+4. Browser は素材のバイト数と SHA-256 を再検査して画像とフォントを読み込み、Canvas に描く。原稿や図形内の文字列を任意の HTML として実行しない。
+
+## スマートフォンで「次へ」を押したとき
+
+Remote の操作は Relay 経由で PC に届く。PC の [`Authority`](../packages/session/authority.mjs) が受け付けた操作を順に処理し、位置を更新する。Presenter と Audience は PC の時刻を基準に次の配信まで描画を進める。Remote には現在の原稿と操作状態が届く。
+
+[画面ごとの配信内容](specs/session.md) · [接続と暗号化](specs/relay.md) · [設計判断](decisions/README.md)

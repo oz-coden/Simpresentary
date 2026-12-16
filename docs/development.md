@@ -1,16 +1,33 @@
-# 検証手順
+# 開発環境と検証手順
 
-Windows と Linux、Node.js 24 と 26 を対象にする。リポジトリ直下で実行する。
+Windows と Linux、Node.js 24 と 26 で検証する。以下のコマンドはリポジトリのルートで実行する。
+
+## 基本の検査
 
 ```sh
 npm ci
 npm run check
 npm run example
+```
+
+`check` は TypeScript、Biome、Core の依存関係、生成済みスキーマ、単体テスト、ローカル文書リンクを検査する。`example` は [経路図のサンプル](../examples/network/project.simpresentary.json) をビルド後の CLI で検証する。
+
+資料のスキーマを変更した場合は、`npm run build`、`node scripts/schema.mjs` の順で [JSON Schema](specs/project.schema.json) を更新し、差分を確認してから検査する。
+
+## ブラウザーと通信の試験
+
+セッション試験には OpenSSL 3 と certutil が必要。Linux では libnss3-tools を使う。Windows の試験用 CA 登録は使い捨ての GitHub ホストランナーに限定する。
+
+```sh
 npm run setup:browser
 npm run test:browser
 npm run test:session
 ```
 
-check は TypeScript、Biome、ホスト依存境界、生成スキーマ、Core・保存試験、文書リンクを検査する。スキーマ変更時は build 後に node scripts/schema.mjs を実行する。test:browser は実 Chromium で描画、CLI、Studio、投影を確認する。test:session は認証・再接続・失効と QR からの 3 画面操作を含む。テスト用の OpenSSL 3 と certutil が必要。Linux では libnss3-tools を使用する。Windows の試験用 CA 登録は使い捨て GitHub ホストランナーに限定する。
+|変更箇所|確認する動作|
+|---|---|
+|再生・描画|同じ位置と時刻での表示、演出途中の「次へ」、シーンをまたぐ「戻る」、反復とクローンの開始・終了|
+|Studio・CLI|別名保存、外部変更との競合、下書き復旧、PNG と HTML の出力|
+|発表・Relay|QR 接続、認証、再接続、失効、Audience に原稿が届かないこと、Remote 切断中も PC で操作できること|
 
-受入条件は同一位置・同一時刻での表示再現、途中 Next とシーン境界の Back、反復・クローンの開始終了、別名保存と競合・復旧、Audience への原稿非送出、Remote 切断中の PC 継続操作。画像は同一ブラウザー環境内で比較する。CI は実会場・個別端末の検収を代替しない。
+画像比較は同一ブラウザー環境内で行う。実際の投影先や会場回線については [リハーサル手順](present.md#会場でのリハーサル) を参照。

@@ -1,20 +1,51 @@
-# Remote Relay の導入と更新
+# スマートフォン用 Relay を設置する
 
-PC とスマートフォンが異なる回線から、同じ専用ホスト名の TCP 443 に接続する。PC の画面と制作データはローカルに残る。Relay には公的に信頼される証明書と WebSocket 対応の HTTPS 終端が必要。PC 単独の発表では [通常の起動](present.md)だけでよい。
+Relay はスマートフォンに Remote の画面を配信し、発表用 PC との通信を中継する。接続先と登録鍵が手元にあれば、[発表者向けの設定](present.md) に進む。
 
-## 1. 公開先を選ぶ
+## Relay をどこで動かすか
 
-以下は OCI Compute の Ubuntu、systemd、Node.js 24 または 26、npm、公開名 `remote.example.org` の例。実際の管理下の名前に置き換える。DB、Docker、OCI SDK は不要。Relay はスマートフォンで実行する JavaScript を配信するので、管理者と配信環境を信頼できる専用 origin を選ぶ。[信頼境界と上限](specs/relay.md)を参照。
+|設置先|使える条件|会場で確認すること|
+|---|---|---|
+|外部サーバー|PC とスマートフォンの両方から同じ Relay に接続できる。別々の回線でも使える|会場の Wi-Fi から HTTPS と WebSocket が通ること。発表用 PC への着信許可は不要|
+|発表用 PC|スマートフォンから PC の HTTPS ポートに接続でき、両端末が同じ名前で Relay を利用できる|Wi-Fi の端末間通信、名前解決、証明書、PC のファイアウォール|
 
-1. インスタンスの公開 IP、ルート、既存のプロキシと待受を確認する。例は `sudo ss -lntp`、`systemctl status caddy nginx apache2`、`command -v node`、`node -v`。本番サイトの稼働、管理用 SSH の経路と設定バックアップを確認する。既存の 80/443 リスナーを停止したり、別のプロキシを重ねて起動したりしない。
-2. DNS に専用 A レコードを追加。IPv6 が疎通する場合だけ AAAA を追加。Cloudflare 利用時はまず DNS only とし、既存のゾーン全体の TLS 設定は変えない。外部から名前解決を確認する。
-3. [OCI のセキュリティ規則](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securityrules.htm)で対象 VNIC の NSG とサブネットの Security List、OS ファイアウォールを確認する。Caddy の標準構成では公開 TCP 80・443 のみ不足分を追加する。対象 VNIC 専用の NSG を優先する。[Security List](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securitylists.htm) の変更は関連する全サブネットの全 VNIC に及ぶので、共有範囲と他サービスへの影響を確認する。SSH の許可範囲を広げない。8787 は loopback 限定。使用中なら既存プロセスを維持し、空きポートに合わせて以降の PORT、疎通確認、プロキシ転送先をすべて変更する。既存の HTTPS 終端を使う場合はその証明書の更新方法に従う。PC の着信設定変更や電話への CA 追加は不要。
+### 発表用 PC に置く場合
 
-## 2. 同じコミットの配布物を置く
+PC 上で Relay と HTTPS 対応のリバースプロキシを起動する。Studio の起動だけでは Relay は立ち上がらない。以下は管理下の LAN で `remote.example.org` を使う例。
 
-成功した push の Actions から `simpresentary-relay` をダウンロードする。ローカルで作る場合は PC のリポジトリ直下で `npm ci` → `npm run pack:relay` → `tar -czf simpresentary-relay.tgz -C dist/relay package.json package-lock.json server.mjs start.mjs LICENSE public/index.html public/style.css public/present.js`。転送前に SHA-256 を記録し、SSH/SCP でサーバーの一般ユーザーのホームへ送り、照合する。リポジトリ全体、Project、原稿、checkpoint、秘密情報を転送用アーカイブに含めない。
+1. PC とスマートフォンの両方で、専用のホスト名が発表用 PC の LAN アドレスに解決されるようにする。スマートフォンの `localhost` はスマートフォン自身を指す。
+2. その名前に対して PC の Node.js とスマートフォンのブラウザーが信頼できる証明書を用意する。LAN 内だけで運用する場合も HTTPS/WSS を使う。管理するドメインなら、サーバーをインターネットに公開せずに [DNS-01](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) で証明書を取得できる。
+3. プロキシで LAN からの HTTPS と WebSocket（例 TCP 443）を受け、PC 内の `127.0.0.1:8787` に転送する。着信は使用する LAN の必要な範囲に限る。Relay の内部ポート、Studio、Presenter、Audience は LAN に公開しない。
+4. Relay の `SIMPRESENTARY_RELAY` と PC の「Remote 設定」に同じ `https://remote.example.org` を指定し、登録鍵もそろえる。両端末を会場の Wi-Fi に接続して QR を読み、原稿表示と「次へ」「戻る」を試す。
 
-サーバー上で空のディレクトリへ展開し、一般ユーザーで依存を復元する。下記は初回用。更新時は新しい release ディレクトリを使う。
+同じ Wi-Fi でも端末間通信が遮断されていると、この構成では接続できない。外部サーバーに切り替えるか、PC 単独で発表する。
+
+## 1. ホストと通信経路を準備する
+
+以下は外部サーバーに設置する例。Ubuntu、systemd、Node.js 24 または 26、npm を使う。`remote.example.org` は管理下のホスト名に置き換える。
+
+Relay が配信する JavaScript はスマートフォン上で原稿を扱う。管理者と配信コードを信頼できる専用のホスト名を使う。[通信するデータと信頼範囲](specs/relay.md)
+
+1. **サーバー**　`node -v` と `sudo ss -lntp` で実行環境と使用中のポートを確認する。HTTPS 終端には公的に信頼される証明書と WebSocket 対応のプロキシを使う。
+2. **DNS**　専用の A レコードを設定し、外部から名前解決を確認する。IPv6 で接続できる場合だけ AAAA レコードも設定する。
+3. **公開ポート**　クラウド側と OS 側の両方で通信規則を確認する。Caddy の標準構成では TCP 80 と 443 を使う。共有ルールの変更が他のホストに及ばないか確認し、SSH の許可範囲は維持する。
+4. **内部ポート**　Relay は `127.0.0.1:8787` だけで待ち受ける。使用中なら空きポートを選び、以下の `PORT`、疎通確認、プロキシの転送先をそろえる。
+
+既存サイトがある場合は稼働中のプロキシに専用サイトを追加する。変更前に設定を退避し、証明書の更新方法と復旧用の管理経路を確認する。
+
+## 2. PC と同じコミットの配布物を設置する
+
+成功した push の GitHub Actions から `simpresentary-relay` をダウンロードする。手元で作成する場合はリポジトリのルートで次を実行する。
+
+```sh
+npm ci
+npm run pack:relay
+tar -czf simpresentary-relay.tgz -C dist/relay package.json package-lock.json server.mjs start.mjs LICENSE public/index.html public/style.css public/present.js
+```
+
+転送するのは配布用アーカイブだけ。資料、原稿、復元ファイル、登録鍵を含めない。SHA-256 を記録し、SSH/SCP でサーバーの一般ユーザーのホームへ転送してから照合する。
+
+サーバー上で空のフォルダーへ展開し、一般ユーザーで依存を復元する。下記は初回用。更新時は新しい release フォルダーを使う。
 
 ```bash
 set -eu
@@ -79,7 +110,9 @@ curl -fsS -H 'Host: remote.example.org' http://127.0.0.1:8787/app.js -o /dev/nul
 
 ## 4. HTTPS と WSS
 
-既存プロキシでは変更前にサイトごとの HTTPS 応答と WebSocket の接続・送受信を記録し、reload 後も同じ項目を確認する。Caddy は既定で reload 時に既存 WebSocket を閉じるため、利用者と作業時間・再接続方法を事前に調整する。既存サービスが復旧しない場合は退避した設定に戻し、検証後に reload して再確認する。
+**既存サイトと共用する場合**　変更前にサイトごとの HTTPS 応答と WebSocket の接続・送受信を記録し、reload 後も同じ項目を確認する。Caddy は既定で reload 時に既存 WebSocket を閉じるため、利用者と作業時間・再接続方法を事前に調整する。
+
+既存サービスが復旧しない場合は退避した設定に戻し、検証後に reload して再確認する。
 
 空きサーバーなら [Caddy 公式パッケージ](https://caddyserver.com/docs/install)を導入し、次のサイトブロックを Caddyfile に設定する。既存の Caddy なら設定を退避し、名前の重複を確認してこのブロックだけを追加する。[自動 HTTPS](https://caddyserver.com/docs/automatic-https) と [WebSocket 転送](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)を使用する。
 
@@ -114,13 +147,14 @@ location / {
 
 ## 5. リハーサルと復旧
 
-[PC 起動](windows.md)後、PC は会場回線、電話は携帯回線で [通し確認](present.md)を実施する。静的ファイルの GET 成功だけでは WSS の接続確認にならない。QR で原稿表示、次へ、戻る、点灯維持、通信断と再接続、全失効を試す。更新時は発表を終了してから PC と Relay を同一版にそろえ、古いページを閉じて新しい QR で開く。
+本番と同じ接続経路で [通し確認](present.md) を行う。外部サーバーを使う場合は、PC を会場回線、スマートフォンを携帯回線に接続した状態でも試せる。静的ファイルの GET 成功だけでは WSS の接続確認にならない。QR で原稿表示、次へ、戻る、点灯維持、通信断と再接続、全失効を試す。更新時は発表を終了してから PC と Relay を同一版にそろえ、古いページを閉じて新しい QR で開く。
 
 - **接続待ちが続く場合**　サービス状態、鍵の一致、DNS、公開証明書、外向き WSS の許可、プロキシの Upgrade とヘッダー保持を調べる。管理者に無断で会場制限を変更しない。発表は PC で継続できる。
 - **鍵の漏えい**　全 Remote を失効し、Relay を停止。登録鍵を両端で交換し、配信コードの完全性を確認してからサービスと発表を新規起動する。端末の紛失時も失効を行う。
+
 ## 6. 更新と切り戻し
 
-1. 第2節の展開先と配置先を新しい空のディレクトリに替え、同じ検証と権限設定を行う。例として配置先を `/opt/simpresentary-relay.next` とする。稼働版には上書きしない。現行の設定を安全に退避し、同じファイルシステム内の退避先 `/opt/simpresentary-relay.previous` が未使用であることを確認する。
+1. 第2節の展開先と配置先を新しい空のフォルダーに替え、同じ検証と権限設定を行う。例として配置先を `/opt/simpresentary-relay.next` とする。稼働版には上書きしない。現行の設定を安全に退避し、同じファイルシステム内の退避先 `/opt/simpresentary-relay.previous` が未使用であることを確認する。
 2. 発表終了後に `sudo systemctl stop simpresentary-relay` を実行する。`sudo mv -T /opt/simpresentary-relay /opt/simpresentary-relay.previous` で旧版を退避し、`sudo mv -T /opt/simpresentary-relay.next /opt/simpresentary-relay` で新しい版を固定の WorkingDirectory に置く。各操作が成功してから進む。
 3. `sudo systemctl start simpresentary-relay` 後、第3〜5節の疎通確認と同じ版の PC からの QR・操作確認を行う。転送設定が変わらなければプロキシの reload は不要。
 4. 切替失敗時はこのユニットだけを停止する。新しい版が配置済みの場合は未使用の別名に退避し、`sudo mv -T /opt/simpresentary-relay.previous /opt/simpresentary-relay` で旧版を戻す。変更した設定と PC も旧版にそろえ、起動後に再確認する。
