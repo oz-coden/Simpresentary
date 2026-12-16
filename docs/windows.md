@@ -17,7 +17,9 @@ ZIP は先に展開する。ホームの「ファイルを開く…」または�
 
 資料はローカルフォルダーに置き、ネットワークドライブやジャンクションを避ける。[保存先と競合時の対応](editor.md)
 
-## 更新後に資料や接続先が見つからない場合
+## 保存先
 
-- 既定の作業フォルダーはリポジトリ直下の `projects`。以前の `~\Simpresentary\projects` や `~\Simpresentary` にある資料は自動移動しない。直接開くか、素材を含む資料フォルダーごとコピーする。
-- 履歴、下書き、Remote 設定は `%LOCALAPPDATA%\Simpresentary` に保存する。以前の保存先から自動移行しないため、接続先が空なら [Remote 設定](present.md) で再登録する。
+|内容|場所|
+|---|---|
+|資料の作業フォルダー（既定）|リポジトリ直下の `projects`|
+|最近使った資料の履歴、下書き、[Remote 設定](present.md)|`%LOCALAPPDATA%\Simpresentary`|
