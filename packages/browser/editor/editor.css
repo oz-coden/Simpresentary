@@ -574,7 +574,7 @@ dialog.welcome {
 #notes[hidden] {
   display: none;
 }
-#noteToggle {
+#script summary button {
   padding: 2px 8px;
 }
 #notePreview table {

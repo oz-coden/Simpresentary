@@ -37,6 +37,7 @@ export function compileProject(input: unknown): CompiledProject {
   }
   const d: Project = {
     projectId: raw.projectId,
+    ...(raw.commonNotes !== undefined ? { commonNotes: raw.commonNotes } : {}),
     viewport: raw.viewport ?? { height: 900, width: 1600 },
     assets: raw.assets ?? [],
     styles: raw.styles ?? [],

@@ -29,6 +29,13 @@ export async function relay({
     pending = new Map();
   const wss = new WebSocketServer({
     noServer: true,
+    // A phone offers the basic protocol first. Only select an extension
+    // when the registered PC and this phone both advertise it.
+    handleProtocols(protocols, req) {
+      const id = /^\/phone\/([\w-]{43})$/.exec(req.url)?.[1];
+      const host = rooms.get(id)?.host.protocol;
+      return host && protocols.has(host) ? host : protocols.values().next().value;
+    },
     perMessageDeflate: false,
     maxPayload: 1048576 + 16,
   });

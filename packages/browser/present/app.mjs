@@ -3,8 +3,11 @@ import QRCode from "qrcode";
 import { protectedLink } from "../../session/channel.mjs";
 
 import { displayAt } from "../../session/projection.mjs";
-import { Clock, Replica, version as v } from "../../session/protocol.mjs";
+import { Clock, Replica, toolsProtocol, version as v } from "../../session/protocol.mjs";
 import { receiveFrame } from "../../session/receive.mjs";
+
+import { readingPanels } from "./reading.mjs";
+import { capturePreview } from "./slide-preview.mjs";
 
 const $ = (id) => document.getElementById(id);
 const main = document.querySelector("main"),
@@ -55,12 +58,17 @@ let noteKey = "",
   wakePending = false;
 document.body.className = role;
 document.title = `Simpresentary · ${role}`;
-if (pc) $("screen").append($("stage"));
-if (phone) $("stage").remove();
 if (publicOnly) {
   main.remove();
   dialog.remove();
-} else main.hidden = false;
+} else {
+  if (pc) $("screen").append($("stage"));
+  if (phone) $("stage").remove();
+  // Remove the other role's controls before wiring events or exposing the UI.
+  for (const node of document.querySelectorAll(phone ? ".pc" : ".mobile")) node.remove();
+  main.hidden = false;
+}
+const reading = publicOnly ? null : readingPanels(phone, send);
 
 function status(value, ok = false) {
   $("wait").hidden = ok || (!publicOnly && main.hidden === false);
@@ -79,17 +87,20 @@ function buttons() {
   if (publicOnly) return;
   const s = replica?.state;
   const blocked = !active || !s || pending || replica.syncing;
-  for (const button of main.querySelectorAll("button")) button.disabled = Boolean(blocked);
-  for (const id of ["smaller", "larger", "wake"]) $(id).disabled = false;
+  for (const button of main.querySelectorAll(".pc button, .controls button"))
+    button.disabled = Boolean(blocked);
+  if (phone) $("wake").disabled = !active;
+  if (pc) $("sharePreview").disabled = !active || !socket?.relay;
   if (!s || blocked) return;
-  $("invite").disabled = !socket.relay;
-  $("recover").hidden = !s.stopped || !(s.fault || s.reason === "host.restored");
-  $("release").hidden = !s.held;
-  $("start").disabled = Boolean(s.fault);
+  if (pc) {
+    $("invite").disabled = !socket.relay;
+    $("recover").hidden = !s.stopped || !(s.fault || s.reason === "host.restored");
+    $("release").hidden = !s.held;
+    $("start").disabled = Boolean(s.fault);
+  }
   $("back").disabled = !s.canBack;
   $("next").disabled = !s.running || s.held || s.stateId === "End";
-
-  $("pause").disabled = s.stopped && s.paused;
+  $("pause").disabled = s.held || (s.stopped && s.paused);
 }
 function control(op, choice = "") {
   const s = replica?.state;
@@ -112,30 +123,13 @@ function clearQR() {
   dialog.close();
   $("qr").width = 0;
 }
-function bind() {
-  const preference = "simpresentary.notes.size." + role;
-  try {
-    const stored = Number(localStorage.getItem(preference));
-    if (Number.isInteger(stored) && stored >= 15 && stored <= 40) size = stored;
-  } catch {}
-  $("notes").style.fontSize = size + "px";
-  $("cue").onclick = () => {
-    const notes = $("notes"),
-      marker = notes.querySelector("hr.current");
-    if (marker)
-      notes.scrollTop +=
-        marker.getBoundingClientRect().top - notes.getBoundingClientRect().top - 12;
-  };
+function bindPresenter() {
   $("open").onclick = () => {
     if (active && audienceLink) window.open(audienceLink, "_blank", "noopener,noreferrer");
   };
   $("start").onclick = () => control(replica.state.stopped ? "start" : "stop");
   $("recover").onclick = () => control("recover");
   $("release").onclick = () => control("release");
-  $("pause").onclick = () => control(replica.state.paused ? "resume-content" : "pause-content");
-  $("emergency").onclick = () => control("emergency-stop");
-  $("back").onclick = () => control("back", "Instant");
-  $("next").onclick = () => control("next");
   $("finish").onclick = () => {
     if (confirm("発表を終了し、全端末を切断しますか？")) send("finish");
   };
@@ -147,6 +141,29 @@ function bind() {
     clearQR();
   };
   $("save").onclick = () => send("save");
+  $("sharePreview").checked = false;
+  $("sharePreview").onchange = () =>
+    send("preview-permission", { enabled: $("sharePreview").checked });
+}
+function bind() {
+  if (pc) bindPresenter();
+  const preference = "simpresentary.notes.size." + role;
+  try {
+    const stored = Number(localStorage.getItem(preference));
+    if (Number.isInteger(stored) && stored >= 15 && stored <= 40) size = stored;
+  } catch {}
+  $("notes").style.fontSize = $("commonNotes").style.fontSize = size + "px";
+  $("cue").onclick = () => {
+    const notes = $("notes"),
+      marker = notes.querySelector("hr.current");
+    if (marker)
+      notes.scrollTop +=
+        marker.getBoundingClientRect().top - notes.getBoundingClientRect().top - 12;
+  };
+  $("pause").onclick = () => control(replica.state.paused ? "resume-content" : "pause-content");
+  $("emergency").onclick = () => control("emergency-stop");
+  $("back").onclick = () => control("back", "Instant");
+  $("next").onclick = () => control("next");
   for (const [id, change] of [
     ["smaller", -2],
     ["larger", 2],
@@ -156,16 +173,20 @@ function bind() {
       try {
         localStorage.setItem(preference, String(size));
       } catch {}
-      $("notes").style.fontSize = `${size}px`;
+      $("notes").style.fontSize = $("commonNotes").style.fontSize = `${size}px`;
     };
+  if (!phone) return;
   $("wake").onclick = async () => {
     wantWake = !wantWake;
     if (wantWake) await wake();
-    else {
-      await lock?.release();
-      text("wake", "点灯を維持");
-    }
+    else releaseWake();
   };
+}
+function releaseWake() {
+  const acquired = lock;
+  lock = null;
+  void acquired?.release();
+  text("wake", "点灯を維持");
 }
 async function wake() {
   if (!phone || !wantWake || lock || wakePending || document.hidden || !active) return;
@@ -198,7 +219,8 @@ async function wake() {
 }
 function refresh(s) {
   const nk = s.note?.id ?? null;
-  if (nk !== noteKey) {
+  const changed = nk !== noteKey;
+  if (changed) {
     noteKey = nk;
     renderNotes(
       $("notes"),
@@ -211,8 +233,7 @@ function refresh(s) {
   const step = Number(s.stateId.split("_Step")[1]);
   for (const hr of $("notes").querySelectorAll("hr[data-step]"))
     hr.classList.toggle("current", Number(hr.dataset.step) === step);
-  $("cue").hidden = !$("notes").querySelector("hr.current");
-  $("noteTitle").hidden = !$("cue").hidden;
+
   text("state", s.stateId);
   text("pause", s.paused ? "再開" : "一時停止");
   text(
@@ -221,14 +242,14 @@ function refresh(s) {
       ? "発表終了"
       : s.fault
         ? "障害停止"
-        : s.stopped
-          ? s.reason === "host.ready"
-            ? "開始前"
-            : "時計停止"
-          : s.paused
-            ? "一時停止中"
-            : s.held
-              ? "進行保留"
+        : s.held
+          ? "進行保留"
+          : s.stopped
+            ? s.reason === "host.ready"
+              ? "開始前"
+              : "時計停止"
+            : s.paused
+              ? "一時停止中"
               : "発表中",
   );
   if (pc) {
@@ -268,6 +289,7 @@ function refresh(s) {
     );
   }
   buttons();
+  return changed;
 }
 function paint() {
   const s = replica?.state;
@@ -283,7 +305,11 @@ function paint() {
     const f = displayAt(project, s, elapsed);
     const width = Math.max(1, $("stage").clientWidth),
       height = Math.max(1, $("stage").clientHeight);
-    drawFrame($("canvas"), f, resources, { width, height, dpr: Math.min(4, devicePixelRatio) });
+    drawFrame($("canvas"), f, resources, {
+      width,
+      height,
+      dpr: Math.min(4, devicePixelRatio, Math.sqrt(60000000 / (width * height))),
+    });
     const labels = f.nodes
       .map((x) => x.object.text)
       .filter(Boolean)
@@ -314,6 +340,7 @@ function fail(reason) {
 function sync() {
   active = false;
   replica.syncing = true;
+  reading?.suspend();
   status("再同期中");
   buttons();
   cancelAnimationFrame(frame);
@@ -333,7 +360,7 @@ function receive(m) {
     }
     arrival = now();
     // Settle Presenter layout before measuring the first canvas after a snapshot.
-    if (!publicOnly) refresh(m.state);
+    const changed = !publicOnly && refresh(m.state);
     if (!active) {
       paint();
       active = true;
@@ -344,6 +371,7 @@ function receive(m) {
       if (phone) void wake();
     }
     send("ack", { seq: m.seq, digest: m.digest });
+    reading?.update(m.state, changed);
     if (publicOnly) channel?.postMessage({ type: "displayed", seq: m.seq });
     return;
   }
@@ -357,6 +385,24 @@ function receive(m) {
     return;
   }
   if (publicOnly) return;
+  if (m.type === "common-notes") return reading.notes(m.text);
+  if (phone && m.type === "preview-permission") return reading.permission(m.enabled);
+  if (phone && m.type === "preview-frame") {
+    void reading.show(m);
+    return;
+  }
+  if (pc && m.type === "preview-request") {
+    const state = replica.state;
+    if (active && $("sharePreview").checked && m.epoch === state.epoch) {
+      try {
+        const image = capturePreview(project, state, clock.delta(state, now(), arrival), resources);
+        if (image) send("preview-frame", { id: m.id, epoch: m.epoch, ...image });
+      } catch {
+        // A thumbnail failure must not interrupt projection or controls.
+      }
+    }
+    return;
+  }
   if (m.type === "notice" && m.code === "saved") text("receipt", "保存済み");
   if (m.type === "notice" && m.code === "revoked") text("receipt", "Remote失効済み");
   if (m.type === "result" && m.id === pending) {
@@ -420,7 +466,10 @@ async function welcome(ws, m) {
   try {
     sessionStorage.setItem(key, token);
   } catch {}
-  if (pc) audienceLink = m.audience;
+  if (pc) {
+    audienceLink = m.audience;
+    $("shareOption").hidden = !m.relay;
+  }
   status("素材を準備中");
   if (!phone) {
     project = { definition: m.scene };
@@ -439,7 +488,7 @@ async function welcome(ws, m) {
   status("初期同期中");
   ping();
   ws.prepared = true;
-  send("ready");
+  send("ready", phone && ws.protocol === toolsProtocol ? { tools: true } : {});
 }
 function clear() {
   active = false;
@@ -456,6 +505,7 @@ function clear() {
   if (!publicOnly) {
     clearQR();
     $("notes").replaceChildren();
+    reading.clear();
     $("cue").hidden = true;
     $("noteTitle").hidden = false;
 
@@ -476,7 +526,8 @@ function clear() {
       text("project", "");
       text("visual", "");
     }
-    void lock?.release();
+    if (pc) $("sharePreview").checked = false;
+    if (phone) releaseWake();
   }
 }
 function connect() {
@@ -506,6 +557,7 @@ function connect() {
   }
   const ws = new WebSocket(
     phone ? `wss://${location.host}/phone/${session}` : `ws://${location.host}/ws`,
+    phone ? ["simpresentary.v1", toolsProtocol] : [],
   );
   socket = ws;
   const ready = () => {
@@ -608,6 +660,7 @@ if (publicOnly) {
   buttons();
 }
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) reading?.suspend();
   if (!document.hidden && active) {
     clock = new Clock();
     ping();
@@ -631,6 +684,7 @@ if (phone)
     try {
       sessionStorage.removeItem(key);
     } catch {}
+    wantWake = false;
     token = ticket;
     ended = false;
     attempt = 0;

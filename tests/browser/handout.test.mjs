@@ -21,6 +21,7 @@ test("public projection removes speaker metadata, invisible content and unused b
     d = b.project.definition,
     s = d.scenes[1];
   d.projectId = "private_project";
+  d.commonNotes = "private_qa";
   s.notes = "private_notes";
   s.views = [{ name: "private_view", x: 1, y: 1, scale: 2 }];
   s.steps[0].name = "private_step";
@@ -77,6 +78,7 @@ test("Studio and CLI produce the same standalone HTML, safe on file URLs with no
   await saveProject(bundle, deck);
   const path = join(deck, "project.simpresentary.json"),
     d = JSON.parse(await readFile(path, "utf8"));
+  d.commonNotes = "COMMON_ONLY_SECRET";
   d.scenes[0].notes = "SPEAKER_ONLY_SECRET";
   d.scenes[0].objects.find((o) => o.kind === "text").text =
     "</script><script>window.bad=1</script> $x^2$";
@@ -102,6 +104,7 @@ test("Studio and CLI produce the same standalone HTML, safe on file URLs with no
   for (const notice of ["Copyright (c) 2026 oz-coden", "highlight.js@", "Apache License", "saxes@"])
     assert.ok(result.includes(notice), notice);
   assert.ok(!result.includes("SPEAKER_ONLY_SECRET"));
+  assert.ok(!result.includes("COMMON_ONLY_SECRET"));
   assert.ok(!result.includes(new URL(app.url).hash.slice(1)));
   await page.close();
   await app.close();

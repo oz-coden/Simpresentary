@@ -8,6 +8,19 @@ export const projectId = (x) => str(x) && /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.tes
 export const id = (x) => projectId(x) && safeName(x);
 export const event = (x) => safeName(x) && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(x);
 export const token = (x) => str(x) && /^[\w-]{43}$/.test(x);
+// A complete Base64 JPEG must fit the existing 64 KiB Presenter envelope.
+export const maxPreviewLength = 56 * 1024;
+export const previewFrame = {
+  id: positive,
+  epoch: uint,
+  moving: bool,
+  jpeg: (x) =>
+    str(x) &&
+    x.length <= maxPreviewLength &&
+    x.length % 4 === 0 &&
+    x.startsWith("/9j/") &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(x),
+};
 export const digest = (x) => str(x) && /^[a-f0-9]{64}$/.test(x);
 export const visit = (x) => str(x) && /^v[1-9]\d*$/.test(x) && positive(Number(x.slice(1)));
 export const record = (x) => x !== null && typeof x === "object" && !Array.isArray(x);

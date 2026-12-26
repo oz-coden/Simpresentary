@@ -40,10 +40,10 @@ export function instrument(delay) {
   }
   const Native = window.WebSocket;
   window.WebSocket = class extends Native {
-    constructor(url) {
+    constructor(url, protocols) {
       window.began = performance.now();
       window.received = [];
-      super(url);
+      super(url, protocols);
       window.wire = this;
       if (location.pathname.startsWith("/remote/")) return;
       const send = super.send.bind(this);

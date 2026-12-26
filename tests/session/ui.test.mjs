@@ -88,6 +88,10 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await r.goto(link);
   await online(r);
   assert.equal(await r.evaluate(() => isSecureContext), true);
+  assert.equal(await r.locator(".pc, #finish, #preview, #save, #stage").count(), 0);
+  assert.equal(await r.isVisible("#reading"), false);
+  assert.equal(await p.isVisible("#preview"), true);
+  assert.equal(await p.locator(".mobile").count(), 0);
   assert.equal(await r.textContent("#notes"), bundle.project.definition.scenes[0].notes);
   assert.ok(wire.length >= 5 && wire.every(Buffer.isBuffer));
   const transmitted = Buffer.concat(wire);
@@ -189,6 +193,8 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await shot(r, "normal");
   for (const [width, height] of [
     [320, 568],
+    [390, 844],
+    [568, 320],
     [844, 390],
   ]) {
     await r.setViewportSize({ width, height });
@@ -201,6 +207,20 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
         JSON.stringify(box),
       );
     assert.ok(boxes[2].y + boxes[2].height <= boxes[0].y + 1);
+    assert.equal(boxes[2].width, width);
+    assert.ok(
+      await r.evaluate(() => {
+        const controls = document.querySelector(".controls");
+        return (
+          controls.scrollWidth === controls.clientWidth &&
+          document.documentElement.scrollWidth === innerWidth &&
+          ["state", "wake"].every((id) => {
+            const el = document.getElementById(id);
+            return el.scrollWidth <= el.clientWidth;
+          })
+        );
+      }),
+    );
   }
   await shot(r, "landscape");
   await r.setViewportSize({ width: 390, height: 844 });
@@ -225,6 +245,7 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await env.restart();
   await online(r);
   await state(r, "Scene2_Step2");
+  await r.waitForFunction(() => document.querySelector("#wake").textContent === "点灯中");
   await click(r, "back");
   await state(p, "Scene2_Step1");
   await r.reload();
@@ -261,6 +282,8 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await click(r, "emergency");
   assert.ok(!app.authority.running && app.authority.state.held);
   await click(p, "start");
+  assert.ok(await p.isDisabled("#pause"));
+  assert.equal(await p.textContent("#progress"), "進行保留");
   await click(p, "release");
 
   assert.ok(!app.authority.state.held && !app.authority.state.paused);
@@ -384,4 +407,125 @@ test("C04 same-tab rejoin consumes only the new QR and never resends pending inp
   await state(pc, "Scene2_Step0");
   await reject(fresh);
   assert.equal(app.authority.state.rootSeq, 1);
+});
+
+test("Private reading panels preserve notes and only request the current slide while open", {
+  timeout: 60000,
+}, async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  const bundle = await loadDirectory("examples/network");
+  const d = bundle.project.definition;
+  d.commonNotes = "**想定問答**\nprivate-answer\n---\n" + "回答\n".repeat(60);
+  d.scenes[0].notes = "最初の原稿\n".repeat(50);
+  const app = await serve(bundle, env.options);
+  t.after(() => app.close());
+  const browser = await env.browser();
+  t.after(() => browser.close());
+  const pc = await browser.newPage();
+  const phone = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    hasTouch: true,
+    isMobile: true,
+    colorScheme: "dark",
+  });
+  const errors = [];
+  for (const page of [pc, phone]) {
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(instrument, 0);
+  }
+  const wire = [];
+  phone.on("websocket", (socket) =>
+    socket.on("framereceived", ({ payload }) => wire.push(payload)),
+  );
+  await pc.goto(app.presenter);
+  await online(pc);
+  const opened = pc.context().waitForEvent("page");
+  await pc.click("#open");
+  const audience = await opened;
+  await audience.waitForSelector("#wait", { state: "hidden" });
+  assert.ok(!(await audience.content()).includes("private-answer"));
+  assert.equal(await pc.isChecked("#sharePreview"), false);
+  await phone.goto(await qr(pc));
+  await online(phone);
+  const received = (type) =>
+    phone.evaluate((type) => window.received.filter(([name]) => name === type).length, type);
+  const image = () => phone.waitForFunction(() => document.querySelector("#thumbnail").width > 0);
+  const scroll = (id) => phone.locator(id).evaluate((el) => el.scrollTop);
+  await phone.waitForSelector("#readCommon");
+  assert.equal(await phone.isVisible("#showSlide"), false);
+  assert.equal(await phone.isVisible("#commonNotes"), false);
+  await phone.locator("#notes").evaluate((el) => {
+    el.scrollTop = 90;
+  });
+  await phone.click("#readCommon");
+  assert.ok((await phone.textContent("#commonNotes")).includes("private-answer"));
+  assert.ok(!(await phone.textContent("#commonNotes")).includes("**"));
+  assert.equal(await pc.isVisible("#commonNotes"), false);
+  await phone.locator("#commonNotes").evaluate((el) => {
+    el.scrollTop = 160;
+  });
+  await phone.click("#readScript");
+  assert.equal(await scroll("#notes"), 90);
+  await phone.click("#readCommon");
+  await pc.click("#readCommon");
+  assert.ok((await pc.textContent("#commonNotes")).includes("private-answer"));
+  await click(pc, "start");
+  await click(phone, "next");
+  await state(pc, "Scene2_Step0");
+  assert.equal(await scroll("#commonNotes"), 160);
+  assert.equal(await received("common-notes"), 1);
+  await pc.check("#sharePreview");
+  await phone.waitForSelector("#showSlide");
+  assert.equal(await received("preview-frame"), 0);
+  assert.equal(
+    await pc.evaluate(() => window.received.some(([k]) => k === "preview-request")),
+    false,
+  );
+  await phone.click("#showSlide");
+  await image();
+  const thumb = phone.locator("#thumbnail");
+  const overview = await thumb.evaluate((el) => el.toDataURL());
+  assert.ok(overview.length > 1000);
+  assert.equal(await received("preview-frame"), 1);
+  await phone.setViewportSize({ width: 568, height: 320 });
+  await click(phone, "next");
+  await state(phone, "Scene2_Step1");
+  await image();
+  assert.notEqual(await thumb.evaluate((el) => el.toDataURL()), overview);
+  await phone.waitForFunction(
+    () => window.received.filter(([k]) => k === "preview-frame").length >= 3,
+  );
+  await phone.click("#readCommon");
+  assert.equal(await thumb.evaluate((el) => el.width), 0);
+  assert.equal(await scroll("#commonNotes"), 160);
+  await phone.click("#readScript");
+  assert.equal(await scroll("#notes"), 0);
+  await click(phone, "back");
+  const count = await received("preview-frame");
+  await phone.waitForTimeout(1150);
+  assert.equal(await received("preview-frame"), count);
+  await phone.click("#showSlide");
+  await image();
+  await pc.uncheck("#sharePreview");
+  await phone.waitForSelector("#showSlide", { state: "hidden" });
+  assert.equal(await thumb.evaluate((el) => el.width), 0);
+  assert.ok(await phone.isVisible("#notes"));
+  assert.equal(await received("common-notes"), 1);
+  assert.ok(wire.every(Buffer.isBuffer));
+  for (const secret of ["private-answer", "preview-frame", '"jpeg"', "common-notes"])
+    assert.ok(!Buffer.concat(wire).includes(secret));
+  await pc.check("#sharePreview");
+  await phone.click("#showSlide");
+  await image();
+  await pc.click("#invite");
+  await pc.click("#revoke");
+  await phone.waitForFunction(() =>
+    document.querySelector("#connection").textContent.includes("失効"),
+  );
+  assert.equal(await phone.textContent("#commonNotes"), "");
+  assert.equal(await thumb.evaluate((el) => el.width), 0);
+  assert.ok(await phone.isHidden("#reading"));
+  assert.deepEqual(errors, []);
 });

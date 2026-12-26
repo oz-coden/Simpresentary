@@ -9,6 +9,7 @@
 ```json
 {
   "projectId": "example",
+  "commonNotes": "想定質問と回答",
   "scenes": [{
     "id": "first",
     "objects": [{"id":"label","kind":"text","x":100,"y":450,"text":"Hello"}],
@@ -19,6 +20,8 @@
   }]
 }
 ```
+
+ルートの `commonNotes` は資料全体の共通ノート、各シーンの `notes` はシーンの原稿。どちらも任意の文字列で、各 100,000 文字まで。[Markdown の原文](../editor.md#文字と原稿の書き方)を保存する。
 
 ID は英数字で始まる 80 字以内の英数字・ハイフン・アンダースコア。各コレクション内で一意にする。オブジェクト ID は Scene または共有レイヤーごとに独立する。camera は予約済み。
 

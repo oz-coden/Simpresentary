@@ -47,8 +47,8 @@ async function open(url, ca, changes = {}) {
     if (type === "welcome") connection = msg.connection;
     return msg;
   }
-  async function ready() {
-    send("ready");
+  async function ready(features = {}) {
+    send("ready", features);
     const { state, seq, digest } = await next("snapshot");
     send("ack", { seq, digest });
     return { state, seq };
@@ -434,4 +434,62 @@ test("Relay unavailable at startup leaves local Presenter, Audience and Back ope
   await remote.next("welcome");
   assert.equal((await remote.ready()).state.stateId, "Scene1_Step0");
   assert.equal(app.authority.state.rootSeq, 2);
+});
+
+test("Preview requests are scoped to a confirmed viewer, the current epoch and live permission", async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  const { pc, state, welcome } = await setup(t, env.options);
+  const audience = await open(welcome.audience);
+  await audience.next("welcome");
+  await audience.ready();
+  const phone = async (capable) => {
+    pc.send("invite");
+    const r = await open((await pc.next("invite")).url, env.ca);
+    await r.next("welcome");
+    await r.ready(capable ? { tools: true } : {});
+    return r;
+  };
+  const sync = async (peer) => {
+    peer.send("ping", { sent: 100 });
+    await peer.next("pong");
+  };
+  const a = await phone(true),
+    b = await phone(true),
+    legacy = await phone(false);
+  const request = { id: 1, epoch: 0 };
+  const images = (p) => p.history.filter((m) => m.type === "preview-frame");
+  a.send("preview-request", request);
+  await sync(a);
+  pc.send("preview-permission", { enabled: true });
+  for (const r of [a, b]) assert.equal((await r.next("preview-permission")).enabled, true);
+  assert.ok(!pc.history.some((m) => m.type === "preview-request"));
+  a.send("preview-request", request);
+  const capture = await pc.next("preview-request");
+  const respond = (id) =>
+    pc.send("preview-frame", { id, epoch: 0, moving: false, jpeg: "/9j/2Q==" });
+  respond(capture.id);
+  assert.equal((await a.next("preview-frame")).id, request.id);
+  respond(capture.id);
+  b.send("preview-request", request);
+  const stale = await pc.next("preview-request");
+  await pc.command(1, "start", state);
+  await pc.command(2, "next", state);
+  respond(stale.id);
+  pc.send("preview-permission", { enabled: false });
+  for (const r of [a, b]) assert.equal((await r.next("preview-permission")).enabled, false);
+  assert.equal(images(a).length, 1);
+  assert.equal(images(b).length, 0);
+  for (const r of [legacy, audience]) {
+    await sync(r);
+    assert.ok(!r.history.some((m) => m.type.startsWith("preview-") || m.type === "common-notes"));
+  }
+  pc.send("preview-permission", { enabled: true });
+  assert.equal((await b.next("preview-permission")).enabled, true);
+  pc.ws.close();
+  assert.equal((await b.next("preview-permission")).enabled, false);
+  assert.equal(
+    (await b.command(1, "back", { epoch: 1, visit: "v2" }, { choice: "Instant" })).status,
+    "executed",
+  );
 });

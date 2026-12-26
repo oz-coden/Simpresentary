@@ -6,6 +6,7 @@ import { WebSocketServer } from "ws";
 import { Authority } from "../../session/authority.mjs";
 import { protectedLink } from "../../session/channel.mjs";
 import { decode, Ledger, version as v } from "../../session/protocol.mjs";
+import { previewBroker } from "./preview.mjs";
 import { connectRelay } from "./relay.mjs";
 
 const token = () => randomBytes(32).toString("base64url");
@@ -65,7 +66,9 @@ export async function serve(
       !ended && p.lease && p.lease.peer === p && p.lease.expires > now() && p.ws.readyState === 1
     );
   }
+  const previews = previewBroker(peers, current, send);
   function drop(p, code = 4003) {
+    previews.disconnected(p);
     p.ready = false;
     if (p.lease?.peer === p) p.lease.peer = null;
     if (p.ws.readyState === 1) p.ws.close(code);
@@ -175,6 +178,7 @@ export async function serve(
     if (m.type === "ping") return send(p, "pong", { sent: m.sent, received, returned: now() });
     if (m.type === "ready" && !p.ready) {
       p.ready = true;
+      p.tools = p.role === "presenter" || (p.role === "remote" && m.tools === true);
       publish(p);
       return;
     }
@@ -189,9 +193,19 @@ export async function serve(
       if (m.seq === p.sync.seq && m.digest === p.sync.digest) p.confirmed = true;
       else if (m.seq === p.last.seq && m.digest !== p.last.digest) publish(p);
       else if (m.seq === p.last.seq) p.confirmed = true;
+      if (p.confirmed && p.tools && !p.initialized) {
+        p.initialized = true;
+        const text = bundle.project.definition.commonNotes;
+        if (text) send(p, "common-notes", { text });
+        previews.connected(p);
+      }
       return;
     }
     if (p.role === "audience" || !p.confirmed) return drop(p);
+    if (m.type === "preview-request" && p.role === "remote" && p.tools) {
+      if (m.epoch === authority.state.epoch) previews.request(p, m, received);
+      return;
+    }
     if (m.type === "command") {
       if (++p.controls > 20) return drop(p, 4008);
       const result = p.lease.ledger.apply(m, () => {
@@ -203,7 +217,12 @@ export async function serve(
       return;
     }
     if (p.role !== "presenter") return drop(p);
+    if (m.type === "preview-frame" && bridge) {
+      if (m.epoch === authority.state.epoch) previews.frame(p, m);
+      return;
+    }
     if (++p.controls > 20) return drop(p, 4008);
+    if (m.type === "preview-permission" && bridge) return previews.permit(p, m.enabled);
     if (m.type === "invite" && bridge)
       return send(p, "invite", { expiresAt: Date.now() + 90_000, url: issue("remote") });
     if (m.type === "revoke") {
@@ -257,6 +276,7 @@ export async function serve(
       ws.once("close", () => clearTimeout(timer));
     });
     ws.on("close", () => {
+      previews.disconnected(p);
       peers.delete(p);
       if (p.lease?.peer === p) p.lease.peer = null;
     });

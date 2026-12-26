@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { frameAt, initial, inverse, move, point, viewportMatrix } from "@simpresentary/core";
+import {
+  frameAt,
+  hasMotion,
+  initial,
+  inverse,
+  move,
+  point,
+  viewportMatrix,
+} from "@simpresentary/core";
 import { compileProject, parseProject } from "@simpresentary/project";
 import { loadDirectory, validatePacketFonts } from "@simpresentary/tools";
 import { Authority } from "../packages/session/authority.mjs";
@@ -397,4 +405,22 @@ test("reused font packets validate shared and explicit fonts before editing", ()
   check();
   item.fontId = "latin";
   assert.throws(check, /U\+3042/);
+});
+
+test("common notes are private and optional, motion ends at the last track boundary", () => {
+  const d = make([[click], [{ ...click, repeat: "forever" }]]);
+  const base = compileProject(d);
+  assert.ok(!Object.hasOwn(base.definition, "commonNotes"));
+  const commonNotes = "Q".repeat(100000);
+  const project = compileProject({ ...d, commonNotes });
+  assert.equal(project.definition.commonNotes, commonNotes);
+  assert.notEqual(project.hash, base.hash);
+  assert.deepEqual(publicScene(project), publicScene(base));
+  assert.throws(() => compileProject({ ...d, commonNotes: commonNotes + "x" }));
+  assert.throws(() => compileProject({ ...d, commonNotes: {} }));
+  const at = (step, elapsed) => hasMotion(d, { scene: 0, step }, elapsed);
+  assert.equal(at(0, 0), false);
+  assert.equal(at(1, 99999), true);
+  assert.equal(at(1, 100000), false);
+  assert.equal(at(2, 1200000), true);
 });
