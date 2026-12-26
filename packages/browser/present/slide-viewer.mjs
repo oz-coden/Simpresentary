@@ -2,15 +2,23 @@
 // panel invalidates pending decodes, even if the user goes back to the same step.
 export function slideViewer(canvas, status, send) {
   let timer,
+    notice,
     position,
     serial = 0,
     last = -Infinity;
-  function reset() {
+  function cancelRequest() {
     serial++;
     clearTimeout(timer);
+    clearTimeout(notice);
+  }
+  function reset() {
+    cancelRequest();
     position = null;
     canvas.width = canvas.height = 0;
     status.textContent = "";
+  }
+  function loading() {
+    status.textContent = "プレビューを取得中…";
   }
   function pull() {
     if (!position || document.hidden) return;
@@ -22,7 +30,6 @@ export function slideViewer(canvas, status, send) {
     last = performance.now();
     send("preview-request", { id: ++serial, epoch: position.epoch });
     timer = setTimeout(() => {
-      canvas.width = canvas.height = 0;
       status.textContent = "プレビューを再取得中…";
       pull();
     }, 4000);
@@ -37,9 +44,11 @@ export function slideViewer(canvas, status, send) {
         position.paused === state.paused
       )
         return;
-      reset();
+      // Keep the last frame while decoding. Fast changes need no overlay.
+      cancelRequest();
       position = state;
-      status.textContent = "プレビューを取得中…";
+      if (canvas.width && !status.textContent) notice = setTimeout(loading, 180);
+      else loading();
       pull();
     },
     async show({ id, epoch, jpeg, moving }) {
@@ -50,14 +59,18 @@ export function slideViewer(canvas, status, send) {
         image = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
         if (id !== serial || !position || document.hidden) return;
         if (image.width > 640 || image.height > 640) throw Error("preview.size");
-        canvas.width = image.width;
-        canvas.height = image.height;
+        if (canvas.width !== image.width) canvas.width = image.width;
+        if (canvas.height !== image.height) canvas.height = image.height;
         canvas.getContext("2d").drawImage(image, 0, 0);
-        status.textContent = "";
         clearTimeout(timer);
+        clearTimeout(notice);
+        status.textContent = "";
         if (moving) timer = setTimeout(pull, 1000);
       } catch {
-        if (id === serial) status.textContent = "プレビューを表示できません";
+        if (id === serial) {
+          clearTimeout(notice);
+          status.textContent = "プレビューを表示できません";
+        }
       } finally {
         image?.close();
       }

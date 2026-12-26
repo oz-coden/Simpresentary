@@ -520,9 +520,41 @@ test("Private reading panels preserve notes and only request the current slide w
   assert.ok(overview.length > 1000);
   assert.equal(await received("preview-frame"), 1);
   await phone.setViewportSize({ width: 568, height: 320 });
+  // Hold the replacement at decode, independently of network and CI speed.
+  await phone.evaluate(() => {
+    const decode = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async (...args) => {
+      window.createImageBitmap = decode;
+      await new Promise((resolve) => {
+        window.releasePreview = resolve;
+      });
+      return decode(...args);
+    };
+  });
   await click(phone, "next");
   await state(phone, "Scene2_Step1");
-  await image();
+  await phone.waitForFunction(
+    () => window.releasePreview && document.querySelector("#slideStatus").textContent,
+  );
+  assert.equal(await thumb.evaluate((el) => el.toDataURL()), overview);
+  const status = phone.locator("#slideStatus");
+  assert.equal(await status.textContent(), "プレビューを取得中…");
+  assert.ok(
+    await status.evaluate((el) => {
+      const canvas = document.querySelector("#thumbnail");
+      const box = el.getBoundingClientRect();
+      const slide = canvas.getBoundingClientRect();
+      return (
+        box.left >= slide.left &&
+        box.right <= slide.right &&
+        box.top >= slide.top &&
+        box.bottom <= slide.bottom &&
+        Number(getComputedStyle(el).zIndex) > 0
+      );
+    }),
+  );
+  await phone.evaluate(() => window.releasePreview());
+  await phone.waitForFunction(() => !document.querySelector("#slideStatus").textContent);
   assert.notEqual(await thumb.evaluate((el) => el.toDataURL()), overview);
   await phone.waitForFunction(
     () => window.received.filter(([k]) => k === "preview-frame").length >= 3,

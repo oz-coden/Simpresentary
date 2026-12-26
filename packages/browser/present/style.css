@@ -346,6 +346,17 @@ dialog::backdrop {
 }
 #slideStatus {
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+#slideStatus:not(:empty) {
+  max-width: 95%;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #0c171be6;
+  color: white;
+  font-size: 14px;
+  text-align: center;
 }
 #thumbnail {
   width: 100%;
