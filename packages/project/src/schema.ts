@@ -1,3 +1,4 @@
+import { maxNoteLength } from "@simpresentary/core";
 import { Type as T, type TProperties } from "@sinclair/typebox";
 
 const obj = <P extends TProperties>(p: P) => T.Object(p, { additionalProperties: false });
@@ -106,7 +107,7 @@ const scene = obj({
   background: opt(color),
   objects,
   layers: opt(T.Array(obj({ id, visible: T.Boolean() }))),
-  notes: opt(T.String({ maxLength: 100000 })),
+  notes: opt(T.String({ maxLength: maxNoteLength })),
   steps: T.Array(
     obj({
       name: opt(T.String({ maxLength: 100 })),
@@ -127,7 +128,7 @@ const asset = obj({
 const dimension = T.Integer({ minimum: 1, maximum: 16384 });
 export const projectSchema = obj({
   projectId: id,
-  commonNotes: opt(T.String({ maxLength: 100000 })),
+  commonNotes: opt(T.String({ maxLength: maxNoteLength })),
   viewport: opt(obj({ width: dimension, height: dimension })),
   assets: opt(T.Array(asset, { maxItems: 1024 })),
   styles: opt(T.Array(obj({ id, ...style }))),

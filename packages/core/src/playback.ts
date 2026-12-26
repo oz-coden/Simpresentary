@@ -130,38 +130,45 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
         if (!a.cloneEveryMs) poses.set(a.target, { ...from, ...trackValues(track, duration) });
       }
     }
-    return { tracks, finiteEnd };
+    const end = tracks.some((track) => track.end === Infinity) ? Infinity : finiteEnd;
+    return { tracks, finiteEnd, end };
   });
 }
 
 type Timeline = ReturnType<typeof schedule>;
-const timelines = new WeakMap<Scene, Timeline>();
+const timelines = new WeakMap<Scene, { width: number; height: number; plan: Timeline }>();
 function timeline(d: Project, position: Position) {
   const scene = d.scenes[integer(position.scene)];
   if (!scene || integer(position.step) > scene.steps.length)
     fail("position.invalid", "Invalid scene or step");
-  let plan = timelines.get(scene);
-  if (!plan) {
-    plan = schedule(scene, d.viewport);
-    timelines.set(scene, plan);
+  // The initial camera pose depends on the viewport, even for a shared scene.
+  const { width, height } = d.viewport;
+  let cached = timelines.get(scene);
+  if (!cached || cached.width !== width || cached.height !== height) {
+    cached = { width, height, plan: schedule(scene, d.viewport) };
+    timelines.set(scene, cached);
   }
-  return { scene, plan };
+  return { scene, plan: cached.plan };
+}
+
+// An endless loop extends playback, but Back settles only the finite tracks.
+export function stepTiming(d: Project, position: Position) {
+  const step = timeline(d, position).plan[position.step - 1];
+  return { end: step?.end ?? 0, finiteEnd: step?.finiteEnd ?? 0 };
 }
 export function move(d: Project, current: Cursor, action: "next" | "back"): Cursor {
   const dest = sequence(d.scenes).move(current, action);
   if (!dest) {
-    const { plan } = timeline(d, current);
     return {
       ...current,
       ended: true,
-      elapsedUs: Math.max(current.elapsedUs, plan[current.step - 1]?.finiteEnd ?? 0),
+      elapsedUs: Math.max(current.elapsedUs, stepTiming(d, current).finiteEnd),
     };
   }
   if (dest.scene === current.scene && dest.step === current.step) return current;
-  const { plan } = timeline(d, dest);
   return {
     ...dest,
-    elapsedUs: action === "back" ? (plan[dest.step - 1]?.finiteEnd ?? 0) : 0,
+    elapsedUs: action === "back" ? stepTiming(d, dest).finiteEnd : 0,
     ended: false,
   };
 }
@@ -277,6 +284,5 @@ export type Frame = ReturnType<typeof frameAt>;
 
 // A single sample is sufficient once all tracks in this step have finished.
 export function hasMotion(d: Project, position: Position, elapsedUs: number): boolean {
-  const step = timeline(d, position).plan[position.step - 1];
-  return step?.tracks.some((track) => track.end > elapsedUs) ?? false;
+  return stepTiming(d, position).end > elapsedUs;
 }

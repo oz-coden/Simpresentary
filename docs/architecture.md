@@ -20,6 +20,8 @@ Studio で作成した資料を PC が読み込み、シーン、ステップ、
 3. [`schedule` と `frameAt`](../packages/core/src/playback.ts) が、演出の開始・終了時刻と補間の始点を求め、先行ステップの有限演出の終値と現在時刻から表示を組み立てる。グループの変換は子に引き継ぎ、カメラの変換はキャンバス上の要素のルートにだけ適用する。画面固定の要素はカメラを動かしても移動しない。
 4. Browser は素材のバイト数と SHA-256 を再検査して画像とフォントを読み込み、Canvas に描く。原稿や図形内の文字列を任意の HTML として実行しない。
 
+[`stepTiming`](../packages/core/src/playback.ts) はステップの演出がすべて終わる時刻と、有限の演出だけが終わる時刻を区別する。無限に繰り返す演出がある場合も、「戻る」で使うのは有限の演出の終了時刻。Presenter と Audience は[表示時刻](../packages/session/projection.mjs)が変わる間だけ連続描画する。静止中も発表時計は独立して進み、位置や画面サイズの変更時には再描画する。
+
 ## スマートフォンで「次へ」を押したとき
 
 Remote の操作は Relay 経由で PC に届く。PC の [`Authority`](../packages/session/authority.mjs) が受け付けた操作を順に処理し、位置を更新する。Presenter と Audience は PC の時刻を基準に次の配信まで描画を進める。Remote は現在の原稿と操作状態を受け取る。共通ノートは接続時に別送する。プレビューを許可した場合は、[PC が要求元を確認](../packages/tools/present/preview.mjs)し、[Presenter が観客用の描画定義から縮小画像を作る](../packages/browser/present/slide-preview.mjs)。

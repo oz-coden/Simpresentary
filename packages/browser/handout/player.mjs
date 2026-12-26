@@ -1,5 +1,5 @@
 import { drawFrame, prepareResources } from "@simpresentary/browser";
-import { frameAt, schedule } from "@simpresentary/core";
+import { frameAt, stepTiming } from "@simpresentary/core";
 
 const $ = (id) => document.getElementById(id);
 async function start() {
@@ -13,14 +13,9 @@ async function start() {
   d.scenes.forEach((s, scene) => {
     first.push(positions.length);
     $("scene").add(new Option("シーン " + (scene + 1), String(scene)));
-    const plans = schedule(s, d.viewport);
     for (let step = 0; step <= s.steps.length; step++) {
-      const plan = plans[step - 1];
-      positions.push({
-        scene,
-        step,
-        end: plan?.tracks.some((t) => !Number.isFinite(t.end)) ? Infinity : (plan?.finiteEnd ?? 0),
-      });
+      const pos = { scene, step };
+      positions.push({ ...pos, ...stepTiming(d, pos) });
     }
   });
   $("seek").max = positions.length - 1;
@@ -53,7 +48,7 @@ async function start() {
   function go(to, settle = false, replay = false) {
     if (!positions[to]) return;
     index = to;
-    const { scene, step, end } = positions[to];
+    const { scene, step, end, finiteEnd } = positions[to];
     const s = d.scenes[scene];
     $("seek").value = index;
     $("scene").value = scene;
@@ -63,7 +58,7 @@ async function start() {
       `Scene ${scene + 1} / ${d.scenes.length}　Step ${step} / ${s.steps.length}`;
     $("play").disabled = $("replay").disabled = !end;
     const complete = settle || (reduced && !replay);
-    time = complete && step ? schedule(s, d.viewport)[step - 1].finiteEnd : 0;
+    time = complete ? finiteEnd : 0;
     paused = !end || (reduced && !replay);
     origin = performance.now() - time / 1000;
     draw();

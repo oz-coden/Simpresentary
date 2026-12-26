@@ -1,6 +1,8 @@
 import type { Easing } from "./evaluation.js";
 import type { Point } from "./geometry.js";
 
+export const maxNoteLength = 100000;
+
 export interface Asset {
   id: string;
   path: string;

@@ -36,6 +36,13 @@ export async function editor(options) {
     const reject = (code) => res.writeHead(code).end();
     if (closing) return reject(503);
     if (!origin || "http://" + req.headers.host !== origin) return reject(403);
+    // A status read never locks the workspace or advances the edit version.
+    if (req.method === "GET" && req.url === "/presentation") {
+      if (req.headers.authorization !== "Bearer " + token) return reject(403);
+      return res
+        .writeHead(200, { "Content-Type": "application/json" })
+        .end(JSON.stringify({ presenting: session.presenting }));
+    }
     const file = files.get(req.url);
     if (file && req.method === "GET")
       return res.writeHead(200, { "Content-Type": file.type + "; charset=utf-8" }).end(file.data);

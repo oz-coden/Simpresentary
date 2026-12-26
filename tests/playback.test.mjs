@@ -7,13 +7,14 @@ import {
   inverse,
   move,
   point,
+  stepTiming,
   viewportMatrix,
 } from "@simpresentary/core";
 import { compileProject, parseProject } from "@simpresentary/project";
 import { loadDirectory, validatePacketFonts } from "@simpresentary/tools";
 import { Authority } from "../packages/session/authority.mjs";
 import { registerScene, validCursor } from "../packages/session/display-validation.mjs";
-import { displayAt, publicScene } from "../packages/session/projection.mjs";
+import { displaySample, publicScene } from "../packages/session/projection.mjs";
 
 const { project } = await loadDirectory("examples/network");
 const deck = project.definition;
@@ -172,8 +173,8 @@ test("all sample boundaries, early Next, settled Back, paused projection and che
     const { audience, presenter, remote } = a.projectRoles();
     assert.deepEqual([presenter.view.scene, presenter.view.step], [scene, step]);
     assert.deepEqual(
-      displayAt({ definition: a.scene.definition }, audience, 5000),
-      displayAt(project, presenter, 5000),
+      displaySample({ definition: a.scene.definition }, audience, 5000).frame(),
+      displaySample(project, presenter, 5000).frame(),
     );
     assert.equal(remote.note.script, deck.scenes[scene].notes);
     assert.ok(!("view" in remote));
@@ -423,4 +424,82 @@ test("common notes are private and optional, motion ends at the last track bound
   assert.equal(at(1, 99999), true);
   assert.equal(at(1, 100000), false);
   assert.equal(at(2, 1200000), true);
+});
+
+test("shared scenes start camera motion at each viewport center", () => {
+  const d = make([[{ ...click, target: "camera" }]]);
+  const small = { ...d, viewport: { width: 400, height: 300 } };
+  const halfway = (project) => frameAt(project, { scene: 0, step: 1 }, 50000).camera.x;
+  assert.equal(halfway(d), 450);
+  assert.equal(halfway(small), 150);
+  assert.equal(halfway(d), 450);
+});
+test("step timing distinguishes loop playback from the finite Back position", () => {
+  const d = make([[click, { ...click, start: "with", repeat: "forever", to: { y: 30 } }]]);
+  assert.deepEqual(stepTiming(d, initial()), { end: 0, finiteEnd: 0 });
+  assert.deepEqual(stepTiming(d, { scene: 0, step: 1 }), { end: Infinity, finiteEnd: 100000 });
+});
+
+test("Audience sends fonts only for text that uses them, including inherited layer fonts", () => {
+  const assets = ["unused", "direct", "shared"].map((id, index) => {
+    const sha256 = String(index).repeat(64);
+    return { id, sha256, path: "assets/" + sha256 + ".ttf", bytes: 1, mime: "font/ttf" };
+  });
+  const d = compileProject({
+    projectId: "fonts",
+    assets,
+    styles: [
+      { id: "body", fontId: "unused", fill: "#111111" },
+      { id: "footer", fontId: "shared" },
+    ],
+    layers: [
+      {
+        id: "layer",
+        placement: "front",
+        objects: [{ id: "label", kind: "text", text: "B", style: "footer" }],
+      },
+    ],
+    scenes: [
+      {
+        id: "scene",
+        objects: [
+          { ...box, fontId: "unused", style: "body" },
+          { id: "title", kind: "text", text: "A", style: "body", fontId: "direct" },
+        ],
+        steps: [],
+      },
+    ],
+  });
+  const projection = publicScene(d).definition;
+  assert.deepEqual(
+    projection.assets.map((a) => a.id),
+    ["direct", "shared"],
+  );
+  assert.ok(!JSON.stringify(projection).includes("unused"));
+  assert.ok(registerScene(projection));
+  const paint = frameAt(projection, initial(), 0).nodes.map((n) => n.paint);
+  assert.equal(paint[1].fill, "#111111");
+  assert.equal(paint[1].fontId, "direct");
+  assert.equal(paint[2].fontId, "shared");
+  assert.equal(d.definition.scenes[0].objects[0].fontId, "unused");
+});
+
+test("display samples settle on the last frame, freeze on pause and keep live loops moving", () => {
+  const definition = make([[click], [{ ...click, repeat: "forever" }]]);
+  const view = { ...initial(), step: 1, elapsedUs: 90000 };
+  const sample = (delta, overrides = {}) =>
+    displaySample({ definition }, { view, running: true, paused: false, ...overrides }, delta);
+  assert.ok(sample(9999).moving);
+  const settled = sample(10000);
+  assert.equal(settled.moving, false);
+  assert.equal(settled.time, 100000);
+  assert.deepEqual(sample(700000).frame(), frameAt(definition, view, 790000));
+  for (const mode of [{ paused: true }, { running: false }]) {
+    const frozen = sample(500000, mode);
+    assert.equal(frozen.time, view.elapsedUs);
+    assert.equal(frozen.moving, false);
+  }
+  const loop = { ...view, step: 2 };
+  assert.ok(sample(500000, { view: loop }).moving);
+  assert.equal(sample(500000, { view: { ...loop, ended: true } }).moving, false);
 });

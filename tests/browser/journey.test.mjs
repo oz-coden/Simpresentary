@@ -640,3 +640,123 @@ test("Studio edits common notes separately from scenes, including blur before ta
   await p.click("#commonTab");
   assert.equal(await p.inputValue("#notes"), qa + " 2");
 });
+
+test("Studio keeps rejected notes editable and retries both panels without a stale save", async (t) => {
+  const dir = await temp(t);
+  await saveProject(bundle, join(dir, "deck"));
+  const app = await editor({ dir, name: "deck" });
+  t.after(() => app.close());
+  const b = await launchBrowser();
+  t.after(() => b.close());
+  const p = await b.newPage();
+  p.setDefaultTimeout(8000);
+  const commands = [];
+  p.on("request", (req) => {
+    if (req.url().endsWith("/command")) commands.push(req.postDataJSON().op);
+  });
+  await p.goto(app.url);
+  await p.waitForSelector("#position:not(:empty)");
+  for (const tab of ["sceneTab", "commonTab"]) {
+    await p.click("#" + tab);
+    const draft = tab.padEnd(100001, "x");
+    await p.fill("#notes", draft);
+    commands.length = 0;
+    await p.press("#notes", "Control+s");
+    await p.waitForSelector("#notes[aria-invalid=true]");
+    assert.equal((await p.inputValue("#notes")) === draft, true);
+    assert.ok(!commands.includes("save"));
+    await p.fill("#notes", tab);
+    await p.press("#notes", "Control+s");
+    await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+    assert.equal(commands.filter((op) => op === "save").length, 1);
+  }
+  const d = (await loadDirectory(join(dir, "deck"))).project.definition;
+  assert.equal(d.scenes[0].notes, "sceneTab");
+  assert.equal(d.commonNotes, "commonTab");
+
+  // Try a transient workspace failure as well as client-side validation.
+  await p.route("**/command", (route) => route.fulfill({ status: 409 }), { times: 1 });
+  await p.fill("#notes", "retry on server");
+  await p.press("#notes", "Control+s");
+  await p.waitForSelector("#notes[aria-invalid=true]");
+  assert.equal(await p.inputValue("#notes"), "retry on server");
+  assert.equal(
+    (await loadDirectory(join(dir, "deck"))).project.definition.commonNotes,
+    "commonTab",
+  );
+  await p.click("#save");
+  await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+  assert.equal(
+    (await loadDirectory(join(dir, "deck"))).project.definition.commonNotes,
+    "retry on server",
+  );
+});
+
+test("a static Audience waits for changes and Studio can reopen after Presenter finishes", async (t) => {
+  const dir = await temp(t);
+  await saveProject(bundle, join(dir, "deck"));
+  const app = await editor({ dir, name: "deck", presentation: { save() {} } });
+  t.after(() => app.close());
+  const b = await launchBrowser();
+  t.after(() => b.close());
+  const studio = await b.newPage();
+  const ctx = studio.context();
+  ctx.setDefaultTimeout(10000);
+  assert.equal((await ctx.request.get(new URL("/presentation", app.url).href)).status(), 403);
+  await ctx.addInitScript(() => {
+    const clear = CanvasRenderingContext2D.prototype.fillRect;
+    window.paints = 0;
+    CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
+      if (
+        this.canvas.id === "canvas" &&
+        !x &&
+        !y &&
+        w === this.canvas.width &&
+        h === this.canvas.height
+      )
+        window.paints++;
+      return clear.call(this, x, y, w, h);
+    };
+  });
+  await studio.goto(app.url);
+  await studio.waitForSelector("#position:not(:empty)");
+  const open = async (page, button) => {
+    const opened = ctx.waitForEvent("page");
+    await page.click(button);
+    return opened;
+  };
+  const pc = await open(studio, "#start");
+  await pc.waitForSelector("#connection.ok");
+  const viewer = await open(pc, "#open");
+  await viewer.waitForSelector("#wait", { state: "hidden" });
+  await viewer.waitForFunction(() => window.paints > 0);
+  await pc.click("#start");
+  const count = await viewer.evaluate(() => window.paints);
+  await pc.waitForFunction(() => document.querySelector("time").textContent !== "00:00");
+  assert.equal(await viewer.evaluate(() => window.paints), count);
+  await viewer.setViewportSize({ width: 960, height: 540 });
+  await viewer.waitForFunction(() => document.querySelector("#canvas").width === 960);
+  assert.ok((await viewer.evaluate(() => window.paints)) > count);
+  const first = await viewer.locator("#canvas").screenshot();
+  await pc.click("#next");
+  await viewer.waitForFunction(
+    () => !document.querySelector("#semantics").textContent.includes("When a link"),
+  );
+  assert.ok(!first.equals(await viewer.locator("#canvas").screenshot()));
+
+  assert.ok(await studio.isDisabled("#start"));
+  pc.once("dialog", (dialog) => dialog.accept());
+  await pc.click("#finish");
+  await pc.waitForFunction(() =>
+    document.querySelector("#connection").textContent.includes("発表終了"),
+  );
+  await studio.bringToFront();
+  await studio.waitForSelector("#start:enabled");
+  assert.ok(await studio.isDisabled("#stop"));
+  const second = await open(studio, "#start");
+  await second.waitForSelector("#connection.ok");
+  await studio.fill("#notes", "x".repeat(100001));
+  await studio.click("#stop");
+  await studio.waitForSelector("#start:enabled");
+  assert.equal((await studio.inputValue("#notes")).length, 100001);
+});
