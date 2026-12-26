@@ -274,3 +274,9 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
   return { width, height, background: scene.background ?? "#ffffff", camera, nodes };
 }
 export type Frame = ReturnType<typeof frameAt>;
+
+// A single sample is sufficient once all tracks in this step have finished.
+export function hasMotion(d: Project, position: Position, elapsedUs: number): boolean {
+  const step = timeline(d, position).plan[position.step - 1];
+  return step?.tracks.some((track) => track.end > elapsedUs) ?? false;
+}

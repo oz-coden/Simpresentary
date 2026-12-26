@@ -10,6 +10,7 @@ import {
   mode,
   optional,
   positive,
+  previewFrame,
   projectId,
   record,
   shape,
@@ -179,6 +180,18 @@ export function receiveFrame(
       if (fields && match({ ...base, seq: positive, ...fields })) return m;
       break;
     }
+    case "common-notes":
+      if (synced && role !== "audience" && match({ text: noteText })) return m;
+      break;
+    case "preview-permission":
+      if (synced && role === "remote" && match({ enabled: bool })) return m;
+      break;
+    case "preview-request":
+      if (synced && presenter && relay && match({ id: positive, epoch: uint })) return m;
+      break;
+    case "preview-frame":
+      if (synced && role === "remote" && match(previewFrame)) return m;
+      break;
     case "relay":
       if (presenter && relay && match({ online: bool })) return m;
       break;

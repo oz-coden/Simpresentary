@@ -15,6 +15,7 @@
 <div class="line"><b id="devices"></b><span id="visual"></span></div>
 <div class="row"><button type="button" id="start" class="primary">発表開始</button><button type="button" id="recover">復旧</button><button type="button" id="release">進行保留を解除</button><button type="button" id="save">復元用に保存</button>
 <button type="button" id="finish">終了</button></div>
+<label id="shareOption" hidden><input id="sharePreview" type="checkbox" autocomplete="off"> Remote にスライドのプレビューを許可</label>
 <output id="diagnostics"></output>
 </div>
 <article>
@@ -22,7 +23,14 @@
 <button type="button" id="wake" class="mobile">点灯を維持</button>
 <button type="button" id="smaller" aria-label="文字を小さく">A−</button><button type="button" id="larger" aria-label="文字を大きく">A＋</button></div>
 <div class="pc" id="candidate"></div>
-<div id="notes"></div>
+<fieldset id="reading" aria-label="手元の表示" hidden>
+<button type="button" id="readScript" aria-controls="notes" aria-pressed="true">原稿</button>
+<button type="button" id="readCommon" aria-controls="commonNotes" aria-pressed="false" hidden>共通ノート</button>
+<button type="button" class="mobile" id="showSlide" aria-controls="slidePane" aria-pressed="false" hidden>プレビュー</button>
+</fieldset>
+<div class="paper" id="notes"></div>
+<div class="paper" id="commonNotes" hidden></div>
+<div class="mobile" id="slidePane" hidden><span role="status" id="slideStatus"></span><canvas id="thumbnail" width="0" height="0" aria-label="現在のスライド"></canvas></div>
 </article>
 </section>
 <footer>
@@ -30,6 +38,6 @@
 <div class="controls"><button type="button" id="emergency" class="danger">緊急停止</button><button type="button" id="pause">一時停止</button><button type="button" id="back">← 戻る</button><button type="button" id="next" class="primary">次へ →</button></div>
 </footer>
 </main>
-<dialog><h2>スマートフォンで接続</h2><p>原稿の閲覧と操作を許可します。<br>この画面は観客に見せないでください。</p>
+<dialog class="pc"><h2>スマートフォンで接続</h2><p>原稿・共通ノートの閲覧と進行操作を許可します。<br>この画面は観客に見せないでください。</p>
 <canvas id="qr"></canvas><p id="expiry"></p><button type="button" id="revoke" class="danger">全Remoteを失効</button> <button type="button" id="close">閉じる</button></dialog>
 </body></html>

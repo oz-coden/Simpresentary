@@ -10,6 +10,10 @@
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
       "type": "string"
     },
+    "commonNotes": {
+      "maxLength": 100000,
+      "type": "string"
+    },
     "viewport": {
       "additionalProperties": false,
       "type": "object",

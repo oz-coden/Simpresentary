@@ -600,3 +600,43 @@ test("Studio rejects missing credentials, accepts the original URL in the same t
     await app.close();
   }
 });
+
+test("Studio edits common notes separately from scenes, including blur before tab change and save", async (t) => {
+  const dir = await temp(t);
+  await saveProject(bundle, join(dir, "deck"));
+  const app = await editor({ dir, name: "deck" });
+  t.after(() => app.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const p = await browser.newPage();
+  p.setDefaultTimeout(8000);
+  await p.goto(app.url);
+  await p.waitForSelector("#position:not(:empty)");
+  const script = await p.inputValue("#notes");
+  const qa = "**質問**\n回答\n---\n参考資料";
+  await p.click("#commonTab");
+  assert.equal(await p.inputValue("#notes"), "");
+  await p.fill("#notes", qa);
+  await p.click("#sceneTab");
+  assert.equal(await p.inputValue("#notes"), script);
+  await p.click("#next");
+  await p.waitForFunction(() =>
+    document.querySelector("#position").textContent.includes("network"),
+  );
+  await p.click("#commonTab");
+  assert.equal(await p.inputValue("#notes"), qa);
+  await p.click("#noteToggle");
+  assert.ok((await p.textContent("#notePreview")).includes("質問"));
+  await p.click("#noteToggle");
+  await p.fill("#notes", qa + " 2");
+  await p.press("#notes", "Control+s");
+  await p.waitForFunction(() => document.querySelector("output").textContent === "保存済み");
+  const loaded = (await loadDirectory(join(dir, "deck"))).project.definition;
+  assert.equal(loaded.commonNotes, qa + " 2");
+  assert.deepEqual(loaded.scenes, bundle.project.definition.scenes);
+  await p.reload();
+  await p.waitForSelector("#position:not(:empty)");
+  assert.equal(await p.inputValue("#notes"), script);
+  await p.click("#commonTab");
+  assert.equal(await p.inputValue("#notes"), qa + " 2");
+});

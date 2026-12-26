@@ -166,3 +166,34 @@ test("M03 representative receive + full replacement digest cost", () => {
     }),
   );
 });
+
+test("Reading tools validate role, size, position and strict envelopes", () => {
+  const remote = { role: "remote" };
+  const notes = { type: "common-notes", text: "private answer" };
+  const request = { type: "preview-request", epoch: 0, id: 7 };
+  const image = { ...request, type: "preview-frame", jpeg: "/9j/2Q==", moving: false };
+  const permission = { type: "preview-permission", enabled: true };
+  for (const [msg, context] of [
+    [notes, remote],
+    [notes, {}],
+    [request, {}],
+    [image, remote],
+    [permission, remote],
+  ]) {
+    assert.equal(decode(msg, context).type, msg.type);
+    assert.throws(() => decode(msg, { role: "audience" }));
+    assert.throws(() => decode({ ...msg, extra: true }, context));
+    assert.throws(() => decode(msg, { ...context, synced: false }));
+  }
+  assert.throws(() => decode(image));
+  assert.throws(() => decode(request, remote));
+  assert.throws(() => decode({ ...notes, text: "x".repeat(100001) }, remote));
+  for (const changes of [
+    { id: 0 },
+    { epoch: -1 },
+    { jpeg: "file:///x" },
+    { jpeg: "/9j/" + "x".repeat(56 * 1024) },
+    { moving: 1 },
+  ])
+    assert.throws(() => decode({ ...image, ...changes }, remote));
+});

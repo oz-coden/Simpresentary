@@ -15,6 +15,7 @@ try {
   if (token) sessionStorage.setItem("studio", token);
 } catch {}
 const output = document.querySelector("output");
+let writingCommon = false;
 let paused = false,
   state,
   resources,
@@ -121,6 +122,7 @@ async function command(op, args = {}, target) {
   const oldScene = state && scene().id;
   state = next;
   if (reset) {
+    writingCommon = false;
     paused = false;
     pos = initial();
     selection = [];
@@ -336,13 +338,7 @@ function refresh() {
   $("position").textContent = pos.ended ? "終了" : `${s.id} / Step ${pos.step}`;
   $("editBase").hidden = !preview();
   for (const el of document.querySelectorAll("[data-add]")) el.disabled = preview();
-  if (document.activeElement !== $("notes")) {
-    const top = $("notes").scrollTop;
-    $("notes").textContent = s.notes ?? "";
-    $("notes").value = s.notes ?? "";
-    if (!$("notePreview").hidden) renderNotes($("notePreview"), $("notes").value);
-    $("notes").scrollTop = top;
-  }
+  refreshNotes();
   $("layers").replaceChildren();
   for (const l of d.layers) {
     const label = element($("layers"), "label"),
@@ -604,6 +600,36 @@ function act(action) {
     } else arrange(items, stage.boxes, action);
   });
 }
+function noteSource() {
+  return (writingCommon ? doc().commonNotes : scene().notes) ?? "";
+}
+function refreshNotes() {
+  const field = $("notes");
+  if (document.activeElement === field) return;
+  $("sceneTab").setAttribute("aria-pressed", String(!writingCommon));
+  $("commonTab").setAttribute("aria-pressed", String(writingCommon));
+  field.setAttribute("aria-label", writingCommon ? "共通ノート" : "シーンの原稿");
+  field.placeholder = writingCommon
+    ? "想定質問や回答など、どのシーンでも確認したい内容を書く"
+    : "このシーンの原稿を書く";
+  const value = noteSource();
+  if (field.value !== value) {
+    const top = field.scrollTop;
+    field.textContent = value;
+    field.value = value;
+    field.scrollTop = top;
+    if (!$("notePreview").hidden) renderNotes($("notePreview"), value);
+  }
+}
+for (const id of ["sceneTab", "commonTab"])
+  $(id).onclick = (e) => {
+    e.preventDefault();
+    if (!state) return;
+    $("script").open = true;
+    writingCommon = id === "commonTab";
+    refreshNotes();
+    $("notes").scrollTop = $("notePreview").scrollTop = 0;
+  };
 $("noteToggle").onclick = (e) => {
   e.preventDefault();
   const preview = $("notePreview");
@@ -614,8 +640,11 @@ $("noteToggle").onclick = (e) => {
 };
 $("notes").onchange = () => {
   const notes = $("notes").value;
-  edit((_, s) => {
-    s.notes = notes;
+  const common = writingCommon;
+  edit((d, s) => {
+    if (!common) s.notes = notes;
+    else if (notes) d.commonNotes = notes;
+    else delete d.commonNotes;
   });
 };
 for (const b of document.querySelectorAll("[data-add]")) b.onclick = () => add(b.dataset.add);
@@ -781,7 +810,7 @@ window.onbeforeunload = (e) => {
     modified ||
     state?.dirty ||
     busy ||
-    (state && $("notes").value !== (scene().notes ?? "")) ||
+    (state && $("notes").value !== noteSource()) ||
     !$("inline").hidden
   ) {
     e.preventDefault();

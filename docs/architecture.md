@@ -22,6 +22,6 @@ Studio で作成した資料を PC が読み込み、シーン、ステップ、
 
 ## スマートフォンで「次へ」を押したとき
 
-Remote の操作は Relay 経由で PC に届く。PC の [`Authority`](../packages/session/authority.mjs) が受け付けた操作を順に処理し、位置を更新する。Presenter と Audience は PC の時刻を基準に次の配信まで描画を進める。Remote には現在の原稿と操作状態が届く。
+Remote の操作は Relay 経由で PC に届く。PC の [`Authority`](../packages/session/authority.mjs) が受け付けた操作を順に処理し、位置を更新する。Presenter と Audience は PC の時刻を基準に次の配信まで描画を進める。Remote は現在の原稿と操作状態を受け取る。共通ノートは接続時に別送する。プレビューを許可した場合は、[PC が要求元を確認](../packages/tools/present/preview.mjs)し、[Presenter が観客用の描画定義から縮小画像を作る](../packages/browser/present/slide-preview.mjs)。
 
 [画面ごとの配信内容](specs/session.md) · [接続と暗号化](specs/relay.md) · [設計判断](decisions/README.md)

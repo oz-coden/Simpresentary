@@ -127,6 +127,7 @@ const asset = obj({
 const dimension = T.Integer({ minimum: 1, maximum: 16384 });
 export const projectSchema = obj({
   projectId: id,
+  commonNotes: opt(T.String({ maxLength: 100000 })),
   viewport: opt(obj({ width: dimension, height: dimension })),
   assets: opt(T.Array(asset, { maxItems: 1024 })),
   styles: opt(T.Array(obj({ id, ...style }))),

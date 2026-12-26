@@ -74,6 +74,7 @@ export interface Scene {
 }
 export interface Project {
   projectId: string;
+  commonNotes?: string;
   viewport: { width: number; height: number };
   assets: Asset[];
   styles: (Style & { id: string })[];

@@ -1,6 +1,8 @@
 import { hash, parseJson } from "@simpresentary/core";
+import { bool, positive, previewFrame, shape, str, uint } from "./fields.mjs";
 
 export const version = 1;
+export const toolsProtocol = "simpresentary.tools.v1";
 const num = (n) => Number.isSafeInteger(n) && n >= 0;
 function fields(m, list) {
   const keys = list.split(" ");
@@ -18,8 +20,21 @@ export function decode(raw) {
       return m;
   } else if (typeof m.connection === "string" && typeof m.session === "string") {
     const common = "type v session connection";
+    const matches = (payload) =>
+      shape(m, { type: str, v: uint, session: str, connection: str, ...payload });
     switch (m.type) {
       case "ready":
+        if (fields(m, common) || (fields(m, common + " tools") && m.tools === true)) return m;
+        break;
+      case "preview-permission":
+        if (matches({ enabled: bool })) return m;
+        break;
+      case "preview-request":
+        if (matches({ id: positive, epoch: uint })) return m;
+        break;
+      case "preview-frame":
+        if (matches(previewFrame)) return m;
+        break;
       case "resync":
       case "invite":
       case "revoke":
