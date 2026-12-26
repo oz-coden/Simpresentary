@@ -1,12 +1,17 @@
-import { drawFrame, prepareResources, renderNotes } from "@simpresentary/browser";
+import { prepareResources, renderNotes } from "@simpresentary/browser";
 import QRCode from "qrcode";
 import { protectedLink } from "../../session/channel.mjs";
 
-import { displayAt } from "../../session/projection.mjs";
-import { Clock, Replica, toolsProtocol, version as v } from "../../session/protocol.mjs";
+import {
+  Clock,
+  maxExtrapolationUs,
+  Replica,
+  toolsProtocol,
+  version as v,
+} from "../../session/protocol.mjs";
 import { receiveFrame } from "../../session/receive.mjs";
-
 import { readingPanels } from "./reading.mjs";
+import { createScreen } from "./screen.mjs";
 import { capturePreview } from "./slide-preview.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -41,6 +46,7 @@ let socket,
   retry,
   expiry,
   frame,
+  timer,
   channel;
 let active = false,
   ended = false,
@@ -51,7 +57,6 @@ let active = false,
   attempt = 0,
   audienceLink = "";
 let noteKey = "",
-  semanticKey = "",
   size = 21,
   wantWake = false,
   lock,
@@ -69,6 +74,8 @@ if (publicOnly) {
   main.hidden = false;
 }
 const reading = publicOnly ? null : readingPanels(phone, send);
+const screen = phone ? null : createScreen($("stage"), $("canvas"), $("semantics"), loop);
+const clockLabel = document.querySelector("time");
 
 function status(value, ok = false) {
   $("wait").hidden = ok || (!publicOnly && main.hidden === false);
@@ -230,11 +237,12 @@ function refresh(s) {
     );
     $("notes").scrollTop = 0;
   }
-  const step = Number(s.stateId.split("_Step")[1]);
-  for (const hr of $("notes").querySelectorAll("hr[data-step]"))
-    hr.classList.toggle("current", Number(hr.dataset.step) === step);
-
-  text("state", s.stateId);
+  if (changed || $("state").textContent !== s.stateId) {
+    const step = Number(s.stateId.split("_Step")[1]);
+    for (const hr of $("notes").querySelectorAll("hr[data-step]"))
+      hr.classList.toggle("current", Number(hr.dataset.step) === step);
+    text("state", s.stateId);
+  }
   text("pause", s.paused ? "再開" : "一時停止");
   text(
     "progress",
@@ -291,34 +299,29 @@ function refresh(s) {
   buttons();
   return changed;
 }
+function cancelPaint() {
+  clearTimeout(timer);
+  cancelAnimationFrame(frame);
+}
 function paint() {
-  const s = replica?.state;
-  if (!s) return;
+  cancelPaint();
+  const s = replica.state;
   const elapsed = clock.delta(s, now(), arrival);
-  const seconds = Math.floor((s.t + elapsed) / 1e6);
-  if (!publicOnly)
-    document.querySelector("time").textContent =
+  const time = s.t + elapsed;
+  if (clockLabel) {
+    const seconds = Math.floor(time / 1e6);
+    const label =
       String(Math.floor(seconds / 60)).padStart(2, "0") +
       ":" +
       String(seconds % 60).padStart(2, "0");
-  if (!phone) {
-    const f = displayAt(project, s, elapsed);
-    const width = Math.max(1, $("stage").clientWidth),
-      height = Math.max(1, $("stage").clientHeight);
-    drawFrame($("canvas"), f, resources, {
-      width,
-      height,
-      dpr: Math.min(4, devicePixelRatio, Math.sqrt(60000000 / (width * height))),
-    });
-    const labels = f.nodes
-      .map((x) => x.object.text)
-      .filter(Boolean)
-      .join("\n");
-    if (labels !== semanticKey) {
-      text("semantics", labels);
-      semanticKey = labels;
-    }
+    if (clockLabel.textContent !== label) clockLabel.textContent = label;
   }
+  const moving = screen?.paint(project, resources, s, elapsed);
+  // At the prediction limit only a new snapshot or update can advance time.
+  if (elapsed >= maxExtrapolationUs) return;
+  if (moving) frame = requestAnimationFrame(loop);
+  else if (clockLabel && s.running)
+    timer = setTimeout(loop, Math.ceil((1e6 - (time % 1e6)) / 1000));
 }
 function loop() {
   if (!active) return;
@@ -326,12 +329,11 @@ function loop() {
     paint();
   } catch {
     fail("同期不成立 · 描画エラー");
-    return;
   }
-  frame = requestAnimationFrame(loop);
 }
 function fail(reason) {
   active = false;
+  cancelPaint();
   buttons();
   status(reason);
   if (pc) text("ready", reason);
@@ -343,7 +345,7 @@ function sync() {
   reading?.suspend();
   status("再同期中");
   buttons();
-  cancelAnimationFrame(frame);
+  cancelPaint();
   send("resync");
 }
 function ping() {
@@ -361,13 +363,12 @@ function receive(m) {
     arrival = now();
     // Settle Presenter layout before measuring the first canvas after a snapshot.
     const changed = !publicOnly && refresh(m.state);
+    paint();
     if (!active) {
-      paint();
       active = true;
       attempt = 0;
       status("接続済み", true);
       buttons();
-      frame = requestAnimationFrame(loop);
       if (phone) void wake();
     }
     send("ack", { seq: m.seq, digest: m.digest });
@@ -493,7 +494,8 @@ async function welcome(ws, m) {
 function clear() {
   active = false;
   clearInterval(heartbeat);
-  cancelAnimationFrame(frame);
+  cancelPaint();
+  screen?.reset();
   channel?.close();
   channel = null;
   resources?.dispose();

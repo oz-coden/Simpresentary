@@ -121,6 +121,7 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
   let active, closing;
   const past = [],
     future = [];
+  const activePresentation = () => (live?.ended ? undefined : liveHash);
   async function stop() {
     if (live) {
       await live.close();
@@ -338,11 +339,14 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
       dirty: saved !== current.project.hash,
       undo: past.length,
       redo: future.length,
-      liveHash: live?.ended ? undefined : liveHash,
+      liveHash: activePresentation(),
       ...result,
     };
   }
   return {
+    get presenting() {
+      return !!activePresentation();
+    },
     async command(q) {
       lifetime.signal.throwIfAborted();
       if (active) throw Error("editor.busy");

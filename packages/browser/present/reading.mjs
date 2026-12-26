@@ -49,9 +49,9 @@ export function readingPanels(phone, send) {
   }
   return {
     update(s, changed) {
-      state = s;
       if (changed) offsets.delete("notes");
-      header();
+      if (changed || state?.stateId !== s.stateId) header();
+      state = s;
       if (current === "slidePane") viewer.update(s);
     },
     notes(value) {

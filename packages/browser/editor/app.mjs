@@ -1,7 +1,8 @@
-import { prepareFormulas, prepareResources, renderNotes } from "@simpresentary/browser";
+import { prepareFormulas, prepareResources } from "@simpresentary/browser";
 import { initial, move } from "@simpresentary/core";
 import { appearance } from "./appearance.mjs";
 import { createMotion } from "./motion.mjs";
+import { createNotesEditor } from "./notes.mjs";
 import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./objects.mjs";
 import { createStage } from "./stage.mjs";
 
@@ -15,7 +16,6 @@ try {
   if (token) sessionStorage.setItem("studio", token);
 } catch {}
 const output = document.querySelector("output");
-let writingCommon = false;
 let paused = false,
   state,
   resources,
@@ -45,7 +45,7 @@ const stage = createStage({
   preview,
   tick: (p) => motion.tick(p),
   paused: () => paused,
-  blocked: () => busy || !state,
+  blocked: () => busy || !state || notes.pending,
   locked,
   selected: () => selection,
   select,
@@ -67,14 +67,17 @@ function status(message, error = false) {
 // A blur can enqueue an edit immediately before Save or Present. A failed edit
 // must invalidate commands submitted against that uncommitted revision.
 let generation = 0;
-function run(fn) {
+function run(fn, { flush = true } = {}) {
   const expected = generation;
   pending = pending.then(async () => {
-    if (expected !== generation) return;
+    if (flush && expected !== generation) return;
     busy = true;
     $("json").readOnly = true;
     try {
-      await fn();
+      if (flush) await notes.flush();
+      // A command may replace the document or move the cursor while in flight.
+      $("notes").readOnly = true;
+      await fn?.();
     } catch (e) {
       generation++;
       status(e.message, true);
@@ -82,6 +85,7 @@ function run(fn) {
     } finally {
       busy = false;
       $("json").readOnly = false;
+      $("notes").readOnly = false;
     }
   });
   return pending;
@@ -122,7 +126,8 @@ async function command(op, args = {}, target) {
   const oldScene = state && scene().id;
   state = next;
   if (reset) {
-    writingCommon = false;
+    $("script").inert = false;
+    notes.reset();
     paused = false;
     pos = initial();
     selection = [];
@@ -158,12 +163,12 @@ async function command(op, args = {}, target) {
   $("recovery").hidden = !state.pendingDraft;
   $("undo").disabled = !state.undo;
   $("redo").disabled = !state.redo;
-  $("stop").disabled = !state.liveHash;
-  $("start").disabled = !!state.liveHash;
-  status(
-    state.draftWarning ??
-      (state.autosaved ? "下書き保存済み" : state.dirty || !state.name ? "未保存" : "保存済み"),
-  );
+  showPresentationState();
+  if (op !== "stop" || !notes.pending)
+    status(
+      state.draftWarning ??
+        (state.autosaved ? "下書き保存済み" : state.dirty || !state.name ? "未保存" : "保存済み"),
+    );
   updateLauncher(op);
   if (next.presenter) window.open(next.presenter, "_blank", "noopener,noreferrer");
   if (next.packets) {
@@ -204,7 +209,7 @@ function toggle(id) {
   select(selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id]);
 }
 function go(dest) {
-  if (busy) {
+  if (busy || notes.pending) {
     run(() => navigate(dest));
     return;
   }
@@ -338,7 +343,7 @@ function refresh() {
   $("position").textContent = pos.ended ? "終了" : `${s.id} / Step ${pos.step}`;
   $("editBase").hidden = !preview();
   for (const el of document.querySelectorAll("[data-add]")) el.disabled = preview();
-  refreshNotes();
+  notes.refresh();
   $("layers").replaceChildren();
   for (const l of d.layers) {
     const label = element($("layers"), "label"),
@@ -600,53 +605,17 @@ function act(action) {
     } else arrange(items, stage.boxes, action);
   });
 }
-function noteSource() {
-  return (writingCommon ? doc().commonNotes : scene().notes) ?? "";
-}
-function refreshNotes() {
-  const field = $("notes");
-  if (document.activeElement === field) return;
-  $("sceneTab").setAttribute("aria-pressed", String(!writingCommon));
-  $("commonTab").setAttribute("aria-pressed", String(writingCommon));
-  field.setAttribute("aria-label", writingCommon ? "共通ノート" : "シーンの原稿");
-  field.placeholder = writingCommon
-    ? "想定質問や回答など、どのシーンでも確認したい内容を書く"
-    : "このシーンの原稿を書く";
-  const value = noteSource();
-  if (field.value !== value) {
-    const top = field.scrollTop;
-    field.textContent = value;
-    field.value = value;
-    field.scrollTop = top;
-    if (!$("notePreview").hidden) renderNotes($("notePreview"), value);
-  }
-}
-for (const id of ["sceneTab", "commonTab"])
-  $(id).onclick = (e) => {
-    e.preventDefault();
-    if (!state) return;
-    $("script").open = true;
-    writingCommon = id === "commonTab";
-    refreshNotes();
-    $("notes").scrollTop = $("notePreview").scrollTop = 0;
-  };
-$("noteToggle").onclick = (e) => {
-  e.preventDefault();
-  const preview = $("notePreview");
-  preview.hidden = !preview.hidden;
-  $("notes").hidden = !preview.hidden;
-  $("noteToggle").textContent = preview.hidden ? "プレビュー" : "編集";
-  if (!preview.hidden) renderNotes(preview, $("notes").value);
-};
-$("notes").onchange = () => {
-  const notes = $("notes").value;
-  const common = writingCommon;
-  edit((d, s) => {
-    if (!common) s.notes = notes;
-    else if (notes) d.commonNotes = notes;
+const notes = createNotesEditor({
+  run,
+  read: (common) => (common ? doc().commonNotes : scene().notes),
+  write(common, value) {
+    const d = structuredClone(doc());
+    if (!common) d.scenes[pos.scene].notes = value;
+    else if (value) d.commonNotes = value;
     else delete d.commonNotes;
-  });
-};
+    return send(d);
+  },
+});
 for (const b of document.querySelectorAll("[data-add]")) b.onclick = () => add(b.dataset.add);
 for (const side of ["Left", "Right"]) {
   const panel = $(side.toLowerCase());
@@ -666,8 +635,8 @@ $("handout").onclick = () => {
   });
 };
 $("source").onclick = () => {
-  $("code").showModal();
   $("menu").open = false;
+  run(() => $("code").showModal());
 };
 function closeCode() {
   if (modified && !confirm("未反映の JSON を破棄しますか？")) return;
@@ -691,10 +660,12 @@ $("json").oninput = () => {
   output.textContent = "未反映の変更があります。反映すると下書きを保存します。";
 };
 $("apply").onclick = () => run(apply);
-for (const op of ["undo", "redo", "stop", "start", "save", "copy"])
+// Ending a live session is independent of unsaved or invalid editor input.
+$("stop").onclick = () => run(() => command("stop"), { flush: false });
+for (const op of ["undo", "redo", "start", "save", "copy"])
   $(op).onclick = () =>
     run(async () => {
-      if (op !== "stop") await apply();
+      await apply();
       if (op === "copy" || (op === "save" && !state.name)) {
         const name = prompt("新しいフォルダー名");
         if (name) await command("save", { name });
@@ -806,13 +777,7 @@ document.onkeydown = (e) => {
   }
 };
 window.onbeforeunload = (e) => {
-  if (
-    modified ||
-    state?.dirty ||
-    busy ||
-    (state && $("notes").value !== noteSource()) ||
-    !$("inline").hidden
-  ) {
+  if (modified || state?.dirty || busy || notes.pending || !$("inline").hidden) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -851,6 +816,36 @@ function updateLauncher(op) {
   }
   if (op === "read" && state.home) home();
 }
+let statusTimer, checking;
+function showPresentationState() {
+  clearTimeout(statusTimer);
+  $("stop").disabled = !state.liveHash;
+  $("start").disabled = !!state.liveHash;
+  if (state.liveHash && !document.hidden) statusTimer = setTimeout(checkPresentation, 1500);
+}
+async function checkPresentation() {
+  if (!state?.liveHash || document.hidden || checking === state) return;
+  const expected = state;
+  checking = expected;
+  clearTimeout(statusTimer);
+  try {
+    const res = await fetch("/presentation", {
+      headers: { Authorization: "Bearer " + token },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.ok && (await res.json()).presenting === false && state === expected) {
+      state.liveHash = undefined;
+      if ($("preferences").open) preferences();
+    }
+  } catch {
+    // A failed status read does not imply the session has ended.
+  } finally {
+    if (checking === expected) checking = undefined;
+    if (state === expected) showPresentationState();
+  }
+}
+document.addEventListener("visibilitychange", checkPresentation);
+window.addEventListener("focus", checkPresentation);
 function preferences() {
   const r = state.remote;
   const disabled = r.source !== "device" || !!state.liveHash;
@@ -873,7 +868,7 @@ function preferences() {
       : "このユーザーだけが読み書きできる設定ファイルに平文で保存します（権限 600）。資料には含まれません。";
   for (const id of ["origin", "secret", "setRelay", "clearRelay"]) $(id).disabled = disabled;
   $("clearRelay").disabled = disabled || (!r.origin && !r.invalid);
-  $("preferences").showModal();
+  if (!$("preferences").open) $("preferences").showModal();
 }
 $("homeButton").onclick = home;
 $("resume").onclick = () => $("home").close();

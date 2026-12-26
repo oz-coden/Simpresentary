@@ -4,12 +4,14 @@ import { bool, shape, uint } from "./fields.mjs";
 import { publicScene } from "./projection.mjs";
 
 export class Authority {
+  #order;
   seq = 0;
   running = false;
   reason = "host.ready";
   state = { t: 0, c: 0, rootSeq: 0, epoch: 0, paused: false, held: false, view: initial() };
   constructor(project, now, { checkpoint } = {}) {
     this.project = project;
+    this.#order = sequence(project.definition.scenes);
     this.scene = publicScene(project);
     this.now = now;
     this.anchor = now();
@@ -127,7 +129,7 @@ export class Authority {
     const { t, c, epoch, rootSeq, paused, held, view } = this.state;
     const { scenes, projectId } = this.project.definition;
     const scene = scenes[view.scene];
-    const next = sequence(scenes).move(view, "next");
+    const next = this.#order.move(view, "next");
     const common = {
       t,
       c,

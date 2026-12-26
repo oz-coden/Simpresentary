@@ -1,4 +1,11 @@
-import { type CompiledProject, type Cursor, frameAt, initial, move } from "@simpresentary/core";
+import {
+  type CompiledProject,
+  type Cursor,
+  frameAt,
+  hasMotion,
+  initial,
+  move,
+} from "@simpresentary/core";
 import { type DrawOptions, drawFrame } from "./canvas.js";
 import { type AssetPacket, type PreparedResources, prepareResources } from "./resources.js";
 export interface CaptureInput {
@@ -32,6 +39,7 @@ async function preview() {
   const data = await (await fetch("/project")).json();
   await api.prepare(data.project, data.packets);
   const d = project.definition;
+  let raf = 0;
   let pos: Cursor = initial(),
     start = performance.now();
   function current() {
@@ -44,6 +52,8 @@ async function preview() {
     document.getElementById(action)?.addEventListener("click", () => {
       pos = move(d, current(), action);
       start = performance.now();
+      cancelAnimationFrame(raf);
+      draw();
     });
   }
   function draw() {
@@ -51,7 +61,7 @@ async function preview() {
     drawFrame(canvas, frameAt(d, p, p.elapsedUs), media, { ...d.viewport, dpr: 1 });
     const label = document.querySelector("output");
     if (label) label.textContent = p.ended ? "終了" : `${d.scenes[p.scene]?.id} / Step ${p.step}`;
-    requestAnimationFrame(draw);
+    if (!p.ended && hasMotion(d, p, p.elapsedUs)) raf = requestAnimationFrame(draw);
   }
   draw();
 }

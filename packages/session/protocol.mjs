@@ -2,6 +2,7 @@ import { hash, parseJson } from "@simpresentary/core";
 import { bool, positive, previewFrame, shape, str, uint } from "./fields.mjs";
 
 export const version = 1;
+export const maxExtrapolationUs = 2000000;
 export const toolsProtocol = "simpresentary.tools.v1";
 const num = (n) => Number.isSafeInteger(n) && n >= 0;
 function fields(m, list) {
@@ -175,7 +176,7 @@ export class Clock {
     return Math.max(
       0,
       Math.min(
-        2000000,
+        maxExtrapolationUs,
         Number.MAX_SAFE_INTEGER - Math.max(state.t ?? 0, state.c ?? 0),
         Math.floor(elapsed),
       ),

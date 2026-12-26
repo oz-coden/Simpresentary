@@ -1,12 +1,12 @@
 import { drawFrame } from "@simpresentary/browser";
-import { hasMotion } from "@simpresentary/core";
 import { maxPreviewLength } from "../../session/fields.mjs";
-import { displayAt } from "../../session/projection.mjs";
+import { displaySample } from "../../session/projection.mjs";
 
 // Re-render only the public projection. Never capture the desktop, notes or QR.
 // A background Presenter tab may not have painted its latest animation frame.
 export function capturePreview(project, state, elapsed, resources) {
-  const f = displayAt(project, state, elapsed);
+  const sample = displaySample(project, state, elapsed);
+  const f = sample.frame();
   const canvas = document.createElement("canvas");
   for (const [edge, quality] of [
     [640, 0.78],
@@ -20,14 +20,7 @@ export function capturePreview(project, state, elapsed, resources) {
     const url = canvas.toDataURL("image/jpeg", quality);
     if (!url.startsWith("data:image/jpeg;base64,")) return;
     const jpeg = url.split(",")[1];
-    if (jpeg.length <= maxPreviewLength) {
-      const moving =
-        state.running &&
-        !state.paused &&
-        !state.view.ended &&
-        hasMotion(project.definition, state.view, state.view.elapsedUs + elapsed);
-      return { jpeg, moving };
-    }
+    if (jpeg.length <= maxPreviewLength) return { jpeg, moving: sample.moving };
   }
 }
 

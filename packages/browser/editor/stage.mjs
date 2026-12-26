@@ -1,5 +1,5 @@
 import { drawFrame, layoutText } from "@simpresentary/browser";
-import { frameAt, inverse, point } from "@simpresentary/core";
+import { frameAt, hasMotion, inverse, point } from "@simpresentary/core";
 
 const $ = (id) => document.getElementById(id),
   stage = $("stage"),
@@ -139,7 +139,8 @@ export function createStage(ui) {
     nodes = [];
     if (pos.step || pos.ended) {
       ui.tick(pos);
-      if (!pos.ended && !ui.paused()) raf = requestAnimationFrame(draw);
+      if (!pos.ended && !ui.paused() && (hasMotion(d, pos, pos.elapsedUs) || !$("motion").hidden))
+        raf = requestAnimationFrame(draw);
       return;
     }
     const list = d.scenes[pos.scene].objects,
