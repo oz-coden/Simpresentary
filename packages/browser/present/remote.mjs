@@ -1,4 +1,4 @@
-import { phoneFeatures, phoneProtocols } from "../../../relay/protocols.mjs";
+import { relayPrefix, relayProtocol } from "../../../relay/protocols.mjs";
 import { protectedLink } from "../../session/channel.mjs";
 import { decodeFrame } from "../../session/messages.mjs";
 import { startClient } from "./client.mjs";
@@ -7,7 +7,10 @@ import { $, text } from "./dom.mjs";
 import { slideViewer } from "./slide-viewer.mjs";
 
 function open(session, options) {
-  const ws = new WebSocket("wss://" + location.host + "/phone/" + session, phoneProtocols);
+  const ws = new WebSocket(
+    "wss://" + location.host + relayPrefix + "/phone/" + session,
+    relayProtocol,
+  );
   ws.transmit = protectedLink(ws, session, options);
   return ws;
 }
@@ -61,7 +64,6 @@ function mount(api) {
 
   return {
     ...common,
-    features: (ws) => phoneFeatures(ws.protocol),
     connected: () => void wake(),
     rejoin() {
       wantWake = false;

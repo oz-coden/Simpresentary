@@ -13,7 +13,8 @@ async function open(url, ca, changes = {}) {
   const u = new URL(url);
   const [role, session] = u.pathname.split("/").slice(1);
   const ws = new WebSocket(
-    u.origin.replace(/^http/, "ws") + (role === "remote" ? `/phone/${session}` : "/ws"),
+    u.origin.replace(/^http/, "ws") + (role === "remote" ? `/v2/phone/${session}` : "/ws"),
+    role === "remote" ? "simpresentary.v2" : [],
     { origin: u.origin, ca },
   );
   const inbox = [],
@@ -32,7 +33,7 @@ async function open(url, ca, changes = {}) {
   await once(ws, "open");
   let connection;
   function send(type, x = {}) {
-    transmit(JSON.stringify({ v: 1, type, session, connection, ...x }));
+    transmit(JSON.stringify({ v: 2, type, session, connection, ...x }));
   }
   async function next(type) {
     const limit = Date.now() + 4000;
@@ -47,14 +48,14 @@ async function open(url, ca, changes = {}) {
     if (type === "welcome") connection = msg.connection;
     return msg;
   }
-  async function ready(features = {}) {
-    send("ready", features);
+  async function ready() {
+    send("ready");
     const { state, seq, digest } = await next("snapshot");
     send("ack", { seq, digest });
     return { state, seq };
   }
-  async function command(id, op, s, extra = {}) {
-    send("command", { id, op, epoch: s.epoch, visit: s.visit, choice: "", ...extra });
+  async function command(id, op, s) {
+    send("command", { id, op, epoch: s.epoch });
     return next("result");
   }
   if (role !== "remote") hello();
@@ -109,7 +110,7 @@ test("C03 C08 restricted origins and media path, Audience snapshot has no privat
   await pc.command(1, "start", state);
   await pc.command(2, "next", state);
   const { state: projection } = await audience.ready();
-  assert.equal(projection.visit, "v2");
+  assert.equal(projection.epoch, 1);
   for (const key of [
     "note",
     "stateId",
@@ -128,7 +129,7 @@ test("C03 C08 restricted origins and media path, Audience snapshot has no privat
     assert.ok(!JSON.stringify(audience.history).includes(`"${key}"`), key);
   }
   assert.ok(!JSON.stringify(audience.history).includes(canary));
-  audience.send("command", { op: "next", id: 1, choice: "", epoch: 0, visit: "v2" });
+  audience.send("command", { op: "next", id: 1, epoch: 1 });
   assert.equal((await audience.closed)[0], 4003);
   assert.equal(app.authority.state.rootSeq, 1);
 });
@@ -139,6 +140,7 @@ test("C07 C08 version, origin, role, replayed ticket, session and malformed data
   await once(wrong, "error");
   for (const changes of [
     { v: 0 },
+    { v: 1 },
     { role: "audience" },
     { session: "X".repeat(43) },
     { token: "bad".repeat(14) },
@@ -151,10 +153,10 @@ test("C07 C08 version, origin, role, replayed ticket, session and malformed data
   await au.next("welcome");
   au.ws.send("x".repeat(65537));
   assert.equal((await au.closed)[0], 1009);
-  pc.send("command", { id: 1, op: "next", epoch: 0, visit: "v1", choice: "", atCommitted: true });
+  pc.send("command", { id: 1, op: "next", epoch: 0, atCommitted: true });
   assert.equal((await pc.closed)[0], 4002);
 });
-test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-visit race, bounded idempotence after reconnect and revocation", async (t) => {
+test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-epoch race, bounded idempotence after reconnect and revocation", async (t) => {
   const env = await tls();
   t.after(() => env.dispose());
   let time = 100;
@@ -189,7 +191,7 @@ test("C04 C06 C09 C10 C13 genuine TLS, expiry, same-visit race, bounded idempote
   assert.equal(w2.last, 2);
   assert.notEqual(w.connection, w2.connection);
   const latest = await r2.ready();
-  assert.equal(latest.state.visit, "v2");
+  assert.equal(latest.state.epoch, 1);
   const repeated = await r2.command(2, "next", state);
   assert.equal(repeated.status, first[0].status);
   assert.equal(repeated.seq, first[0].seq);
@@ -265,13 +267,10 @@ test("C02 C12 C14 real present CLI save, restart, authenticated restore and exit
   assert.equal((await exit)[0], 0);
   const second = await start("--restore", saved);
   assert.equal(second.state.stateId, "Scene2_Step0");
-  assert.equal(second.state.stopped, true);
+  assert.equal(second.state.running, false);
   assert.equal(second.state.rootSeq, 1);
-  assert.equal((await second.pc.command(1, "recover", second.state)).status, "executed");
-  assert.equal(
-    (await second.pc.command(2, "back", second.state, { choice: "Instant" })).rootSeq,
-    2,
-  );
+  assert.equal((await second.pc.command(1, "start", second.state)).status, "executed");
+  assert.equal((await second.pc.command(2, "back", second.state)).rootSeq, 2);
   const done = once(second.child, "exit");
   second.pc.send("finish");
   assert.equal((await done)[0], 0);
@@ -283,7 +282,7 @@ test("C10 commits during snapshot acknowledgement are contiguous through a new e
   await au.next("welcome");
   au.send("ready");
   const first = await au.next("snapshot");
-  assert.equal(first.state.visit, "v1");
+  assert.equal(first.state.epoch, 0);
   assert.equal((await pc.command(1, "start", state)).status, "executed");
   const moved = await pc.command(2, "next", state);
   assert.equal(moved.status, "executed");
@@ -293,14 +292,16 @@ test("C10 commits during snapshot acknowledgement are contiguous through a new e
     assert.equal(next.seq, current.seq + 1);
     current = next;
   }
-  assert.equal(current.state.visit, "v2");
+  assert.equal(current.state.epoch, 1);
   au.send("ack", { seq: first.seq, digest: first.digest });
-  const back = await pc.command(3, "back", current.state, { choice: "Instant" });
+  const back = await pc.command(3, "back", current.state);
   assert.equal(back.status, "executed");
   au.send("resync");
   const latest = await au.next("snapshot");
   assert.ok(latest.seq > back.seq && latest.state.epoch > current.state.epoch);
-  assert.equal(latest.state.visit, app.authority.visit);
+  assert.equal(latest.state.epoch, app.authority.state.epoch);
+  assert.equal((await pc.command(4, "next", first.state)).status, "stale");
+  assert.equal((await pc.command(4, "next", latest.state)).status, "conflict");
   assert.ok(!JSON.stringify(au.history).includes(canary));
 });
 test("C07 C15 simultaneous unauthenticated sockets are capped separately from PC control", async (t) => {
@@ -422,11 +423,7 @@ test("Relay unavailable at startup leaves local Presenter, Audience and Back ope
   await viewer.ready();
   await pc.command(1, "start", state);
   assert.equal((await pc.command(2, "next", state)).status, "executed");
-  assert.equal(
-    (await pc.command(3, "back", { ...state, epoch: 1, visit: "v2" }, { choice: "Instant" }))
-      .status,
-    "executed",
-  );
+  assert.equal((await pc.command(3, "back", { ...state, epoch: 1 })).status, "executed");
   await env.restart();
   assert.equal((await pc.next("relay")).online, true);
   pc.send("invite");
@@ -443,20 +440,19 @@ test("Preview requests are scoped to a confirmed viewer, the current epoch and l
   const audience = await open(welcome.audience);
   await audience.next("welcome");
   await audience.ready();
-  const phone = async (capable) => {
+  const phone = async () => {
     pc.send("invite");
     const r = await open((await pc.next("invite")).url, env.ca);
     await r.next("welcome");
-    await r.ready(capable ? { tools: true } : {});
+    await r.ready();
     return r;
   };
   const sync = async (peer) => {
     peer.send("ping", { sent: 100 });
     await peer.next("pong");
   };
-  const a = await phone(true),
-    b = await phone(true),
-    legacy = await phone(false);
+  const a = await phone(),
+    b = await phone();
   const request = { id: 1, epoch: 0 };
   const images = (p) => p.history.filter((m) => m.type === "preview-frame");
   a.send("preview-request", request);
@@ -480,35 +476,46 @@ test("Preview requests are scoped to a confirmed viewer, the current epoch and l
   for (const r of [a, b]) assert.equal((await r.next("preview-permission")).enabled, false);
   assert.equal(images(a).length, 1);
   assert.equal(images(b).length, 0);
-  for (const r of [legacy, audience]) {
-    await sync(r);
-    assert.ok(!r.history.some((m) => m.type.startsWith("preview-") || m.type === "common-notes"));
-  }
+  await sync(audience);
+  assert.ok(
+    !audience.history.some((m) => m.type.startsWith("preview-") || m.type === "common-notes"),
+  );
   pc.send("preview-permission", { enabled: true });
   assert.equal((await b.next("preview-permission")).enabled, true);
   pc.ws.close();
   assert.equal((await b.next("preview-permission")).enabled, false);
-  assert.equal(
-    (await b.command(1, "back", { epoch: 1, visit: "v2" }, { choice: "Instant" })).status,
-    "executed",
-  );
+  assert.equal((await b.command(1, "back", { epoch: 1 })).status, "executed");
 });
 
-test("Only confirmed script support uses references, initial and repair snapshots include the full script", async (t) => {
-  for (const noteRefs of [false, true]) {
-    const app = await serve(bundle);
-    t.after(() => app.close());
-    const pc = await open(app.presenter);
-    await pc.next("welcome");
-    const { state } = await pc.ready(noteRefs ? { tools: true, noteRefs: true } : {});
-    assert.ok(state.note.script);
-    await pc.command(1, "start", state);
-    const updated = await pc.next("update");
-    assert.deepEqual(updated.state.note, noteRefs ? state.note.id : state.note);
-    pc.send("resync");
-    const reset = await pc.next("snapshot");
-    assert.deepEqual(reset.state.note, state.note);
-    pc.ws.close();
+test("Every controller gets script references between full snapshots", async (t) => {
+  const env = await tls();
+  t.after(() => env.dispose());
+  const { pc, state } = await setup(t, env.options);
+  pc.send("invite");
+  const remote = await open((await pc.next("invite")).url, env.ca);
+  await remote.next("welcome");
+  const first = await remote.ready();
+  assert.ok(state.note.script);
+  assert.deepEqual(first.state.note, state.note);
+  assert.deepEqual(Object.keys(first.state).sort(), [
+    "anchor",
+    "c",
+    "canBack",
+    "epoch",
+    "held",
+    "note",
+    "paused",
+    "reason",
+    "running",
+    "stateId",
+    "t",
+  ]);
+  assert.deepEqual(Object.keys(first.state.note).sort(), ["id", "script"]);
+  assert.equal((await pc.command(1, "start", state)).status, "executed");
+  for (const peer of [pc, remote]) {
+    assert.equal((await peer.next("update")).state.note, state.note.id);
+    peer.send("resync");
+    assert.deepEqual((await peer.next("snapshot")).state.note, state.note);
   }
 });
 
@@ -518,7 +525,7 @@ test("Paused hosts stay quiet, running hosts correct once a second and publish d
   t.after(() => app.close());
   const pc = await open(app.presenter);
   const { audience } = await pc.next("welcome");
-  const { state } = await pc.ready({ tools: true, noteRefs: true, clock: true });
+  const { state } = await pc.ready();
   const other = await open(audience);
   await other.next("welcome");
   await other.ready();
@@ -539,9 +546,9 @@ test("Paused hosts stay quiet, running hosts correct once a second and publish d
   assert.equal(tick.seq, start.seq + 1);
   assert.equal(tick.anchor, time);
   assert.ok(!("state" in tick));
-  const legacy = await other.next("update");
-  assert.equal(legacy.state.view.elapsedUs, 1_000_000);
-  assert.equal(legacy.seq, tick.seq);
+  const audienceTick = await other.next("clock");
+  assert.equal(audienceTick.anchor, time);
+  assert.equal(audienceTick.seq, tick.seq);
   await pc.command(2, "stop", state);
   assert.equal((await pc.next("update")).state.running, false);
   other.ws.close();

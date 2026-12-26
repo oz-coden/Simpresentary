@@ -1,5 +1,5 @@
 import { WebSocket } from "ws";
-import { hostProtocols } from "../../../relay/protocols.mjs";
+import { relayPrefix, relayProtocol } from "../../../relay/protocols.mjs";
 export function settings(
   origin = process.env.SIMPRESENTARY_RELAY,
   secret = process.env.SIMPRESENTARY_RELAY_KEY,
@@ -32,19 +32,15 @@ export function connectRelay(config, session, accept) {
   const pairs = new Set();
   function open(path, maxPayload, connected) {
     const deadline = performance.now() + 5000;
-    const ws = new WebSocket(
-      origin.replace(/^https/, "wss") + path,
-      path.startsWith("/host/") ? hostProtocols : [],
-      {
-        headers: { Authorization: "Bearer " + secret },
-        ca,
-        rejectUnauthorized: true,
-        minVersion: "TLSv1.2",
-        perMessageDeflate: false,
-        maxPayload,
-        followRedirects: false,
-      },
-    );
+    const ws = new WebSocket(origin.replace(/^https/, "wss") + relayPrefix + path, relayProtocol, {
+      headers: { Authorization: "Bearer " + secret },
+      ca,
+      rejectUnauthorized: true,
+      minVersion: "TLSv1.2",
+      perMessageDeflate: false,
+      maxPayload,
+      followRedirects: false,
+    });
     // A socket inactivity timeout can restart between DNS, TLS and Upgrade.
     // Check the clock on open too, in case the event loop delayed the timer.
     const timer = setTimeout(() => ws.terminate(), Math.ceil(deadline - performance.now()));

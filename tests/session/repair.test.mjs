@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hash } from "@simpresentary/core";
 import { Authority } from "../../packages/session/authority.mjs";
-import { Clock, Replica } from "../../packages/session/protocol.mjs";
+import { Clock, decode as decodeCommand, Replica } from "../../packages/session/protocol.mjs";
 import { receiveFrame } from "../../packages/session/receive.mjs";
 import { loadDirectory } from "../../packages/tools/dist/index.js";
 
@@ -21,7 +21,7 @@ const ctx = {
   relay: "https://192.168.0.12:8443",
 };
 const decode = (part, changes = {}) =>
-  receiveFrame(JSON.stringify({ v: 1, session, connection, ...part }), { ...ctx, ...changes });
+  receiveFrame(JSON.stringify({ v: 2, session, connection, ...part }), { ...ctx, ...changes });
 const a = new Authority(project, () => 0);
 ctx.scene = a.scene.definition;
 const audience = `http://127.0.0.1:8888/audience/${session}#${token}`;
@@ -45,10 +45,7 @@ const result = {
   id: 3,
   seq: 2,
   rootSeq: 1,
-  commitSeq: 2,
   t: 42,
-  display: "Instant",
-  atCommitted: false,
 };
 const messages = [
   welcome,
@@ -71,7 +68,7 @@ for (const msg of messages)
     for (const key of Object.keys(msg))
       assert.throws(() => decode({ ...msg, [key]: undefined }, context));
     for (const invalid of [
-      { v: 2 },
+      { v: 1 },
       { type: "unsupported" },
       { session: token },
       { connection: msg === welcome ? "" : token },
@@ -96,13 +93,17 @@ test("M03 role, preparation barrier, shape, result and canonical digest", () => 
     { type: "notice", code: "unknown" },
     { type: "error", code: "revoked" },
     { type: "pong", sent: 1, received: 3, returned: 2 },
-    { ...result, commitSeq: -1 },
-    { ...result, display: "wrong" },
+    { ...result, rootSeq: -1 },
+    { ...result, commitSeq: 2 },
+    { ...result, display: "Instant" },
     { ...result, status: "done" },
     { ...snapshot, digest: "0" },
     { ...snapshot, seq: 1.5 },
     { ...snapshot, state: { ...state, anchor: -1 } },
-    { ...snapshot, state: { ...state, visit: "v0" } },
+    { ...snapshot, state: { ...state, visit: "v1" } },
+    { ...snapshot, state: { ...state, branches: [] } },
+    { ...snapshot, state: { ...state, backlog: false } },
+    { ...snapshot, state: { ...state, note: { ...state.note, supplement: "" } } },
     { ...snapshot, state: { ...state, devices: [null] } },
     { type: "invite", url: audience },
   ])
@@ -144,7 +145,7 @@ test("M03 representative receive + full replacement digest cost", () => {
       ...snapshot,
       type: i ? "update" : "snapshot",
       seq: i + 1,
-      v: 1,
+      v: 2,
       session,
       connection,
     }),
@@ -198,19 +199,17 @@ test("Reading tools validate role, size, position and strict envelopes", () => {
     assert.throws(() => decode({ ...image, ...changes }, remote));
 });
 
-test("Script references require negotiation, a matching prior note and contiguous updates", () => {
+test("Script references require a matching prior note and contiguous updates", () => {
   const replica = new Replica();
   const update = (seq, id = state.note.id) => {
     const projected = { ...state, note: id };
     return { type: "update", seq, state: projected, digest: hash(projected) };
   };
-  const options = { noteRefs: true };
-  assert.throws(() => decode(update(2)));
-  assert.throws(() => decode({ ...update(2), type: "snapshot" }, options));
-  assert.throws(() => decode(update(2), { ...options, role: "audience" }));
-  assert.equal(replica.accept(decode(update(2), options)), "resync");
+  assert.throws(() => decode({ ...update(2), type: "snapshot" }));
+  assert.throws(() => decode(update(2), { role: "audience" }));
+  assert.equal(replica.accept(decode(update(2))), "resync");
   assert.equal(replica.accept(snapshot), "applied");
-  const ref = decode(update(2), options);
+  const ref = decode(update(2));
   assert.equal(replica.accept(ref), "applied");
   assert.equal(replica.state.note, state.note);
   assert.equal(ref.state.note, state.note.id);
@@ -222,7 +221,7 @@ test("Script references require negotiation, a matching prior note and contiguou
   assert.equal(replica.accept({ ...update(8), digest: snapshot.digest }), "resync");
 });
 
-test("Negotiated clock corrections preserve role projections and require an intact baseline", () => {
+test("Clock corrections preserve role projections and require an intact baseline", () => {
   for (const role of ["presenter", "audience"])
     for (const paused of [false, true]) {
       const host = new Authority(project, () => 100);
@@ -236,8 +235,8 @@ test("Negotiated clock corrections preserve role projections and require an inta
       const expected = host.projectRoles()[role];
       const wire = expected.note ? { ...expected, note: expected.note.id } : expected;
       const frame = { type: "clock", seq: 2, digest: hash(wire), anchor: host.anchor };
-      const opts = { role, clock: true, noteRefs: role === "presenter" };
-      assert.throws(() => decode(frame, { role }));
+      const opts = { role };
+      assert.throws(() => decode(frame, { role, synced: false }));
       assert.throws(() => decode(frame, { ...opts, role: "remote" }));
       assert.throws(() => decode({ ...frame, anchor: -1 }, opts));
       assert.throws(() => decode({ ...frame, state }, opts));
@@ -253,4 +252,23 @@ test("Negotiated clock corrections preserve role projections and require an inta
         );
       }
     }
+});
+
+test("Session v2 has one ready shape and rejects obsolete command fields", () => {
+  const ready = { v: 2, type: "ready", session, connection };
+  const command = { ...ready, type: "command", id: 1, epoch: 0, op: "back" };
+  for (const valid of [ready, command])
+    assert.deepEqual({ ...decodeCommand(JSON.stringify(valid)) }, valid);
+  for (const message of [
+    { ...ready, v: 1 },
+    { ...ready, tools: true },
+    { ...ready, clock: true },
+    { ...ready, tools: true, noteRefs: true },
+    { ...command, choice: "Instant" },
+    { ...command, visit: "v1" },
+    { ...command, op: "recover" },
+    { ...command, epoch: -1 },
+    { ...command, epoch: undefined },
+  ])
+    assert.throws(() => decodeCommand(JSON.stringify(message)));
 });

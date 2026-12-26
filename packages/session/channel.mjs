@@ -1,3 +1,5 @@
+import { version } from "../../relay/protocols.mjs";
+
 // The QR ticket (or a renewed lease) is a random 256-bit shared secret.
 // Each endpoint contributes a fresh nonce even if the other side's is replayed.
 const encoder = new TextEncoder(),
@@ -12,7 +14,10 @@ export async function channel(secret, session, challenge, salt, host) {
       name: "HKDF",
       hash: "SHA-256",
       salt,
-      info: new Uint8Array([...encoder.encode("Simpresentary/relay/1/" + session), ...challenge]),
+      info: new Uint8Array([
+        ...encoder.encode("Simpresentary/relay/" + version + "/" + session),
+        ...challenge,
+      ]),
     },
     material,
     { name: "AES-GCM", length: 256 },

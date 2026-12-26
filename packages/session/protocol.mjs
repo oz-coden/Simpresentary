@@ -1,10 +1,10 @@
 import { hash, parseJson } from "@simpresentary/core";
+import { version } from "../../relay/protocols.mjs";
 import { bool, positive, previewFrame, shape, str, uint } from "./fields.mjs";
 import { advanceTime } from "./time.mjs";
 
-export const version = 1;
+export { version };
 export const maxExtrapolationUs = 2000000;
-const num = (n) => Number.isSafeInteger(n) && n >= 0;
 function fields(m, list) {
   const keys = list.split(" ");
   return keys.length === Object.keys(m).length && keys.every((k) => Object.hasOwn(m, k));
@@ -24,20 +24,6 @@ export function decode(raw) {
     const matches = (payload) =>
       shape(m, { type: str, v: uint, session: str, connection: str, ...payload });
     switch (m.type) {
-      case "ready":
-        if (
-          fields(m, common) ||
-          (m.clock === true &&
-            (fields(m, common + " clock") ||
-              (m.tools === true &&
-                m.noteRefs === true &&
-                fields(m, common + " tools noteRefs clock")))) ||
-          (m.tools === true &&
-            (fields(m, common + " tools") ||
-              (fields(m, common + " tools noteRefs") && m.noteRefs === true)))
-        )
-          return m;
-        break;
       case "preview-permission":
         if (matches({ enabled: bool })) return m;
         break;
@@ -47,6 +33,7 @@ export function decode(raw) {
       case "preview-frame":
         if (matches(previewFrame)) return m;
         break;
+      case "ready":
       case "resync":
       case "invite":
       case "revoke":
@@ -55,12 +42,12 @@ export function decode(raw) {
         if (fields(m, common)) return m;
         break;
       case "ping":
-        if (fields(m, `${common} sent`) && num(m.sent)) return m;
+        if (fields(m, `${common} sent`) && uint(m.sent)) return m;
         break;
       case "ack":
         if (
           fields(m, `${common} seq digest`) &&
-          num(m.seq) &&
+          uint(m.seq) &&
           typeof m.digest === "string" &&
           /^[a-f0-9]{64}$/.test(m.digest)
         )
@@ -68,12 +55,9 @@ export function decode(raw) {
         break;
       case "command":
         if (
-          fields(m, `${common} id epoch visit op choice`) &&
-          num(m.id) &&
-          m.id > 0 &&
-          num(m.epoch) &&
-          typeof m.visit === "string" &&
-          /^v[1-9]\d{0,15}$/.test(m.visit) &&
+          fields(m, `${common} id epoch op`) &&
+          positive(m.id) &&
+          uint(m.epoch) &&
           [
             "next",
             "back",
@@ -83,11 +67,7 @@ export function decode(raw) {
             "release",
             "start",
             "stop",
-            "recover",
-          ].includes(m.op) &&
-          typeof m.choice === "string" &&
-          m.choice.length <= 150 &&
-          (m.op === "back" ? m.choice === "Instant" : m.choice === "")
+          ].includes(m.op)
         )
           return m;
     }
@@ -100,13 +80,13 @@ export class Ledger {
   last = 0;
   #recent = new Map();
   apply(m, execute) {
-    const key = JSON.stringify([m.epoch, m.visit, m.op, m.choice]);
     const prior = this.#recent.get(m.id);
-    if (prior) return prior.key === key ? prior.result : { status: "conflict" };
+    if (prior)
+      return prior.epoch === m.epoch && prior.op === m.op ? prior.result : { status: "conflict" };
     if (m.id !== this.last + 1) return { status: m.id <= this.last ? "expired" : "gap" };
     this.last = m.id;
     const result = execute();
-    this.#recent.set(m.id, { key, result });
+    this.#recent.set(m.id, { epoch: m.epoch, op: m.op, result });
     if (this.#recent.size > 128) this.#recent.delete(this.last - 128);
     return result;
   }
@@ -119,25 +99,17 @@ export class Replica {
   accept({ type, seq, digest, state, anchor }) {
     if (type === "clock") {
       if (seq <= this.seq) return "old";
-      if (!this.state?.running || !this.state.view || !num(anchor) || anchor < this.state.anchor) {
+      if (!this.state?.running || !this.state.view || !uint(anchor) || anchor < this.state.anchor) {
         this.syncing = true;
         return "resync";
       }
-      // Reconstruct the exact wire projection, including negotiated note references.
+      // Reconstruct the exact wire projection, including note references.
       state = { ...this.state, anchor, view: { ...this.state.view } };
       if (state.note) state.note = state.note.id;
       advanceTime(state, anchor - this.state.anchor);
       type = "update";
     }
-    if (
-      !num(seq) ||
-      !state ||
-      !num(state.epoch) ||
-      typeof state.visit !== "string" ||
-      !/^v[1-9]\d*$/.test(state.visit) ||
-      !num(state.t) ||
-      !num(state.c)
-    )
+    if (!uint(seq) || !state || !uint(state.epoch) || !uint(state.t) || !uint(state.c))
       throw Error("shape");
     if (seq < this.seq || (seq === this.seq && !(this.syncing && type === "snapshot")))
       return "old";
@@ -145,14 +117,7 @@ export class Replica {
       this.syncing = true;
       return "resync";
     }
-    if (
-      this.state &&
-      (state.epoch < this.state.epoch ||
-        state.t < this.state.t ||
-        (state.epoch === this.state.epoch &&
-          Number(state.visit.slice(1)) < Number(this.state.visit.slice(1))))
-    )
-      return "old";
+    if (this.state && (state.epoch < this.state.epoch || state.t < this.state.t)) return "old";
     // Validate the exact wire digest before resolving a reference. A reconnect
     // or a gap must get a full snapshot, never a note from another scene.
     if (typeof state.note === "string") {
@@ -174,7 +139,7 @@ export class Clock {
   #outstanding = [];
   #latest = -1;
   ping(sent) {
-    if (!num(sent) || sent <= (this.#outstanding.at(-1) ?? this.#latest)) return false;
+    if (!uint(sent) || sent <= (this.#outstanding.at(-1) ?? this.#latest)) return false;
     this.#outstanding.push(sent);
     if (this.#outstanding.length > 8) this.#outstanding.shift();
     return true;
@@ -187,7 +152,7 @@ export class Clock {
     return this.sample(sent, received, returned, now);
   }
   sample(sent, received, returned, now) {
-    if (![sent, received, returned, now].every(num) || now < sent) return;
+    if (![sent, received, returned, now].every(uint) || now < sent) return;
     const rtt = now - sent - (returned - received);
     if (rtt < 0 || rtt > 2000000 || returned < received) return;
     const offset = (received - sent) / 2 + (returned - now) / 2;
@@ -201,7 +166,11 @@ export class Clock {
     return best;
   }
   delta(state, now, arrival) {
-    if (!state.running || !num(now) || (this.offset === null ? !num(arrival) : !num(state.anchor)))
+    if (
+      !state.running ||
+      !uint(now) ||
+      (this.offset === null ? !uint(arrival) : !uint(state.anchor))
+    )
       return 0;
     const elapsed = this.offset === null ? now - arrival : now + this.offset - state.anchor;
     return Math.max(

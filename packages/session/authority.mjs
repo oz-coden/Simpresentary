@@ -42,9 +42,6 @@ export class Authority {
       this.reason = "host.restored";
     }
   }
-  get visit() {
-    return `v${this.state.epoch + 1}`;
-  }
   checkpoint() {
     this.advance();
     const state = structuredClone(this.state);
@@ -70,10 +67,9 @@ export class Authority {
       return { status: "denied" };
     this.advance();
     const s = this.state;
-    if (m.epoch !== s.epoch || m.visit !== this.visit) return { status: "stale" };
+    if (m.epoch !== s.epoch) return { status: "stale" };
     switch (m.op) {
       case "start":
-      case "recover":
         if (this.running) return { status: "busy" };
         this.anchor = this.now();
         this.running = true;
@@ -85,7 +81,6 @@ export class Authority {
       case "next":
       case "back": {
         if (m.op === "next" && (!this.running || s.held || s.view.ended)) return { status: "busy" };
-        if (m.op === "back" && m.choice !== "Instant") return { status: "denied" };
         const dest = move(this.project.definition, s.view, m.op);
         if (dest === s.view) return { status: "unaccepted", code: "history.empty" };
         s.view = dest;
@@ -115,10 +110,7 @@ export class Authority {
     return {
       status: "executed",
       rootSeq: s.rootSeq,
-      commitSeq: s.rootSeq + 1,
-      display: "Instant",
       t: s.t,
-      atCommitted: false,
     };
   }
   projectRoles() {
@@ -130,32 +122,23 @@ export class Authority {
       t,
       c,
       epoch,
-      visit: this.visit,
       running: this.running,
       paused,
       anchor: this.running ? this.anchor : this.now(),
     };
     const audience = { ...common, view: { ...view } };
-    // Keep the v1 Remote envelope for already deployed Relay clients.
     const remote = {
       ...common,
       held,
       stateId: view.ended ? "End" : `Scene${view.scene + 1}_Step${view.step}`,
-      rootSeq,
-      commitSeq: rootSeq + 1,
       canBack: !!(view.scene || view.step),
-      note: scene.notes
-        ? { id: scene.id, script: scene.notes, supplement: "", instructions: "" }
-        : null,
-      branches: [],
-      backlog: false,
-      stopped: !this.running,
+      note: scene.notes ? { id: scene.id, script: scene.notes } : null,
       reason: this.reason,
-      fault: null,
     };
     const presenter = {
       ...remote,
       ...audience,
+      rootSeq,
       projectId,
       candidate: next
         ? `${scenes[next.scene].id} / ${scenes[next.scene].steps[next.step - 1]?.name ?? `Step ${next.step}`}`

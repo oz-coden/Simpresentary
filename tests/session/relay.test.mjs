@@ -78,20 +78,35 @@ test("Relay permits only its public UI, checks host, origin and room, and bounds
     "/server.mjs",
   ])
     assert.equal(await request(path), 404);
-  const connect = (path, options) =>
-    new WebSocket(origin.replace("https", "wss") + path, { ca, ...options });
-  const denied = async (path, options) => assert.rejects(once(connect(path, options), "open"));
-  const host = "/host/" + id,
-    phone = "/phone/" + id;
+  const connect = (path, options, protocol = "simpresentary.v2") =>
+    new WebSocket(origin.replace("https", "wss") + path, protocol, { ca, ...options });
+  const denied = async (path, options, protocol) =>
+    assert.rejects(once(connect(path, options, protocol), "open"));
+  const host = "/v2/host/" + id,
+    phone = "/v2/phone/" + id;
+  const invalid = [
+    [],
+    "simpresentary.v1",
+    "simpresentary.tools.v1",
+    "simpresentary.notes.v1",
+    ["simpresentary.v2", "simpresentary.v1"],
+    "simpresentary.v3",
+  ];
+  for (const protocol of invalid) await denied(host, { headers }, protocol);
+  await denied("/host/" + id, { headers });
   await denied(host, {});
   await denied(host, { headers: { Authorization: "Bearer " + token() } });
   await denied(host, { headers, origin });
   await denied(phone, { origin });
   const control = connect(host, { headers });
   await once(control, "open");
+  assert.equal(control.protocol, "simpresentary.v2");
+  for (const protocol of invalid) await denied(phone, { origin }, protocol);
+  await denied("/phone/" + id, { origin });
   await denied(host, { headers });
   await denied(phone, { origin: "https://elsewhere.invalid" });
   await denied(phone, {});
+  const joining = once(control, "message");
   const guests = [];
   for (let i = 0; i < 12; i++) {
     const guest = connect(phone, { origin });
@@ -99,6 +114,11 @@ test("Relay permits only its public UI, checks host, origin and room, and bounds
     guests.push(guest);
   }
   await denied(phone, { origin });
+  const [tag] = await joining;
+  for (const protocol of invalid) await denied("/v2/pair/" + tag, { headers }, protocol);
+  const pair = connect("/v2/pair/" + tag, { headers });
+  await once(pair, "open");
+  assert.equal(pair.protocol, "simpresentary.v2");
   const closed = Promise.all(guests.map((g) => once(g, "close")));
   control.close(4000);
   assert.ok((await closed).every(([code]) => code === 4000));

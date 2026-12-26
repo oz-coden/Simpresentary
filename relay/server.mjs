@@ -2,7 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
-import { notesProtocol, toolsProtocol } from "./protocols.mjs";
+import { relayPrefix, relayProtocol } from "./protocols.mjs";
 
 // TLS is terminated by the local reverse proxy. Never use forwarded IPs for authentication.
 export async function relay({
@@ -30,16 +30,6 @@ export async function relay({
     pending = new Map();
   const wss = new WebSocketServer({
     noServer: true,
-    // A phone offers the basic protocol first. Only select an extension
-    // when the registered PC and this phone both advertise it.
-    handleProtocols(protocols, req) {
-      const id = /^\/phone\/([\w-]{43})$/.exec(req.url)?.[1];
-      if (!id && req.url.startsWith("/host/") && protocols.has(notesProtocol)) return notesProtocol;
-      const host = rooms.get(id)?.host.protocol;
-      if (host && protocols.has(host)) return host;
-      if (host === notesProtocol && protocols.has(toolsProtocol)) return toolsProtocol;
-      return protocols.values().next().value;
-    },
     perMessageDeflate: false,
     maxPayload: 1048576 + 16,
   });
@@ -153,7 +143,11 @@ export async function relay({
     room.host.send(tag);
   }
   server.on("upgrade", (req, socket, head) => {
-    const route = /^\/(host|pair|phone)\/([\w-]{43})$/.exec(req.url);
+    // A versioned path also prevents a host from joining a relay that
+    // blindly echoes whichever subprotocol the client offers first.
+    if (!req.url.startsWith(relayPrefix) || req.headers["sec-websocket-protocol"] !== relayProtocol)
+      return socket.destroy();
+    const route = /^\/(host|pair|phone)\/([\w-]{43})$/.exec(req.url.slice(relayPrefix.length));
     if (
       !route ||
       req.headers.host !== url.host ||

@@ -59,7 +59,7 @@ export function startClient(role, { open, decode, mount }) {
     if (socket?.readyState === 1)
       socket.transmit(JSON.stringify({ type, v, session, connection, ...payload }));
   }
-  function control(op, choice = "") {
+  function control(op) {
     const s = replica?.state;
     if (!active || !s || pending || replica.syncing || socket.readyState !== 1) return;
     if (now() - seen > 5000000) {
@@ -69,7 +69,7 @@ export function startClient(role, { open, decode, mount }) {
     pendingOp = op;
     pending = ++last;
     view.sending();
-    send("command", { id: pending, epoch: s.epoch, visit: s.visit, op, choice });
+    send("command", { id: pending, epoch: s.epoch, op });
     buttons();
   }
   function cancelPaint() {
@@ -179,8 +179,7 @@ export function startClient(role, { open, decode, mount }) {
     status("初期同期中");
     ping();
     ws.prepared = true;
-    ws.features = view.features?.(ws) ?? {};
-    send("ready", ws.features);
+    send("ready");
   }
   function clear() {
     active = false;
@@ -234,8 +233,6 @@ export function startClient(role, { open, decode, mount }) {
           connection,
           ready: ws.prepared,
           scene: view.scene,
-          noteRefs: ws.features?.noteRefs,
-          clock: ws.features?.clock,
           synced: replica.seq >= 0,
           pending,
           op: pendingOp,

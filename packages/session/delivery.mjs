@@ -1,12 +1,9 @@
 // One delivery state per socket. A resumed lease retains its command
-// ledger, but always negotiates capabilities and confirms a new snapshot.
+// ledger, but always confirms a new snapshot.
 export function createDelivery(role) {
   let ready = false,
     confirmed = false,
-    initialized = false,
-    tools = false,
-    clock = false,
-    noteRefs = false;
+    initialized = false;
   let snapshot, last, note;
   return {
     get ready() {
@@ -18,22 +15,15 @@ export function createDelivery(role) {
     get initialized() {
       return initialized;
     },
-    get tools() {
-      return tools;
-    },
-    prepare(features) {
+    prepare() {
       if (ready) return false;
       ready = true;
-      tools = role === "presenter" || (role === "remote" && features.tools === true);
-      noteRefs = tools && features.noteRefs === true;
-      clock =
-        features.clock === true && (role === "audience" || (role === "presenter" && noteRefs));
       return true;
     },
     frame(full, seq, initial, clockOnly, digestFor) {
       if (!ready) throw Error("delivery.not-ready");
       const id = full.note?.id;
-      const reference = noteRefs && !initial && id && note === id;
+      const reference = !initial && id && note === id;
       const state = reference ? { ...full, note: id } : full;
       last = { seq, digest: digestFor(reference ? role + ".ref" : role, state) };
       note = id;
@@ -42,7 +32,7 @@ export function createDelivery(role) {
         confirmed = false;
         return { type: "snapshot", payload: { ...last, state } };
       }
-      if (clockOnly && clock && confirmed)
+      if (clockOnly && role !== "remote" && confirmed)
         return { type: "clock", payload: { ...last, anchor: state.anchor } };
       return { type: "update", payload: { ...last, state } };
     },
@@ -54,7 +44,7 @@ export function createDelivery(role) {
         if (digest !== last.digest) return "resync";
         confirmed = true;
       }
-      if (confirmed && tools && !initialized) {
+      if (confirmed && role !== "audience" && !initialized) {
         initialized = true;
         return "initialize";
       }
