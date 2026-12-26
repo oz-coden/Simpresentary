@@ -2,23 +2,24 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { AssetPacket } from "@simpresentary/browser";
 import type { CompiledProject, Element, Scene } from "@simpresentary/core";
-import { visibleContent } from "@simpresentary/core";
+import { publicDefinition } from "@simpresentary/core";
 import { validatePacketFonts } from "./io.js";
 
 type Bundle = { project: CompiledProject; packets: AssetPacket[] };
-// Keep only playback inputs. Resolve style references before collecting the public media.
-export function handoutData({ project: { definition: d }, packets }: Bundle) {
+// Only Handout renames IDs and flattens styles for standalone playback.
+export function handoutData({ project, packets }: Bundle) {
+  const d = publicDefinition(project.definition);
   const styles = new Map(d.styles.map((s) => [s.id, s]));
-  const media = new Map<string, string>();
+  const media = new Map(d.assets.map((asset, i) => [asset.id, "a" + i]));
   function use(id: string) {
-    if (!media.has(id)) media.set(id, "a" + media.size);
-    return media.get(id)!;
+    const key = media.get(id);
+    if (!key) throw Error("handout.media");
+    return key;
   }
   function projectObjects(objects: Element[], steps: Scene["steps"]) {
-    const visible = objects;
-    const ids = new Map(visible.map((o, i) => [o.id, "o" + i]));
+    const ids = new Map(objects.map((o, i) => [o.id, "o" + i]));
     const id = (name: string) => ids.get(name)!;
-    const output = visible.map((o) => {
+    const output = objects.map((o) => {
       const { style, ...own } = o;
       const result: Element = { ...styles.get(style ?? ""), ...own, id: id(o.id) };
       if (o.parent) result.parent = id(o.parent);
@@ -40,7 +41,7 @@ export function handoutData({ project: { definition: d }, packets }: Bundle) {
     }));
     return { objects: output, steps: tracks };
   }
-  const { layers: included, scenes: publicScenes } = visibleContent(d);
+  const { layers: included, scenes: publicScenes } = d;
   const layers = included.map((l, i) => ({
     id: "l" + i,
     placement: l.placement,
@@ -61,8 +62,7 @@ export function handoutData({ project: { definition: d }, packets }: Bundle) {
   const assets = [],
     files = [];
   for (const a of d.assets) {
-    const key = media.get(a.id);
-    if (!key) continue;
+    const key = use(a.id);
     const p = byId.get(a.id);
     if (!p || p.sha256 !== a.sha256 || p.mime !== a.mime) throw Error("handout.media");
     const descriptor = {

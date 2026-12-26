@@ -160,13 +160,16 @@ export function appearance({ doc, current, edit, field, button, element, p, item
   );
   button(p, "スタイルを削除", () => {
     if (!confirm("現在の見た目を各オブジェクトに残して共有スタイルを削除しますか？")) return;
-    edit((d) => {
-      const st = d.styles.find((x) => x.id === style.id);
-      for (const item of uses(d, style.id)) {
-        for (const k of keys) if (st[k] !== undefined) item[k] ??= st[k];
-        delete item.style;
-      }
-      d.styles = d.styles.filter((x) => x.id !== style.id);
-    });
+    edit(
+      (d) => {
+        const st = d.styles.find((x) => x.id === style.id);
+        for (const item of uses(d, style.id)) {
+          for (const k of keys) if (st[k] !== undefined) item[k] ??= st[k];
+          delete item.style;
+        }
+        d.styles = d.styles.filter((x) => x.id !== style.id);
+      },
+      { allScenes: true },
+    );
   });
 }

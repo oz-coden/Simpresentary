@@ -48,3 +48,47 @@ export function visibleContent(d: Project) {
   }));
   return { layers, scenes };
 }
+
+// Strip authoring metadata and collect the media needed by visible content.
+// Audience and Handout use this same allowlist before formatting their output.
+export function publicDefinition(d: Project) {
+  const { scenes, layers } = visibleContent(d);
+  const used = new Set<string>(),
+    styleIds = new Set<string>(),
+    inherited = new Set<string>();
+  for (const part of [...layers, ...scenes]) {
+    part.objects = part.objects.map((o) => {
+      if (o.asset) used.add(o.asset);
+      if (o.style) styleIds.add(o.style);
+      if (o.kind === "text") {
+        if (o.fontId) used.add(o.fontId);
+        else if (o.style) inherited.add(o.style);
+      } else if (o.fontId) {
+        const { fontId, ...shape } = o;
+        return shape;
+      }
+      return o;
+    });
+  }
+  const styles = d.styles
+    .filter((s) => styleIds.has(s.id))
+    .map((s) => {
+      if (!s.fontId) return s;
+      if (inherited.has(s.id)) {
+        used.add(s.fontId);
+        return s;
+      }
+      const { fontId, ...paint } = s;
+      return paint;
+    });
+  const assets = d.assets
+    .filter((asset) => used.has(asset.id))
+    .map(({ id, mime, sha256, bytes, fontFamily }) => ({
+      id,
+      mime,
+      sha256,
+      bytes,
+      ...(fontFamily ? { fontFamily } : {}),
+    }));
+  return { viewport: d.viewport, assets, styles, layers, scenes };
+}

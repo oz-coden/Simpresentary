@@ -1,4 +1,4 @@
-import { appendFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { build as bundle } from "esbuild";
 import { notices } from "./notices.mjs";
 
@@ -18,14 +18,32 @@ await build({
   sourcemap: true,
 });
 
-await build({
-  entryPoints: ["packages/browser/present/app.mjs"],
-  bundle: true,
-  format: "iife",
-  platform: "browser",
-  target: "es2022",
-  outfile: "packages/browser/dist/present.js",
-});
+const [page, stage, controls] = await Promise.all(
+  ["index", "stage", "controls"].map((name) =>
+    readFile("packages/browser/present/" + name + ".html", "utf8"),
+  ),
+);
+for (const role of ["audience", "presenter", "remote"]) {
+  const content =
+    role === "audience"
+      ? stage
+      : controls
+          .replace(/<!--(presenter|remote)-->([\s\S]*?)<!--\/\1-->/g, (_, target, fragment) =>
+            role === target ? fragment : "",
+          )
+          .replace("<!--stage-->", stage);
+  const out = "packages/browser/dist/" + role;
+  await writeFile(out + ".html", page.replace("<!--content-->", content));
+  await build({
+    entryPoints: ["packages/browser/present/" + role + ".mjs"],
+    bundle: true,
+    format: "iife",
+    platform: "browser",
+    target: "es2022",
+    minify: role === "remote",
+    outfile: out + ".js",
+  });
+}
 
 await build({
   entryPoints: ["packages/browser/editor/app.mjs"],

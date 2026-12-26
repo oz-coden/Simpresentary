@@ -197,3 +197,27 @@ test("Reading tools validate role, size, position and strict envelopes", () => {
   ])
     assert.throws(() => decode({ ...image, ...changes }, remote));
 });
+
+test("Script references require negotiation, a matching prior note and contiguous updates", () => {
+  const replica = new Replica();
+  const update = (seq, id = state.note.id) => {
+    const projected = { ...state, note: id };
+    return { type: "update", seq, state: projected, digest: hash(projected) };
+  };
+  const options = { noteRefs: true };
+  assert.throws(() => decode(update(2)));
+  assert.throws(() => decode({ ...update(2), type: "snapshot" }, options));
+  assert.throws(() => decode(update(2), { ...options, role: "audience" }));
+  assert.equal(replica.accept(decode(update(2), options)), "resync");
+  assert.equal(replica.accept(snapshot), "applied");
+  const ref = decode(update(2), options);
+  assert.equal(replica.accept(ref), "applied");
+  assert.equal(replica.state.note, state.note);
+  assert.equal(ref.state.note, state.note.id);
+  assert.equal(replica.accept(update(3, "other")), "resync");
+  assert.equal(replica.seq, 2);
+  assert.equal(replica.accept({ ...snapshot, seq: 4 }), "applied");
+  assert.equal(replica.accept(update(6)), "resync");
+  assert.equal(replica.accept({ ...snapshot, seq: 7 }), "applied");
+  assert.equal(replica.accept({ ...update(8), digest: snapshot.digest }), "resync");
+});

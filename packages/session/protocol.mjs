@@ -3,7 +3,6 @@ import { bool, positive, previewFrame, shape, str, uint } from "./fields.mjs";
 
 export const version = 1;
 export const maxExtrapolationUs = 2000000;
-export const toolsProtocol = "simpresentary.tools.v1";
 const num = (n) => Number.isSafeInteger(n) && n >= 0;
 function fields(m, list) {
   const keys = list.split(" ");
@@ -25,7 +24,13 @@ export function decode(raw) {
       shape(m, { type: str, v: uint, session: str, connection: str, ...payload });
     switch (m.type) {
       case "ready":
-        if (fields(m, common) || (fields(m, common + " tools") && m.tools === true)) return m;
+        if (
+          fields(m, common) ||
+          (m.tools === true &&
+            (fields(m, common + " tools") ||
+              (fields(m, common + " tools noteRefs") && m.noteRefs === true)))
+        )
+          return m;
         break;
       case "preview-permission":
         if (matches({ enabled: bool })) return m;
@@ -130,7 +135,15 @@ export class Replica {
           Number(state.visit.slice(1)) < Number(this.state.visit.slice(1))))
     )
       return "old";
-    this.state = state;
+    // Validate the exact wire digest before resolving a reference. A reconnect
+    // or a gap must get a full snapshot, never a note from another scene.
+    if (typeof state.note === "string") {
+      if (type !== "update" || this.state?.note?.id !== state.note) {
+        this.syncing = true;
+        return "resync";
+      }
+      this.state = { ...state, note: this.state.note };
+    } else this.state = state;
     this.seq = seq;
     this.syncing = false;
     return "applied";

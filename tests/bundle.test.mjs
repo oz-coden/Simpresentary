@@ -21,6 +21,7 @@ import {
   openProject,
   saveProject,
 } from "@simpresentary/tools";
+import { applyChange } from "../packages/project/edits.mjs";
 import { workspace } from "../packages/tools/editor/workspace.mjs";
 
 function projectJson(p) {
@@ -357,4 +358,53 @@ test("failed open keeps the draft and confirmed New replaces only the discarded 
   assert.equal(restored.project.hash, fresh.project.hash);
   await reopened.command({ op: "save", version: 1, name: "saved" });
   await reopened.close();
+});
+
+test("Compact Studio revisions validate before commit and replay undo and redo exactly", async (t) => {
+  const dir = await folder(t);
+  const w = await workspace({ dir });
+  t.after(() => w.close());
+  const { version, project } = await w.command({ op: "read" });
+  const edit = {
+    op: "edit",
+    compact: true,
+    version,
+    projectHash: project.hash,
+    change: { commonNotes: ["Q&A"] },
+  };
+  for (const invalid of [
+    { projectHash: "stale" },
+    { version: version + 1 },
+    { projectHash: undefined },
+    { change: { scenes: [[]] } },
+    { change: { scenes: { 1: [null] } } },
+    { json: "{}" },
+  ])
+    await assert.rejects(w.command({ ...edit, ...invalid }));
+  const saved = await w.command(edit);
+  assert.equal(saved.version, version + 1);
+  await assert.rejects(w.command(edit));
+  const reverse = await w.command({
+    op: "undo",
+    compact: true,
+    version: saved.version,
+    projectHash: saved.hash,
+  });
+  const forward = await w.command({
+    op: "redo",
+    compact: true,
+    version: reverse.version,
+    projectHash: reverse.hash,
+  });
+  let d = project.definition;
+  for (const response of [saved, reverse, forward]) {
+    assert.equal(response.project, undefined);
+    assert.equal(response.packets, undefined);
+    d = applyChange(d, response.change);
+    assert.equal(d.scenes, project.definition.scenes);
+    assert.equal(compileProject(d).hash, response.hash);
+  }
+  assert.equal(reverse.hash, project.hash);
+  assert.equal(forward.hash, saved.hash);
+  assert.equal(d.commonNotes, "Q&A");
 });

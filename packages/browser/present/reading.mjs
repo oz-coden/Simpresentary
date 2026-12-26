@@ -1,15 +1,12 @@
-import { renderNotes } from "@simpresentary/browser";
-import { slideViewer } from "./slide-preview.mjs";
+import { renderNotes } from "../dist/markup.js";
+import { $ } from "./dom.mjs";
 
-const $ = (id) => document.getElementById(id);
-
-export function readingPanels(phone, send) {
+export function readingPanels(viewer) {
   const tabs = new Map([
     ["readScript", "notes"],
     ["readCommon", "commonNotes"],
   ]);
-  const viewer = phone ? slideViewer($("thumbnail"), $("slideStatus"), send) : null;
-  if (phone) tabs.set("showSlide", "slidePane");
+  if (viewer) tabs.set("showSlide", "slidePane");
   let current = "notes",
     common = "",
     state;
@@ -45,14 +42,18 @@ export function readingPanels(phone, send) {
   for (const [id, panel] of tabs) $(id).onclick = () => select(panel);
   function available() {
     $("readCommon").hidden = !common;
-    $("reading").hidden = !common && (!phone || $("showSlide").hidden);
+    $("reading").hidden = !common && (!viewer || $("showSlide").hidden);
   }
   return {
     update(s, changed) {
       if (changed) offsets.delete("notes");
       if (changed || state?.stateId !== s.stateId) header();
       state = s;
-      if (current === "slidePane") viewer.update(s);
+    },
+    // A resync clears peer confirmation. Request thumbnails only after
+    // the client has queued its ACK for the replacement snapshot.
+    displayed() {
+      if (current === "slidePane" && state) viewer.update(state);
     },
     notes(value) {
       common = value;
@@ -74,7 +75,7 @@ export function readingPanels(phone, send) {
       state = null;
       common = "";
       $("commonNotes").replaceChildren();
-      if (phone) $("showSlide").hidden = true;
+      if (viewer) $("showSlide").hidden = true;
       available();
     },
   };

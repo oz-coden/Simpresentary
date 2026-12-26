@@ -40,7 +40,7 @@ Relay が配信する JavaScript はスマートフォン上で原稿を扱う�
 ```sh
 npm ci
 npm run pack:relay
-tar -czf simpresentary-relay.tgz -C dist/relay package.json package-lock.json server.mjs start.mjs LICENSE public/index.html public/style.css public/present.js
+tar -czf simpresentary-relay.tgz -C dist/relay package.json package-lock.json server.mjs start.mjs protocols.mjs LICENSE public/index.html public/style.css public/present.js
 ```
 
 転送するのは配布用アーカイブだけ。資料、原稿、復元ファイル、登録鍵を含めない。SHA-256 を記録し、SSH/SCP でサーバーの一般ユーザーのホームへ転送してから照合する。
@@ -153,6 +153,8 @@ location / {
 - **鍵の漏えい**　全 Remote を失効し、Relay を停止。登録鍵を両端で交換し、配信コードの完全性を確認してからサービスと発表を新規起動する。端末の紛失時も失効を行う。
 
 ## 6. 更新と切り戻し
+
+スマートフォンへの原稿の再送を省くには、PC、Relay、スマートフォンで開くページがすべて [原稿の参照](specs/relay.md#共通ノートとプレビュー) に対応している必要がある。共通ノートとプレビューに対応した版と混在する場合も操作でき、その場合は更新のたびに原稿の全文が届く。
 
 1. 第2節の展開先と配置先を新しい空のフォルダーに替え、同じ検証と権限設定を行う。例として配置先を `/opt/simpresentary-relay.next` とする。稼働版には上書きしない。現行の設定を安全に退避し、同じファイルシステム内の退避先 `/opt/simpresentary-relay.previous` が未使用であることを確認する。
 2. 発表終了後に `sudo systemctl stop simpresentary-relay` を実行する。`sudo mv -T /opt/simpresentary-relay /opt/simpresentary-relay.previous` で旧版を退避し、`sudo mv -T /opt/simpresentary-relay.next /opt/simpresentary-relay` で新しい版を固定の WorkingDirectory に置く。各操作が成功してから進む。

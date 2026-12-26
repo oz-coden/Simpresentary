@@ -60,8 +60,28 @@ export function trackValues(track: Track, localUs: number): Partial<Transform> {
   return values;
 }
 
-// A step owns its loops. Only finite, non-cloned endpoints become the next base.
+// Endpoints are sparse. Store at most one pose per changed target and step,
+// without making a copy of all objects at every step boundary.
+type Endpoints = Map<string, { step: number; pose: Transform }[]>;
+function before(endpoints: Endpoints, target: string, step: number) {
+  const entries = endpoints.get(target);
+  if (!entries || step <= 1) return;
+  let lo = 0,
+    hi = entries.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((entries[mid]?.step ?? Infinity) < step) lo = mid + 1;
+    else hi = mid;
+  }
+  return entries[lo - 1]?.pose;
+}
+
 export function schedule(scene: Scene, viewport: Project["viewport"]) {
+  return buildPlan(scene, viewport);
+}
+
+// A step owns its loops. Only finite, non-cloned endpoints become the next base.
+function buildPlan(scene: Scene, viewport: Project["viewport"], endpoints?: Endpoints) {
   const poses = new Map<string, Transform>();
   poses.set("camera", { ...base, x: viewport.width / 2, y: viewport.height / 2, ...scene.camera });
   for (const o of scene.objects) {
@@ -75,7 +95,7 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
       fail("view.name", "Camera views need distinct names");
     names.add(view.name);
   }
-  return scene.steps.map(({ animations }) => {
+  return scene.steps.map(({ animations }, index) => {
     const tracks: Track[] = [];
     const busy = new Map<string, number>();
     let finiteEnd = 0,
@@ -127,7 +147,17 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
       tracks.push(track);
       if (Number.isFinite(end)) {
         finiteEnd = Math.max(finiteEnd, end);
-        if (!a.cloneEveryMs) poses.set(a.target, { ...from, ...trackValues(track, duration) });
+        if (!a.cloneEveryMs) {
+          const pose = { ...from, ...trackValues(track, duration) };
+          poses.set(a.target, pose);
+          if (endpoints) {
+            const entries = endpoints.get(a.target) ?? [];
+            const last = entries.at(-1);
+            if (last?.step === index + 1) last.pose = pose;
+            else entries.push({ step: index + 1, pose });
+            endpoints.set(a.target, entries);
+          }
+        }
       }
     }
     const end = tracks.some((track) => track.end === Infinity) ? Infinity : finiteEnd;
@@ -136,7 +166,10 @@ export function schedule(scene: Scene, viewport: Project["viewport"]) {
 }
 
 type Timeline = ReturnType<typeof schedule>;
-const timelines = new WeakMap<Scene, { width: number; height: number; plan: Timeline }>();
+const timelines = new WeakMap<
+  Scene,
+  { width: number; height: number; plan: Timeline; endpoints: Endpoints }
+>();
 function timeline(d: Project, position: Position) {
   const scene = d.scenes[integer(position.scene)];
   if (!scene || integer(position.step) > scene.steps.length)
@@ -145,10 +178,11 @@ function timeline(d: Project, position: Position) {
   const { width, height } = d.viewport;
   let cached = timelines.get(scene);
   if (!cached || cached.width !== width || cached.height !== height) {
-    cached = { width, height, plan: schedule(scene, d.viewport) };
+    const endpoints: Endpoints = new Map();
+    cached = { width, height, plan: buildPlan(scene, d.viewport, endpoints), endpoints };
     timelines.set(scene, cached);
   }
-  return { scene, plan: cached.plan };
+  return { scene, plan: cached.plan, endpoints: cached.endpoints };
 }
 
 // An endless loop extends playback, but Back settles only the finite tracks.
@@ -181,28 +215,25 @@ export interface NodeSample {
 }
 export function frameAt(d: Project, pos: Position, elapsedUs: number) {
   integer(elapsedUs);
-  const { scene, plan } = timeline(d, pos);
+  const { scene, plan, endpoints } = timeline(d, pos);
   const changes = new Map<string, Partial<Transform>>();
   const clones = new Map<string, { index: number; pose: Partial<Transform> }[]>();
-  for (let i = 0; i < pos.step; i++) {
-    const active = i === pos.step - 1;
-    for (const tr of plan[i]?.tracks ?? []) {
-      const { animation: a, count, duration, start, end } = tr;
-      const time = active ? elapsedUs - start : end - start;
-      if (time < 0 || (!active && count === undefined)) continue;
-      if (a.cloneEveryMs) {
-        if (active && time < end - start)
-          clones.set(
-            a.target,
-            cloneSamples(time, duration, a.cloneEveryMs * 1000, limit, count).map(
-              ({ index, localUs }) => ({ index, pose: trackValues(tr, localUs) }),
-            ),
-          );
-        continue;
-      }
-      const localUs = !active || elapsedUs >= end ? duration : time % duration;
-      changes.set(a.target, { ...changes.get(a.target), ...trackValues(tr, localUs) });
+  for (const tr of plan[pos.step - 1]?.tracks ?? []) {
+    const { animation: a, count, duration, start, end } = tr;
+    const time = elapsedUs - start;
+    if (time < 0) continue;
+    if (a.cloneEveryMs) {
+      if (elapsedUs < end)
+        clones.set(
+          a.target,
+          cloneSamples(time, duration, a.cloneEveryMs * 1000, limit, count).map(
+            ({ index, localUs }) => ({ index, pose: trackValues(tr, localUs) }),
+          ),
+        );
+      continue;
     }
+    const localUs = elapsedUs >= end ? duration : time % duration;
+    changes.set(a.target, { ...changes.get(a.target), ...trackValues(tr, localUs) });
   }
   const { width, height } = d.viewport;
   const camera = {
@@ -210,6 +241,7 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
     x: width / 2,
     y: height / 2,
     ...scene.camera,
+    ...before(endpoints, "camera", pos.step),
     ...changes.get("camera"),
   };
   const world = multiply(
@@ -240,7 +272,13 @@ export function frameAt(d: Project, pos: Position, elapsedUs: number) {
         for (const c of clones.get(o.id) ?? []) visit(o, parent, alpha, c.index, c.pose);
         return;
       }
-      const p = { ...base, ...o, ...(fixed ? {} : changes.get(o.id)), ...pose };
+      const p = {
+        ...base,
+        ...o,
+        ...(!fixed && before(endpoints, o.id, pos.step)),
+        ...(!fixed && changes.get(o.id)),
+        ...pose,
+      };
       const opacity = alpha * p.opacity;
       if (!opacity) return;
       const screen = multiply(
