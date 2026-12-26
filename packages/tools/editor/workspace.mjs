@@ -2,6 +2,7 @@ import { lstat, opendir } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileProject, parseProject } from "@simpresentary/project";
+import { applyChange, difference } from "../../project/edits.mjs";
 import { handout } from "../dist/handout.js";
 import {
   assetTypes,
@@ -135,6 +136,11 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
     if (q.op !== "read" && q.version !== version)
       throw Error("別のタブで更新されました。再読込してください");
     if (q.projectHash !== undefined && hash !== q.projectHash) throw Error("editor.revision");
+    if (
+      q.change !== undefined &&
+      (q.op !== "edit" || q.json !== undefined || q.projectHash !== hash)
+    )
+      throw Error("editor.change");
     const previousPackets = current.packets;
     let result = {};
     switch (q.op) {
@@ -242,7 +248,9 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
               ...project.definition,
               assets: [...project.definition.assets, asset.value],
             })
-          : parseProject(q.json);
+          : q.change !== undefined
+            ? compileProject(applyChange(project.definition, q.change))
+            : parseProject(q.json);
         if (next.hash === hash) break;
         const packets = await packetsFor(current, next, asset?.bytes);
         const candidate = revision({ project: next, packets });
@@ -324,13 +332,23 @@ export async function workspace({ dir, name, presentation = {}, preferences, lau
     if (q.op !== "read") version++;
     if (q.op === "pickFile" || q.op === "open" || q.op === "save") await remember();
     trim(current, past, future);
+    const compact =
+      q.compact === true &&
+      q.projectHash === hash &&
+      !["read", "new", "open", "pickFile", "recover"].includes(q.op) &&
+      q.json === undefined;
     return {
       version,
       ...(prefs ? { remote: publicPreferences(prefs) } : {}),
       ...(launcher
         ? { home: launcher.home, nativePicker: !!launcher.pick, recent: names, folder: dir }
         : {}),
-      project: current.project,
+      ...(compact
+        ? {
+            hash: current.project.hash,
+            change: difference(project.definition, current.project.definition) ?? {},
+          }
+        : { project: current.project }),
       packets: q.op === "read" || current.packets !== previousPackets ? current.packets : undefined,
       name,
       pendingDraft: !!draft.pending,

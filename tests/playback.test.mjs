@@ -15,6 +15,7 @@ import { loadDirectory, validatePacketFonts } from "@simpresentary/tools";
 import { Authority } from "../packages/session/authority.mjs";
 import { registerScene, validCursor } from "../packages/session/display-validation.mjs";
 import { displaySample, publicScene } from "../packages/session/projection.mjs";
+import { handoutData } from "../packages/tools/dist/handout.js";
 
 const { project } = await loadDirectory("examples/network");
 const deck = project.definition;
@@ -440,7 +441,7 @@ test("step timing distinguishes loop playback from the finite Back position", ()
   assert.deepEqual(stepTiming(d, { scene: 0, step: 1 }), { end: Infinity, finiteEnd: 100000 });
 });
 
-test("Audience sends fonts only for text that uses them, including inherited layer fonts", () => {
+test("Audience and Handout include only fonts used by text, including inherited layer fonts", () => {
   const assets = ["unused", "direct", "shared"].map((id, index) => {
     const sha256 = String(index).repeat(64);
     return { id, sha256, path: "assets/" + sha256 + ".ttf", bytes: 1, mime: "font/ttf" };
@@ -475,6 +476,16 @@ test("Audience sends fonts only for text that uses them, including inherited lay
     projection.assets.map((a) => a.id),
     ["direct", "shared"],
   );
+  const handout = handoutData({
+    project: d,
+    packets: assets.map((a) => ({ ...a, base64: "AA==" })),
+  });
+  assert.deepEqual(
+    handout.packets.map((a) => a.sha256),
+    projection.assets.map((a) => a.sha256),
+  );
+  assert.equal(handout.definition.scenes[0].objects[1].fontId, "a0");
+  assert.equal(handout.definition.layers[0].objects[0].fontId, "a1");
   assert.ok(!JSON.stringify(projection).includes("unused"));
   assert.ok(registerScene(projection));
   const paint = frameAt(projection, initial(), 0).nodes.map((n) => n.paint);
@@ -502,4 +513,29 @@ test("display samples settle on the last frame, freeze on pause and keep live lo
   const loop = { ...view, step: 2 };
   assert.ok(sample(500000, { view: loop }).moving);
   assert.equal(sample(500000, { view: { ...loop, ended: true } }).moving, false);
+});
+
+test("Sparse endpoints compose simultaneous tracks, skipped steps and independent backward seeks", () => {
+  const steps = Array.from({ length: 100 }, () => []);
+  steps[0] = [
+    click,
+    { ...click, start: "with", to: { y: 50 } },
+    { ...click, start: "after", to: { x: 200 } },
+  ];
+  steps[33] = [{ ...click, to: { x: 400 } }];
+  steps[60] = [{ ...click, to: { y: 0 }, repeat: "forever" }];
+  steps[99] = [{ ...click, to: { x: 600 }, delayMs: 100 }];
+  const d = make(steps);
+  for (const [step, time, x, y] of [
+    [100, 150, 500, 50],
+    [1, 50, 50, 25],
+    [34, 50, 300, 50],
+    [61, 50, 400, 25],
+    [62, 0, 400, 50],
+    [2, 0, 200, 50],
+    [100, 0, 400, 50],
+    [0, 0, 0, 0],
+  ]) {
+    assert.deepEqual(at(d, step, time).screen.slice(4), [x, y]);
+  }
 });

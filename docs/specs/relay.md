@@ -35,7 +35,15 @@ Relay は TLS 終端と UI 配信元を含む。正しい UI なら Relay が観
 
 ## 共通ノートとプレビュー
 
-PC の制御接続は WebSocket サブプロトコル `simpresentary.tools.v1` を提示する。Remote は `simpresentary.v1`、`simpresentary.tools.v1` の順で提示する。Relay が双方の対応を確認して後者を選んだときだけ、Remote は `ready` に `tools: true` を付ける。この指定のない Remote には以下のメッセージを送らない。Remote への配信と要求は既存の暗号化経路を使う。
+PC は WebSocket の制御接続で `simpresentary.tools.v1`、`simpresentary.notes.v1` の順に提示する。Remote はその前に `simpresentary.v1` も提示する。Relay は接続中の PC と Remote が共に扱える形式を選ぶ。
+
+|選ばれた形式|Remote の `ready` の追加項目|配信内容|
+|---|---|---|
+|`simpresentary.v1`|なし|現在の原稿と進行状態|
+|`simpresentary.tools.v1`|`tools: true`|上記に加え、共通ノートと許可されたプレビュー|
+|`simpresentary.notes.v1`|`tools: true` と `noteRefs: true`|上記に加え、[同じ原稿の参照](session.md#原稿の同期)|
+
+以下の機能には `tools: true` が必要。Remote への配信と要求は暗号化した経路を使う。
 
 - **共通ノート**　初回の状態確認後、PC は Presenter と対応する Remote に、内容がある場合だけ `common-notes` を接続ごとに 1 回送る。表示を開く前から接続端末に届く。
 - **許可**　Presenter の `preview-permission` で全対応 Remote への許可を切り替える。初期値はオフ。送信元の Presenter が切断されると許可と未処理の要求を破棄する。

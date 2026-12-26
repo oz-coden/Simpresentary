@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
+import { notesProtocol, toolsProtocol } from "./protocols.mjs";
 
 // TLS is terminated by the local reverse proxy. Never use forwarded IPs for authentication.
 export async function relay({
@@ -33,8 +34,11 @@ export async function relay({
     // when the registered PC and this phone both advertise it.
     handleProtocols(protocols, req) {
       const id = /^\/phone\/([\w-]{43})$/.exec(req.url)?.[1];
+      if (!id && req.url.startsWith("/host/") && protocols.has(notesProtocol)) return notesProtocol;
       const host = rooms.get(id)?.host.protocol;
-      return host && protocols.has(host) ? host : protocols.values().next().value;
+      if (host && protocols.has(host)) return host;
+      if (host === notesProtocol && protocols.has(toolsProtocol)) return toolsProtocol;
+      return protocols.values().next().value;
     },
     perMessageDeflate: false,
     maxPayload: 1048576 + 16,

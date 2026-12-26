@@ -13,6 +13,14 @@ async function temp(t) {
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }
+async function studioSource(page) {
+  await page.click("#menu summary");
+  await page.click("#source");
+  await page.waitForSelector("#code[open]");
+  const d = JSON.parse(await page.inputValue("#json"));
+  await page.click("#closeCode");
+  return d;
+}
 test("all sample frames differ, repeat captures match and advancing packets move", async (t) => {
   const options = { width: 960, height: 540, dpr: 1 };
   const r = await openRenderer(bundle, options);
@@ -377,7 +385,7 @@ test("motion timeline creates keys, camera views and packet clones", async (t) =
   assert.equal(cam.start, "with");
   p.once("dialog", (d) => d.accept());
   await click('#stepActions button:has-text("削除")');
-  const updated = JSON.parse(await p.inputValue("#json")).scenes[1];
+  const updated = (await studioSource(p)).scenes[1];
   assert.equal(updated.steps.length, 0);
   assert.equal(updated.objects.find((o) => o.id === batch.target).template, undefined);
   assert.deepEqual(errors, []);
@@ -487,10 +495,7 @@ test("Studio connects two shapes and preserves individual style overrides", asyn
   await p.click("#position");
   await p.keyboard.press("Control+a");
   await revision(() => p.keyboard.press("ArrowRight"));
-  assert.equal(
-    JSON.parse(await p.inputValue("#json")).scenes[1].objects.find((o) => o.id === "ellipse1").x,
-    1101,
-  );
+  assert.equal((await studioSource(p)).scenes[1].objects.find((o) => o.id === "ellipse1").x, 1101);
   await p.click('[data-object="rect1"]');
   await change("塗り", "#aa1122");
   await change("共有の塗り", "#12aabb");
@@ -616,8 +621,23 @@ test("Studio edits common notes separately from scenes, including blur before ta
   const qa = "**質問**\n回答\n---\n参考資料";
   await p.click("#commonTab");
   assert.equal(await p.inputValue("#notes"), "");
+  const originalRow = await p.waitForSelector("#scenes button");
+  const edited = p.waitForResponse(
+    (r) => r.url().endsWith("/command") && r.request().postDataJSON()?.op === "edit",
+  );
   await p.fill("#notes", qa);
   await p.click("#sceneTab");
+  const response = await edited;
+  const input = response.request().postDataJSON();
+  assert.deepEqual(input.change, { commonNotes: [qa] });
+  assert.equal(input.json, undefined);
+  const output = await response.json();
+  assert.equal(output.project, undefined);
+  assert.deepEqual(output.change, input.change);
+  await p.waitForSelector("#undo:enabled");
+  assert.ok(
+    await originalRow.evaluate((node) => node === document.querySelector("#scenes button")),
+  );
   assert.equal(await p.inputValue("#notes"), script);
   await p.click("#next");
   await p.waitForFunction(() =>

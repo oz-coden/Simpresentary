@@ -435,6 +435,18 @@ test("Private reading panels preserve notes and only request the current slide w
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript(instrument, 0);
   }
+  await phone.addInitScript(() => {
+    window.noteFrames = [];
+    window.observeRemote = ({ type, state }) => {
+      if (type !== "snapshot" && type !== "update") return;
+      const note = state.note;
+      window.noteFrames.push([
+        type,
+        typeof note === "string" ? note : note?.id,
+        typeof note?.script === "string",
+      ]);
+    };
+  });
   const wire = [];
   phone.on("websocket", (socket) =>
     socket.on("framereceived", ({ payload }) => wire.push(payload)),
@@ -446,9 +458,12 @@ test("Private reading panels preserve notes and only request the current slide w
   const audience = await opened;
   await audience.waitForSelector("#wait", { state: "hidden" });
   assert.ok(!(await audience.content()).includes("private-answer"));
+  assert.equal(await audience.locator("main,dialog,#notes").count(), 0);
+  assert.equal(await pc.locator("#showSlide,#thumbnail,#wake").count(), 0);
   assert.equal(await pc.isChecked("#sharePreview"), false);
   await phone.goto(await qr(pc));
   await online(phone);
+  assert.equal(await phone.locator("#stage,#invite,#qr,#sharePreview").count(), 0);
   const received = (type) =>
     phone.evaluate((type) => window.received.filter(([name]) => name === type).length, type);
   const image = () => phone.waitForFunction(() => document.querySelector("#thumbnail").width > 0);
@@ -474,6 +489,13 @@ test("Private reading panels preserve notes and only request the current slide w
   await click(pc, "start");
   await click(phone, "next");
   await state(pc, "Scene2_Step0");
+  await state(phone, "Scene2_Step0");
+  const frames = await phone.evaluate(() => window.noteFrames);
+  const [, first, full] = frames[0];
+  assert.ok(first && full);
+  assert.equal(frames.filter(([, id, script]) => id === first && script).length, 1);
+  assert.ok(frames.some(([type, id, script]) => type === "update" && id === first && !script));
+  assert.ok(frames.some(([, id, script]) => id !== first && script));
   assert.equal(await scroll("#commonNotes"), 160);
   assert.equal(await received("common-notes"), 1);
   await pc.check("#sharePreview");
@@ -508,6 +530,12 @@ test("Private reading panels preserve notes and only request the current slide w
   assert.equal(await received("preview-frame"), count);
   await phone.click("#showSlide");
   await image();
+  const snapshots = await received("snapshot");
+  await phone.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await phone.waitForFunction((n) => window.snap > n, snapshots);
+  await image();
+  assert.ok(await phone.isVisible("#thumbnail"));
+  assert.equal(await received("common-notes"), 1);
   await pc.uncheck("#sharePreview");
   await phone.waitForSelector("#showSlide", { state: "hidden" });
   assert.equal(await thumb.evaluate((el) => el.width), 0);

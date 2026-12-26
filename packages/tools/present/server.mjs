@@ -35,11 +35,7 @@ export async function serve(
       })),
   );
   const base = new URL("../../browser/", import.meta.url);
-  const [html, script, css] = await Promise.all(
-    ["present/index.html", "dist/present.js", "present/style.css"].map((path) =>
-      readFile(new URL(path, base)),
-    ),
-  );
+  const css = await readFile(new URL("present/style.css", base));
   const peers = new Set(),
     tickets = new Map(),
     leases = new Map(),
@@ -105,9 +101,14 @@ export async function serve(
           p.online = bridge.online;
           send(p, "relay", { online: p.online });
         }
-        const state = roles[p.role];
-        digests[p.role] ??= hash(state);
-        const digest = digests[p.role];
+        const full = roles[p.role];
+        const note = full.note?.id;
+        const reference = p.noteRefs && p !== snapshot && note && p.note === note;
+        const state = reference ? { ...full, note } : full;
+        const key = reference ? p.role + ".ref" : p.role;
+        digests[key] ??= hash(state);
+        const digest = digests[key];
+        p.note = note;
         p.last = { seq, digest };
         if (p === snapshot) {
           p.confirmed = false;
@@ -179,6 +180,7 @@ export async function serve(
     if (m.type === "ready" && !p.ready) {
       p.ready = true;
       p.tools = p.role === "presenter" || (p.role === "remote" && m.tools === true);
+      p.noteRefs = p.tools && m.noteRefs === true;
       publish(p);
       return;
     }
@@ -314,6 +316,9 @@ export async function serve(
     } else ws.on("message", receive);
   }
   async function listen(role, host, port) {
+    const [html, script] = await Promise.all(
+      ["html", "js"].map((ext) => readFile(new URL("dist/" + role + "." + ext, base))),
+    );
     signal?.throwIfAborted();
     const server = http();
     servers.push(server);

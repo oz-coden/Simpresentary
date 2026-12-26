@@ -13,6 +13,12 @@ Studio で作成した資料を PC が読み込み、シーン、ステップ、
 |起動と入出力|[packages/tools](../packages/tools)|CLI、保存、ヘッドレス Chromium、編集・発表用ローカルサーバーを扱う|
 |スマートフォン接続|[relay](../relay)|Remote の画面を配信し、PC との通信を中継する|
 
+## Studio の編集
+
+[画面の起点](../packages/browser/editor/app.mjs) が編集中の資料、選択範囲、再生位置を管理する。[一覧](../packages/browser/editor/navigation.mjs)、[プロパティ](../packages/browser/editor/properties.mjs)、[ファイル操作](../packages/browser/editor/files.mjs)、[発表と接続設定](../packages/browser/editor/presentation.mjs) はそれぞれ必要な状態と操作を受け取る。
+
+[コマンドキュー](../packages/browser/editor/commands.mjs) は原稿の確定と保存・発表開始を順に処理する。検証に失敗した場合、その編集を前提にしていた保存や発表を取り消す。[変更の反映](specs/local-io.md#studio-の差分更新)では、変更のない枝を共有し、シーンや要素の一覧は ID で行を再利用する。原稿だけを変更したときはキャンバスと一覧を更新しない。
+
 ## 資料を開いてから描画するまで
 
 1. Tools が [定義ファイルと素材](specs/local-io.md) を読み、Project が [資料の形式](specs/project-format.md) を検査する。編集の反映時には新しい定義を作る。起動済みの発表は開始時の定義を使い続ける。
@@ -21,6 +27,20 @@ Studio で作成した資料を PC が読み込み、シーン、ステップ、
 4. Browser は素材のバイト数と SHA-256 を再検査して画像とフォントを読み込み、Canvas に描く。原稿や図形内の文字列を任意の HTML として実行しない。
 
 [`stepTiming`](../packages/core/src/playback.ts) はステップの演出がすべて終わる時刻と、有限の演出だけが終わる時刻を区別する。無限に繰り返す演出がある場合も、「戻る」で使うのは有限の演出の終了時刻。Presenter と Audience は[表示時刻](../packages/session/projection.mjs)が変わる間だけ連続描画する。静止中も発表時計は独立して進み、位置や画面サイズの変更時には再描画する。
+
+各シーンの再生計画には、ステップごとに有限演出が終わった対象の最終姿勢を記録する。描画時は対象ごとに直前の終値を二分探索し、現在のステップの演出だけを補間する。ループ中の姿勢やクローンは次のステップへ持ち越さない。このため、途中から再生しても直前の描画順には依存しない。
+
+## 発表画面と HTML 配布
+
+[ビルド](../scripts/build-browser.mjs) は画面ごとに HTML と JavaScript を生成する。[接続処理](../packages/browser/present/client.mjs) が時計・同期・再接続を管理する。
+
+|画面|固有の処理|共通の処理|
+|---|---|---|
+|[Presenter](../packages/browser/present/presenter.mjs)|招待、復旧、プレビュー生成|Audience と描画、Remote と原稿表示・進行操作を共有|
+|[Audience](../packages/browser/present/audience.mjs)|全画面表示、観客画面同士の同期確認|[描画と素材の準備](../packages/browser/present/display.mjs)|
+|[Remote](../packages/browser/present/remote.mjs)|Relay 接続、点灯維持、プレビュー取得|[原稿と進行操作](../packages/browser/present/controls.mjs)|
+
+[公開用の定義](../packages/core/src/visible.ts) は、表示される要素と必要な素材・フォントを選び、原稿やファイルパスを除く。Audience と Presenter がこの定義を受け取る。[HTML Handout](../packages/tools/src/handout.ts) は同じ定義から ID を振り直し、スタイルを要素に展開して素材を埋め込む。
 
 ## スマートフォンで「次へ」を押したとき
 

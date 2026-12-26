@@ -493,3 +493,21 @@ test("Preview requests are scoped to a confirmed viewer, the current epoch and l
     "executed",
   );
 });
+
+test("Only confirmed script support uses references, initial and repair snapshots include the full script", async (t) => {
+  for (const noteRefs of [false, true]) {
+    const app = await serve(bundle);
+    t.after(() => app.close());
+    const pc = await open(app.presenter);
+    await pc.next("welcome");
+    const { state } = await pc.ready(noteRefs ? { tools: true, noteRefs: true } : {});
+    assert.ok(state.note.script);
+    await pc.command(1, "start", state);
+    const updated = await pc.next("update");
+    assert.deepEqual(updated.state.note, noteRefs ? state.note.id : state.note);
+    pc.send("resync");
+    const reset = await pc.next("snapshot");
+    assert.deepEqual(reset.state.note, state.note);
+    pc.ws.close();
+  }
+});

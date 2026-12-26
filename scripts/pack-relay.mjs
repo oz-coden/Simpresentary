@@ -3,9 +3,11 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 const out = "dist/relay";
 await mkdir(out + "/public", { recursive: true });
 await copyFile("LICENSE", out + "/LICENSE");
-for (const file of ["server.mjs", "start.mjs"]) await copyFile("relay/" + file, out + "/" + file);
-for (const file of ["present/index.html", "present/style.css", "dist/present.js"])
-  await copyFile("packages/browser/" + file, out + "/public/" + file.split("/")[1]);
+for (const file of ["server.mjs", "start.mjs", "protocols.mjs"])
+  await copyFile("relay/" + file, out + "/" + file);
+await copyFile("packages/browser/dist/remote.html", out + "/public/index.html");
+await copyFile("packages/browser/dist/remote.js", out + "/public/present.js");
+await copyFile("packages/browser/present/style.css", out + "/public/style.css");
 const {
   dependencies: { ws },
 } = JSON.parse(await readFile("package.json", "utf8"));

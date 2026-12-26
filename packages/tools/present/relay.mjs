@@ -1,5 +1,5 @@
 import { WebSocket } from "ws";
-import { toolsProtocol } from "../../session/protocol.mjs";
+import { hostProtocols } from "../../../relay/protocols.mjs";
 export function settings(
   origin = process.env.SIMPRESENTARY_RELAY,
   secret = process.env.SIMPRESENTARY_RELAY_KEY,
@@ -34,7 +34,7 @@ export function connectRelay(config, session, accept) {
     const deadline = performance.now() + 5000;
     const ws = new WebSocket(
       origin.replace(/^https/, "wss") + path,
-      path.startsWith("/host/") ? [toolsProtocol] : [],
+      path.startsWith("/host/") ? hostProtocols : [],
       {
         headers: { Authorization: "Bearer " + secret },
         ca,

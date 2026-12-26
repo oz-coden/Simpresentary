@@ -273,11 +273,17 @@ export function createStage(ui) {
     }
     if (Math.hypot(p.x - from.x, p.y - from.y) * z < 2 && !drag.draft) return;
     guides = [];
-    const d = structuredClone(ui.doc()),
-      dx = e.ctrlKey ? p.x - from.x : snap("x", p.x - from.x),
+    const source = ui.doc(),
+      index = ui.cursor().scene;
+    const d = { ...source, scenes: source.scenes.slice() };
+    const scene = source.scenes[index];
+    const selected = new Set(ui.selected());
+    const objects = scene.objects.map((o) => (selected.has(o.id) ? { ...o } : o));
+    d.scenes[index] = { ...scene, objects };
+    const dx = e.ctrlKey ? p.x - from.x : snap("x", p.x - from.x),
       dy = e.ctrlKey ? p.y - from.y : snap("y", p.y - from.y);
-    for (const o of d.scenes[ui.cursor().scene].objects) {
-      if (o.connection || !ui.selected().includes(o.id)) continue;
+    for (const o of objects) {
+      if (o.connection || !selected.has(o.id)) continue;
       const b = drag.start.get(o.id);
       if (!b) continue;
       if (kind === "move") {
