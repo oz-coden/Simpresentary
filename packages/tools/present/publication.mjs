@@ -13,28 +13,21 @@ export function createPublisher(authority, peers, current, send) {
     try {
       const roles = authority.projectRoles();
       roles.presenter.devices = [...peers]
-        .filter((p) => current(p) && p.ready)
+        .filter((p) => current(p) && p.delivery.ready)
         .map((p) => ({ role: p.role, id: p.id.slice(0, 6) }));
       const digests = {};
+      const digestFor = (key, state) => (digests[key] ??= hash(state));
       for (const p of peers) {
-        if (!current(p) || !p.ready) continue;
+        if (!current(p) || !p.delivery.ready) continue;
 
-        const full = roles[p.role];
-        const note = full.note?.id;
-        const reference = p.noteRefs && p !== snapshot && note && p.note === note;
-        const state = reference ? { ...full, note } : full;
-        const key = reference ? p.role + ".ref" : p.role;
-        digests[key] ??= hash(state);
-        const digest = digests[key];
-        p.note = note;
-        p.last = { seq, digest };
-        if (p === snapshot) {
-          p.confirmed = false;
-          p.sync = p.last;
-        }
-        if (clockOnly && p.clock && p.confirmed)
-          send(p, "clock", { seq, digest, anchor: state.anchor });
-        else send(p, p === snapshot ? "snapshot" : "update", { seq, digest, state });
+        const { type, payload } = p.delivery.frame(
+          roles[p.role],
+          seq,
+          p === snapshot,
+          clockOnly,
+          digestFor,
+        );
+        send(p, type, payload);
       }
     } catch {
       authority.stop("projection.failed");
@@ -45,8 +38,8 @@ export function createPublisher(authority, peers, current, send) {
   return {
     publish,
     disconnected(p) {
-      if (p.ready) dirty = true;
-      p.ready = false;
+      if (p.delivery.ready) dirty = true;
+      p.delivery.disconnect();
     },
     tick(time) {
       if (dirty) publish();

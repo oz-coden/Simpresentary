@@ -8,7 +8,7 @@ import { launcher } from "./launcher.mjs";
 import { createMotion } from "./motion.mjs";
 import { navigation } from "./navigation.mjs";
 import { createNotesEditor } from "./notes.mjs";
-import { arrange, fresh, group, paste, remove, subtree, ungroup } from "./objects.mjs";
+import { objectActions } from "./object-actions.mjs";
 import { presentationControls } from "./presentation.mjs";
 import { renderProperties } from "./properties.mjs";
 import { bindShortcuts } from "./shortcuts.mjs";
@@ -29,15 +29,21 @@ let paused = false,
   pos = initial(),
   origin = 0,
   busy = false,
-  selection = [],
-  clipboard = [];
-const locks = new Set(),
-  priorOpacity = new Map();
+  selection = [];
 const doc = () => state?.project.definition;
 const scene = () => doc().scenes[pos.scene];
 const preview = () => !!(pos.step || pos.ended);
-const key = (id) => `${scene().id}/${id}`;
-const locked = (id) => locks.has(key(id));
+const actions = objectActions({
+  scene,
+  selection: () => selection,
+  preview,
+  select,
+  edit,
+  center: () => stage.center(),
+  boxes: () => stage.boxes,
+  confirmDelete: () => confirm("対象に設定された演出も削除しますか？"),
+});
+const { add, act, locked, unlock } = actions;
 const cursor = () => ({
   ...pos,
   elapsedUs:
@@ -99,9 +105,7 @@ async function command(op, args = {}, target) {
     paused = false;
     pos = initial();
     selection = [];
-    locks.clear();
-    priorOpacity.clear();
-    clipboard = [];
+    actions.reset();
   } else if (target) {
     pos = {
       ...initial(),
@@ -214,7 +218,7 @@ const panels = navigation({
   select,
   toggle,
   locked,
-  unlock: (id) => locks.delete(key(id)),
+  unlock,
   add,
 });
 function renderObjects() {
@@ -230,75 +234,6 @@ function refresh() {
   properties();
   motion.refresh();
   stage.draw();
-}
-function add(kind, asset) {
-  if (preview()) return;
-  const center = stage.center();
-  edit((_, s, t) => {
-    const id = fresh(s.objects, kind),
-      o = { id, kind, x: Math.round(center.x - 110), y: Math.round(center.y - 60) };
-    if (kind === "text")
-      Object.assign(o, { text: "テキスト", fontSize: 42, y: Math.round(center.y) });
-    else if (kind === "line")
-      Object.assign(o, {
-        points: [
-          { x: 0, y: 0 },
-          { x: 220, y: 120 },
-        ],
-        stroke: "#5546cf",
-        strokeWidth: 6,
-      });
-    else
-      Object.assign(o, { width: 220, height: 120, ...(asset ? { asset } : { fill: "#796ae8" }) });
-    s.objects.push(o);
-    t.ids = [id];
-  });
-}
-function act(action) {
-  if (preview() || (!selection.length && action !== "paste")) return;
-  if (action === "group" && selection.length < 2) return;
-  if (action === "ungroup" && (selection.length !== 1 || selected(scene())[0]?.kind !== "group"))
-    return;
-  if (action === "copy") {
-    clipboard = structuredClone(subtree(scene().objects, selection));
-    return;
-  }
-  if (action === "lock") {
-    for (const id of selection) locks.add(key(id));
-    select([]);
-    return;
-  }
-  if (action === "delete") {
-    const ids = new Set(subtree(scene().objects, selection).map((o) => o.id));
-    if (
-      scene().steps.some((s) => s.animations.some((a) => ids.has(a.target))) &&
-      !confirm("対象に設定された演出も削除しますか？")
-    )
-      return;
-  }
-  edit((_, s, t, items) => {
-    if (action === "paste" || action === "duplicate") {
-      const source = action === "paste" ? clipboard : subtree(s.objects, t.ids);
-      if (!source.length) return false;
-      t.ids = paste(s.objects, source);
-    } else if (action === "delete") {
-      remove(s, t.ids);
-      t.ids = [];
-    } else if (action === "group") t.ids = group(s, items);
-    else if (action === "ungroup") t.ids = ungroup(s, items[0]);
-    else if (action === "hide") {
-      const obj = items[0],
-        id = key(obj.id);
-      if (obj.opacity === 0) obj.opacity = priorOpacity.get(id) ?? 1;
-      else {
-        priorOpacity.set(id, obj.opacity ?? 1);
-        obj.opacity = 0;
-      }
-    } else if (action === "front" || action === "back") {
-      const rest = s.objects.filter((o) => !t.ids.includes(o.id));
-      s.objects = action === "front" ? [...rest, ...items] : [...items, ...rest];
-    } else arrange(items, stage.boxes, action);
-  });
 }
 const notes = createNotesEditor({
   run,

@@ -47,15 +47,29 @@ function assertMime(bytes: Buffer, mime: string) {
   )
     fail("asset.pixels", "Image pixel budget exceeded");
 }
-export async function loadAssets(
+type Reader = ReturnType<typeof rootReader>;
+type Metadata = Omit<AssetPacket, "base64">;
+
+export function loadAssets(project: CompiledProject, reader: Reader): Promise<AssetPacket[]> {
+  return scanAssets(project, reader, (bytes) => ({ base64: bytes.toString("base64") }));
+}
+
+// On save, check each file and its glyph coverage without allocating a
+// second base64 copy of the entire bundle.
+export async function verifyAssets(project: CompiledProject, reader: Reader) {
+  return scanAssets(project, reader, () => ({}));
+}
+
+async function scanAssets<T extends object>(
   project: CompiledProject,
-  reader: ReturnType<typeof rootReader>,
-): Promise<AssetPacket[]> {
-  const packets: AssetPacket[] = [];
+  reader: Reader,
+  prepare: (bytes: Buffer) => T,
+): Promise<(Metadata & T)[]> {
+  const packets: (Metadata & T)[] = [];
   const assets = project.definition.assets;
   if (assets.length > 1024 || assets.reduce((sum, a) => sum + a.bytes, 0) > 256 * 1024 * 1024)
     fail("asset.budget", "Project exceeds 1024 assets or 256 MiB");
-  const verified = new Map<string, AssetPacket>();
+  const verified = new Map<string, { length: number; packet: Metadata & T }>();
   for (const a of project.definition.assets) {
     const suffix = a.path.split(".").at(-1) ?? "";
     if (assetTypes.get(suffix) !== a.mime)
@@ -64,9 +78,12 @@ export async function loadAssets(
       fail("font.descriptor", "Font family required");
     const cached = verified.get(a.path);
     if (cached) {
-      if (Buffer.byteLength(cached.base64, "base64") !== a.bytes)
-        fail("asset.bytes", "Asset length differs: " + a.id);
-      packets.push({ ...cached, id: a.id, ...(a.fontFamily ? { fontFamily: a.fontFamily } : {}) });
+      if (cached.length !== a.bytes) fail("asset.bytes", "Asset length differs: " + a.id);
+      packets.push({
+        ...cached.packet,
+        id: a.id,
+        ...(a.fontFamily ? { fontFamily: a.fontFamily } : {}),
+      });
       continue;
     }
     const bytes = await reader.read(a.path, a.bytes);
@@ -75,10 +92,10 @@ export async function loadAssets(
     assertMime(bytes, a.mime);
     if (a.mime === "image/svg+xml")
       validateSvg(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-    const packet: AssetPacket = {
+    const packet: Metadata & T = {
       id: a.id,
       mime: a.mime,
-      base64: bytes.toString("base64"),
+      ...prepare(bytes),
       sha256: a.sha256,
     };
     if (a.mime.startsWith("font/")) {
@@ -93,7 +110,7 @@ export async function loadAssets(
         fail("font.decode", "Font could not be decoded");
       }
     }
-    verified.set(a.path, packet);
+    verified.set(a.path, { length: bytes.length, packet });
     packets.push(packet);
   }
   validatePacketFonts(project, packets);
@@ -116,8 +133,8 @@ export function openProject(path: string) {
   return loadDirectory(bundleRoot(path));
 }
 
-const glyphCache = new WeakMap<AssetPacket, Set<number>>();
-export function validatePacketFonts(project: CompiledProject, packets: AssetPacket[]) {
+const glyphCache = new WeakMap<Metadata, Set<number>>();
+export function validatePacketFonts(project: CompiledProject, packets: Metadata[]) {
   const map = new Map(packets.map((p) => [p.id, p]));
   validateTextFonts(project, (id) => {
     const p = map.get(id);

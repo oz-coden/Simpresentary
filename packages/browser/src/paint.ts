@@ -1,7 +1,7 @@
 import { type Frame, type Matrix, multiply } from "@simpresentary/core";
 import { type Ink, intersects, type Region } from "./damage.js";
-import { layoutText } from "./markup.js";
 import type { PreparedResources } from "./resources.js";
+import { layoutText } from "./text-layout.js";
 
 export function paintScene(
   ctx: CanvasRenderingContext2D,

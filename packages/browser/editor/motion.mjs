@@ -1,39 +1,29 @@
 import { schedule, trackValues } from "@simpresentary/core";
+import {
+  addMotion,
+  addWaypoint,
+  applyView,
+  insertionPoint,
+  insertKey,
+  modesFor,
+  removeMotion,
+  saveView,
+  setMotionValue,
+} from "./motion-edits.mjs";
 
 import { fieldValue, optionsFor, panelRows } from "./panel.mjs";
 
 const choices = (values) => values.map((v) => [v, v]);
 const labels = { x: "X", y: "Y", rotation: "回転 °", opacity: "不透明度", scale: "倍率" };
-function preset(kind, o, viewport) {
-  const x = o?.x ?? viewport.width / 2,
-    y = o?.y ?? viewport.height / 2;
-  if (kind === "clone" || kind === "path") {
-    return {
-      path: [
-        { x, y },
-        { x: x + 240, y },
-      ],
-      durationMs: 2000,
-      ...(kind === "clone" ? { repeat: "forever", cloneEveryMs: 400 } : {}),
-    };
-  }
-  const to = {
-    move: { x: x + 200, y },
-    rotate: { rotation: (o?.rotation ?? 0) + 360 },
-    fade: { opacity: 0 },
-    zoom: { scale: (o?.scale ?? 1) * 1.5 },
-    camera: { x, y, scale: o?.scale ?? 1 },
-  };
-  return { to: to[kind], durationMs: 600 };
-}
-function insertKey(a, tr, atMs) {
-  const values = trackValues(tr, atMs * 1000);
-  const key = { atMs, to: Object.fromEntries(Object.keys(a.to).map((k) => [k, values[k]])) };
-  a.keyframes ??= [];
-  a.keyframes.push(key);
-  a.keyframes.sort((a, b) => a.atMs - b.atMs);
-  return key;
-}
+const modeLabels = {
+  camera: "カメラ移動",
+  move: "移動",
+  rotate: "回転",
+  zoom: "拡大縮小",
+  fade: "フェード",
+  path: "経路",
+  clone: "クローン経路",
+};
 export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
   const panel = document.querySelector("#motion"),
     props = document.querySelector("#motionProps"),
@@ -161,59 +151,23 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
     const kind = node(props, "select");
     kind.setAttribute("aria-label", "演出の種類");
     function options() {
-      const o = s.objects.find((x) => x.id === target.value);
-      const modes = !o
-        ? [["camera", "カメラ移動"]]
-        : o.connection
-          ? [["fade", "フェード"]]
-          : o.template
-            ? []
-            : [
-                ["move", "移動"],
-                ["rotate", "回転"],
-                ["zoom", "拡大縮小"],
-                ["fade", "フェード"],
-                ["path", "経路"],
-              ];
-      if (
-        o &&
-        !o.parent &&
-        !o.connection &&
-        !s.objects.some((x) => x.connection?.from === o.id || x.connection?.to === o.id) &&
-        (o.template || !s.steps.some((step) => step.animations.some((m) => m.target === o.id)))
-      )
-        modes.push(["clone", "クローン経路"]);
-      optionsFor(kind, modes);
+      optionsFor(
+        kind,
+        modesFor(s, target.value).map((mode) => [mode, modeLabels[mode]]),
+      );
     }
     options();
     button(props, "＋ 演出", () => {
       const id = target.value,
         mode = kind.value;
-      const last = tracks.at(-1),
-        start = !last ? "click" : Number.isFinite(last.end) ? "after" : "with";
-      update(
-        (_, sc, list) => {
-          const o = sc.objects.find((x) => x.id === id);
-          if (mode === "clone") o.template = true;
-          index = list.length;
-          list.push({ target: id, start, ...preset(mode, o ?? sc.camera, doc().viewport) });
-        },
-        last ? (start === "after" ? last.end : last.start) / 1000 : 0,
-      );
+      const { start, ms } = insertionPoint(tracks);
+      update((_, sc, list) => {
+        index = addMotion(sc, list, id, mode, start, viewport);
+      }, ms);
     });
     if (!a) return finish();
     node(props, "h3", `${index + 1} · ${a.target}`);
-    button(props, "演出を削除", () =>
-      update((m, sc, list) => {
-        list.splice(index, 1);
-        if (list.length) list[0].start = "click";
-        if (
-          m.cloneEveryMs &&
-          !sc.steps.some((step) => step.animations.some((x) => x.target === m.target))
-        )
-          delete sc.objects.find((o) => o.id === m.target).template;
-      }, 0),
-    );
+    button(props, "演出を削除", () => update((m, sc, list) => removeMotion(sc, list, m), 0));
     if (index)
       field(
         props,
@@ -279,12 +233,7 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
               m.path[i][k] = v;
             }),
           );
-        button(props, "＋ 経由点", () =>
-          update((m) => {
-            const next = m.path[i + 1] ?? { x: pt.x + 200, y: pt.y };
-            m.path.splice(i + 1, 0, { x: (pt.x + next.x) / 2, y: (pt.y + next.y) / 2 });
-          }),
-        );
+        button(props, "＋ 経由点", () => update((m) => addWaypoint(m, i)));
         if (a.path.length > 2)
           button(props, "削除", () =>
             update((m) => {
@@ -328,14 +277,7 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
       for (const k of Object.keys(a.to))
         field(props, labels[k], values[k], (v) =>
           update(
-            (m) => {
-              const dest = current
-                ? m.keyframes[keys.indexOf(current)]
-                : keyed
-                  ? insertKey(m, tr, local)
-                  : m;
-              dest.to[k] = v;
-            },
+            (m) => setMotionValue(m, tr, k, v, keyed ? local : undefined),
             keyed ? start + local : start + a.durationMs,
           ),
         );
@@ -344,23 +286,11 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
       node(props, "h3", "名前付き視点");
       button(props, "終点を登録", () => {
         const name = prompt("視点名")?.trim();
-        if (name)
-          update((_, sc) => {
-            const { x, y, scale } = { ...tr.from, ...a.to };
-            sc.views ??= [];
-            sc.views.push({ name, x, y, scale });
-          });
+        if (name) update((_, sc) => saveView(sc, tr, name));
       });
       for (const [i, { name, ...pose }] of (s.views ?? []).entries()) {
         button(props, name, () =>
-          update(
-            (m) => {
-              m.to = pose;
-              for (const k of m.keyframes ?? [])
-                k.to = { x: tr.from.x, y: tr.from.y, scale: tr.from.scale, ...k.to };
-            },
-            tr.start / 1000 + a.durationMs,
-          ),
+          update((m) => applyView(m, tr.from, pose), tr.start / 1000 + a.durationMs),
         );
         button(props, "削除", () =>
           update((_, sc) => {
