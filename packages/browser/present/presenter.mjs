@@ -9,7 +9,8 @@ startDisplay("presenter", (api) => {
     display = projection(api),
     common = controls(api, "presenter"),
     dialog = document.querySelector("dialog");
-  let audienceLink = "",
+  let relayOnline = false,
+    audienceLink = "",
     expiry;
   function clearQR() {
     clearTimeout(expiry);
@@ -22,8 +23,7 @@ startDisplay("presenter", (api) => {
     $("open").onclick = () => {
       if (api.active && audienceLink) window.open(audienceLink, "_blank", "noopener,noreferrer");
     };
-    $("start").onclick = () => control(api.state.stopped ? "start" : "stop");
-    $("recover").onclick = () => control("recover");
+    $("start").onclick = () => control(api.state.running ? "stop" : "start");
     $("release").onclick = () => control("release");
     $("finish").onclick = () => {
       if (confirm("発表を終了し、全端末を切断しますか？")) send("finish");
@@ -58,7 +58,7 @@ startDisplay("presenter", (api) => {
     text("project", s.projectId);
     text(
       "start",
-      s.stopped ? (s.reason === "host.ready" ? "発表開始" : "時計を再開") : "時計を停止",
+      !s.running ? (s.reason === "host.ready" ? "発表開始" : "時計を再開") : "時計を停止",
     );
     text("ready", "✓ 素材・フォント準備完了");
     text(
@@ -82,11 +82,12 @@ startDisplay("presenter", (api) => {
         " s  /  C " +
         (s.c / 1e6).toFixed(2) +
         " s  ·  " +
-        s.visit +
+        "epoch " +
+        s.epoch +
         "  ·  #" +
         s.rootSeq +
         "  " +
-        (s.fault || s.reason || ""),
+        (s.reason || ""),
     );
   }
   function message(m) {
@@ -107,16 +108,19 @@ startDisplay("presenter", (api) => {
     if (m.type === "notice" && m.code === "saved") text("receipt", "保存済み");
     if (m.type === "notice" && m.code === "revoked") text("receipt", "Remote失効済み");
     if (m.type === "relay") {
-      text("invite", m.online ? "Remote 接続" : "Relay 再接続中");
+      relayOnline = m.online;
+      if (!relayOnline) clearQR();
+      $("invite").disabled = api.blocked || !relayOnline;
+      text("invite", relayOnline ? "Remote 接続" : "Relay 再接続中（版・設定を確認）");
       return;
     }
     if (m.type === "audience") audienceLink = m.url;
     if (m.type === "paired") clearQR();
-    if (m.type === "invite") {
+    if (m.type === "invite" && relayOnline) {
       clearQR();
 
       QRCode.toCanvas($("qr"), m.url, { width: 280, margin: 4 }, (error) => {
-        if (error || !api.active) return;
+        if (error || !api.active || !relayOnline) return;
         const deadline = performance.now() + Math.min(90000, m.expiresAt - Date.now());
         function tick() {
           const ms = Math.min(deadline - performance.now(), m.expiresAt - Date.now());
@@ -139,7 +143,6 @@ startDisplay("presenter", (api) => {
       return display.scene;
     },
     paint: display.paint,
-    features: () => ({ tools: true, noteRefs: true, clock: true }),
     prepare(m, current) {
       audienceLink = m.audience;
       $("shareOption").hidden = !m.relay;
@@ -156,15 +159,14 @@ startDisplay("presenter", (api) => {
       $("sharePreview").disabled = !api.active || !api.relay;
       if (api.blocked) return;
       const s = api.state;
-      $("invite").disabled = !api.relay;
-      $("recover").hidden = !s.stopped || !(s.fault || s.reason === "host.restored");
+      $("invite").disabled = !relayOnline;
       $("release").hidden = !s.held;
-      $("start").disabled = Boolean(s.fault);
     },
     clear(pending) {
       common.clear(pending);
       display.clear();
       clearQR();
+      relayOnline = false;
       audienceLink = "";
       text("ready", "未接続");
       for (const id of ["candidate", "devices", "diagnostics", "project", "visual"]) text(id, "");

@@ -154,7 +154,7 @@ location / {
 
 ## 6. 更新と切り戻し
 
-スマートフォンへの原稿の再送を省くには、PC、Relay、スマートフォンで開くページがすべて [原稿の参照](specs/relay.md#共通ノートとプレビュー) に対応している必要がある。共通ノートとプレビューに対応した版と混在する場合も操作でき、その場合は更新のたびに原稿の全文が届く。
+Remote を使う場合は発表用 PC と Relay を同じ版にそろえる。[通信仕様 v2](specs/relay.md#接続) では、PC と Relay のどちらか一方だけを v1 から更新すると接続できない。プロキシが経路を限定している場合は `/v2/host/`、`/v2/pair/`、`/v2/phone/` の転送を許可する。公開 URL と登録鍵は引き続き使える。
 
 1. 第2節の展開先と配置先を新しい空のフォルダーに替え、同じ検証と権限設定を行う。例として配置先を `/opt/simpresentary-relay.next` とする。稼働版には上書きしない。現行の設定を安全に退避し、同じファイルシステム内の退避先 `/opt/simpresentary-relay.previous` が未使用であることを確認する。
 2. 発表終了後に `sudo systemctl stop simpresentary-relay` を実行する。`sudo mv -T /opt/simpresentary-relay /opt/simpresentary-relay.previous` で旧版を退避し、`sudo mv -T /opt/simpresentary-relay.next /opt/simpresentary-relay` で新しい版を固定の WorkingDirectory に置く。各操作が成功してから進む。

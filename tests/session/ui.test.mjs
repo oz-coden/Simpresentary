@@ -248,8 +248,10 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   await click(p, "next");
   await state(p, "Scene2_Step2");
   await p.waitForFunction(() => document.querySelector("#invite").textContent.includes("再接続"));
+  assert.ok(await p.isDisabled("#invite"));
   await env.restart();
   await online(r);
+  await p.waitForSelector("#invite:enabled");
   await state(r, "Scene2_Step2");
   await r.waitForFunction(() => document.querySelector("#wake").textContent === "点灯中");
   await click(r, "back");

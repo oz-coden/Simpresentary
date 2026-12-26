@@ -1,6 +1,6 @@
-# Remote Relay 通信仕様 v1
+# Remote Relay 通信仕様 v2
 
-[Remote の接続設計](../decisions/remote-relay.md)の実装契約。アプリケーションの認可、時刻、投影、入力重複排除は [Session v1](session.md) に従う。PC と同じ版の配布物を使う。
+[Remote の接続設計](../decisions/remote-relay.md)の実装契約。アプリケーションの認可、時刻、投影、入力重複排除は [Session v2](session.md) に従う。PC と同じ版の配布物を使う。
 
 ## 信頼とデータの所在
 
@@ -19,33 +19,27 @@ Relay は TLS 終端と UI 配信元を含む。正しい UI なら Relay が観
 
 ## 接続
 
-1. PC は明示した HTTPS origin を WSS に変換し、`/host/{session}` へ外向きに接続。Session ID は PC が発表ごとに32バイトの乱数から生成する。登録とペア確立には別の32バイトの登録鍵を Authorization Bearer で提示する。ブラウザー Origin 付きの登録、重複登録、リダイレクトを拒否。登録鍵は Remote の操作権を付与しない。
+すべての WSS 接続でサブプロトコル `simpresentary.v2` だけを提示する。Relay はパスと `Sec-WebSocket-Protocol` を照合し、別の版、指定なし、複数候補の接続を Upgrade 前に拒否する。
+
+1. PC は明示した HTTPS origin を WSS に変換し、`/v2/host/{session}` へ外向きに接続。Session ID は PC が発表ごとに32バイトの乱数から生成する。登録とペア確立には別の32バイトの登録鍵を Authorization Bearer で提示する。ブラウザー Origin 付きの登録、重複登録、リダイレクトを拒否。登録鍵は Remote の操作権を付与しない。
 2. Presenter はローカルの welcome で Relay origin または null を受ける。設定時は relay メッセージの online で接続状況を更新する。
    QR の URL は `https://ホスト/remote/{session}#招待券`。origin・パス・資格形式を検査し、招待券は90秒、1回。
    ブラウザーは初回読込と同一タブの fragment 変更のどちらでも、券を取得直後に現在 URL から除く。新しい招待では旧接続と再試行を終了し、以前の操作を再送せず新券で認証する。既存 lease の再接続では別端末用の QR を閉じない。
-3. スマートフォンは専用 origin から UI を取得し `/phone/{session}` へ同一 origin の WSS を開く。ワイルドカードを許可しない。Relay は登録中の PC に一時 ID（乱数32バイト）を通知する。PC は `/pair/{id}` へ外向きに接続する。ID は使用時、5秒経過時、または切断時に破棄する。
+3. スマートフォンは専用 origin から UI を取得し `/v2/phone/{session}` へ同一 origin の WSS を開く。ワイルドカードを許可しない。Relay は登録中の PC に一時 ID（乱数32バイト）を通知する。PC は `/v2/pair/{id}` へ外向きに接続する。ID は使用時、5秒経過時、または切断時に破棄する。
 
 ### 鍵交換と暗号化
 
 1. PC が32バイトの乱数を送り、スマートフォンは資格文字列の SHA-256 と新しい32バイト乱数の連結を返す。資格は招待券または lease。PC は発表中の期限内 Remote 資格だけを検索する。資格のハッシュだけでは操作できない。
-2. Web Crypto の HKDF-SHA-256 で資格文字列の UTF-8 から AES-256-GCM 鍵を導出する。salt はスマートフォン乱数、info は UTF-8 の `Simpresentary/relay/1/` と Session ID に PC 乱数を連結したもの。96 bit IV は方向1バイト（PC送信1、スマートフォン送信0）、ゼロ7バイト、送信方向ごとの0始まり32 bit big-endian 連番。タグは128 bit。連番周回前に停止。両端は方向別に順序を維持し、再送・改変・順序違い・認証失敗で切断する。
+2. Web Crypto の HKDF-SHA-256 で資格文字列の UTF-8 から AES-256-GCM 鍵を導出する。salt はスマートフォン乱数、info は UTF-8 の `Simpresentary/relay/2/` と Session ID に PC 乱数を連結したもの。96 bit IV は方向1バイト（PC送信1、スマートフォン送信0）、ゼロ7バイト、送信方向ごとの0始まり32 bit big-endian 連番。タグは128 bit。連番周回前に停止。両端は方向別に順序を維持し、再送・改変・順序違い・認証失敗で切断する。
 3. 以降は1メッセージ1バイナリフレーム相当で暗号化した JSON を渡す。PC が hello を再検証し招待を原子的に消費する。
    welcome の lease は最大8時間、Remote は最大8資格。再接続時は新しい鍵と connection を使用し旧接続を切る。sessionStorage に再接続資格だけを残す。
    ready、最新の Remote 投影 snapshot、ACK の後に操作を許可する。公開定義の digest は渡すが定義本体や media 資格は渡さない。
 
 ## 共通ノートとプレビュー
 
-PC は WebSocket の制御接続で `simpresentary.tools.v1`、`simpresentary.notes.v1` の順に提示する。Remote はその前に `simpresentary.v1` も提示する。Relay は接続中の PC と Remote が共に扱える形式を選ぶ。
+Remote への配信と要求には暗号化した経路を使う。現在の原稿は [シーン ID で参照](session.md#原稿の同期) できる。
 
-|選ばれた形式|Remote の `ready` の追加項目|配信内容|
-|---|---|---|
-|`simpresentary.v1`|なし|現在の原稿と進行状態|
-|`simpresentary.tools.v1`|`tools: true`|上記に加え、共通ノートと許可されたプレビュー|
-|`simpresentary.notes.v1`|`tools: true` と `noteRefs: true`|上記に加え、[同じ原稿の参照](session.md#原稿の同期)|
-
-以下の機能には `tools: true` が必要。Remote への配信と要求は暗号化した経路を使う。
-
-- **共通ノート**　初回の状態確認後、PC は Presenter と対応する Remote に、内容がある場合だけ `common-notes` を接続ごとに 1 回送る。表示を開く前から接続端末に届く。
+- **共通ノート**　初回の状態確認後、PC は Presenter と Remote に、内容がある場合だけ `common-notes` を接続ごとに 1 回送る。表示を開く前から接続端末に届く。
 - **許可**　Presenter の `preview-permission` で全対応 Remote への許可を切り替える。初期値はオフ。送信元の Presenter が切断されると許可と未処理の要求を破棄する。
 - **取得**　表示中の Remote が `preview-request` に要求番号と現在の `epoch` を指定する。PC が要求番号を中継用の番号に付け替え、Presenter が同じ位置の公開描画から JPEG を生成する。長辺は最大 640 px、Base64 化後の上限は 56 KiB。PC は位置と要求番号を照合し、最新の要求に対応する `preview-frame` だけを要求元に返す。
 - **更新**　位置や停止状態の変更時に取り直す。演出中は受信後 1 秒で次の画像を要求する。取得中も進行操作は独立して送れる。表示を閉じたときや切断時は画像を消去し、遅れて届いた画像を表示しない。
@@ -71,7 +65,7 @@ PC は WebSocket の制御接続で `simpresentary.tools.v1`、`simpresentary.no
 
 制御接続の喪失で配下のペアを破棄する。PC は500 msから最大10秒、スマートフォンは400 msから最大5秒の待ち時間で再試行。
 
-切断時は原稿、共通ノート、縮小画像を消去し、操作を無効にして Wake Lock を解放する。結果不明の操作は再送しない。PC は進行を継続し、復帰時に[現在の位置を識別する visit と epoch](session.md) を採用する。切断中に PC で失効させた資格も再認証を通らない。切断中の端末に対する即時の遠隔消去は保証できない。
+切断時は原稿、共通ノート、縮小画像を消去し、操作を無効にして Wake Lock を解放する。結果不明の操作は再送しない。PC は進行を継続し、復帰時に[現在の位置を識別する epoch](session.md) を採用する。切断中に PC で失効させた資格も再認証を通らない。切断中の端末に対する即時の遠隔消去は保証できない。
 
 発表終了は4000、交代4001、形式4002、失効等4003、上限4008を PC から通知できた場合は再試行を終了する。到達不能時や PC 強制終了時はスマートフォンのタブを閉じる。新しい発表では QR を取り直す。
 

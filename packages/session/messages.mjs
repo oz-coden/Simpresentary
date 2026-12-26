@@ -3,10 +3,8 @@ import { hash, parseJson } from "@simpresentary/core";
 import {
   bool,
   digest,
-  event,
   id,
   list,
-  mode,
   optional,
   positive,
   previewFrame,
@@ -16,7 +14,6 @@ import {
   str,
   token,
   uint,
-  visit,
 } from "./fields.mjs";
 import { version } from "./protocol.mjs";
 
@@ -39,25 +36,18 @@ function link(url, role, session, relay) {
       : u.protocol === "https:" && u.origin === relay)
   );
 }
-const common = { t: uint, c: uint, epoch: uint, visit, running: bool, paused: bool, anchor: uint };
+const common = { t: uint, c: uint, epoch: uint, running: bool, paused: bool, anchor: uint };
 const screen = { view: record };
 const noteText = (x) => str(x) && [...x].length <= 100000;
 const controls = {
   held: bool,
   stateId: id,
-  rootSeq: uint,
-  commitSeq: uint,
   canBack: bool,
-  note: optional((x) =>
-    shape(x, { id, script: noteText, supplement: noteText, instructions: noteText }),
-  ),
-  branches: list(event),
-  backlog: bool,
-  stopped: bool,
+  note: optional((x) => shape(x, { id, script: noteText })),
   reason: optional(str),
-  fault: optional(str),
 };
 const pc = {
+  rootSeq: uint,
   candidate: (x) => str(x) && x.length <= 600,
   projectId,
   devices: (xs) =>
@@ -76,23 +66,12 @@ function projection(s, role, scene, display, allowReference) {
       ? { ...states[role], note: id }
       : states[role];
   if (!shape(s, fields)) return false;
-  if (s.c > s.t || (role !== "remote" && !display.validCursor(s.view, scene))) return false;
-  return role === "audience" || (s.running === !s.stopped && !s.backlog && s.branches.length === 0);
+  return s.c <= s.t && (role === "remote" || display.validCursor(s.view, scene));
 }
 function receipt(m, op) {
   switch (m.status) {
     case "executed":
-      return ["start", "stop", "recover"].includes(op)
-        ? {}
-        : {
-            rootSeq: positive,
-            commitSeq: positive,
-            display: (x) => x === "Instant" || mode(x),
-            t: uint,
-            atCommitted: bool,
-          };
-    case "failed":
-      return { code: event, ...(op === "recover" || op === "start" ? {} : { t: uint }) };
+      return op === "start" || op === "stop" ? {} : { rootSeq: positive, t: uint };
     case "unaccepted":
       return { code: (x) => x === "history.empty" };
     case "busy":
@@ -107,7 +86,7 @@ function receipt(m, op) {
 // Audience ticket can arrive during preparation on an authenticated socket.
 export function decodeFrame(
   raw,
-  { role, session, connection, ready, synced, pending, op, relay, scene, noteRefs, clock },
+  { role, session, connection, ready, synced, pending, op, relay, scene },
   display,
 ) {
   if (!str(raw) || !roles.includes(role) || !token(session)) throw Error("envelope");
@@ -167,13 +146,7 @@ export function decodeFrame(
       if (presenter && match({ url: audience })) return m;
       break;
     case "clock":
-      if (
-        clock === true &&
-        role !== "remote" &&
-        ready &&
-        synced &&
-        match({ seq: positive, digest, anchor: uint })
-      )
+      if (role !== "remote" && ready && synced && match({ seq: positive, digest, anchor: uint }))
         return m;
       break;
     case "snapshot":
@@ -185,8 +158,7 @@ export function decodeFrame(
         match({
           seq: positive,
           digest,
-          state: (s) =>
-            projection(s, role, scene, display, noteRefs === true && m.type === "update"),
+          state: (s) => projection(s, role, scene, display, m.type === "update"),
         })
       )
         return m;

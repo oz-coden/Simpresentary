@@ -6,11 +6,10 @@ import { createAccess } from "../../packages/tools/present/access.mjs";
 
 const full = { anchor: 0, note: { id: "a", script: "hello" } };
 const digestFor = (_, state) => hash(state);
-const features = { tools: true, clock: true, noteRefs: true };
 test("A delayed snapshot acknowledgement initializes reading tools once and gaps restore a full note", () => {
   const d = createDelivery("presenter");
-  assert.equal(d.prepare(features), true);
-  assert.equal(d.prepare({}), false);
+  assert.equal(d.prepare(), true);
+  assert.equal(d.prepare(), false);
   const first = d.frame(full, 1, true, false, digestFor);
   assert.equal(d.frame(full, 2, false, true, digestFor).type, "update");
   assert.equal(d.acknowledge(first.payload), "initialize");
@@ -29,10 +28,10 @@ test("A delayed snapshot acknowledgement initializes reading tools once and gaps
   assert.ok(!d.ready && !d.initialized && !d.confirmed);
 });
 
-test("Remote negotiates notes without clock-only frames and Audience has no reading tools", () => {
+test("Remote receives note references without clock-only frames and Audience has no reading tools", () => {
   for (const role of ["remote", "audience"]) {
     const d = createDelivery(role);
-    d.prepare(features);
+    d.prepare();
     const data = role === "remote" ? full : { anchor: 0 };
     const start = d.frame(data, 1, true, false, digestFor);
     d.acknowledge(start.payload);
@@ -43,7 +42,7 @@ test("Remote negotiates notes without clock-only frames and Audience has no read
       assert.equal(next.payload.state.note, "a");
     } else {
       assert.equal(next.type, "clock");
-      assert.equal(d.tools, false);
+      assert.equal(d.acknowledge(next.payload), "accepted");
     }
   }
 });
@@ -57,7 +56,7 @@ test("A reconnect replaces only the socket and media grant while keeping the com
     first = access.claim(original, ticket);
   assert.equal(access.claim(other, ticket).error, 4003);
   let n = 0;
-  const cmd = { id: 1, op: "start", epoch: 0, visit: "v1", choice: "" };
+  const cmd = { id: 1, op: "start", epoch: 0 };
   assert.equal(
     access.execute(original, cmd, () => ++n),
     1,

@@ -152,9 +152,8 @@ test("all sample boundaries, early Next, settled Back, paused projection and che
   let time = 0;
   const a = new Authority(project, () => time);
   const act = (op) => {
-    const { epoch, visit } = a.projectRoles().remote;
-    return a.command({ epoch, visit, op, choice: op === "back" ? "Instant" : "" }, "presenter")
-      .status;
+    const { epoch } = a.projectRoles().remote;
+    return a.command({ epoch, op }, "presenter").status;
   };
   assert.equal(act("back"), "unaccepted");
   assert.equal(act("start"), "executed");

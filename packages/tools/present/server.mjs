@@ -109,7 +109,7 @@ export async function serve(
     if (!access.has(p)) return login(p, m);
     if (!current(p) || m.connection !== p.id || m.session !== session) return drop(p);
     if (m.type === "ping") return send(p, "pong", { sent: m.sent, received, returned: now() });
-    if (m.type === "ready" && p.delivery.prepare(m)) {
+    if (m.type === "ready" && p.delivery.prepare()) {
       publish(p);
       return;
     }
@@ -131,7 +131,7 @@ export async function serve(
       return;
     }
     if (p.role === "audience" || !p.delivery.confirmed) return drop(p);
-    if (m.type === "preview-request" && p.role === "remote" && p.delivery.tools) {
+    if (m.type === "preview-request" && p.role === "remote") {
       if (m.epoch === authority.state.epoch) previews.request(p, m, received);
       return;
     }
