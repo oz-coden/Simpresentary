@@ -1,4 +1,4 @@
-import { renderNotes } from "../dist/markup.js";
+import { renderNotes } from "../dist/notes.js";
 import { $ } from "./dom.mjs";
 
 export function readingPanels(viewer) {

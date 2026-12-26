@@ -4,7 +4,7 @@ export function previewBroker(peers, current, send) {
   let source;
   let serial = 0;
   // Permission changes must reach an initialized phone even during resync.
-  const viewer = (p) => p.role === "remote" && p.initialized && current(p);
+  const viewer = (p) => p.role === "remote" && p.delivery.initialized && current(p);
   function permit(p, enabled) {
     source = enabled ? p : undefined;
     for (const peer of peers) {
@@ -22,7 +22,7 @@ export function previewBroker(peers, current, send) {
     },
     permit,
     request(p, m, now) {
-      if (!viewer(p) || !source?.confirmed || !current(source)) return;
+      if (!viewer(p) || !source?.delivery.confirmed || !current(source)) return;
       if (p.lastPreview !== undefined && now - p.lastPreview < 250000) return;
       p.lastPreview = now;
       p.preview = { serial: ++serial, id: m.id, epoch: m.epoch };
@@ -34,7 +34,7 @@ export function previewBroker(peers, current, send) {
         const request = peer.preview;
         if (request?.serial !== m.id || request.epoch !== m.epoch) continue;
         peer.preview = null;
-        if (viewer(peer) && peer.confirmed && peer.ws.bufferedAmount === 0)
+        if (viewer(peer) && peer.delivery.confirmed && peer.ws.bufferedAmount === 0)
           send(peer, "preview-frame", {
             id: request.id,
             epoch: m.epoch,

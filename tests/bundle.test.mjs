@@ -13,7 +13,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { compileProject } from "@simpresentary/project";
+import { canonical } from "@simpresentary/core";
+import { compileProject, compileRevision } from "@simpresentary/project";
 import {
   loadBackup,
   loadDirectory,
@@ -407,4 +408,62 @@ test("Compact Studio revisions validate before commit and replay undo and redo e
   assert.equal(reverse.hash, project.hash);
   assert.equal(forward.hash, saved.hash);
   assert.equal(d.commonNotes, "Q&A");
+});
+
+test("Studio writes canonical JSON and preserves an unchanged formatted file and its exact backup", async (t) => {
+  const dir = await folder(t),
+    root = join(dir, "compact"),
+    draft = join(dir, "preview");
+  const sample = await loadDirectory("examples/network");
+  const bundle = {
+    ...sample,
+    project: compileRevision({ ...sample.project.definition, commonNotes: " 日本語 🍎  \n" }),
+  };
+  const file = join(root, MANIFEST);
+  const saved = await saveProject(bundle, root);
+  const bytes = await readFile(file);
+  assert.equal(bytes.toString(), canonical(bundle.project.definition));
+  assert.equal(saved.revision, bundle.project.hash);
+  await saveProject(bundle, draft, undefined, "new");
+  assert.deepEqual(await readFile(join(draft, MANIFEST)), bytes);
+  assert.equal((await loadDirectory(draft)).project.definition.commonNotes, " 日本語 🍎  \n");
+  const formatted = Buffer.from(JSON.stringify(bundle.project.definition, null, 2) + "\r\n");
+  assert.ok(bytes.length < formatted.length);
+  await writeFile(file, formatted);
+  const original = await loadDirectory(root);
+  const same = await saveProject(original, root, original.revision);
+  assert.deepEqual(same, { revision: original.revision, outputs: [] });
+  assert.deepEqual(await readFile(file), formatted);
+  await assert.rejects(access(file + ".bak"), { code: "ENOENT" });
+  const edited = compileRevision(
+    { ...bundle.project.definition, commonNotes: "next" },
+    bundle.project,
+  );
+  await saveProject({ ...bundle, project: edited }, root, same.revision);
+  assert.deepEqual(await readFile(file + ".bak"), formatted);
+  assert.equal((await loadBackup(root)).project.hash, bundle.project.hash);
+  assert.equal((await loadDirectory(root)).project.hash, edited.hash);
+});
+
+test("An unchanged save rechecks files and invalidates cached packet verification after mutation", async (t) => {
+  const root = join(await folder(t), "photos");
+  const bundle = await loadDirectory("examples/network");
+  const file = join(root, MANIFEST);
+  const { revision } = await saveProject(bundle, root);
+  const original = await readFile(file),
+    assetPath = join(root, bundle.project.definition.assets[0].path);
+  const packet = bundle.packets[0];
+  const good = packet.base64;
+  const bytes = Buffer.from(good, "base64");
+  bytes[20] ^= 1;
+  packet.base64 = bytes.toString("base64");
+  await assert.rejects(saveProject(bundle, root, revision), { code: "asset.hash" });
+  packet.base64 = good;
+  await writeFile(assetPath, bytes);
+  await assert.rejects(saveProject(bundle, root, revision), { code: "asset.hash" });
+  await assert.rejects(saveProject(bundle, root, revision, "new"), { code: "asset.hash" });
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(assetPath), bytes);
+  await assert.rejects(access(file + ".tmp"), { code: "ENOENT" });
+  await assert.rejects(access(file + ".bak"), { code: "ENOENT" });
 });

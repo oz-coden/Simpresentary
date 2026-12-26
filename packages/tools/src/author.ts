@@ -1,58 +1,27 @@
 import { mkdir, rename, rm, unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { type CompiledProject, fail } from "@simpresentary/core";
+import { type CompiledProject, canonical, fail } from "@simpresentary/core";
 import { MAX_PROJECT_BYTES, parseProject, revisionText } from "@simpresentary/project";
-import { component, directory, inputFile, localPath, publish, rootReader } from "./files.js";
+import { component, directory, inputFile, localPath, publish } from "./files.js";
 
-import { BACKUP, bytesHash, loadAssets, type loadDirectory, MANIFEST } from "./io.js";
+import { BACKUP, bytesHash, MANIFEST } from "./io.js";
 import { decodeJsonText } from "./json.js";
+import { type Bundle, ensureAssets } from "./save-assets.js";
 export const jsonBytes = (x: unknown) => Buffer.from(`${JSON.stringify(x, null, 2)}\n`);
-type Bundle = Pick<Awaited<ReturnType<typeof loadDirectory>>, "project" | "packets">;
 
 function serialize(project: CompiledProject) {
-  const doc = project.definition;
-  const pretty = jsonBytes(doc);
-  const data = pretty.length <= MAX_PROJECT_BYTES ? pretty : Buffer.from(JSON.stringify(doc));
-  if (parseProject(data.toString()).hash !== project.hash)
+  const validated = revisionText(project);
+  const data = Buffer.from(validated ?? canonical(project.definition, MAX_PROJECT_BYTES));
+  const revision = bytesHash(data);
+  if (
+    revision !== project.hash ||
+    (!validated && parseProject(data.toString()).hash !== project.hash)
+  )
     fail("save.hash", "Serialization changed meaning");
-  return data;
+  return { data, revision };
 }
 
 const exists = (e: unknown) => (e as NodeJS.ErrnoException).code === "EEXIST";
-async function ensureAssets(root: string, { project, packets }: Bundle) {
-  const outputs: string[] = [];
-  const assets = project.definition.assets;
-  if (!assets.length) return outputs;
-  const path = join(root, "assets");
-  try {
-    await mkdir(path, { mode: 0o700 });
-  } catch (e) {
-    if (!exists(e)) throw e;
-    await directory(path);
-  }
-  const byId = new Map(packets.map((p) => [p.id, p]));
-  const seen = new Set<string>();
-  for (const a of assets) {
-    const packet = byId.get(a.id);
-    if (!packet || packet.sha256 !== a.sha256 || packet.mime !== a.mime)
-      fail("save.asset", `Missing or inconsistent packet: ${a.id}`);
-    if (seen.has(a.path)) continue;
-    seen.add(a.path);
-    const bytes = Buffer.from(packet.base64, "base64");
-    if (bytes.length !== a.bytes || bytesHash(bytes) !== a.sha256)
-      fail("asset.hash", `Invalid packet: ${a.id}`);
-    try {
-      await publish(join(root, a.path), bytes);
-      outputs.push(a.path);
-    } catch (e) {
-      if (!exists(e)) throw e;
-    }
-  }
-  // Includes existing, previously unused files. Never replace or prune assets.
-  await loadAssets(project, rootReader(root));
-  return outputs;
-}
-
 async function checkRevision(path: string, expected: string) {
   const bytes = await inputFile(path, MAX_PROJECT_BYTES);
   if (bytesHash(bytes) !== expected) fail("save.conflict", "Project changed on disk");
@@ -88,12 +57,7 @@ export async function saveProject(
   const root = localPath(path);
   component(basename(root));
   if (basename(root) === MANIFEST) fail("save.name", "Select a bundle directory");
-  // Only Studio's immutable, validated snapshots carry their canonical
-  // bytes. Manual saves and all external inputs still round-trip the file.
-  const draft = draftBase ? revisionText(bundle.project) : undefined;
-  const data = draft ? Buffer.from(draft) : serialize(bundle.project),
-    revision = bytesHash(data);
-  if (draft && revision !== bundle.project.hash) fail("save.hash", "Draft hash mismatch");
+  const { data, revision } = serialize(bundle.project);
   const fresh = expected === undefined;
   if (fresh) {
     await directory(dirname(root));
@@ -110,7 +74,8 @@ export async function saveProject(
     committed = false;
   try {
     try {
-      await publish(temp, data);
+      // Keep the exclusive reservation even when no replacement is needed.
+      await publish(temp, expected === revision ? Buffer.alloc(0) : data);
       staged = true;
     } catch (e) {
       if (exists(e))
@@ -119,11 +84,20 @@ export async function saveProject(
     }
     if (fresh && draftBase) await publish(join(root, "base.sha256"), Buffer.from(draftBase));
     const previous = fresh ? undefined : await checkRevision(file, expected);
-    if (previous && !draftBase)
-      await loadAssets(parseProject(decodeJsonText(previous)), rootReader(root));
-    const outputs = await ensureAssets(root, bundle);
-    if (!fresh) await checkRevision(file, expected);
-    if (previous?.equals(data)) return { outputs, revision };
+    const old =
+      previous && !draftBase
+        ? previous.equals(data)
+          ? bundle.project
+          : parseProject(decodeJsonText(previous))
+        : undefined;
+    const outputs = await ensureAssets(root, bundle, old);
+    if (!fresh) {
+      await checkRevision(file, expected);
+      // Preserve external formatting and the backup when the content is unchanged.
+      if (old?.hash === bundle.project.hash || previous?.equals(data))
+        return { outputs, revision: expected };
+    }
+    if (expected === revision) fail("save.conflict", "Project bytes differ");
     if (!fresh && previous && !draftBase) {
       await backup(root, previous);
       await checkRevision(file, expected);

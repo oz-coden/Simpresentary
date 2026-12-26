@@ -1,6 +1,6 @@
 import { type CompiledProject, fail } from "@simpresentary/core";
 import { create as decodeFont } from "fontkit";
-import { type Formulas, prepareFormulas } from "./markup.js";
+import { type Formulas, prepareFormulas } from "./formulas.js";
 import { validateSvg } from "./svg.js";
 export interface AssetPacket {
   id: string;

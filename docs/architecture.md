@@ -21,6 +21,8 @@ Studio で作成した資料を PC が読み込み、シーン、ステップ、
 
 図形のプロパティと演出の設定は[入力欄の更新処理](../packages/browser/editor/panel.mjs)を共有する。同じ項目の入力欄を再利用し、編集の応答を受け取っても次の欄に入力中の値を保つ。キャンバス上の選択は[当たり判定と選択枠の計算](../packages/browser/editor/picking.mjs)を使う。
 
+[図形操作](../packages/browser/editor/object-actions.mjs)はコピーした図形、ロック、非表示にする前の不透明度を資料ごとに管理する。[演出パネル](../packages/browser/editor/motion.mjs)は入力値を受け取り、[演出の編集処理](../packages/browser/editor/motion-edits.mjs)が対象ごとに選べる演出、キーフレーム、視点、クローンの設定を扱う。どちらも編集用のコピーに変更を加え、コマンドキューを通して確定する。
+
 ## 資料を開いてから描画するまで
 
 1. Tools が [定義ファイルと素材](specs/local-io.md) を読み、Project が [資料の形式](specs/project-format.md) を検査する。編集の反映時には新しい定義を作る。起動済みの発表は開始時の定義を使い続ける。
@@ -31,6 +33,12 @@ Studio で作成した資料を PC が読み込み、シーン、ステップ、
 [`stepTiming`](../packages/core/src/playback.ts) はステップの演出がすべて終わる時刻と、有限の演出だけが終わる時刻を区別する。無限に繰り返す演出がある場合も、「戻る」で使うのは有限の演出の終了時刻。Presenter と Audience は[表示時刻](../packages/session/projection.mjs)が変わる間だけ連続描画する。静止中も発表時計は独立して進み、位置や画面サイズの変更時には再描画する。
 
 各シーンの再生計画には、ステップごとに有限演出が終わった対象の最終姿勢を記録する。描画時は対象ごとに直前の終値を二分探索し、現在のステップの演出だけを補間する。ループ中の姿勢やクローンは次のステップへ持ち越さない。このため、途中から再生しても直前の描画順には依存しない。
+
+### Markdown と数式
+
+[構文解析](../packages/browser/src/markup.ts)は見出し、表、強調、コード、数式を行と文字列のまとまりに分ける。[原稿表示](../packages/browser/src/notes.ts)はこの結果から DOM 要素を組み立てる。原稿の解析結果はスライド用のキャッシュに残さない。
+
+スライドの[文字配置](../packages/browser/src/text-layout.ts)はテキストと[数式の画像](../packages/browser/src/formulas.ts)を計測し、描画と選択枠、差分描画に必要な範囲を計算する。数式から表示用の MathML を作る[処理](../packages/browser/src/math.ts)は原稿とスライドで共有する。
 
 ## Canvas の更新
 
@@ -51,6 +59,18 @@ Studio、Presenter、Audience、HTML Handout は、画面ごとに[直前の描�
 |[Remote](../packages/browser/present/remote.mjs)|Relay 接続、点灯維持、プレビュー取得|[原稿と進行操作](../packages/browser/present/controls.mjs)|
 
 [公開用の定義](../packages/core/src/visible.ts) は、表示される要素と必要な素材・フォントを選び、原稿やファイルパスを除く。Audience と Presenter がこの定義を受け取る。[HTML Handout](../packages/tools/src/handout.ts) は同じ定義から ID を振り直し、スタイルを要素に展開して素材を埋め込む。
+
+### 発表サーバー
+
+[発表サーバー](../packages/tools/present/server.mjs)が各処理を接続し、発表の開始と終了を管理する。
+
+|役割|処理|
+|---|---|
+|[HTTP 配信](../packages/tools/present/http.mjs)|Presenter と Audience の画面と公開用素材を別々のオリジンから配信する|
+|[WebSocket 接続](../packages/tools/present/sockets.mjs)|端末の接続、受信量の制限、送受信、切断を扱う|
+|[接続資格](../packages/tools/present/access.mjs)|招待の発行と消費、再接続、失効、接続ごとの素材取得を管理する|
+|[状態配信](../packages/tools/present/publication.mjs)|配信の時点を決め、役割別に送信内容を用意する|
+|[端末ごとの同期](../packages/session/delivery.mjs)|初回同期、受信確認、原稿の参照、時計補正、再同期の状態を接続単位で管理する|
 
 ## スマートフォンで「次へ」を押したとき
 
