@@ -221,3 +221,36 @@ test("Script references require negotiation, a matching prior note and contiguou
   assert.equal(replica.accept({ ...snapshot, seq: 7 }), "applied");
   assert.equal(replica.accept({ ...update(8), digest: snapshot.digest }), "resync");
 });
+
+test("Negotiated clock corrections preserve role projections and require an intact baseline", () => {
+  for (const role of ["presenter", "audience"])
+    for (const paused of [false, true]) {
+      const host = new Authority(project, () => 100);
+      host.running = true;
+      host.state.paused = paused;
+      const client = new Replica();
+      const state = host.projectRoles()[role];
+      const snapshot = { type: "snapshot", seq: 1, state, digest: hash(state) };
+      assert.equal(client.accept(snapshot), "applied");
+      host.advance(1000100);
+      const expected = host.projectRoles()[role];
+      const wire = expected.note ? { ...expected, note: expected.note.id } : expected;
+      const frame = { type: "clock", seq: 2, digest: hash(wire), anchor: host.anchor };
+      const opts = { role, clock: true, noteRefs: role === "presenter" };
+      assert.throws(() => decode(frame, { role }));
+      assert.throws(() => decode(frame, { ...opts, role: "remote" }));
+      assert.throws(() => decode({ ...frame, anchor: -1 }, opts));
+      assert.throws(() => decode({ ...frame, state }, opts));
+      assert.equal(client.accept(decode(frame, opts)), "applied");
+      assert.deepEqual(client.state, expected);
+      assert.equal(client.accept(frame), "old");
+      for (const delta of [{ seq: 4 }, { seq: 3, digest: hash({}) }, { seq: 3, anchor: 1 }]) {
+        assert.equal(client.accept({ ...frame, ...delta }), "resync");
+        assert.deepEqual(client.state, expected);
+        assert.equal(
+          client.accept({ ...snapshot, seq: 2, state: expected, digest: hash(expected) }),
+          "applied",
+        );
+      }
+    }
+});

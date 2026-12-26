@@ -1,5 +1,6 @@
 import { type Frame, multiply, scaling, viewportMatrix } from "@simpresentary/core";
-import { layoutText } from "./markup.js";
+import { damage, type Ink } from "./damage.js";
+import { paintScene } from "./paint.js";
 import type { PreparedResources } from "./resources.js";
 export interface DrawOptions {
   width: number;
@@ -17,6 +18,76 @@ export function drawFrame(
   resources: PreparedResources,
   options: DrawOptions,
 ) {
+  render(canvas, frame, resources, options);
+}
+
+interface LastPaint {
+  frame: Frame;
+  options: DrawOptions;
+  resources: PreparedResources;
+  formulas: Map<string, HTMLImageElement>;
+}
+
+/** Keep one completed sample per surface. Input scene data must remain immutable. */
+export function createFrameRenderer(canvas: HTMLCanvasElement) {
+  const scratch = canvas.ownerDocument.createElement("canvas");
+  let previous: LastPaint | undefined;
+  const ink: Ink = new WeakMap();
+  const reset = () => {
+    previous = undefined;
+  };
+  canvas.addEventListener("contextrestored", reset);
+  return {
+    reset,
+    draw(frame: Frame, resources: PreparedResources, options: DrawOptions) {
+      const before = previous;
+      reset();
+      const result = render(canvas, frame, resources, options, before, scratch, ink);
+      previous = {
+        frame,
+        resources,
+        options: { ...options },
+        formulas: new Map(resources.formulas),
+      };
+      return result;
+    },
+  };
+}
+
+function compatible(
+  before: LastPaint,
+  frame: Frame,
+  resources: PreparedResources,
+  options: DrawOptions,
+) {
+  const { frame: f, options: o, formulas } = before;
+  if (
+    f.width !== frame.width ||
+    f.height !== frame.height ||
+    f.background !== frame.background ||
+    before.resources !== resources ||
+    o.width !== options.width ||
+    o.height !== options.height ||
+    o.dpr !== options.dpr ||
+    o.fit !== options.fit ||
+    o.background !== options.background ||
+    (options.background && !/^#[0-9a-f]{6}$/i.test(options.background)) ||
+    resources.formulas.size !== formulas.size
+  )
+    return false;
+  for (const [key, image] of formulas) if (resources.formulas.get(key) !== image) return false;
+  return true;
+}
+
+function render(
+  canvas: HTMLCanvasElement,
+  frame: Frame,
+  resources: PreparedResources,
+  options: DrawOptions,
+  before?: LastPaint,
+  scratch?: HTMLCanvasElement,
+  ink: Ink = new WeakMap(),
+) {
   if (!resources.ready) throw Error("asset.not-ready");
   const { width: backingWidth, height: backingHeight } = backingSize(options);
   if (
@@ -30,77 +101,50 @@ export function drawFrame(
     !["fit", "fill"].includes(options.fit ?? "fit")
   )
     throw Error("viewport.budget");
+  if (canvas.width !== backingWidth || canvas.height !== backingHeight) before = undefined;
   if (canvas.width !== backingWidth) canvas.width = backingWidth;
   if (canvas.height !== backingHeight) canvas.height = backingHeight;
   canvas.style.width = `${options.width}px`;
   canvas.style.height = `${options.height}px`;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw Error("canvas.unavailable");
-  ctx.resetTransform();
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = "source-over";
-  ctx.setLineDash([]);
-  ctx.lineCap = "butt";
-  ctx.lineJoin = "miter";
-  ctx.miterLimit = 10;
-  ctx.fillStyle = options.background ?? "#f4f3ef";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const output = canvas.getContext("2d", { willReadFrequently: true });
+  if (!output) throw Error("canvas.unavailable");
   const view = viewportMatrix(frame, options, options.fit ?? "fit"),
     backing = multiply(scaling(options.dpr), view.matrix);
-  ctx.save();
-  try {
-    ctx.setTransform(...backing);
-    ctx.beginPath();
-    ctx.rect(0, 0, frame.width, frame.height);
-    ctx.clip();
-    ctx.fillStyle = frame.background;
-    ctx.fillRect(0, 0, frame.width, frame.height);
-    for (const { object: o, paint: p, screen, opacity } of frame.nodes) {
-      ctx.setTransform(...multiply(backing, screen));
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = p.fill ?? "#162944";
-      ctx.strokeStyle = p.stroke ?? "#162944";
-      ctx.lineWidth = p.strokeWidth ?? 2;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
-      const w = o.width ?? 0,
-        h = o.height ?? 0;
-      if (o.kind === "text") {
-        const size = p.fontSize ?? 40;
-        const family = p.fontId ? resources.fonts.get(p.fontId)?.family : "system-ui, sans-serif";
-        if (!family) throw Error("font.not-ready");
-        layoutText(
-          ctx,
-          o.text ?? "",
-          size,
-          family,
-          p.weight ?? 400,
-          p.align ?? "left",
-          p.fill ?? "#162944",
-          resources.formulas,
-          true,
-        );
-      } else if (o.kind === "image") {
-        const image = resources.images.get(o.asset ?? "");
-        if (!image) throw Error("asset.not-ready");
-        const scale = Math.min(w / image.naturalWidth, h / image.naturalHeight);
-        const dw = image.naturalWidth * scale,
-          dh = image.naturalHeight * scale;
-        ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      } else {
-        ctx.beginPath();
-        if (o.kind === "line")
-          o.points?.forEach(({ x, y }, i) => {
-            if (i) ctx.lineTo(x, y);
-            else ctx.moveTo(x, y);
-          });
-        else if (o.kind === "ellipse") ctx.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
-        else ctx.roundRect(0, 0, w, h, Math.min(o.radius ?? 0, w / 2, h / 2));
-        if (o.kind !== "line") ctx.fill();
-        if (o.kind === "line" || p.stroke) ctx.stroke();
-      }
-    }
-  } finally {
-    ctx.restore();
+  let region =
+    before && compatible(before, frame, resources, options)
+      ? damage(before.frame.nodes, frame.nodes, backing, backingWidth, backingHeight, ink)
+      : undefined;
+  if (region === null) return { mode: "skip", pixels: 0, nodes: 0 };
+  // A clip through an antialiased path can change its coverage. Rasterize
+  // intersecting shapes at original coordinates, then copy only dirty pixels.
+  // Bound the extra surface and release it after resizing.
+  if (
+    scratch &&
+    (scratch.width !== backingWidth || scratch.height !== backingHeight) &&
+    scratch.width
+  ) {
+    scratch.width = 0;
   }
+  let ctx = output;
+  if (region && scratch && backingWidth * backingHeight <= 10_000_000) {
+    if (scratch.width !== backingWidth) scratch.width = backingWidth;
+    if (scratch.height !== backingHeight) scratch.height = backingHeight;
+    ctx = scratch.getContext("2d", { willReadFrequently: true }) ?? output;
+  }
+  if (ctx === output) region = undefined;
+  const nodes = paintScene(ctx, frame, resources, backing, options.background, region, ink);
+  if (region && scratch) {
+    const { x, y, w, h } = region;
+    output.save();
+    output.resetTransform();
+    output.globalAlpha = 1;
+    output.globalCompositeOperation = "source-over";
+    output.drawImage(scratch, x, y, w, h, x, y, w, h);
+    output.restore();
+  }
+  return {
+    mode: region ? "partial" : "full",
+    pixels: region ? region.w * region.h : backingWidth * backingHeight,
+    nodes,
+  };
 }

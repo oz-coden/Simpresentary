@@ -160,9 +160,15 @@ test("C02–05, C08, C10–14: three browser contexts, QR pixels, authenticated 
   const publicOnly = await popup.evaluate(async () => {
     const b = new BroadcastChannel(`public:${location.pathname.split("/")[2]}`);
     const messages = [];
-    b.onmessage = (e) => messages.push(e.data);
-    b.postMessage({ type: "command", op: "next" });
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 3000);
+      b.onmessage = (e) => {
+        messages.push(e.data);
+        clearTimeout(timer);
+        resolve();
+      };
+      b.postMessage({ type: "command", op: "next" });
+    });
     b.close();
     return [messages, JSON.stringify(sessionStorage), JSON.stringify(localStorage)];
   });

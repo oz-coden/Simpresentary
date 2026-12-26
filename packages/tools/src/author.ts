@@ -1,7 +1,7 @@
 import { mkdir, rename, rm, unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { type CompiledProject, fail } from "@simpresentary/core";
-import { MAX_PROJECT_BYTES, parseProject } from "@simpresentary/project";
+import { MAX_PROJECT_BYTES, parseProject, revisionText } from "@simpresentary/project";
 import { component, directory, inputFile, localPath, publish, rootReader } from "./files.js";
 
 import { BACKUP, bytesHash, loadAssets, type loadDirectory, MANIFEST } from "./io.js";
@@ -22,14 +22,13 @@ const exists = (e: unknown) => (e as NodeJS.ErrnoException).code === "EEXIST";
 async function ensureAssets(root: string, { project, packets }: Bundle) {
   const outputs: string[] = [];
   const assets = project.definition.assets;
-  if (assets.length) {
-    const path = join(root, "assets");
-    try {
-      await mkdir(path, { mode: 0o700 });
-    } catch (e) {
-      if (!exists(e)) throw e;
-      await directory(path);
-    }
+  if (!assets.length) return outputs;
+  const path = join(root, "assets");
+  try {
+    await mkdir(path, { mode: 0o700 });
+  } catch (e) {
+    if (!exists(e)) throw e;
+    await directory(path);
   }
   const byId = new Map(packets.map((p) => [p.id, p]));
   const seen = new Set<string>();
@@ -89,8 +88,12 @@ export async function saveProject(
   const root = localPath(path);
   component(basename(root));
   if (basename(root) === MANIFEST) fail("save.name", "Select a bundle directory");
-  const data = serialize(bundle.project),
+  // Only Studio's immutable, validated snapshots carry their canonical
+  // bytes. Manual saves and all external inputs still round-trip the file.
+  const draft = draftBase ? revisionText(bundle.project) : undefined;
+  const data = draft ? Buffer.from(draft) : serialize(bundle.project),
     revision = bytesHash(data);
+  if (draft && revision !== bundle.project.hash) fail("save.hash", "Draft hash mismatch");
   const fresh = expected === undefined;
   if (fresh) {
     await directory(dirname(root));

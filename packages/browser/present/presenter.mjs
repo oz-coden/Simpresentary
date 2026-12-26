@@ -139,7 +139,7 @@ startDisplay("presenter", (api) => {
       return display.scene;
     },
     paint: display.paint,
-    features: () => ({ tools: true, noteRefs: true }),
+    features: () => ({ tools: true, noteRefs: true, clock: true }),
     prepare(m, current) {
       audienceLink = m.audience;
       $("shareOption").hidden = !m.relay;

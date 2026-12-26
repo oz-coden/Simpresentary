@@ -1,5 +1,6 @@
 import { hash, parseJson } from "@simpresentary/core";
 import { bool, positive, previewFrame, shape, str, uint } from "./fields.mjs";
+import { advanceTime } from "./time.mjs";
 
 export const version = 1;
 export const maxExtrapolationUs = 2000000;
@@ -26,6 +27,11 @@ export function decode(raw) {
       case "ready":
         if (
           fields(m, common) ||
+          (m.clock === true &&
+            (fields(m, common + " clock") ||
+              (m.tools === true &&
+                m.noteRefs === true &&
+                fields(m, common + " tools noteRefs clock")))) ||
           (m.tools === true &&
             (fields(m, common + " tools") ||
               (fields(m, common + " tools noteRefs") && m.noteRefs === true)))
@@ -110,7 +116,19 @@ export class Replica {
   seq = -1;
   state = null;
   syncing = true;
-  accept({ type, seq, digest, state }) {
+  accept({ type, seq, digest, state, anchor }) {
+    if (type === "clock") {
+      if (seq <= this.seq) return "old";
+      if (!this.state?.running || !this.state.view || !num(anchor) || anchor < this.state.anchor) {
+        this.syncing = true;
+        return "resync";
+      }
+      // Reconstruct the exact wire projection, including negotiated note references.
+      state = { ...this.state, anchor, view: { ...this.state.view } };
+      if (state.note) state.note = state.note.id;
+      advanceTime(state, anchor - this.state.anchor);
+      type = "update";
+    }
     if (
       !num(seq) ||
       !state ||

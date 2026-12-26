@@ -1,4 +1,4 @@
-import { drawFrame, prepareResources } from "@simpresentary/browser";
+import { createFrameRenderer, prepareResources } from "@simpresentary/browser";
 import { frameAt, stepTiming } from "@simpresentary/core";
 
 const $ = (id) => document.getElementById(id);
@@ -8,6 +8,7 @@ async function start() {
   const resources = await prepareResources({ definition: d }, packets);
   const canvas = document.querySelector("canvas"),
     stage = canvas.parentElement;
+  const renderer = createFrameRenderer(canvas);
   const positions = [],
     first = [];
   d.scenes.forEach((s, scene) => {
@@ -33,7 +34,7 @@ async function start() {
       height = stage.clientHeight;
     if (width && height) {
       const f = frameAt(d, p, time);
-      drawFrame(canvas, f, resources, {
+      renderer.draw(f, resources, {
         width,
         height,
         dpr: Math.min(devicePixelRatio, 3, Math.sqrt(60000000 / (width * height))),
@@ -108,6 +109,7 @@ async function start() {
       go(index + (dx < 0 ? 1 : -1), dx > 0);
     touch = null;
   };
+  canvas.addEventListener("contextrestored", draw);
   new ResizeObserver(draw).observe(stage);
   go(0);
   $("loading").hidden = true;

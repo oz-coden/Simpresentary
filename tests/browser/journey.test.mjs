@@ -353,7 +353,9 @@ test("motion timeline creates keys, camera views and packet clones", async (t) =
   await p.click("#motionToggle");
   assert.equal(await p.isVisible("#props"), false);
   const add = () => click('#motionProps button:has-text("＋ 演出")');
+  const slider = await p.getByLabel("再生位置", { exact: true }).elementHandle();
   await add();
+  assert.ok(await slider.evaluate((el) => el.isConnected));
   await p.getByLabel("時刻 ms").fill("300.1234");
   await p.getByLabel("時刻 ms").press("Enter");
   await p.getByLabel("時刻 ms").blur();
@@ -779,4 +781,48 @@ test("a static Audience waits for changes and Studio can reopen after Presenter 
   await studio.click("#stop");
   await studio.waitForSelector("#start:enabled");
   assert.equal((await studio.inputValue("#notes")).length, 100001);
+});
+
+test("Studio preserves focused property controls and pending input across edit replies", async (t) => {
+  const app = await editor({ dir: await temp(t) });
+  t.after(() => app.close());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  p.setDefaultTimeout(8000);
+  await p.goto(app.url);
+  await p.waitForSelector("#position:not(:empty)");
+  await p.click("#objects button");
+  const x = p.getByLabel("X", { exact: true }),
+    y = p.getByLabel("Y", { exact: true });
+  const original = await y.elementHandle();
+  const gate = Promise.withResolvers();
+  const reply = p.waitForResponse((r) => r.url().endsWith("/command"));
+  await p.route(
+    "**/command",
+    async (route) => {
+      const response = await route.fetch();
+      await gate.promise;
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
+  try {
+    await x.fill("456");
+    await y.fill("321");
+  } finally {
+    gate.resolve();
+  }
+  assert.equal((await reply).status(), 200);
+  const idle = () => p.waitForFunction(() => !document.querySelector("#json").readOnly);
+  await idle();
+  assert.equal(await original.evaluate((el) => el === document.activeElement), true);
+  assert.equal(await y.inputValue(), "321");
+  const committed = p.waitForResponse((r) => r.url().endsWith("/command"));
+  await y.blur();
+  assert.equal((await committed).status(), 200);
+  await idle();
+  assert.ok(await original.evaluate((el) => el.isConnected));
+  const title = (await studioSource(p)).scenes[0].objects[0];
+  assert.deepEqual([title.x, title.y], [456, 321]);
 });

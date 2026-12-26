@@ -90,7 +90,7 @@ const animation = obj({
   ),
   path: opt(path),
 });
-const scene = obj({
+export const sceneSchema = obj({
   id,
   camera: opt(obj(camera)),
   views: opt(
@@ -126,6 +126,7 @@ const asset = obj({
   license: opt(T.String({ maxLength: 500 })),
 });
 const dimension = T.Integer({ minimum: 1, maximum: 16384 });
+const sceneLimits = { minItems: 1, maxItems: 4096 };
 export const projectSchema = obj({
   projectId: id,
   commonNotes: opt(T.String({ maxLength: maxNoteLength })),
@@ -142,5 +143,15 @@ export const projectSchema = obj({
       }),
     ),
   ),
-  scenes: T.Array(scene, { minItems: 1, maxItems: 4096 }),
+  scenes: T.Array(sceneSchema, sceneLimits),
+});
+
+// Shared collections are already checked and identical by reference.
+// Per-scene validation is done separately to preserve unchanged subtrees.
+export const revisionSchema = obj({
+  ...projectSchema.properties,
+  assets: T.Unknown(),
+  layers: T.Unknown(),
+  styles: T.Unknown(),
+  scenes: T.Array(T.Unknown(), sceneLimits),
 });
