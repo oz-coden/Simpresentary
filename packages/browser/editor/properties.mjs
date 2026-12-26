@@ -1,22 +1,27 @@
 import { appearance } from "./appearance.mjs";
-import { $, button, element } from "./dom.mjs";
+import { $ } from "./dom.mjs";
+import { fieldValue, optionsFor, panelRows } from "./panel.mjs";
 export function renderProperties({ doc, scene, pos, edit, preview, act, items }) {
   const p = $("props"),
     o = items[0];
-  p.replaceChildren();
+  const { element, button, finish } = panelRows(p);
   function field(label, value, update, kind = "text", half = false, clearable = false) {
-    const wrap = element(p, "label", label, half ? "half" : "");
+    const color = ["背景色", "塗り", "線の色", "共有の塗り", "共有の線色"].includes(label);
+    const wrap = element(p, "label", label, color ? "color-value" : half ? "half" : "");
     const el = element(
       wrap,
       Array.isArray(kind) ? "select" : kind === "area" ? "textarea" : "input",
     );
     if (Array.isArray(kind))
-      for (const option of kind) element(el, "option", option || "標準").value = option;
+      optionsFor(
+        el,
+        kind.map((option) => [option, option || "標準"]),
+      );
     else if (kind !== "area") {
-      el.type = kind;
+      if (el.type !== kind) el.type = kind;
       if (kind === "number") el.step = "any";
     }
-    el.value = value ?? "";
+    fieldValue(el, value);
     el.setAttribute("aria-label", label);
     el.onchange = () => {
       if (kind === "number" && !el.value && !clearable) {
@@ -26,7 +31,7 @@ export function renderProperties({ doc, scene, pos, edit, preview, act, items })
       const v = kind === "number" && el.value ? Number(el.value) : el.value;
       edit((d, s, t, chosen) => update(v, s, chosen[0], d, t));
     };
-    if (["背景色", "塗り", "線の色", "共有の塗り", "共有の線色"].includes(label)) {
+    if (color) {
       const picker = element(p, "input");
       picker.type = "color";
       picker.value = value?.slice(0, 7) || "#162944";
@@ -35,7 +40,6 @@ export function renderProperties({ doc, scene, pos, edit, preview, act, items })
         el.value = picker.value + (value?.slice(7) ?? "");
         el.dispatchEvent(new Event("change"));
       };
-      wrap.className = "color-value";
     }
     return el;
   }
@@ -74,7 +78,7 @@ export function renderProperties({ doc, scene, pos, edit, preview, act, items })
         ? "試写中。図形を編集するには初期表示に戻ります。"
         : "図形を選択して位置や見た目を編集。文字はダブルクリックで入力できます。",
     );
-    return;
+    return finish();
   }
   element(p, "b", items.length === 1 ? o.id : `${items.length} 個を選択`);
   if (items.length === 1) {
@@ -169,4 +173,5 @@ export function renderProperties({ doc, scene, pos, edit, preview, act, items })
       if (!items.some((x) => x.connection))
         button(nav, label, () => act(action), action.startsWith("space") && items.length < 3);
   }
+  finish();
 }

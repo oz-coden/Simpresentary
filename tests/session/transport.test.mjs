@@ -511,3 +511,45 @@ test("Only confirmed script support uses references, initial and repair snapshot
     pc.ws.close();
   }
 });
+
+test("Paused hosts stay quiet, running hosts correct once a second and publish device changes immediately", async (t) => {
+  let time = 0;
+  const app = await serve(bundle, { now: () => time });
+  t.after(() => app.close());
+  const pc = await open(app.presenter);
+  const { audience } = await pc.next("welcome");
+  const { state } = await pc.ready({ tools: true, noteRefs: true, clock: true });
+  const other = await open(audience);
+  await other.next("welcome");
+  await other.ready();
+  assert.equal((await pc.next("update")).state.devices.length, 2);
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 100));
+  const before = app.authority.seq;
+  time += 3_000_000;
+  await wait();
+  assert.equal(app.authority.seq, before);
+  await pc.command(1, "start", state);
+  const start = await pc.next("update");
+  await other.next("update");
+  time += 900_000;
+  await wait();
+  assert.equal(app.authority.seq, start.seq);
+  time += 100_000;
+  const tick = await pc.next("clock");
+  assert.equal(tick.seq, start.seq + 1);
+  assert.equal(tick.anchor, time);
+  assert.ok(!("state" in tick));
+  const legacy = await other.next("update");
+  assert.equal(legacy.state.view.elapsedUs, 1_000_000);
+  assert.equal(legacy.seq, tick.seq);
+  await pc.command(2, "stop", state);
+  assert.equal((await pc.next("update")).state.running, false);
+  other.ws.close();
+  assert.equal((await pc.next("update")).state.devices.length, 1);
+  const stopped = app.authority.seq;
+  time += 3_000_000;
+  await wait();
+  assert.equal(app.authority.seq, stopped);
+  pc.send("resync");
+  assert.equal((await pc.next("snapshot")).state.t, 1_000_000);
+});

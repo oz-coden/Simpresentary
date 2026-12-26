@@ -17,6 +17,7 @@ startDisplay("audience", (api) => {
   }
   return {
     status,
+    features: () => ({ clock: true }),
     get scene() {
       return display.scene;
     },

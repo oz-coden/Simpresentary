@@ -1,11 +1,13 @@
-import { drawFrame } from "@simpresentary/browser";
+import { createFrameRenderer } from "@simpresentary/browser";
 import { displaySample } from "../../session/projection.mjs";
 
 // A project is immutable for the lifetime of a connection. A clock update
 // alone should not reconstruct a static slide or its accessible text.
 export function createScreen(stage, canvas, semantics, repaint) {
+  const renderer = createFrameRenderer(canvas);
   let last;
   function reset() {
+    renderer.reset();
     last = undefined;
   }
   new ResizeObserver(repaint).observe(stage);
@@ -34,7 +36,7 @@ export function createScreen(stage, canvas, semantics, repaint) {
         return moving;
 
       const frame = sample.frame();
-      drawFrame(canvas, frame, resources, { width, height, dpr });
+      renderer.draw(frame, resources, { width, height, dpr });
       const labels = frame.nodes
         .map((x) => x.object.text)
         .filter(Boolean)

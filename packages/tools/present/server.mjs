@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer as http } from "node:http";
-import { hash } from "@simpresentary/core";
 import { WebSocketServer } from "ws";
 import { Authority } from "../../session/authority.mjs";
 import { protectedLink } from "../../session/channel.mjs";
 import { decode, Ledger, version as v } from "../../session/protocol.mjs";
 import { previewBroker } from "./preview.mjs";
+import { createPublisher } from "./publication.mjs";
 import { connectRelay } from "./relay.mjs";
 
 const token = () => randomBytes(32).toString("base64url");
@@ -43,8 +43,7 @@ export async function serve(
     origins = {},
     attempts = new Map();
   let ended = false,
-    clock,
-    publication = 0;
+    clock;
   const counts = () => ({
     sockets: peers.size,
     leases: leases.size,
@@ -65,7 +64,7 @@ export async function serve(
   const previews = previewBroker(peers, current, send);
   function drop(p, code = 4003) {
     previews.disconnected(p);
-    p.ready = false;
+    publisher.disconnected(p);
     if (p.lease?.peer === p) p.lease.peer = null;
     if (p.ws.readyState === 1) p.ws.close(code);
   }
@@ -79,47 +78,23 @@ export async function serve(
     if (p.transmit) p.transmit(bytes);
     else p.ws.send(bytes);
   }
-  function publish(snapshot) {
-    if (ended) return;
-    publication = now();
+  const publisher = createPublisher(authority, peers, current, send);
+  const { publish } = publisher;
+  // Tickets and relay availability have their own lifecycle, even while stopped.
+  function maintainLinks(time) {
     for (const t of tickets.values())
-      if (t.role === "audience" && t.expires - publication <= 60 * second) {
+      if (t.role === "audience" && t.expires - time <= 60 * second) {
         for (const p of peers)
           if (current(p) && p.role === "presenter") send(p, "audience", { url: issue("audience") });
         break;
       }
-    const seq = ++authority.seq;
-    try {
-      const roles = authority.projectRoles();
-      roles.presenter.devices = [...peers]
-        .filter((p) => current(p) && p.ready)
-        .map((p) => ({ role: p.role, id: p.id.slice(0, 6) }));
-      const digests = {};
+    if (bridge)
       for (const p of peers) {
-        if (!current(p) || !p.ready) continue;
-        if (p.role === "presenter" && bridge && p.online !== bridge.online) {
+        if (p.ready && p.role === "presenter" && current(p) && p.online !== bridge.online) {
           p.online = bridge.online;
           send(p, "relay", { online: p.online });
         }
-        const full = roles[p.role];
-        const note = full.note?.id;
-        const reference = p.noteRefs && p !== snapshot && note && p.note === note;
-        const state = reference ? { ...full, note } : full;
-        const key = reference ? p.role + ".ref" : p.role;
-        digests[key] ??= hash(state);
-        const digest = digests[key];
-        p.note = note;
-        p.last = { seq, digest };
-        if (p === snapshot) {
-          p.confirmed = false;
-          p.sync = p.last;
-        }
-        send(p, p === snapshot ? "snapshot" : "update", { seq, digest, state });
       }
-    } catch {
-      authority.stop("projection.failed");
-      for (const p of peers) if (current(p)) send(p, "error", { code: "projection.failed" });
-    }
   }
   function login(p, m) {
     if (m.session !== session || p.role !== m.role || m.type !== "hello") return drop(p);
@@ -181,6 +156,8 @@ export async function serve(
       p.ready = true;
       p.tools = p.role === "presenter" || (p.role === "remote" && m.tools === true);
       p.noteRefs = p.tools && m.noteRefs === true;
+      p.clock =
+        m.clock === true && (p.role === "audience" || (p.role === "presenter" && p.noteRefs));
       publish(p);
       return;
     }
@@ -279,6 +256,7 @@ export async function serve(
     });
     ws.on("close", () => {
       previews.disconnected(p);
+      publisher.disconnected(p);
       peers.delete(p);
       if (p.lease?.peer === p) p.lease.peer = null;
     });
@@ -453,7 +431,8 @@ export async function serve(
         for (const [k, t] of map) if (t.expires <= time) map.delete(k);
       for (const [k, a] of attempts) if (time - a.time >= 60 * second) attempts.delete(k);
       authority.advance(time);
-      if (time - publication >= (authority.running ? 350000 : second)) publish();
+      maintainLinks(time);
+      publisher.tick(time);
     }, 25);
     return {
       authority,

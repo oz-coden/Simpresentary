@@ -107,7 +107,7 @@ function receipt(m, op) {
 // Audience ticket can arrive during preparation on an authenticated socket.
 export function decodeFrame(
   raw,
-  { role, session, connection, ready, synced, pending, op, relay, scene, noteRefs },
+  { role, session, connection, ready, synced, pending, op, relay, scene, noteRefs, clock },
   display,
 ) {
   if (!str(raw) || !roles.includes(role) || !token(session)) throw Error("envelope");
@@ -165,6 +165,16 @@ export function decodeFrame(
       break;
     case "audience":
       if (presenter && match({ url: audience })) return m;
+      break;
+    case "clock":
+      if (
+        clock === true &&
+        role !== "remote" &&
+        ready &&
+        synced &&
+        match({ seq: positive, digest, anchor: uint })
+      )
+        return m;
       break;
     case "snapshot":
     case "update":

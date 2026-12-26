@@ -55,3 +55,79 @@ test("Studio rejects malformed ranges and fields without modifying the source", 
   ])
     assert.throws(() => applyChange(base, delta), /editor.change/);
 });
+
+import { canonical } from "@simpresentary/core";
+import { compileProject, compileRevision, revisionText } from "@simpresentary/project";
+
+function initialRevision() {
+  const title = { id: "title", kind: "text", text: "日本語", style: "heading" };
+  return compileRevision({
+    projectId: "demo",
+    styles: [{ id: "heading", fontSize: 18 }],
+    scenes: [
+      { id: "intro", objects: [title], notes: "冒頭", steps: [] },
+      { id: "last", objects: [], steps: [] },
+    ],
+  });
+}
+
+test("Studio validates immutable shared revisions against the same canonical contract as full imports", () => {
+  const base = initialRevision(),
+    d = base.definition;
+  assert.throws(() => {
+    d.scenes[0].objects[0].text = "mutated";
+  });
+  const edit = applyChange(d, { scenes: { 0: { notes: ["新版🍎"] } } });
+  const changed = compileRevision(edit, base);
+  assert.strictEqual(changed.definition.scenes[1], d.scenes[1]);
+  assert.strictEqual(changed.definition.scenes[0].objects, d.scenes[0].objects);
+  assert.equal(d.scenes[0].notes, "冒頭");
+  assert.deepEqual(changed, compileProject(edit));
+  assert.equal(revisionText(changed), canonical(edit));
+  const child = applyChange(edit, { scenes: { 0: { objects: { 0: { x: [368] } } } } });
+  const moved = compileRevision(child, changed);
+  assert.equal(moved.definition.scenes[0].objects[0].x, 368);
+  assert.deepEqual(moved, compileProject(child));
+  assert.equal(revisionText(structuredClone(moved)), undefined);
+  const styles = compileRevision({ ...child, styles: [{ id: "heading", fontSize: 42 }] }, moved);
+  assert.deepEqual(styles, compileProject(styles.definition));
+  assert.equal(styles.definition.styles[0].fontSize, 42);
+});
+
+test("Incremental checks reject broken references, invalid shared inputs and untrusted baselines", () => {
+  const base = initialRevision(),
+    d = base.definition;
+  const first = d.scenes[0],
+    title = first.objects[0];
+  const update = (fields) => ({ ...d, scenes: [{ ...first, ...fields }, d.scenes[1]] });
+  const invalid = [
+    update({ id: "last" }),
+    update({ notes: "x".repeat(100001) }),
+    update({ extra: 1 }),
+    update({ camera: { scale: 0 } }),
+    update({ layers: [{ id: "absent", visible: true }] }),
+    update({ objects: [{ ...title, parent: "absent" }] }),
+    update({ objects: [{ ...title, fontId: "absent" }] }),
+    update({
+      steps: [
+        { animations: [{ target: "absent", start: "click", durationMs: 10, to: { x: 20 } }] },
+      ],
+    }),
+    { ...d, styles: [] },
+    { ...d, viewport: { width: 0, height: 800 } },
+    { ...d, scenes: [] },
+    { ...d, commonNotes: "\ud800" },
+    { ...d, extra: "bad" },
+  ];
+  for (const value of invalid) {
+    assert.throws(() => compileProject(value));
+    assert.throws(() => compileRevision(value, base));
+  }
+  const fake = structuredClone(base);
+  fake.definition.scenes[0].objects[0].style = "absent";
+  assert.throws(() => compileRevision({ ...fake.definition, commonNotes: "a" }, fake));
+  assert.deepEqual(
+    compileRevision({ ...d, commonNotes: "b" }, base),
+    compileProject({ ...d, commonNotes: "b" }),
+  );
+});

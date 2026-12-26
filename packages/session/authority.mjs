@@ -2,6 +2,7 @@ import { hash, initial, move, sequence } from "@simpresentary/core";
 import { validCursor } from "./display-validation.mjs";
 import { bool, shape, uint } from "./fields.mjs";
 import { publicScene } from "./projection.mjs";
+import { advanceTime } from "./time.mjs";
 
 export class Authority {
   #order;
@@ -57,12 +58,7 @@ export class Authority {
     if (!this.running) return;
     const delta = now - this.anchor;
     if (delta <= 0) return;
-    const s = this.state;
-    s.t += delta;
-    if (!s.paused && !s.view.ended) {
-      s.c += delta;
-      s.view.elapsedUs += delta;
-    }
+    advanceTime(this.state, delta);
     this.anchor = now;
   }
   command(m, role) {

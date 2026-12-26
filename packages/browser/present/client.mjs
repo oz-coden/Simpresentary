@@ -127,7 +127,7 @@ export function startClient(role, { open, decode, mount }) {
   }
 
   function receive(m) {
-    if (m.type === "snapshot" || m.type === "update") {
+    if (m.type === "snapshot" || m.type === "update" || m.type === "clock") {
       const result = replica.accept(m);
       if (result === "old") return false;
       if (result === "resync") {
@@ -135,7 +135,7 @@ export function startClient(role, { open, decode, mount }) {
         return false;
       }
       arrival = now();
-      view.refresh?.(replica.state);
+      if (m.type !== "clock") view.refresh?.(replica.state);
       paint();
       if (!active) {
         active = true;
@@ -143,7 +143,7 @@ export function startClient(role, { open, decode, mount }) {
         status("接続済み", true);
         view.connected?.();
       }
-      buttons();
+      if (m.type !== "clock") buttons();
       send("ack", { seq: m.seq, digest: m.digest });
       view.displayed?.(m.seq);
       return;
@@ -235,6 +235,7 @@ export function startClient(role, { open, decode, mount }) {
           ready: ws.prepared,
           scene: view.scene,
           noteRefs: ws.features?.noteRefs,
+          clock: ws.features?.clock,
           synced: replica.seq >= 0,
           pending,
           op: pendingOp,

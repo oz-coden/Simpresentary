@@ -1,32 +1,7 @@
 import { schedule, trackValues } from "@simpresentary/core";
 
-function node(parent, tag, text) {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
-  parent.append(el);
-  return el;
-}
-function button(parent, title, click) {
-  const b = node(parent, "button", title);
-  b.type = "button";
-  b.onclick = click;
-  return b;
-}
-function field(parent, title, value, change, options) {
-  const row = node(parent, "label", title);
-  const el = node(row, options ? "select" : "input");
-  if (options) for (const [v, label] of options) node(el, "option", label).value = v;
-  else if (typeof value === "number") {
-    el.type = "number";
-    el.step = "any";
-  }
-  el.value = value;
-  el.onchange = () => {
-    if (el.value === "") el.value = value;
-    else change(el.type === "number" ? el.valueAsNumber : el.value);
-  };
-  return el;
-}
+import { fieldValue, optionsFor, panelRows } from "./panel.mjs";
+
 const choices = (values) => values.map((v) => [v, v]);
 const labels = { x: "X", y: "Y", rotation: "回転 °", opacity: "不透明度", scale: "倍率" };
 function preset(kind, o, viewport) {
@@ -68,7 +43,8 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
     auto = false,
     range,
     clock,
-    where;
+    where,
+    cached;
   const now = () => Math.round(cursor().elapsedUs / 1000);
   function tick(p) {
     if (panel.hidden || !range) return;
@@ -96,7 +72,10 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
       index = 0;
       where = location;
     }
-    const plan = schedule(s, doc().viewport)[p.step - 1],
+    const viewport = doc().viewport;
+    if (cached?.scene !== s || cached.viewport !== viewport)
+      cached = { scene: s, viewport, plans: schedule(s, viewport) };
+    const plan = cached.plans[p.step - 1],
       tracks = plan.tracks;
     index = Math.max(0, Math.min(index, tracks.length - 1));
     const tr = tracks[index],
@@ -107,8 +86,23 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
     );
     const top = props.scrollTop,
       scroll = panel.scrollTop;
-    props.replaceChildren();
-    panel.replaceChildren();
+    const { element: node, button, finish } = panelRows(panel, props);
+    function field(parent, title, value, change, options) {
+      const row = node(parent, "label", title);
+      const el = node(row, options ? "select" : "input");
+      if (options) optionsFor(el, options);
+      else if (typeof value === "number") {
+        el.type = "number";
+        el.step = "any";
+      }
+      fieldValue(el, value);
+      el.onchange = () => {
+        if (el.value === "") el.value = value;
+        else change(el.type === "number" ? el.valueAsNumber : el.value);
+      };
+      return el;
+    }
+
     function jump(ms, play = false) {
       seek(ms, play);
       refresh();
@@ -167,7 +161,6 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
     const kind = node(props, "select");
     kind.setAttribute("aria-label", "演出の種類");
     function options() {
-      kind.replaceChildren();
       const o = s.objects.find((x) => x.id === target.value);
       const modes = !o
         ? [["camera", "カメラ移動"]]
@@ -190,7 +183,7 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
         (o.template || !s.steps.some((step) => step.animations.some((m) => m.target === o.id)))
       )
         modes.push(["clone", "クローン経路"]);
-      for (const [v, label] of modes) node(kind, "option", label).value = v;
+      optionsFor(kind, modes);
     }
     options();
     button(props, "＋ 演出", () => {
@@ -208,7 +201,7 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
         last ? (start === "after" ? last.end : last.start) / 1000 : 0,
       );
     });
-    if (!a) return;
+    if (!a) return finish();
     node(props, "h3", `${index + 1} · ${a.target}`);
     button(props, "演出を削除", () =>
       update((m, sc, list) => {
@@ -376,6 +369,7 @@ export function createMotion({ doc, scene, cursor, edit, seek, paused }) {
         );
       }
     }
+    finish();
     props.scrollTop = top;
     panel.scrollTop = scroll;
   }
